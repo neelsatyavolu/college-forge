@@ -1258,7 +1258,9 @@ async function runPlanSteps(onProgress) {
 // Re-run the AI build from the saved answers: the profile step only when it
 // was never filled in, then every school still missing deadlines or prompts.
 async function rebuildHub(data, onProgress) {
-  if (!((data && data.profile && data.profile.activities) || []).length) {
+  // The chat onboarding saves the profile itself; this form-wizard prompt is only for workspaces set up with the wizard.
+  const chatOnboarded = !!(data && data.onboarding && data.onboarding.interview);
+  if (!chatOnboarded && !((data && data.profile && data.profile.activities) || []).length) {
     await streamBuildChat(buildAiPrompt({
       draft: initialDraft(data),
       story: initialStory(data),

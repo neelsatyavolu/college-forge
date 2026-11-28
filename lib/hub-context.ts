@@ -1,3 +1,4 @@
+import { submittedSlugs } from "./application-rounds";
 import type { Workspace } from "./store";
 import { recommendColleges } from "./college-recommendations";
 import { planReadiness } from "./plan-readiness";
@@ -69,6 +70,11 @@ export function snapshot(ws: Workspace): string {
   lines.push(
     `Financial aid: FAFSA=${ws.financialAid?.fafsaStatus || "—"}, CSS=${ws.financialAid?.cssStatus || "—"}, IDOC=${ws.financialAid?.idocStatus || "n_a"}`
   );
+  const sent = submittedSlugs(ws);
+  if (sent.size) {
+    const names = ws.colleges.filter((c) => sent.has(c.slug)).map((c) => `${c.short || c.name} [${c.slug}]${c.deadline ? ` (${c.deadline})` : ""}`);
+    if (names.length) lines.push(`Already submitted (round fixed, no more deadlines to plan): ${names.join(", ")}`);
+  }
   if (ws.tracker?.apps?.length) {
     const { totals } = aidPlan(ws);
     lines.push(`Aid forms by school (get_aid_plan): ${totals.cssSchools} need the CSS Profile, ${totals.idocSchools} use IDOC`);

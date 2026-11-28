@@ -33,7 +33,7 @@ const NO_LOOKUPS = "Everything you need is in the workspace snapshot: do not sea
 
 const ROUNDS_PROMPT = `Choose the student's application round at each school. Each school's deadlines, supplement status, and current round, and the Early Decision choice, are in the workspace snapshot. ${NO_LOOKUPS}
 
-Call set_application_rounds once with a round for every school that has deadlines. Spread the work so essays are never rushed:
+Call set_application_rounds once with a round for every school that has deadlines and is not yet submitted. A submitted school (listed under "Already submitted" in the snapshot) keeps the round it was sent in: leave it out. Spread the work so essays are never rushed:
 - Early Decision only at the school the student chose; none if no Early Decision school is set.
 - Choose EA or Priority only where applying early clearly pays off: merit, scholarship, or honors consideration requires it, admission is rolling or priority-based, or the school needs no new essays.
 - Keep schools with required supplements spread out: at most 3 due in any half month. The first one should be at least 4 weeks from today unless applying early is what earns merit or honors consideration.
@@ -48,6 +48,8 @@ Call set_critical_dates once. Dates the student added are kept automatically, an
 - a Common App personal statement final draft
 - supplement draft targets staggered one or two schools per week in deadline order, each finished 2 weeks before its deadline
 - one "Target: Submit …" per chosen deadline date, a week before, naming its schools
+
+Skip every school whose application is already submitted (listed under "Already submitted" in the snapshot): no draft or submit targets for it.
 
 Plan only around the chosen rounds, with no "if you choose ED" alternatives. Keep it to about 15 milestones, all dated today or later. Label self-set targets "Target:". Each detail is one short sentence telling the student what to do, with no URLs, sources, or notes about what you left out. Reply in one sentence.`;
 
