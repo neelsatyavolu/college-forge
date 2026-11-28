@@ -382,6 +382,8 @@ export function catalogForClient() {
   return COLLEGES.map((c) => ({
     id: c.id,
     name: c.name,
+    // Other names the school goes by, so the picker can match a shortlist entry ("University of Southern California") to it.
+    aliases: [...c.aliases, ...(LONG_NAMES[c.id] ?? []), ...(/^UC /.test(c.name) ? [`University of California ${c.name.slice(3)}`] : [])],
     state: c.state,
     monogram: c.monogram,
     colors: c.colors,

@@ -28,6 +28,12 @@ function AddSchool({ title = "Add a school", tracked, shortlist, onAdd, onClose 
     .filter((c) => !trackedIds.has(c.id) && (norm(c.name).includes(q) || c.id === q))
     .sort((a, b) => (norm(a.name).startsWith(q) ? 0 : 1) - (norm(b.name).startsWith(q) ? 0 : 1) || a.name.localeCompare(b.name))
     .slice(0, 8);
+  // Shortlist schools carry no logo of their own; the catalog entry with the same name (or id) has it.
+  const logoOf = (c) => {
+    const n = norm(c.name);
+    const hit = catalog && catalog.find((k) => k.id === c.slug || norm(k.name) === n || (k.aliases || []).some((a) => norm(a) === n));
+    return (hit && hit.logo) || null;
+  };
   const exact = fromCatalog.some((c) => norm(c.name) === q) || fromShortlist.some((c) => norm(c.name) === q);
 
   const add = async (input) => {
@@ -50,7 +56,7 @@ function AddSchool({ title = "Add a school", tracked, shortlist, onAdd, onClose 
           <ul className="cf-picker__results" aria-label="Matching schools">
             {fromShortlist.map((c) => (
               <li key={"s-" + c.slug}><button type="button" disabled={busy} onClick={() => add({ name: c.name, slug: c.slug })}>
-                <SchoolMark name={c.name} logo={null} /><span>{c.name}<small>On your shortlist</small></span>
+                <SchoolMark name={c.name} logo={logoOf(c)} /><span>{c.name}<small>On your shortlist</small></span>
               </button></li>
             ))}
             {fromCatalog.map((c) => (
