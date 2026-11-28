@@ -6,16 +6,6 @@
 .cf-tl-week__head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 10px; }
 .cf-tl-week__head h2 { margin: 0; font: 500 25px/1.2 var(--font-display); color: var(--ink); }
 .cf-tl-week__head > span { font-size: 12px; color: var(--muted); }
-.cf-tl-week__list { list-style: none; margin: 0; padding: 0; }
-.cf-tl-week__list li + li { border-top: 1px solid var(--hairline); }
-.cf-tl-week__list a { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding: 10px 0; color: var(--ink); }
-.cf-tl-week__list a:hover { text-decoration: none; }
-.cf-tl-week__list a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
-.cf-tl-week__steps { font-size: 11px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--workspace-accent); }
-.cf-tl-week__essay { min-width: 0; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
-.cf-tl-week__essay strong { font-size: 14px; font-weight: 500; }
-.cf-tl-week__essay span { font-size: 12px; color: var(--muted); }
-.cf-tl-week__by { font-size: 12px; color: var(--body); white-space: nowrap; }
 .cf-tl-week__next { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 13px; color: var(--body); }
 .cf-tl-week__next .cf-nums { color: var(--muted); }
 
@@ -132,3 +122,64 @@
 
 .cf-tl-est { margin-left: 4px; font-style: normal; font-size: 10px; letter-spacing: .04em; color: var(--muted); }
 .cf-tl-banner { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--hairline); border-left: 3px solid var(--warning, var(--coral)); border-radius: 8px; font-size: 14px; line-height: 1.5; }
+
+/* Writing steps by day (TimelineViews.jsx): This week, the plan in order, and the calendar. */
+.cf-tlv-days { display: grid; gap: 14px; }
+.cf-tlv-day h4, .cf-tlv-ahead h4 { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
+.cf-tlv-day ol, .cf-tlv-day ul, .cf-tlv-ahead ol { list-style: none; margin: 0; padding: 0; }
+.cf-tlv-step + .cf-tlv-step, .cf-tlv-ahead li + li { border-top: 1px solid var(--hairline); }
+.cf-tlv-step a, .cf-tlv-ahead a { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 4px 14px; align-items: baseline; padding: 9px 0; color: var(--ink); }
+.cf-tlv-step a:hover, .cf-tlv-ahead a:hover { text-decoration: none; }
+.cf-tlv-step a:hover strong, .cf-tlv-ahead a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.cf-tlv-chip { justify-self: start; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; color: var(--workspace-accent); background: color-mix(in srgb, var(--workspace-accent) 14%, transparent); }
+.cf-tlv-chip--draft { color: var(--accent-teal); background: color-mix(in srgb, var(--accent-teal) 14%, transparent); }
+.cf-tlv-chip--final { color: var(--coral); background: color-mix(in srgb, var(--coral) 14%, transparent); }
+.cf-tlv-step__what { min-width: 0; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+.cf-tlv-step__what strong { font-size: 14px; font-weight: 500; }
+.cf-tlv-step__what span { font-size: 12px; color: var(--muted); }
+.cf-tlv-step__late { font-size: 10px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--error); }
+.cf-tlv-step__due { font-size: 12px; color: var(--body); white-space: nowrap; }
+.cf-tlv-ahead { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hairline); }
+.cf-tlv-switch { margin-bottom: 14px; }
+.cf-tlv-weeks { display: grid; gap: 14px; }
+.cf-tlv-week { border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: 0 18px 14px; }
+.cf-tlv-week header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 0 -18px 12px; padding: 14px 18px 10px; border-bottom: 1px solid var(--hairline); }
+.cf-tlv-week h3 { margin: 0; font: 500 19px/1.3 var(--font-display); color: var(--ink); }
+.cf-tlv-week header > span { font-size: 12px; color: var(--muted); }
+
+.cf-tlv-cal__head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 8px; }
+.cf-tlv-cal__head h2 { margin: 0; font: 500 25px/1.2 var(--font-display); color: var(--ink); }
+.cf-tlv-cal__nav { display: flex; gap: 14px; font-size: 13px; }
+.cf-tlv-cal__legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 12px; padding: 0; font-size: 12px; color: var(--muted); }
+.cf-tlv-cal__legend li::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; background: var(--entry, var(--muted)); }
+.cf-tlv-cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--hairline); border-radius: var(--radius-lg); overflow: hidden; }
+.cf-tlv-cal__dow { padding: 8px 10px; font-size: 10px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--hairline); }
+.cf-tlv-cal__cell { min-width: 0; min-height: 92px; padding: 6px 6px 8px; border-top: 1px solid var(--hairline); border-left: 1px solid var(--hairline); }
+.cf-tlv-cal__cell:nth-child(7n + 1) { border-left: 0; }
+.cf-tlv-cal__grid > :nth-child(-n + 14) { border-top: 0; }
+.cf-tlv-cal__cell.is-past { opacity: .55; }
+.cf-tlv-cal__cell.is-today { box-shadow: inset 0 0 0 1px var(--coral); }
+.cf-tlv-cal__num { display: block; margin: 0 2px 4px; font-size: 12px; color: var(--muted); }
+.cf-tlv-cal__cell.is-today .cf-tlv-cal__num { color: var(--coral); font-weight: 600; }
+.cf-tlv-cal__cell ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.cf-tlv-cal__entry { --entry: var(--muted); }
+.cf-tlv-cal__entry--step-outline, .cf-tlv-cal__entry--step-draft, .cf-tlv-cal__entry--step-final { --entry: var(--workspace-accent); }
+.cf-tlv-cal__entry--deadline { --entry: var(--coral); }
+.cf-tlv-cal__entry--decision { --entry: var(--accent-teal); }
+.cf-tlv-cal__entry--milestone { --entry: var(--body); }
+.cf-tlv-cal__cell .cf-tlv-cal__entry > * { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: 2px 6px; border-left: 2px solid var(--entry); border-radius: 3px; background: var(--surface-soft); font-size: 11px; line-height: 1.35; color: var(--ink); overflow: hidden; overflow-wrap: anywhere; }
+.cf-tlv-cal__cell .cf-tlv-cal__entry a:hover { text-decoration: none; background: var(--surface-cream-strong); }
+.cf-tlv-cal__kind { color: var(--entry); font-weight: 600; }
+.cf-tlv-cal__sub { display: none; }
+.cf-tlv-cal__agenda .cf-tlv-cal__sub { display: block; font-size: 12px; color: var(--muted); }
+.cf-tlv-cal__agenda { display: none; }
+.cf-tlv-cal__more { margin: 12px 0 0; font-size: 13px; color: var(--body); }
+.cf-tlv-cal__agenda .cf-tlv-day { margin-bottom: 12px; }
+.cf-tlv-cal__agenda .cf-tlv-cal__entry > * { display: block; padding: 7px 0 7px 10px; border-left: 2px solid var(--entry); font-size: 13px; color: var(--ink); }
+.cf-tlv-cal__agenda .cf-tlv-cal__entry + .cf-tlv-cal__entry { margin-top: 4px; }
+@media (max-width: 720px) {
+  .cf-tlv-cal__grid { display: none; }
+  .cf-tlv-cal__agenda { display: block; }
+  .cf-tlv-step a, .cf-tlv-ahead a { grid-template-columns: 84px minmax(0, 1fr); }
+  .cf-tlv-step__late, .cf-tlv-step__due { grid-column: 2; }
+}

@@ -17,8 +17,6 @@ const weekday = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US",
 const essayHref = (id) => "#essays/" + encodeURIComponent(id);
 const schoolHref = (slug) => window.cfSchoolDetail.hashFor(slug);
 const daysLabel = (n) => (n === 0 ? "today" : n === 1 ? "tomorrow" : n < 0 ? `${-n} days ago` : `in ${n} days`);
-// This week's steps for one essay: "Outline", "Draft + final pass", or "Write it start to finish".
-const stepsLabel = (steps) => (steps.length === 3 ? "Start to finish" : steps.map((s) => STEP_LABELS[s.step]).join(" + "));
 const limitLabel = (e) => `${e.limit} ${/character/i.test(e.unit || "") ? "characters" : "words"}`;
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -69,18 +67,8 @@ function ThisWeek({ week, schedule, today, needsRound, nextAid }) {
           <h2 id="tl-week">This week</h2>
           <span className="cf-nums">{TL.shortDate(week.start)} – {TL.shortDate(week.end)}{week.words ? ` · about ${week.words.toLocaleString()} words` : ""}</span>
         </div>
-        {week.items.length ? (
-          <ol className="cf-tl-week__list">
-            {week.items.map((it) => (
-              <li key={it.id}>
-                <a href={essayHref(it.id)}>
-                  <span className="cf-tl-week__steps">{stepsLabel(it.steps)}</span>
-                  <span className="cf-tl-week__essay"><strong>{it.label}</strong><span>{it.school}</span></span>
-                  <span className="cf-tl-week__by cf-nums">by {weekday(it.steps[it.steps.length - 1].by)} {TL.shortDate(it.steps[it.steps.length - 1].by)}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
+        {week.items.length || window.cfTimelineViews.planSteps(schedule).some((x) => x.date <= week.end) ? (
+          <window.cfTimelineViews.WeekSteps schedule={schedule} week={week} today={today} />
         ) : (
           schedule.startsOn
             ? <p className="cf-help">Nothing to write yet. Supplement writing starts around <strong>{TL.shortDate(schedule.startsOn)}, {schedule.startsOn.slice(0, 4)}</strong>, when schools usually post their prompts. Until then, build your activities and start thinking about your personal statement.</p>
@@ -270,6 +258,7 @@ function SchoolPlan({ g, today }) {
 }
 
 function WritingPlan({ schedule, today }) {
+  const [view, setView] = React.useState("date");
   const upcoming = schedule.weeks.slice(0, 8);
   const max = Math.max(1, ...upcoming.map((w) => w.words));
   return (
@@ -289,9 +278,16 @@ function WritingPlan({ schedule, today }) {
           ))}
         </ol>
       ) : null}
-      <div className="cf-tl-schools">
-        {schedule.groups.map((g) => <SchoolPlan g={g} today={today} key={g.key} />)}
+      <div className="cf-ptabs cf-tlv-switch" role="group" aria-label="Show the plan">
+        {[["date", "In order"], ["school", "By school"]].map(([id, label]) => (
+          <button key={id} type="button" className={"cf-ptab" + (view === id ? " is-active" : "")} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>
+        ))}
       </div>
+      {view === "date" ? <window.cfTimelineViews.StepsByWeek schedule={schedule} today={today} /> : (
+        <div className="cf-tl-schools">
+          {schedule.groups.map((g) => <SchoolPlan g={g} today={today} key={g.key} />)}
+        </div>
+      )}
     </section>
   );
 }
@@ -313,6 +309,7 @@ function Timeline({ data, tracker, hash, onWorkspaceChange }) {
     { id: "week", label: "This week" },
     { id: "dates", label: "Dates", count: dates.months.reduce((n, m) => n + m.events.filter((e) => !e.past && e.kind !== "other-round").length, 0) },
     { id: "writing", label: "Writing plan", count: schedule.groups.length || null },
+    { id: "calendar", label: "Calendar" },
     dates.needsRound.length ? { id: "rounds", label: "Pick a round", count: dates.needsRound.length } : null,
     showAid ? { id: "aid", label: needAid ? "Financial aid" : "Scholarships", count: upcomingAid.length } : null,
   ].filter(Boolean);
@@ -326,6 +323,8 @@ function Timeline({ data, tracker, hash, onWorkspaceChange }) {
     panel = hasDates ? <DatesList months={dates.months} today={today} /> : <div className="cf-empty">No dates yet. Add schools to your list and their deadlines will show here.</div>;
   } else if (current === "writing") {
     panel = schedule.groups.length ? <WritingPlan schedule={schedule} today={today} /> : <div className="cf-empty">{NO_ESSAYS}</div>;
+  } else if (current === "calendar") {
+    panel = <window.cfTimelineViews.TimelineCalendar schedule={schedule} months={dates.months} today={today} />;
   } else if (current === "rounds") {
     panel = <PickRound rows={dates.needsRound} onWorkspaceChange={onWorkspaceChange} />;
   } else {
