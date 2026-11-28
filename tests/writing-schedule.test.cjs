@@ -155,11 +155,12 @@ test('the timeline shows chosen rounds, mutes the others and marks today', () =>
   const { months, needsRound } = timeline(ws, apps, TODAY);
   assert.deepEqual(months.map((m) => m.key), ['2026-11', '2026-12', '2027-01']);
   const nov = months[0];
-  assert.equal(nov.todayAt, 2, 'today sits after Nov 1 and Nov 15');
-  assert.deepEqual(nov.events.map((e) => [e.title, e.kind, e.past, e.done]), [['alpha', 'deadline', true, true], ['beta', 'other-round', true, false]]);
+  assert.equal(nov.todayAt, 1, 'today sits after Nov 15');
+  // alpha is submitted, so its deadline and its other rounds are gone.
+  assert.deepEqual(nov.events.map((e) => [e.title, e.kind, e.past]), [['beta', 'other-round', true]]);
   assert.deepEqual(months[1].events.map((e) => e.kind), ['milestone', 'decision']);
   assert.equal(months[1].events[0].mine, true);
-  assert.deepEqual(months[2].events.map((e) => [e.title, e.kind]), [['beta', 'other-round'], ['alpha', 'other-round']]);
+  assert.deepEqual(months[2].events.map((e) => [e.title, e.kind]), [['beta', 'other-round']]);
   assert.deepEqual(needsRound.map((n) => [n.slug, n.options.map((o) => o.plan)]), [['beta', ['ED', 'RD']], ['gamma', []]]);
   assert.equal(months.flatMap((m) => m.events).some((e) => e.title === 'Too old'), false);
   assert.equal(roundChoiceLabel({ plan: 'ED', date: '2026-11-15' }), 'ED · Nov 15');
@@ -182,10 +183,10 @@ test('the personal statement stays on the plan when Common App schools have no s
   assert.deepEqual(none.groups.map((g) => [g.kind, g.finishBy]), [['common', '2026-12-25']]);
 });
 
-test('sending an application meets its deadline only; other dates in that round stay open', () => {
+test('a sent application leaves its deadline off the timeline; other dates in that round stay', () => {
   const ws = workspace({ colleges: [college('alpha', 'EA · Dec 1', [{ plan: 'EA', date: '2026-12-01' }, { plan: 'EA supplement materials', date: '2026-12-05' }])] });
   const events = timeline(ws, [{ slug: 'alpha', name: 'alpha', stage: 'waiting' }], TODAY).months.flatMap((m) => m.events);
-  assert.deepEqual(events.map((e) => [e.sub, e.kind, e.done]), [['EA', 'deadline', true], ['EA supplement materials', 'related', false]]);
+  assert.deepEqual(events.map((e) => [e.sub, e.kind]), [['EA supplement materials', 'related']]);
 });
 
 test('the timeline carries open scholarships, letters and follow-ups, linking to where they live', () => {

@@ -136,12 +136,12 @@ function PickRound({ rows, onWorkspaceChange }) {
 }
 
 function DateRow({ e }) {
-  const cls = "cf-tl-event cf-tl-event--" + e.kind + (e.past ? " is-past" : "") + (e.done ? " is-done" : "");
+  const cls = "cf-tl-event cf-tl-event--" + e.kind + (e.past ? " is-past" : "");
   const href = e.slug ? schoolHref(e.slug) : e.href;
   const title = href ? <a href={href}>{e.title}</a> : e.title;
   // An aid date names its form unless the plan already does ("FAFSA"); a scholarship's plan says enough.
   const sub = e.kind === "aid" && e.form && e.sub.toLowerCase().indexOf(e.form.form.toLowerCase()) < 0 ? `${e.form.form} · ${e.sub}` : e.sub;
-  const kind = e.done ? "Submitted" : e.kind === "milestone" && e.mine ? "Your date" : e.kind === "task" ? e.label : KIND_LABELS[e.kind];
+  const kind = e.kind === "milestone" && e.mine ? "Your date" : e.kind === "task" ? e.label : KIND_LABELS[e.kind];
   return (
     <li className={cls}>
       <span className="cf-tl-event__date cf-nums"><span>{weekday(e.date)}</span>{TL.shortDate(e.date)}{e.est ? <em className="cf-tl-est" title="This year's date moved to your cycle; schools haven't published yours yet">est.</em> : null}</span>

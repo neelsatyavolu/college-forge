@@ -78,13 +78,14 @@
       // An aid date counts until a round is picked; after that only the ones that go with that round.
       var kind = aid && (inRound || !picked.length) ? aid : !inRound ? "other-round" : isApplicationRound(d.plan) ? "deadline" : "related";
       if (kind === aid && stopped) return;
-      // Sending the application meets its deadline only; materials and aid forms in that round stay open.
-      var ev = { date: d.date, kind: kind, title: name, sub: d.plan, tone: deadlinePlan.deadlineTone(d.plan).label, slug: college.slug, done: done && kind === "deadline", est: !!d.projectedFrom };
+      // Once the application is sent its deadline (and the rounds not taken) leave the timeline; materials and aid forms in that round stay.
+      if (done && (kind === "deadline" || kind === "other-round")) return;
+      var ev = { date: d.date, kind: kind, title: name, sub: d.plan, tone: deadlinePlan.deadlineTone(d.plan).label, slug: college.slug, est: !!d.projectedFrom };
       if (kind === aid) ev.form = deadlinePlan.aidForm(d.plan);
       events.push(ev);
     });
-    if (!picked.length && app && isDate(app.deadline)) {
-      events.push({ date: app.deadline, kind: "deadline", title: name, sub: app.round || "Application deadline", tone: deadlinePlan.deadlineTone(app.round || "RD").label, slug: college.slug, done: done });
+    if (!done && !picked.length && app && isDate(app.deadline)) {
+      events.push({ date: app.deadline, kind: "deadline", title: name, sub: app.round || "Application deadline", tone: deadlinePlan.deadlineTone(app.round || "RD").label, slug: college.slug });
     }
     return events;
   }
@@ -147,7 +148,7 @@
       var ev = decisionEvent(a, college);
       if (ev) events.push(ev);
       // An application not on the list still has its own deadline.
-      if (!college && isDate(a.deadline)) events.push({ date: a.deadline, kind: "deadline", title: a.name, sub: a.round || "Application deadline", tone: deadlinePlan.deadlineTone(a.round || "RD").label, slug: null, done: isSubmitted(a) });
+      if (!college && !isSubmitted(a) && isDate(a.deadline)) events.push({ date: a.deadline, kind: "deadline", title: a.name, sub: a.round || "Application deadline", tone: deadlinePlan.deadlineTone(a.round || "RD").label, slug: null });
     });
     events = events.concat(ownEvents(data, apps));
     ((data && data.criticalDates) || []).forEach(function (m) {
