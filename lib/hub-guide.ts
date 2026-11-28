@@ -18,7 +18,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   timeline: {
     label: "Timeline",
-    what: "Every date from now through decision day (school deadlines not yet submitted, milestones, aid deadlines when the student needs aid) and a week-by-week supplement writing plan. For a student in a later cycle, dates are last cycle's moved forward a year and marked est.",
+    what: "Every date from now through decision day (school deadlines not yet submitted, milestones, aid deadlines when the student needs aid) a week-by-week supplement writing plan (each outline, draft and final pass on its own day; This week lists them day by day), and a Calendar tab showing five weeks of writing steps and dates. For a student in a later cycle, dates are last cycle's moved forward a year and marked est.",
     tools: ["upcoming_dates", "set_critical_dates", "set_application_rounds"],
   },
   decisions: {

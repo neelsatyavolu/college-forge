@@ -121,7 +121,7 @@ function StepsByWeek({ schedule, today }) {
 function calendarEntries(schedule, months) {
   const by = new Map();
   const add = (date, entry) => { if (!by.has(date)) by.set(date, []); by.get(date).push(entry); };
-  planSteps(schedule).forEach((s) => add(s.date, { kind: "step", step: s.step, title: s.school, sub: `${STEP_NAMES[s.step]}: ${s.label}`, href: essayLink(s.id) }));
+  planSteps(schedule).forEach((s) => add(s.date, { kind: "step", step: s.step, title: s.school, sub: s.label, href: essayLink(s.id) }));
   months.forEach((m) => m.events.forEach((e) => {
     if (e.kind === "other-round") return;
     add(e.date, { kind: e.kind, title: e.title, sub: e.sub || EVENT_NAMES[e.kind] || "", href: e.href || (e.slug ? window.cfSchoolDetail.hashFor(e.slug) : null) });
@@ -133,7 +133,7 @@ const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 function CalendarEntry({ e }) {
   const label = e.kind === "step" ? STEP_NAMES[e.step] : EVENT_NAMES[e.kind] || "";
-  const body = <><span className="cf-tlv-cal__kind">{label}</span> {e.title}</>;
+  const body = <><span className="cf-tlv-cal__kind">{label}</span> {e.title}{e.sub ? <span className="cf-tlv-cal__sub">{e.sub}</span> : null}</>;
   return (
     <li className={"cf-tlv-cal__entry cf-tlv-cal__entry--" + (e.kind === "step" ? "step-" + e.step : e.kind)} title={`${label}: ${e.title}${e.sub ? ` · ${e.sub}` : ""}`}>
       {e.href ? <a href={e.href}>{body}</a> : <span>{body}</span>}
@@ -141,28 +141,30 @@ function CalendarEntry({ e }) {
   );
 }
 
-/** A month grid (Mon–Sun) of writing steps and dates; on a phone, the same month as a list of days. */
+const CAL_WEEKS = 5;
+const addDays = (iso, n) => { const d = dateOf(iso); d.setDate(d.getDate() + n); return isoOf(d); };
+const shortDay = (iso) => dateOf(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+/**
+ * Five weeks (Mon–Sun) of writing steps and dates, starting with this week, so the grid is never mostly
+ * days already gone. Prev and Next move five weeks. On a phone, the same weeks as a list of days.
+ */
 function TimelineCalendar({ schedule, months, today }) {
   const entries = React.useMemo(() => calendarEntries(schedule, months), [schedule, months]);
-  const [month, setMonth] = React.useState(today.slice(0, 7));
-  const [y, m] = month.split("-").map(Number);
-  const first = new Date(y, m - 1, 1, 12);
-  const lead = (first.getDay() + 6) % 7;
-  const days = new Date(y, m, 0).getDate();
-  const cells = Array.from({ length: Math.ceil((lead + days) / 7) * 7 }, (_, i) => {
-    const n = i - lead + 1;
-    return n >= 1 && n <= days ? `${month}-${String(n).padStart(2, "0")}` : null;
-  });
-  const shift = (k) => { const d = new Date(y, m - 1 + k, 1, 12); setMonth(isoOf(d).slice(0, 7)); };
-  const inMonth = cells.filter((c) => c && entries.has(c));
+  const home = mondayOf(today);
+  const [start, setStart] = React.useState(home);
+  const cells = Array.from({ length: CAL_WEEKS * 7 }, (_, i) => addDays(start, i));
+  const last = cells[cells.length - 1];
+  const withEntries = cells.filter((c) => entries.has(c));
+  const later = [...entries.keys()].filter((d) => d > last).sort()[0];
   return (
     <section className="cf-tlv-cal" aria-labelledby="tl-cal-title">
       <header className="cf-tlv-cal__head">
-        <h2 id="tl-cal-title">{first.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</h2>
+        <h2 id="tl-cal-title" className="cf-nums">{shortDay(start)} – {shortDay(last)}{last.slice(0, 4) !== today.slice(0, 4) ? `, ${last.slice(0, 4)}` : ""}</h2>
         <div className="cf-tlv-cal__nav">
-          <button type="button" className="cf-link-btn" onClick={() => shift(-1)} aria-label="Previous month">← Prev</button>
-          {month !== today.slice(0, 7) ? <button type="button" className="cf-link-btn" onClick={() => setMonth(today.slice(0, 7))}>Today</button> : null}
-          <button type="button" className="cf-link-btn" onClick={() => shift(1)} aria-label="Next month">Next →</button>
+          <button type="button" className="cf-link-btn" onClick={() => setStart(addDays(start, -7 * CAL_WEEKS))}>← Earlier</button>
+          {start !== home ? <button type="button" className="cf-link-btn" onClick={() => setStart(home)}>This week</button> : null}
+          <button type="button" className="cf-link-btn" onClick={() => setStart(addDays(start, 7 * CAL_WEEKS))}>Later →</button>
         </div>
       </header>
       <ol className="cf-tlv-cal__legend" aria-label="Key">
@@ -174,20 +176,21 @@ function TimelineCalendar({ schedule, months, today }) {
       <div className="cf-tlv-cal__grid" role="grid" aria-label="Calendar">
         {WEEKDAYS.map((d) => <div key={d} className="cf-tlv-cal__dow" role="columnheader">{d}</div>)}
         {cells.map((iso, i) => (
-          <div key={iso || "x" + i} role="gridcell" className={"cf-tlv-cal__cell" + (!iso ? " is-blank" : "") + (iso === today ? " is-today" : "") + (iso && iso < today ? " is-past" : "")}>
-            {iso ? <span className="cf-tlv-cal__num cf-nums">{Number(iso.slice(8))}</span> : null}
-            {iso && entries.has(iso) ? <ul>{entries.get(iso).map((e, k) => <CalendarEntry e={e} key={k} />)}</ul> : null}
+          <div key={iso} role="gridcell" className={"cf-tlv-cal__cell" + (iso === today ? " is-today" : "") + (iso < today ? " is-past" : "")}>
+            <span className="cf-tlv-cal__num cf-nums">{i === 0 || iso.slice(8) === "01" ? shortDay(iso) : Number(iso.slice(8))}</span>
+            {entries.has(iso) ? <ul>{entries.get(iso).map((e, k) => <CalendarEntry e={e} key={k} />)}</ul> : null}
           </div>
         ))}
       </div>
       <div className="cf-tlv-cal__agenda">
-        {inMonth.length ? inMonth.map((iso) => (
+        {withEntries.length ? withEntries.map((iso) => (
           <section key={iso} className="cf-tlv-day">
             <h4 className="cf-nums">{dayHeading(iso, today)}</h4>
             <ul>{entries.get(iso).map((e, k) => <CalendarEntry e={e} key={k} />)}</ul>
           </section>
-        )) : <p className="cf-help">Nothing planned this month.</p>}
+        )) : <p className="cf-help">Nothing planned in these weeks.</p>}
       </div>
+      {later ? <p className="cf-tlv-cal__more">Next after this: {shortDay(later)}. <button type="button" className="cf-link-btn" onClick={() => setStart(mondayOf(later))}>Jump there →</button></p> : null}
     </section>
   );
 }
