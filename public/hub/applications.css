@@ -323,6 +323,11 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 .cf-odds-compact { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 320px; }
 .cf-odds-compact--start { align-items: flex-start; }
 .cf-odds-compact__line { font-size: 12px; line-height: 1.35; text-align: right; }
+/* In a row of header buttons, the note hangs below the button so the buttons stay on one line. */
+.cf-odds-compact:not(.cf-odds-compact--start) { position: relative; }
+/* When the buttons wrap onto two rows, leave room for the note between them. */
+.cf-row-actions:has(> .cf-odds-compact:not(.cf-odds-compact--start) .cf-odds-compact__line) { row-gap: 32px; }
+.cf-odds-compact:not(.cf-odds-compact--start) .cf-odds-compact__line { position: absolute; top: calc(100% + 6px); right: 0; width: max-content; max-width: 320px; }
 .cf-odds-compact--start .cf-odds-compact__line { text-align: left; }
 @media (max-width: 850px) {
   .cf-workspace .cf-grid-short-stats.cf-short-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
