@@ -23,6 +23,8 @@ function useRankingSchools() {
   }, []);
   return state;
 }
+// Scattergrams orders its charts by the same ranking.
+window.cfUseRankingSchools = useRankingSchools;
 
 function RankList({ tracker, data, onWorkspaceChange }) {
   const { SchoolMark } = window.cfApp;
