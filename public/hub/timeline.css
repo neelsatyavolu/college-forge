@@ -48,7 +48,6 @@
 .cf-tl-event--milestone .cf-tl-event__kind { color: var(--workspace-accent); }
 .cf-tl-event--other-round .cf-tl-event__body strong, .cf-tl-event--other-round .cf-tl-event__date { color: var(--muted); font-weight: 400; }
 .cf-tl-event.is-past { opacity: .5; }
-.cf-tl-event.is-done .cf-tl-event__kind { color: var(--muted); }
 .cf-tl-today { display: flex; align-items: center; gap: 10px; padding: 6px 18px; color: var(--coral); font-size: 11px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; }
 .cf-tl-today::after { content: ""; flex: 1; height: 1px; background: var(--coral); }
 
