@@ -20,16 +20,30 @@ function shortDate(date: string): string {
   return p ? `${MONTHS[p.month]} ${p.day}` : date;
 }
 
+/** Statuses before the application is sent. */
+const NOT_SENT = new Set(["planning", "in_progress", "final_checks"]);
+
+/** Schools on the list whose application the student already sent. */
+export function submittedSlugs(ws: Workspace): Set<string> {
+  return new Set((ws.tracker?.apps ?? []).filter((a) => a.slug && !NOT_SENT.has(a.status)).map((a) => a.slug as string));
+}
+
 export function applyRounds(
   ws: Workspace,
   choices: RoundChoice[]
 ): { ws: Workspace; saved: string[]; problems: string[] } {
   const labels = new Map<string, string>();
   const problems: string[] = [];
+  const sent = submittedSlugs(ws);
   for (const { slug, plan } of choices) {
     const c = ws.colleges.find((x) => x.slug === slug);
     if (!c) {
       problems.push(`${slug} is not on the list.`);
+      continue;
+    }
+    // A sent application's round is history: a rebuild must not move it.
+    if (sent.has(slug) && c.deadline) {
+      problems.push(`${slug} is already submitted, so its round stays ${c.deadline}.`);
       continue;
     }
     const deadlines = c.deadlines || [];
