@@ -6,7 +6,7 @@ import { allow } from "./rate-limit";
 import { activeShareLinks, createShareLink, revokeShareLink, shareUrl } from "./sharing";
 
 const ORIGIN = (process.env.FORGE_ORIGIN || "https://forge.xanom.co").replace(/\/$/, "");
-import { canCompleteOnboarding, getWorkspace, updateWorkspace, type Workspace } from "./store";
+import { canCompleteOnboarding, getWorkspace, readCopilotChatsText, updateWorkspace, type Workspace } from "./store";
 import { applyWorkspacePatch, checkWorkspacePatch, setTestScores, type WorkspacePatch } from "./workspace-patch";
 import { removeActivity, removeHonor, toolFlag, upsertActivity, upsertHonor, type Parsed } from "./profile-fields";
 import { seedRecommendedColleges } from "./college-recommendations";
@@ -18,6 +18,7 @@ import { MAJOR_MAX, setSchoolMajors } from "./school-majors";
 import { TEST_METHODS, TEST_PLANS, studentScores } from "./testing-plan";
 import { INTEREST_TOOLS } from "./interest-tools";
 import { loadScattergrams, scattergramToolResult } from "./scattergram-summary";
+import { decodeChatHistory, pastChatsResult } from "./copilot-history";
 import {
   TrackerError,
   addApp,
@@ -682,6 +683,15 @@ export const TOOLS: Tool[] = [
     input: z.object({ school: z.string().max(120).optional() }),
     readOnly: true,
     run: async (ws, { school }) => scattergramToolResult(await loadScattergrams(ws), await getWorkspace(ws), school),
+  }),
+  tool({
+    name: "get_past_chats",
+    title: "Get past Copilot chats",
+    description:
+      "The student's saved Forge Copilot conversations (newest first; the Copilot's History). Without arguments: each chat's id, title, date and message count. `search` keeps only chats mentioning that text. `id` returns that chat's latest messages. Use it when the student refers to something discussed in an earlier chat.",
+    input: z.object({ id: z.string().max(64).optional(), search: z.string().max(200).optional() }),
+    readOnly: true,
+    run: async (ws, { id, search }) => pastChatsResult(decodeChatHistory(await readCopilotChatsText(ws)), { id, search }),
   }),
   ...INTEREST_TOOLS.map((t) => t as unknown as Tool),
 ];
