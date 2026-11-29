@@ -1,3 +1,4 @@
+import { updateDoc } from "./doc-store";
 import { promises as fs } from "node:fs";
 import { withStudentCycleDates } from "./cycle-dates";
 import path from "node:path";
@@ -789,7 +790,7 @@ export async function resetWorkspace(id: string): Promise<Workspace> {
   await deleteScattergramText(id);
   await deleteAiVaultText(id).catch(() => undefined);
   await deleteCareerAiText(id).catch(() => undefined);
-  await deleteCopilotChatsText(id).catch(() => undefined);
+  await deleteCopilotChatsText(id);
   return updateWorkspace(id, () => emptyWorkspace());
 }
 
@@ -810,8 +811,9 @@ export async function readCopilotChatsText(id: string): Promise<string | null> {
   return readText(copilotChatsKey(id));
 }
 
-export async function writeCopilotChatsText(id: string, text: string): Promise<void> {
-  await writeText(copilotChatsKey(id), text, "application/json");
+/** Read-modify-write of the saved conversations, safe against a save racing another tab's (doc-store updateDoc). */
+export async function updateCopilotChats<T>(id: string, mutate: (current: T | null) => T): Promise<T> {
+  return updateDoc<T>(copilotChatsKey(id), mutate);
 }
 
 export async function deleteCopilotChatsText(id: string): Promise<void> {

@@ -54,3 +54,24 @@ test('long first questions are cut with an ellipsis', () => {
   assert.equal(t.length, 80);
   assert.ok(t.endsWith('…'));
 });
+
+test('get_past_chats lists, searches and opens one chat, trimmed for the model', () => {
+  const { pastChatsResult } = require('../lib/copilot-history.ts');
+  let doc = saveChat({ chats: [] }, { id: 'chat-aaaaaaaa', messages: msgs('Essay help') }, 't1').doc;
+  const long = Array.from({ length: 60 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: (i === 59 ? 'y'.repeat(3000) : 'WashU ED talk ' + i) }));
+  doc = saveChat(doc, { id: 'chat-bbbbbbbb', messages: long }, 't2').doc;
+  assert.deepEqual(pastChatsResult(doc, {}).chats.map((c) => c.id), ['chat-bbbbbbbb', 'chat-aaaaaaaa']);
+  assert.deepEqual(pastChatsResult(doc, { search: 'washu' }).chats.map((c) => c.id), ['chat-bbbbbbbb']);
+  assert.match(pastChatsResult(doc, { search: 'nothing here' }).note, /No saved chat/);
+  const one = pastChatsResult(doc, { id: 'chat-bbbbbbbb' });
+  assert.equal(one.messages.length, 40);
+  assert.match(one.note, /last 40 of 60/);
+  assert.equal(one.messages.at(-1).content.length, 2001);
+  assert.ok(pastChatsResult(doc, { id: 'chat-zzzzzzzz' }).error);
+});
+
+test('get_past_chats is a read-only MCP tool and the copilot guide names it', () => {
+  const src = fs.readFileSync(require.resolve('../lib/mcp-tools.ts'), 'utf8');
+  assert.match(src, /name: "get_past_chats"[\s\S]{0,700}readOnly: true/);
+  assert.match(fs.readFileSync(require.resolve('../lib/hub-guide.ts'), 'utf8'), /get_past_chats/);
+});

@@ -70,6 +70,29 @@ export function deleteChat(doc: ChatHistoryDoc, id: string): ChatHistoryDoc {
   return { chats: doc.chats.filter((c) => c.id !== id) };
 }
 
+const TOOL_MESSAGES = 40;
+const TOOL_MESSAGE_LEN = 2_000;
+
+/**
+ * The get_past_chats tool's answer: the list (optionally only chats mentioning `search`), or one chat's
+ * latest messages, trimmed so a long chat can't fill the model's context.
+ */
+export function pastChatsResult(doc: ChatHistoryDoc, opts: { id?: string; search?: string }): unknown {
+  if (opts.id) {
+    const chat = doc.chats.find((c) => c.id === opts.id);
+    if (!chat) return { error: `No saved chat with id ${opts.id}. Call get_past_chats without an id to list them.` };
+    const shown = chat.messages.slice(-TOOL_MESSAGES);
+    return {
+      id: chat.id, title: chat.title, updatedAt: chat.updatedAt,
+      ...(shown.length < chat.messages.length ? { note: `Showing the last ${shown.length} of ${chat.messages.length} messages.` } : {}),
+      messages: shown.map((m) => ({ role: m.role, content: m.content.length > TOOL_MESSAGE_LEN ? m.content.slice(0, TOOL_MESSAGE_LEN) + "…" : m.content })),
+    };
+  }
+  const q = (opts.search || "").trim().toLowerCase();
+  const chats = q ? doc.chats.filter((c) => c.title.toLowerCase().includes(q) || c.messages.some((m) => m.content.toLowerCase().includes(q))) : doc.chats;
+  return { chats: summaries({ chats }), ...(chats.length ? {} : { note: q ? `No saved chat mentions "${opts.search}".` : "No saved chats yet." }) };
+}
+
 export function summaries(doc: ChatHistoryDoc): ChatSummary[] {
   return doc.chats.map((c) => ({ id: c.id, title: c.title, updatedAt: c.updatedAt, count: c.messages.length }));
 }

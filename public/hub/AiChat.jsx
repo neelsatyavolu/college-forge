@@ -325,6 +325,12 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
   const [showHistory, setShowHistory] = React.useState(false);
   const [history, setHistory] = React.useState(null);
   const [historyError, setHistoryError] = React.useState("");
+  const [saveNote, setSaveNote] = React.useState("");
+  // Bumped by every send, New chat and chat open, so a slow chat load can't replace a conversation started since.
+  const viewSeq = React.useRef(0);
+  // A reply that finishes after a reset or workspace switch (which remount this panel) must not be saved there.
+  const mounted = React.useRef(true);
+  React.useEffect(() => () => { mounted.current = false; }, []);
   React.useEffect(() => {
     if (!open) return;
     const previous = returnFocusRef?.current || document.activeElement;
@@ -367,13 +373,19 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
   const available = (state, name) => name === "codex" ? state?.codexConnected : name === "grok" ? state?.grokConnected : name === "opencode" ? state?.opencodeAvailable : false;
   const connected = available(provider, choice);
 
+  // The next reply saves the whole chat again, so a missed save only needs a note, not a retry.
   const saveChat = async (id, msgs) => {
+    if (!mounted.current) return;
     try {
-      await fetch("/api/workspace/copilot-chats", {
+      const res = await fetch("/api/workspace/copilot-chats", {
         method: "POST", credentials: "same-origin",
         headers: { "content-type": "application/json" }, body: JSON.stringify({ id, messages: msgs }),
       });
-    } catch { /* a missed save only costs this turn in History */ }
+      if (!res.ok) throw new Error();
+      if (mounted.current) setSaveNote("");
+    } catch {
+      if (mounted.current) setSaveNote("This reply isn’t saved to History yet. It will be after your next message.");
+    }
   };
 
   const openHistory = async () => {
@@ -388,10 +400,13 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
 
   const openChat = async (id) => {
     setHistoryError("");
+    const seq = ++viewSeq.current;
     try {
       const res = await fetch("/api/workspace/copilot-chats?id=" + encodeURIComponent(id), { credentials: "same-origin", cache: "no-store" });
       const j = await res.json();
       if (!res.ok || !j.success) throw new Error(j.error || "Couldn’t open that chat.");
+      if (seq !== viewSeq.current || sendingRef.current) return;
+      setSaveNote("");
       setMessages(j.data.messages); setChatId(j.data.id); setShowHistory(false); setError("");
       inputRef.current?.focus();
     } catch (e) { setHistoryError(e.message || "Couldn’t open that chat."); }
@@ -410,6 +425,8 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
 
   const newChat = () => {
     if (busy) return;
+    viewSeq.current++;
+    setSaveNote("");
     setMessages([]); setChatId(null); setShowHistory(false); setError(""); setInput("");
     inputRef.current?.focus();
   };
@@ -442,7 +459,7 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
   const send = async (textArg) => {
     const text = (textArg != null ? textArg : input).trim();
     if ((!text && attachments.length === 0) || sendingRef.current || uploading) return;
-    sendingRef.current = true; setBusy(true); setStatus("Checking connection…"); setError("");
+    sendingRef.current = true; viewSeq.current++; setBusy(true); setStatus("Checking connection…"); setError("");
     const sentAttachments = attachments;
     let submitted = false, reply = "", outgoing = null;
     const id = chatId || (crypto.randomUUID ? crypto.randomUUID() : "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
@@ -501,9 +518,10 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
       setInput(current => current || text);
       setAttachments(current => current.length ? current : sentAttachments);
     } finally {
+      // Saved before the guard lifts, so a later send or a delete can't race this save.
+      if (submitted && reply.trim()) await saveChat(id, [...outgoing, { role: "assistant", content: reply }]);
       sendingRef.current = false; setBusy(false); setStatus("");
       if (submitted && onWorkspaceChange) onWorkspaceChange();
-      if (submitted && reply.trim()) saveChat(id, [...outgoing, { role: "assistant", content: reply }]);
       inputRef.current?.focus();
     }
   };
@@ -592,6 +610,7 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
           {error ? <div role="alert" style={{ fontSize: 12, color: "var(--error)" }}>{error}</div> : null}
         </div>
       ) : null}
+      {saveNote && !error ? <div role="status" style={{ padding: "6px 12px", borderTop: "1px solid var(--hairline)", fontSize: 12, color: "var(--muted)" }}>{saveNote}</div> : null}
 
       {/* Composer */}
       <form onSubmit={(e) => { e.preventDefault(); send(); }} style={{ borderTop: "1px solid var(--hairline)", padding: 10, background: "var(--canvas)" }}>
