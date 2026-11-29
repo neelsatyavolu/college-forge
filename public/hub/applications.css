@@ -349,6 +349,8 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 .cf-orank__line { display: flex; align-items: center; }
 .cf-orank__line .cf-orank__row { flex: 1 1 auto; min-width: 0; }
 .cf-orank__actions { display: flex; flex: none; align-items: center; gap: 14px; padding-right: 14px; font-size: 13px; white-space: nowrap; }
+/* A link and a button side by side: both 36px tall with their text centered, so the two line up. */
+.cf-orank__actions .cf-link-btn { display: inline-flex; align-items: center; }
 @media (max-width: 760px) {
   .cf-orank__line { flex-wrap: wrap; }
   .cf-orank__actions { flex-basis: 100%; padding: 0 12px 8px calc(2.4em + 22px + 34px); }
