@@ -161,7 +161,7 @@ export type InterviewState = {
   /** Background research (lib/research-runner.ts): workers claim one school at a time; live is each card's stage. */
   researchRun?: ResearchRun;
   /** The AI's ED/EA recommendation once the student confirmed it. */
-  strategy?: { ed?: string; ea: string[]; reasons: string; confirmed: boolean };
+  strategy?: { ed?: string; ea: string[]; reasons: string; confirmed: boolean; rounds?: { school: string; round: string; deadline?: string }[] };
   /** The last draft list the AI proposed (UiSchool[] from lib/chat-types.ts). */
   listDraft?: import("./chat-types").UiSchool[];
   /** Balance problems Forge pushed back on for the current draft; after two, the list is shown with a warning. */

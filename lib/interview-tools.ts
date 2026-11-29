@@ -3,6 +3,7 @@
  * recommendation are drawn by the client from streamed events, and each one ends the AI's turn so
  * the student answers before the AI goes on. Profile answers are saved with the regular profile tools.
  */
+import { fillMissingMajors } from "./school-majors";
 import type { ChatEmitter, ToolSpec, UiEdIdea, UiQuestion, UiSchool, UiStrategy, UiTransferPath } from "./chat-types";
 import { dataTier, REGIONS, schoolPlace, studentAcademics, testRequired } from "./college-recommendations";
 import { BUDGET_CAP, studentFacts } from "./list-facts";
@@ -539,7 +540,7 @@ export function makeInterviewTools(
       case "finish_update": {
         const ws = await read();
         if (interviewOf(ws).mode !== "revisit") return "finish_update is only for a follow-up update; first-time setup finishes after the plan.";
-        await mutate((w) => withInterview(w, { ...interviewOf(w), phase: "done" }));
+        await mutate((w) => withInterview(fillMissingMajors(w), { ...interviewOf(w), phase: "done" }));
         return "Update closed. End with one short line on what changed.";
       }
       case "advance_section": {

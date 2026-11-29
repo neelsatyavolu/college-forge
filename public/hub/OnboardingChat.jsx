@@ -384,9 +384,24 @@ function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
   const runPlan = async () => {
     setBusy(true); setError("");
     try {
-      const plan = await fetch("/api/ai/build-plan", { credentials: "same-origin", cache: "no-store" }).then((r) => r.json());
+      const res = await fetch("/api/ai/build-plan", { credentials: "same-origin", cache: "no-store" });
+      const plan = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(plan.error || "Couldn't plan the last steps. Try again.");
+      // Schools still missing deadlines or essay prompts get them looked up first (three at a time), so the
+      // rounds and the timeline below are built from real dates. One school failing doesn't stop the rest.
+      const schools = plan.schools || [];
+      let looked = 0;
+      const queue = [...schools];
+      const worker = async () => {
+        for (let step = queue.shift(); step; step = queue.shift()) {
+          setStatus(`Adding deadlines and essay prompts: ${looked} of ${schools.length} done · ${step.label}`);
+          try { await ocStream([{ role: "user", content: step.prompt }], null, () => {}); } catch (e) { /* the hub's Rebuild retries it */ }
+          looked++;
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(3, schools.length) }, worker));
       for (const step of [plan.rounds, plan.milestones].filter(Boolean)) {
-        setStatus(`${step.label}…`);
+        setStatus(step === plan.rounds ? "Setting your application rounds…" : "Building your timeline…");
         await ocStream([{ role: "user", content: step.prompt }], null, () => {});
       }
       const done = await window.cfApi.postAction("finish-onboarding", {});

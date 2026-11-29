@@ -65,3 +65,12 @@ test('during the early-plan step the prompt demands the card, and an ED change i
     await fs.promises.rm(dir, { recursive: true, force: true });
   }
 });
+
+test('the rounds step follows the early plan the student confirmed', () => {
+  const { buildPlan } = require('../lib/build-plan.ts');
+  const ws = done();
+  ws.onboarding.interview = { ...ws.onboarding.interview, phase: 'plan', strategy: { ed: 'WashU', ea: ['Michigan'], reasons: 'x', confirmed: true, rounds: [{ school: 'WashU', round: 'ED I' }] } };
+  assert.match(buildPlan(ws).rounds.prompt, /confirmed this early plan; use exactly these choices.*Early Decision WashU; Early Action Michigan; rounds WashU: ED I/);
+  ws.onboarding.interview.strategy.confirmed = false;
+  assert.doesNotMatch(buildPlan(ws).rounds.prompt, /confirmed this early plan/);
+});

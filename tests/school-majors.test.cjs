@@ -24,3 +24,11 @@ test('reports schools that are not on the shortlist instead of adding them', () 
   assert.deepEqual(r.notFound, ['Yale University']);
   assert.equal(r.ws.colleges.length, 2);
 });
+
+test('finishing setup gives schools without a major the intended major, keeping school-specific ones', () => {
+  const { fillMissingMajors } = require('../lib/school-majors.ts');
+  const w = { ...ws(), profile: { intended: 'Journalism' } };
+  assert.deepEqual(fillMissingMajors(w).colleges.map((c) => c.major), ['Journalism', 'Film']);
+  const undecided = { ...ws(), profile: { intended: 'Undecided' } };
+  assert.equal(fillMissingMajors(undecided), undecided);
+});

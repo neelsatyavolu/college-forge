@@ -57,6 +57,14 @@ function chunk<T>(items: T[], size: number): T[][] {
   return Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
 }
 
+/** The early plan the student confirmed in setup, which the rounds step must follow rather than redo. */
+function confirmedPlan(ws: Workspace): string {
+  const st = ws.onboarding?.interview?.strategy;
+  if (!st?.confirmed) return "";
+  const rounds = (st.rounds ?? []).map((r) => `${r.school}: ${r.round}`).join("; ");
+  return `The student confirmed this early plan; use exactly these choices and only balance the rest: Early Decision ${st.ed || "none"}; Early Action ${st.ea.join(", ") || "none"}${rounds ? `; rounds ${rounds}` : ""}.\n\n`;
+}
+
 export function buildPlan(ws: Workspace): BuildPlan {
   const readiness = planReadiness(ws);
   const missingDeadlines = new Set(readiness.missingDeadlines);
@@ -84,7 +92,7 @@ export function buildPlan(ws: Workspace): BuildPlan {
 
   return {
     schools,
-    rounds: { label: "Balancing rounds", prompt: ROUNDS_PROMPT },
+    rounds: { label: "Balancing rounds", prompt: confirmedPlan(ws) + ROUNDS_PROMPT },
     milestones: { label: "Milestones", prompt: MILESTONES_PROMPT },
   };
 }
