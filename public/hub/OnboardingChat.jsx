@@ -462,6 +462,13 @@ function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
             <OcBtn size="sm" onClick={() => onComplete(ws, { buildPlan: false })}>Back to your hub</OcBtn>
           </div>
         )}
+        {/* The AI answered about the early plan in words: keep the saved plan on screen so it can still be confirmed. */}
+        {phase === "strategy" && !busy && ws?.onboarding?.interview?.strategy && !(turns[lastAssistant] && turns[lastAssistant].ui && (turns[lastAssistant].ui.strategy || turns[lastAssistant].ui.question)) && (
+          <div className="oc-msg oc-msg--assistant">
+            <p className="oc-status">Your early plan, as it stands:</p>
+            <window.OcStrategyTiles strategy={ws.onboarding.interview.strategy} disabled={busy} onConfirm={confirmStrategy} onAnswer={send} />
+          </div>
+        )}
         {status && <p className="oc-status" role="status">{status}</p>}
         {error && (
           <div className="oc-error" role="alert">{error}{" "}

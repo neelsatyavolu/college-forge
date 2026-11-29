@@ -40,3 +40,28 @@ test('the follow-up can save per-school majors and finish, in onboarding mode on
   assert.equal(toolAllowed('onboarding', 'set_school_majors'), true);
   assert.equal(toolAllowed('research', 'finish_update'), false);
 });
+
+test('during the early-plan step the prompt demands the card, and an ED change in chat updates the pending plan', async () => {
+  const os = require('node:os');
+  const path = require('node:path');
+  const { updateWorkspace, getWorkspace } = require('../lib/store.ts');
+  const { makeHubTools } = require('../lib/hub-tools.ts');
+  const ws = done();
+  ws.onboarding.interview = { ...ws.onboarding.interview, phase: 'strategy', strategy: { ed: 'Penn', ea: ['Michigan'], reasons: 'x', confirmed: false } };
+  assert.match(buildInterviewPrompt(ws), /call recommend_strategy with the FULL updated plan/);
+
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'forge-strategy-'));
+  const oldDir = process.env.CF_DATA_DIR, oldToken = process.env.BLOB_READ_WRITE_TOKEN;
+  process.env.CF_DATA_DIR = dir; delete process.env.BLOB_READ_WRITE_TOKEN;
+  try {
+    await updateWorkspace('strategy-test', () => ws);
+    await makeHubTools('strategy-test').executeTool('set_early_decision', JSON.stringify({ school: 'Washington University in St. Louis' }));
+    const after = (await getWorkspace('strategy-test')).onboarding.interview.strategy;
+    assert.equal(after.ed, 'Washington University in St. Louis');
+    assert.deepEqual(after.ea, ['Michigan']);
+  } finally {
+    if (oldDir === undefined) delete process.env.CF_DATA_DIR; else process.env.CF_DATA_DIR = oldDir;
+    if (oldToken !== undefined) process.env.BLOB_READ_WRITE_TOKEN = oldToken;
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
+});

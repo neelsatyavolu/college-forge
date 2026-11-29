@@ -52,6 +52,18 @@ export function saidCount(userText: string, value: unknown): boolean {
   return Number(n) === 0 && /\b(none|zero|no quick|no schools?|not any)\b/i.test(userText);
 }
 
+/**
+ * While setup's early-plan card waits for the student to confirm it, an ED change made in chat updates that
+ * plan too, so the card the student confirms shows the school they chose.
+ */
+function withPendingStrategyEd(ws: Workspace): Workspace {
+  const iv = ws.onboarding?.interview;
+  if (!iv || iv.phase !== "strategy" || !iv.strategy || iv.strategy.confirmed) return ws;
+  const { ed: _old, ...rest } = iv.strategy;
+  const strategy = ws.ed?.school ? { ...rest, ed: ws.ed.school } : rest;
+  return { ...ws, onboarding: { ...ws.onboarding, interview: { ...iv, strategy } } };
+}
+
 export function makeHubTools(
   workspaceId: string,
   opts?: { userText?: string; draftStorageKey?: string }
@@ -545,7 +557,7 @@ export function makeHubTools(
           return `Removed ${a.slug}.`;
         }
         case "set_early_decision": {
-          await mutate((ws) => ({
+          await mutate((ws) => withPendingStrategyEd({
             ...ws,
             ed:
               a.school === null || a.school === ""

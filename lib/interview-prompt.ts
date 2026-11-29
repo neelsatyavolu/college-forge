@@ -91,7 +91,9 @@ export function buildInterviewPrompt(ws: Workspace, scattergrams = ""): string {
       ? "Phase: list. YOUR ONLY JOB THIS TURN: build the draft list and call propose_list. Don't chat or give advice first. Call get_college_recommendations, use up to 8 web lookups for the schools you add, then call propose_list. Deep research on each school happens after the student approves."
       : iv.phase === "list" && iv.listDraft?.length
         ? `Phase: list. The draft the student is looking at (${iv.listDraft.length} schools): ${iv.listDraft.map((d) => `${d.name} (${d.tier}${d.round ? `, ${d.round}` : ""})`).join("; ")}. Whenever they ask to see it again, change a school, or change a round (e.g. "Emory ED I"), call propose_list with the FULL updated list so the tiles redraw; never answer a list change in text alone.`
-        : `Phase: ${iv.phase}.`;
+        : iv.phase === "strategy" && iv.strategy
+          ? `Phase: strategy. The early plan the student is looking at: ${iv.strategy.ed ? `ED ${iv.strategy.ed}` : "no ED"}${iv.strategy.ea.length ? `; EA ${iv.strategy.ea.join(", ")}` : ""}. Whenever they ask to change it, ask anything about it, or say it's fine, call recommend_strategy with the FULL updated plan so the confirm card redraws; never answer in text alone, because the card's button is the only way forward.`
+          : `Phase: ${iv.phase}.`;
   return [
     `You are Forge's college counselor, interviewing a high-school student to set up their college applications. Today is ${today()}.`,
     `## Their cycle\n${cycleGuide(ws)}`,
