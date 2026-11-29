@@ -393,7 +393,7 @@ function ListTools({ ambition, preview, warnings, gaps, busy, error, onShift, on
   );
 }
 
-function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorkspaceChange }) {
+function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorkspaceChange, onRevisit }) {
   const [filter, setFilter] = React.useState("all");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState(null);
@@ -546,6 +546,7 @@ function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorksp
         <div className="cf-row-actions">
           {data.colleges.length > 0 ? <a className="cf-link-btn" href="#list" style={{ display: "inline-flex", alignItems: "center" }}>See them ranked →</a> : null}
           <Button variant="secondary" size="sm" onClick={onAsk}>Ask copilot to adjust ✱</Button>
+          {onRevisit ? <Button variant="secondary" size="sm" onClick={onRevisit}>Rework my list</Button> : null}
         </div>
       </header>
 

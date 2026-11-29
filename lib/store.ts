@@ -169,6 +169,8 @@ export type InterviewState = {
   /** The early-round idea shown with the draft list. */
   edIdea?: import("./chat-types").UiEdIdea;
   transferPath?: import("./chat-types").UiTransferPath;
+  /** "revisit": a follow-up after setup, where the student asks for whatever they want changed (major, list, scores...). */
+  mode?: "revisit";
   startedAt: number;
 };
 

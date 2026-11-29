@@ -48,8 +48,8 @@ export function isUndecided(intended: string | undefined): boolean {
   return !t || t === "—" || /\b(undecided|not sure|unsure|no idea|no clue|don'?t know|idk|exploring|open)\b/.test(t);
 }
 
-export function startInterview(now: number): InterviewState {
-  return { phase: "interview", section: "basics", transcript: [], notes: {}, deep: [], startedAt: now };
+export function startInterview(now: number, mode?: "revisit"): InterviewState {
+  return { phase: "interview", section: "basics", transcript: [], notes: {}, deep: [], startedAt: now, ...(mode ? { mode } : {}) };
 }
 
 /** Human-readable required fields still missing in one section. */

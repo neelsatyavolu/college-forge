@@ -62,6 +62,8 @@ export async function GET(req: NextRequest) {
 
 type Body = {
   action?: string;
+  /** start-interview: "revisit" for the follow-up update after setup. */
+  mode?: unknown;
   /** rebalance-preview: the balance to preview. */
   ambition?: unknown;
   /** apply-list: draft schools the student kept, and current schools they dropped. */
@@ -248,9 +250,11 @@ export async function POST(req: NextRequest) {
 
   if (action === "start-interview") {
     // A redo keeps `completed`, so the hub stays usable; answers already in the profile count as given.
+    // mode "revisit" is the open-ended follow-up after setup (change a major, rework the list, ...).
+    const mode = body.mode === "revisit" ? "revisit" : undefined;
     const saved = await updateWorkspace(id, (ws) => ({
       ...ws,
-      onboarding: { ...ws.onboarding, interview: startInterview(Date.now()) },
+      onboarding: { ...ws.onboarding, interview: startInterview(Date.now(), mode) },
     }));
     return withCookie({ success: true, data: saved }, setCookie);
   }

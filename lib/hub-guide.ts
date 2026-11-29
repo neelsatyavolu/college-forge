@@ -83,7 +83,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   settings: {
     label: "Settings",
-    what: "Theme, the AI provider sign-in, account, and restarting setup. The student changes these themselves.",
+    what: "Theme, the AI provider sign-in, account, and setup: \"Update your plan\" reopens the setup chat as an open-ended follow-up (change the major, rework the list, new scores, early plans), also on Your shortlist (\"Rework my list\") and Your profile (\"Change my major or plan\"); \"Redo onboarding\" runs the full setup again. The student changes these themselves; suggest Update your plan when they want a bigger rework.",
     tools: [],
   },
 };

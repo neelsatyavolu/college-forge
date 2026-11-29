@@ -8,8 +8,9 @@ const OC_KICKOFF = "Hi! I'm ready to set up Forge.";
 const OC_RESEARCH_DONE = "Research is done. Recommend my early application plan.";
 const OC_CONFIRM = "Yes, that plan sounds right. Save my Early Decision and Early Action choices.";
 const OC_SHOW_LIST = "Show me my draft college list.";
+const OC_REVISIT_KICKOFF = "I'd like to update my plan.";
 /** Messages Forge sends on the student's behalf: kept in the AI's history, not shown as theirs. */
-const OC_HIDDEN = new Set([OC_KICKOFF, OC_RESEARCH_DONE, OC_CONFIRM, OC_SHOW_LIST]);
+const OC_HIDDEN = new Set([OC_KICKOFF, OC_RESEARCH_DONE, OC_CONFIRM, OC_SHOW_LIST, OC_REVISIT_KICKOFF]);
 const OC_RESEARCH_CONCURRENCY = 6;
 const OC_POLL_MS = 4000;
 const OC_HISTORY = 16;
@@ -135,7 +136,12 @@ function OcMessage({ m, live, busy, data, profile, revision, onAnswer, onApprove
   );
 }
 
-function OnboardingChat({ data, onComplete, onCancel }) {
+/**
+ * The setup interview, or with `revisit` the open-ended follow-up after setup: the student says what to change
+ * (major, list, scores, activities, early plans) in the same chat, and a list change runs the same list,
+ * research, early-plan and timeline steps.
+ */
+function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
   const [ai, setAi] = React.useState(null); // null loading, false not connected, true connected
   const [ws, setWs] = React.useState(data);
   const [turns, setTurnsState] = React.useState(() => ocTurnsFrom(data?.onboarding?.interview?.transcript));
@@ -246,14 +252,17 @@ function OnboardingChat({ data, onComplete, onCancel }) {
     started.current = true;
     (async () => {
       let current = ws;
-      if (!current?.onboarding?.interview || current.onboarding.interview.phase === "done") {
-        current = (await window.cfApi.postAction("start-interview", {})).data;
+      const saved = current?.onboarding?.interview;
+      // A follow-up resumes an unfinished follow-up; anything else (no interview, a finished one, or setup) starts fresh.
+      const fresh = revisit ? !saved || saved.phase === "done" || saved.mode !== "revisit" : !saved || saved.phase === "done" || saved.mode === "revisit";
+      if (fresh) {
+        current = (await window.cfApi.postAction("start-interview", revisit ? { mode: "revisit" } : {})).data;
         setWs(current); setTurns([]);
       }
       const p = current.onboarding.interview.phase;
       if (p === "research") return runResearch();
       if (p === "plan") return runPlan();
-      if (!current.onboarding.interview.transcript.length) send(OC_KICKOFF);
+      if (!current.onboarding.interview.transcript.length) send(revisit ? OC_REVISIT_KICKOFF : OC_KICKOFF);
     })().catch((e) => setError(e.message));
   }, [ai]);
 
@@ -405,12 +414,15 @@ function OnboardingChat({ data, onComplete, onCancel }) {
     setDraft(retry.text); setRetry(null); setError(""); setChatOpen(true);
     requestAnimationFrame(() => boxRef.current && boxRef.current.focus());
   };
-  const stepLabel = phase === "interview" ? OC_SECTIONS[sectionIndex][1] : { list: "Your list", research: "Research", strategy: "Early plan", plan: "Timeline", done: "Done" }[phase];
+  const isRevisit = iv?.mode === "revisit";
+  const stepLabel = phase === "interview" ? (isRevisit ? "Update your plan" : OC_SECTIONS[sectionIndex][1]) : { list: "Your list", research: "Research", strategy: "Early plan", plan: "Timeline", done: "Done" }[phase];
+  // A follow-up that ended without a list change (finish_update) waits here for the student to go back.
+  const revisitDone = isRevisit && phase === "done" && !busy;
   return (
     <div className="oc-shell oc-shell--chat">
       <header className="oc-head">
         <div className="oc-progress" aria-label={`Setup: ${stepLabel}`}>
-          {OC_SECTIONS.map(([id, label], i) => (
+          {isRevisit ? null : OC_SECTIONS.map(([id, label], i) => (
             <span key={id} className={"oc-dot" + (phase !== "interview" || i < sectionIndex ? " is-done" : i === sectionIndex ? " is-on" : "")} title={label} />
           ))}
           <span className="oc-progress-label">{stepLabel}</span>
@@ -445,6 +457,11 @@ function OnboardingChat({ data, onComplete, onCancel }) {
             <window.OcListTiles schools={ws.onboarding.interview.listDraft} edIdea={ws.onboarding.interview.edIdea} transferPath={ws.onboarding.interview.transferPath} disabled={busy} onApprove={approve} onRevise={revise} />
           </div>
         )}
+        {revisitDone && (
+          <div className="oc-msg oc-msg--assistant">
+            <OcBtn size="sm" onClick={() => onComplete(ws, { buildPlan: false })}>Back to your hub</OcBtn>
+          </div>
+        )}
         {status && <p className="oc-status" role="status">{status}</p>}
         {error && (
           <div className="oc-error" role="alert">{error}{" "}
@@ -462,7 +479,7 @@ function OnboardingChat({ data, onComplete, onCancel }) {
         </div>
       ) : (
       <form className="oc-composer" onSubmit={(e) => { e.preventDefault(); const t = draft; setDraft(""); send(t); }}>
-        <textarea ref={boxRef} className="oc-input oc-composer-box" rows={2} aria-label="Your answer" placeholder={lastLive ? "Or type your answer…" : "Type your answer…"} value={draft} disabled={busy || phase === "research" || phase === "plan"}
+        <textarea ref={boxRef} className="oc-input oc-composer-box" rows={2} aria-label="Your answer" placeholder={lastLive ? "Or type your answer…" : "Type your answer…"} value={draft} disabled={busy || phase === "research" || phase === "plan" || revisitDone}
           onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); const t = draft; setDraft(""); send(t); } }} />
         <OcBtn size="sm" type="submit" disabled={busy || !draft.trim()}>Send</OcBtn>
       </form>
