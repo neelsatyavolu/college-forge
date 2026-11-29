@@ -3,6 +3,7 @@
  * saved draft can be added, and a school already on the list leaves only when the student dropped it,
  * so essays, drafts and tracker rows stay attached to every school they kept.
  */
+import { fillMissingMajors } from "./school-majors";
 import type { UiSchool } from "./chat-types";
 import type { College, Workspace } from "./store";
 import { slugify } from "./colleges";
@@ -55,7 +56,9 @@ export function applyApprovedList(ws: Workspace, keep: string[], drop: string[],
 export function finishOnboarding(ws: Workspace, now: number): Workspace | { error: string } {
   const gap = firstIncomplete(ws);
   if (gap) return { error: `Setup isn't finished: ${gap} still needs answers.` };
-  return { ...ws, onboarding: { ...ws.onboarding, completed: true, completedAt: now, interview: { ...interviewOf(ws), phase: "done" } } };
+  // Each school shows the major the student applies for; a major saved for one school stays as it is.
+  const filled = fillMissingMajors(ws);
+  return { ...filled, onboarding: { ...filled.onboarding, completed: true, completedAt: now, interview: { ...interviewOf(filled), phase: "done" } } };
 }
 
 const CLIENT_PHASES = new Set(["research", "plan"]);

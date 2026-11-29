@@ -42,3 +42,15 @@ export function setSchoolMajors(ws: Workspace, entries: MajorEntry[]): { ws: Wor
   });
   return { ws: { ...ws, colleges }, saved, notFound };
 }
+
+/**
+ * Gives every school without a major the student's intended major, so the Shortlist and Progress show what
+ * they're applying for. A school-specific major already saved (set_school_majors, the student's own edit) stays.
+ * An undecided student gets nothing filled in.
+ */
+export function fillMissingMajors(ws: Workspace): Workspace {
+  const intended = (ws.profile?.intended || "").trim().slice(0, MAJOR_MAX);
+  if (!intended || /^undecided$/i.test(intended)) return ws;
+  if (!ws.colleges.some((c) => !c.major?.trim())) return ws;
+  return { ...ws, colleges: ws.colleges.map((c) => (c.major?.trim() ? c : { ...c, major: intended })) };
+}
