@@ -330,6 +330,12 @@ export function mergeResearch(ws: Workspace, a: Args): { ws: Workspace; saved: n
 const str = { type: "string" } as const;
 export const INTERVIEW_TOOL_SPECS: ToolSpec[] = [
   {
+    name: "finish_update",
+    description:
+      "Only in a follow-up update (not first-time setup): call once the student has nothing else to change and the list wasn't reworked. It closes the update and the student goes back to their hub. Reply with one short line saying what changed.",
+    parameters: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
     name: "ask_question",
     description:
       "Show the student one question as tiles and END YOUR TURN. Use it for anything with fixed answers (single/multi choice, confirm), the transcript upload (kind 'upload'), a number (GPA, scores: kind 'number' with min/max) or schools they already like (kind 'school_search'), the quick-start form (kind 'intake': name, school, state, citizenship, GPAs and trend, tests, majors, family income, budget, aid, first-gen, list mix, counts and ED in one place, with options to paste an AI-written summary or upload files), or the editable activities-and-honors list (kind 'activities': the student fills in rows or uploads a resume; saving writes the list to their profile). Write any lead-in sentence before calling it. The student may type instead of tapping.",
@@ -529,6 +535,12 @@ export function makeInterviewTools(
           return withInterview(ws, { ...iv, ...(noActivities !== undefined ? { noActivities } : {}), ...(merit ? { meritInterest: merit } : {}), ...(a.majorFinder === "declined" ? { majorFinder: "declined" as const } : {}), ...(a.activityDetails === "declined" ? { activityDetailsDeclined: true } : {}) });
         });
         return "Saved.";
+      }
+      case "finish_update": {
+        const ws = await read();
+        if (interviewOf(ws).mode !== "revisit") return "finish_update is only for a follow-up update; first-time setup finishes after the plan.";
+        await mutate((w) => withInterview(w, { ...interviewOf(w), phase: "done" }));
+        return "Update closed. End with one short line on what changed.";
       }
       case "advance_section": {
         let error = "";

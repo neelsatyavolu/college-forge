@@ -233,7 +233,7 @@ function App() {
   if (account && !account.signedIn) return <SignIn />;
   if (parentMode) return <ParentDashboard account={account} />;
   if (loadError) return <div className="cf-loading-screen"><div role="alert">{loadError}</div><Button onClick={refresh}>Try again</Button></div>;
-  if (runOnboarding) return <OnboardingChat data={data} onComplete={completeOnboarding} onCancel={async () => { await refresh(); setRunOnboarding(false); }} />;
+  if (runOnboarding) return <OnboardingChat data={data} revisit={runOnboarding === "revisit"} onComplete={completeOnboarding} onCancel={async () => { await refresh(); setRunOnboarding(false); }} />;
 
   return (
     <div className="cf-workspace" onClickCapture={e => {
@@ -282,15 +282,15 @@ function App() {
           {view === "board" && <DecisionBoard tracker={tracker} onTrackerChange={setTracker} needAid={data && data.onboarding && data.onboarding.listPrefs ? data.onboarding.listPrefs.needAid : undefined} />}
           {view === "list" && <RankList tracker={tracker} data={data} onWorkspaceChange={applyWorkspace} />}
           {view === "official" && <OfficialRankings data={data} onWorkspaceChange={refresh} />}
-          {view === "profile" && <Profile data={data} onAsk={openChat} onWorkspaceChange={applyWorkspace} />}
+          {view === "profile" && <Profile data={data} onAsk={openChat} onWorkspaceChange={applyWorkspace} onRevisit={() => setRunOnboarding("revisit")} />}
           {view === "recommendations" && <Recommendations data={data} onAsk={openChat} onNavigate={navigate} onWorkspaceChange={applyWorkspaceAndTracker} onStartSetup={() => setRunOnboarding(true)} />}
           {view === "explore" && <Explore data={data} onWorkspaceChange={refresh} />}
           {view === "scattergrams" && <Scattergrams data={data} />}
-          {view === "shortlist" && <Shortlist data={data} tracker={tracker} detailSlug={window.cfSchoolDetail.slugFromHash(hash)} onTrackerChange={setTrackerAndList} onAsk={openChat} onWorkspaceChange={applyWorkspaceAndTracker} />}
+          {view === "shortlist" && <Shortlist data={data} tracker={tracker} detailSlug={window.cfSchoolDetail.slugFromHash(hash)} onTrackerChange={setTrackerAndList} onAsk={openChat} onWorkspaceChange={applyWorkspaceAndTracker} onRevisit={() => setRunOnboarding("revisit")} />}
           {view === "essays" && <Essays data={data} onAsk={openChat} onWorkspaceChange={applyWorkspace} />}
           {view === "track" && <Track data={data} tracker={tracker} onAsk={openChat} onWorkspaceChange={applyWorkspace} />}
           {view === "share" && <ShareExport data={data} onWorkspaceChange={applyWorkspace} onWorkspaceSwitch={switchWorkspace} />}
-          {view === "settings" && <Settings theme={theme} account={account} onToggleTheme={toggleTheme} onStartOnboarding={() => setRunOnboarding(true)} onWorkspaceChange={switchWorkspace} />}
+          {view === "settings" && <Settings theme={theme} account={account} onToggleTheme={toggleTheme} onStartOnboarding={() => setRunOnboarding(true)} onRevisit={() => setRunOnboarding("revisit")} onWorkspaceChange={switchWorkspace} />}
         </main>
         <footer className="cf-workspace-footer"><span>College Forge · Room to find your own path.</span><a href="/rankings">Explore the data ↗</a></footer>
       </div>

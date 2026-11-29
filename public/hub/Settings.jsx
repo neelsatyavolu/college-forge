@@ -244,7 +244,7 @@ function AssistantPanel() {
   );
 }
 
-function Settings({ theme, account, onToggleTheme, onStartOnboarding, onWorkspaceChange }) {
+function Settings({ theme, account, onToggleTheme, onStartOnboarding, onRevisit, onWorkspaceChange }) {
   const [status, setStatus] = React.useState(null);
   const [prefs, setPrefs] = React.useState(loadAiPrefs);
   const [busy, setBusy] = React.useState("");
@@ -490,6 +490,17 @@ function Settings({ theme, account, onToggleTheme, onStartOnboarding, onWorkspac
             </div>
             <Button size="sm" onClick={rebuildHub} disabled={setupBusy}>
               {busy === "rebuild" ? "Rebuilding…" : "Rebuild hub"}
+            </Button>
+          </div>
+          <div style={{ borderTop: "1px solid var(--hairline)", paddingTop: 16, display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+            <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+              <div style={{ fontSize: 14, fontWeight: 500, color: "var(--ink)", marginBottom: 4 }}>Update your plan</div>
+              <p style={{ margin: 0, fontSize: 13, color: "var(--muted)", lineHeight: 1.5 }}>
+                Tell your AI what changed, like a new major, new scores or a list you want to rework, in the same chat you set up with. It keeps everything else.
+              </p>
+            </div>
+            <Button size="sm" variant="secondary" onClick={onRevisit} disabled={setupBusy || !onRevisit}>
+              Update your plan
             </Button>
           </div>
           <div style={{ borderTop: "1px solid var(--hairline)", paddingTop: 16, display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>

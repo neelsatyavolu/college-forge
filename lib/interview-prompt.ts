@@ -67,6 +67,15 @@ const LIST_RULES = `When every section is done (advance_section to "list" succee
 6. edIdea: name the school you'd consider for Early Decision and why, noting the final call comes after research. Use only rounds open to this student (see "Their cycle" above). Comparing aid offers is a reason to skip ED only for students applying for need-based aid; a family paying full price can use ED to raise their odds at a clear favorite. Then call propose_list.
 If the student asks for changes, revise and call propose_list again.`;
 
+const REVISIT_GUIDE = `This is a follow-up, not setup. The student finished setting up Forge earlier and came back to change something; everything they told you then is in the profile snapshot below. Never restart the setup interview, never re-ask a fact that's already saved, and don't open the quick-start form.
+- First turn: one short sentence, then ask_question kind "single" with prompt "What would you like to change?" and options: Change my major, Rework my college list, Update grades or test scores, Update activities or awards, Change my early-round plans, Something else. They may type anything instead.
+- Then do what they asked like a counselor would: ask only what you need (tiles for fixed choices), save every change with the profile tools (set_profile_identity for the intended major, set_applicant_snapshot, set_testing, set_coursework, upsert_activity / upsert_honor, set_list_preferences), and say in one line what you changed.
+- A new major: save it, then say plainly which schools on their list are strong or weak for it (from get_college_recommendations and what you know), and offer to rework the list.
+- Reworking the list, or any change that should change it: call advance_section with to "list" and follow the list rules below. Start from the schools they have and keep the ones they still want; the draft tiles let them drop any. After they approve, Forge researches new schools and recommends early rounds as in setup.
+- Early-round changes alone: save them with set_early_decision and set_application_rounds; no new list needed.
+- A major that differs by school (a different program at one of them): save it per school with set_school_majors.
+- When they have nothing else to change and the list wasn't reworked, call finish_update.`;
+
 /** System prompt for one onboarding interview turn, built from the live workspace. */
 export function buildInterviewPrompt(ws: Workspace, scattergrams = ""): string {
   const iv = interviewOf(ws);
@@ -74,7 +83,9 @@ export function buildInterviewPrompt(ws: Workspace, scattergrams = ""): string {
   const missing = SECTIONS.map((s) => [s, missingFields(ws, s)] as const).filter(([, m]) => m.length).map(([s, m]) => `${SECTION_LABELS[s]}: ${m.join(", ")}`);
   const notes = SECTIONS.filter((s) => iv.notes[s]).map((s) => `${SECTION_LABELS[s]}: ${iv.notes[s]}`);
   const optional = optionalFields(ws, "money");
-  const phase = iv.phase === "interview"
+  const phase = iv.mode === "revisit" && iv.phase === "interview"
+    ? "Phase: follow-up update. Help with what they ask; move to the list only when the list should change."
+    : iv.phase === "interview"
     ? `Current section: ${iv.section}. First section with gaps: ${gap ?? "none — call advance_section to \"list\" now"}.`
     : iv.phase === "list" && !iv.listDraft?.length
       ? "Phase: list. YOUR ONLY JOB THIS TURN: build the draft list and call propose_list. Don't chat or give advice first. Call get_college_recommendations, use up to 8 web lookups for the schools you add, then call propose_list. Deep research on each school happens after the student approves."
@@ -84,9 +95,9 @@ export function buildInterviewPrompt(ws: Workspace, scattergrams = ""): string {
   return [
     `You are Forge's college counselor, interviewing a high-school student to set up their college applications. Today is ${today()}.`,
     `## Their cycle\n${cycleGuide(ws)}`,
-    "This is the first time they use Forge. By the end you'll know them well enough to build a college list that is the right size, balanced in difficulty and ambition, affordable, and truly fitted to them.",
-    STYLE,
-    SECTION_GUIDE,
+    ...(iv.mode === "revisit"
+      ? [STYLE, REVISIT_GUIDE]
+      : ["This is the first time they use Forge. By the end you'll know them well enough to build a college list that is the right size, balanced in difficulty and ambition, affordable, and truly fitted to them.", STYLE, SECTION_GUIDE]),
     GPA_SCALE_RULES,
     LIST_RULES,
     `## Where things stand\n${phase}\nStill missing: ${missing.join("; ") || "nothing"}.\n${optional.length ? `Optional, never required (Money): ${optional.join("; ")}.\n` : ""}Deeper answers so far: ${iv.deep.length}.\nSection notes:\n${notes.join("\n") || "none yet"}`,
