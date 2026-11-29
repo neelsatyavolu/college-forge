@@ -517,13 +517,13 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
   return (
     <div role="dialog" aria-label="College advisor" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }} className="cf-chat-panel" style={{ position: "absolute", pointerEvents: "auto", bottom: 16, right: 16, zIndex: 50, display: "flex", flexDirection: "column", borderRadius: "var(--radius-xl)", border: "1px solid var(--hairline)", background: "var(--canvas)", boxShadow: "var(--shadow-lg)", overflow: "hidden" }}>
       {/* Header */}
-      <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 14px", borderBottom: "1px solid var(--hairline)", background: "var(--surface-card)" }}>
+      <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "10px 14px", borderBottom: "1px solid var(--hairline)", background: "var(--surface-card)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
           <span aria-hidden style={{ color: "var(--coral)", fontSize: 18, lineHeight: 1 }}>✱</span>
           <span style={{ fontSize: 14, fontWeight: 500, color: "var(--ink)" }}>Copilot</span>
-          <span style={{ fontSize: 10.5, fontWeight: 500, color: connected ? "var(--ink)" : "var(--muted)", background: "var(--canvas)", border: "1px solid var(--hairline)", borderRadius: "var(--radius-pill)", padding: "2px 8px" }}>{activeLabel}</span>
+          <span style={{ fontSize: 10.5, fontWeight: 500, color: connected ? "var(--ink)" : "var(--muted)", background: "var(--canvas)", border: "1px solid var(--hairline)", borderRadius: "var(--radius-pill)", padding: "2px 8px", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={activeLabel}>{activeLabel}</span>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 2, flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
         <button type="button" className="cf-link-btn cf-chat-head-btn" onClick={() => (showHistory ? setShowHistory(false) : openHistory())} aria-pressed={showHistory}>{showHistory ? "Back to chat" : "History"}</button>
         {messages.length && !showHistory ? <button type="button" className="cf-link-btn cf-chat-head-btn" onClick={newChat} disabled={busy}>New chat</button> : null}
         <button type="button" onClick={onClose} aria-label="Close" className="cf-press"
