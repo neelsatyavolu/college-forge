@@ -539,6 +539,8 @@ const uploadKey = (id: string, name: string) => `uploads/${safeId(id)}/${safeNam
 const scattergramKey = (id: string) => `scattergrams/${safeId(id)}.json`;
 // Same reason: a student's own judged ranking stays out of share links, exports and AI context.
 const careerAiKey = (id: string) => `career-ai/${safeId(id)}.json`;
+/** Saved Copilot conversations (lib/copilot-history.ts): private to the student, out of shares, exports and AI context. */
+const copilotChatsKey = (id: string) => `copilot-chats/${safeId(id)}.json`;
 /** The student's encrypted AI sign-in, held only while background research runs (lib/token-vault.ts). */
 const aiVaultKey = (id: string) => `ai-vault/${safeId(id)}.json`;
 
@@ -752,6 +754,8 @@ export async function copyWorkspace(anonymousId: string, newId: string): Promise
   if ((await readText(workspaceKey(newId))) === null) await writeText(workspaceKey(newId), raw, "application/json");
   const scatter = await readText(scattergramKey(anonymousId));
   if (scatter !== null && (await readText(scattergramKey(newId))) === null) await writeText(scattergramKey(newId), scatter, "application/json");
+  const chats = await readText(copilotChatsKey(anonymousId));
+  if (chats !== null && (await readText(copilotChatsKey(newId))) === null) await writeText(copilotChatsKey(newId), chats, "application/json");
   return true;
 }
 
@@ -761,6 +765,7 @@ export async function retireWorkspace(anonymousId: string): Promise<void> {
   for (const key of await listDocs(oldUploads)) await deleteText(key);
   await deleteText(workspaceKey(anonymousId));
   await deleteText(scattergramKey(anonymousId)).catch(() => undefined);
+  await deleteText(copilotChatsKey(anonymousId)).catch(() => undefined);
 }
 
 /** Read only: null when no workspace is stored under this id. Migrations apply in memory and are never written. */
@@ -784,6 +789,7 @@ export async function resetWorkspace(id: string): Promise<Workspace> {
   await deleteScattergramText(id);
   await deleteAiVaultText(id).catch(() => undefined);
   await deleteCareerAiText(id).catch(() => undefined);
+  await deleteCopilotChatsText(id).catch(() => undefined);
   return updateWorkspace(id, () => emptyWorkspace());
 }
 
@@ -798,6 +804,18 @@ export async function writeAiVaultText(id: string, text: string): Promise<void> 
 
 export async function deleteAiVaultText(id: string): Promise<void> {
   await deleteText(aiVaultKey(id));
+}
+
+export async function readCopilotChatsText(id: string): Promise<string | null> {
+  return readText(copilotChatsKey(id));
+}
+
+export async function writeCopilotChatsText(id: string, text: string): Promise<void> {
+  await writeText(copilotChatsKey(id), text, "application/json");
+}
+
+export async function deleteCopilotChatsText(id: string): Promise<void> {
+  await deleteText(copilotChatsKey(id));
 }
 
 /** Maia scattergrams (lib/scattergrams.ts), kept apart from the workspace document. */

@@ -320,6 +320,11 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
   const inputRef = React.useRef(null);
   const sendingRef = React.useRef(false);
   const [connectionError, setConnectionError] = React.useState("");
+  // Saved conversations (app/api/workspace/copilot-chats): this chat's id once it's saved, and the History list.
+  const [chatId, setChatId] = React.useState(null);
+  const [showHistory, setShowHistory] = React.useState(false);
+  const [history, setHistory] = React.useState(null);
+  const [historyError, setHistoryError] = React.useState("");
   React.useEffect(() => {
     if (!open) return;
     const previous = returnFocusRef?.current || document.activeElement;
@@ -362,6 +367,53 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
   const available = (state, name) => name === "codex" ? state?.codexConnected : name === "grok" ? state?.grokConnected : name === "opencode" ? state?.opencodeAvailable : false;
   const connected = available(provider, choice);
 
+  const saveChat = async (id, msgs) => {
+    try {
+      await fetch("/api/workspace/copilot-chats", {
+        method: "POST", credentials: "same-origin",
+        headers: { "content-type": "application/json" }, body: JSON.stringify({ id, messages: msgs }),
+      });
+    } catch { /* a missed save only costs this turn in History */ }
+  };
+
+  const openHistory = async () => {
+    setShowHistory(true); setHistoryError("");
+    try {
+      const res = await fetch("/api/workspace/copilot-chats", { credentials: "same-origin", cache: "no-store" });
+      const j = await res.json();
+      if (!res.ok || !j.success) throw new Error(j.error || "Couldn’t load your past chats.");
+      setHistory(j.data);
+    } catch (e) { setHistoryError(e.message || "Couldn’t load your past chats."); }
+  };
+
+  const openChat = async (id) => {
+    setHistoryError("");
+    try {
+      const res = await fetch("/api/workspace/copilot-chats?id=" + encodeURIComponent(id), { credentials: "same-origin", cache: "no-store" });
+      const j = await res.json();
+      if (!res.ok || !j.success) throw new Error(j.error || "Couldn’t open that chat.");
+      setMessages(j.data.messages); setChatId(j.data.id); setShowHistory(false); setError("");
+      inputRef.current?.focus();
+    } catch (e) { setHistoryError(e.message || "Couldn’t open that chat."); }
+  };
+
+  const removeChat = async (id) => {
+    setHistoryError("");
+    try {
+      const res = await fetch("/api/workspace/copilot-chats?id=" + encodeURIComponent(id), { method: "DELETE", credentials: "same-origin" });
+      const j = await res.json();
+      if (!res.ok || !j.success) throw new Error(j.error || "Couldn’t delete that chat.");
+      setHistory(j.data);
+      if (id === chatId) { setChatId(null); setMessages([]); }
+    } catch (e) { setHistoryError(e.message || "Couldn’t delete that chat."); }
+  };
+
+  const newChat = () => {
+    if (busy) return;
+    setMessages([]); setChatId(null); setShowHistory(false); setError(""); setInput("");
+    inputRef.current?.focus();
+  };
+
   const appendToLastAssistant = (text) => {
     setMessages((m) => {
       const copy = m.slice();
@@ -392,7 +444,8 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
     if ((!text && attachments.length === 0) || sendingRef.current || uploading) return;
     sendingRef.current = true; setBusy(true); setStatus("Checking connection…"); setError("");
     const sentAttachments = attachments;
-    let submitted = false;
+    let submitted = false, reply = "", outgoing = null;
+    const id = chatId || (crypto.randomUUID ? crypto.randomUUID() : "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
     try {
       const fresh = await loadStatus();
       if (!fresh) throw new Error("Couldn’t check AI connections. Retry connections, then send again.");
@@ -402,7 +455,8 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
       if (onUserMessage) onUserMessage();
       const userContent = text || `I uploaded ${sentAttachments.map(a => a.name).join(", ")}. Please read them and populate my hub.`;
       const attachNote = sentAttachments.length && text ? `${text}\n\n(Attached files: ${sentAttachments.map(a => a.name).join(", ")} — read them and update my hub.)` : userContent;
-      const outgoing = [...messages, { role: "user", content: attachNote }];
+      outgoing = [...messages, { role: "user", content: attachNote }];
+      if (!chatId) setChatId(id);
       setMessages([...outgoing, { role: "assistant", content: "" }]);
       setInput(""); setAttachments([]); setStatus("Thinking…"); submitted = true;
       const body = { messages: outgoing };
@@ -424,7 +478,7 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
       const event = line => {
         if (!line.trim()) return;
         const ev = JSON.parse(line);
-        if (ev.type === "delta") appendToLastAssistant(ev.text);
+        if (ev.type === "delta") { reply += ev.text; appendToLastAssistant(ev.text); }
         else if (ev.type === "status") setStatus(window.cfChatStatus?.softenStatusMessage?.(ev.message) || ev.message || "Working…");
         else if (ev.type === "tool") setStatus(window.cfChatStatus?.friendlyToolMessage?.(ev.name, ev.path) || "Updating your hub…");
         else if (ev.type === "error") throw new Error(ev.message || "The provider could not finish the response.");
@@ -449,6 +503,7 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
     } finally {
       sendingRef.current = false; setBusy(false); setStatus("");
       if (submitted && onWorkspaceChange) onWorkspaceChange();
+      if (submitted && reply.trim()) saveChat(id, [...outgoing, { role: "assistant", content: reply }]);
       inputRef.current?.focus();
     }
   };
@@ -468,9 +523,17 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
           <span style={{ fontSize: 14, fontWeight: 500, color: "var(--ink)" }}>Copilot</span>
           <span style={{ fontSize: 10.5, fontWeight: 500, color: connected ? "var(--ink)" : "var(--muted)", background: "var(--canvas)", border: "1px solid var(--hairline)", borderRadius: "var(--radius-pill)", padding: "2px 8px" }}>{activeLabel}</span>
         </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 2, flexShrink: 0 }}>
+        <button type="button" className="cf-link-btn cf-chat-head-btn" onClick={() => (showHistory ? setShowHistory(false) : openHistory())} aria-pressed={showHistory}>{showHistory ? "Back to chat" : "History"}</button>
+        {messages.length && !showHistory ? <button type="button" className="cf-link-btn cf-chat-head-btn" onClick={newChat} disabled={busy}>New chat</button> : null}
         <button type="button" onClick={onClose} aria-label="Close" className="cf-press"
           style={{ border: "none", background: "none", cursor: "pointer", color: "var(--muted)", height: 40, width: 40, borderRadius: "var(--radius-sm)", fontSize: 14 }}>✕</button>
+        </div>
       </header>
+
+      {showHistory ? (
+        <ChatHistoryList history={history} error={historyError} current={chatId} onOpen={openChat} onDelete={removeChat} onNew={newChat} busy={busy} />
+      ) : <>
 
       {/* Messages */}
       <div ref={scrollRef} style={{ flex: 1, overflowY: "auto", padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -549,6 +612,44 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
           <Button type="submit" size="md" disabled={busy || uploading || !connected || (!input.trim() && attachments.length === 0)}>{busy ? "…" : "Send"}</Button>
         </div>
       </form>
+      </>}
+    </div>
+  );
+}
+
+const chatWhen = (iso) => {
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
+  if (days === 0) return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  if (days === 1) return "Yesterday";
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) });
+};
+
+/** Past Copilot conversations, newest first. Opening one carries on from where it stopped. */
+function ChatHistoryList({ history, error, current, onOpen, onDelete, onNew, busy }) {
+  return (
+    <div className="cf-chat-history">
+      <div className="cf-chat-history__head">
+        <h3>Past chats</h3>
+        <button type="button" className="cf-link-btn" onClick={onNew} disabled={busy}>New chat</button>
+      </div>
+      {error ? <p role="alert" className="cf-chat-history__error">{error}</p> : null}
+      {history == null && !error ? <p className="cf-help">Loading…</p> : null}
+      {history && !history.length ? <p className="cf-help">No saved chats yet. Each conversation is saved here after the Copilot replies.</p> : null}
+      {history && history.length ? (
+        <ul>
+          {history.map((c) => (
+            <li key={c.id} className={c.id === current ? "is-current" : ""}>
+              <button type="button" className="cf-chat-history__open" onClick={() => onOpen(c.id)} disabled={busy}>
+                <span className="cf-chat-history__title">{c.title}</span>
+                <span className="cf-chat-history__meta cf-nums">{[chatWhen(c.updatedAt), `${c.count} message${c.count === 1 ? "" : "s"}`, c.id === current ? "open now" : ""].filter(Boolean).join(" · ")}</span>
+              </button>
+              <button type="button" className="cf-chat-history__del" onClick={() => { if (confirm(`Delete “${c.title}”?`)) onDelete(c.id); }} aria-label={`Delete chat: ${c.title}`} disabled={busy}>✕</button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
