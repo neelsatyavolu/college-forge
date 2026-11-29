@@ -14,6 +14,7 @@ import { syncEssaySupplements } from "./essay-supplements";
 import { essayList, essayPromptsSchema, essayView, withEssayPrompts, withEssayVisibility } from "./essay-tools";
 import { isTestOptionalNote } from "./colleges";
 import { ROUNDS, STATUSES, STATUS_IDS, findApp, todayIso } from "./tracker";
+import { MAJOR_MAX, setSchoolMajors } from "./school-majors";
 import { TEST_METHODS, TEST_PLANS, studentScores } from "./testing-plan";
 import { INTEREST_TOOLS } from "./interest-tools";
 import { loadScattergrams, scattergramToolResult } from "./scattergram-summary";
@@ -419,9 +420,27 @@ export const TOOLS: Tool[] = [
       return {
         colleges: w.colleges.map((c) => ({
           name: c.name, slug: c.slug, category: c.tier ?? null, location: c.location ?? null,
-          admit_rate: c.admit ?? null, deadline: c.deadline ?? null, applying: tracked.has(c.slug),
+          admit_rate: c.admit ?? null, deadline: c.deadline ?? null, major: c.major ?? null, applying: tracked.has(c.slug),
         })),
       };
+    },
+  }),
+  tool({
+    name: "set_school_majors",
+    title: "Set the major at each school",
+    description: "Saves the major the student applies to (or plans to) at each school on their shortlist, such as \"Journalism (College of Arts and Science)\". It shows on the Shortlist, the school's page and Progress. Pass one entry per school; `school` is its name, a unique part of it, or its slug. An empty major clears it. Use this, not notes, for majors.",
+    input: z.object({
+      majors: z.array(z.object({ school: z.string().min(1).max(160), major: z.string().max(MAJOR_MAX) })).min(1).max(60),
+    }),
+    readOnly: false,
+    run: async (ws, f) => {
+      let out: { saved: { school: string; major: string }[]; notFound: string[] } = { saved: [], notFound: [] };
+      await updateWorkspace(ws, (w) => {
+        const r = setSchoolMajors(w, f.majors);
+        out = r;
+        return r.ws;
+      });
+      return { saved: out.saved, not_on_shortlist: out.notFound };
     },
   }),
   tool({

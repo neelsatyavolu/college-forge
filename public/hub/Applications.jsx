@@ -55,14 +55,113 @@ function PortalLine({ app, odds, onFixLogin }) {
   );
 }
 
-function AppDetails({ app, act, busy, checking, onCheck, master, data, onWorkspaceChange }) {
+/** The school's major (saved on its shortlist entry), edited here and shown on the Shortlist and its page. */
+function MajorField({ data, app, onWorkspaceChange, busy }) {
+  const college = data && app.slug ? (data.colleges || []).find((c) => c.slug === app.slug) : null;
+  const [major, setMajor] = React.useState((college && college.major) || "");
+  const [saving, setSaving] = React.useState(false);
+  if (!college) return null;
+  const save = async () => {
+    if (major.trim() === (college.major || "")) return;
+    setSaving(true);
+    try {
+      const ws = await window.cfApi.patch({ collegePatch: { slug: college.slug, major: major.trim() } });
+      if (typeof onWorkspaceChange === "function") onWorkspaceChange(ws);
+    } finally { setSaving(false); }
+  };
+  return (
+    <label className="cf-field" style={{ gridColumn: "1 / -1" }}>Major at this school
+      <input value={major} onChange={(e) => setMajor(e.target.value)} onBlur={save} disabled={busy || saving} maxLength={120} placeholder="Journalism (College of Arts and Science)" />
+    </label>
+  );
+}
+
+/** The major line shown read-only on the Portals tab. */
+function majorOf(data, app) {
+  const college = data && app.slug ? (data.colleges || []).find((c) => c.slug === app.slug) : null;
+  return (college && college.major) || "";
+}
+
+/**
+ * One school opened. The Portals tab ("portal") shows only the portal: its link, the saved login and checks.
+ * Progress ("progress") shows the application itself: dates, major, aid, supplements, notes, testing,
+ * follow-ups and interest, with no portal fields and no status (the row and the Portals tab have those).
+ */
+function AppDetails({ app, act, busy, checking, onCheck, master, data, onWorkspaceChange, mode = "progress" }) {
+  return mode === "portal"
+    ? <PortalDetails app={app} act={act} busy={busy} checking={checking} onCheck={onCheck} master={master} data={data} />
+    : <ProgressDetails app={app} act={act} busy={busy} data={data} onWorkspaceChange={onWorkspaceChange} />;
+}
+
+function RemoveSchool({ app, act, busy }) {
+  const [confirmRemove, setConfirmRemove] = React.useState(false);
+  return (
+    <div className="cf-row-actions">
+      {!confirmRemove ? <button type="button" className="cf-link-btn cf-link-btn--danger" onClick={() => setConfirmRemove(true)}>Remove {app.name}</button> : (
+        <React.Fragment>
+          <span className="cf-help">{app.offList
+            ? "Remove this school and its saved login?"
+            : app.untouched
+              ? "Remove this school? It also leaves your college list. Essay drafts are kept."
+              : "Remove this application and its saved login? The school stays on your college list. Essay drafts are kept."}</span>
+          <Button size="sm" disabled={busy} onClick={() => act({ action: "remove", id: app.id }, `${app.name} removed.`)}>Remove</Button>
+          <Button size="sm" variant="secondary" onClick={() => setConfirmRemove(false)}>Keep it</Button>
+        </React.Fragment>
+      )}
+    </div>
+  );
+}
+
+function PortalDetails({ app, act, busy, checking, onCheck, master, data }) {
+  const [portalUrl, setPortalUrl] = React.useState(app.portalUrl || "");
+  const [login, setLogin] = React.useState({ username: (app.login && app.login.username) || "", password: "" });
+  const id = app.id;
+  const major = majorOf(data, app);
+  return (
+    <div className="cf-app-details">
+      {major ? <p className="cf-help" style={{ margin: 0 }}>Applying for <strong style={{ color: "var(--ink)", fontWeight: 500 }}>{major}</strong></p> : null}
+      <form className="cf-fields" style={{ alignItems: "end" }} onSubmit={(e) => { e.preventDefault(); act({ action: "update", id, edit: { portalUrl } }, "Portal link saved."); }}>
+        <label className="cf-field" style={{ gridColumn: "span 3" }}>Portal link
+          <input type="url" value={portalUrl} onChange={(e) => setPortalUrl(e.target.value)} placeholder="https://" />
+          {app.portalFromEmail ? <small>This link came from a forwarded email. Check it goes to the school, then edit and save it before opening it or saving a login.</small> : null}
+        </label>
+        <div className="cf-row-actions">
+          <Button type="submit" size="sm" variant="secondary" disabled={busy || portalUrl === (app.portalUrl || "")}>Save link</Button>
+          {app.portalUrl && !app.portalFromEmail ? <a href={app.portalUrl} target="_blank" rel="noopener noreferrer" className="cf-link-btn" style={{ display: "inline-flex", alignItems: "center" }}>Open {app.portalName || "portal"} ↗</a> : null}
+        </div>
+      </form>
+
+      <window.FinishSetup app={app} />
+
+      <form onSubmit={(e) => { e.preventDefault(); act({ action: "login", id, username: login.username, password: login.password }, "Login saved. Forge will check this portal for you.").then((ok) => ok && setLogin({ ...login, password: "" })); }}>
+        <h3 className="cf-subhead">Portal login</h3>
+        <p className="cf-help" style={{ marginBottom: 10 }}>
+          {app.login ? (app.login.source === "master" ? `Using your master login (${app.login.username}). Saving a login below replaces it for this school. ` : `Saved for ${app.login.username}. `) : ""}{app.howToLogIn ? `${app.howToLogIn} ` : ""}Forge signs in to check your status on your check schedule. Passwords are encrypted and never shown again, not even to assistants you connect.
+        </p>
+        <window.MasterToggle app={app} master={master} act={act} busy={busy} />
+        <div className="cf-fields" style={{ alignItems: "end" }}>
+          <label className="cf-field">Username or email
+            <input value={login.username} onChange={(e) => setLogin({ ...login, username: e.target.value })} autoComplete="off" name={`portal-user-${id}`} />
+          </label>
+          <label className="cf-field">Password
+            <input type="password" value={login.password} onChange={(e) => setLogin({ ...login, password: e.target.value })} autoComplete="new-password" name={`portal-pass-${id}`} placeholder={app.login ? "Saved. Type to replace" : ""} />
+          </label>
+          <div className="cf-row-actions">
+            <Button type="submit" size="sm" variant="secondary" disabled={busy || !login.username || !login.password}>{app.login ? "Replace login" : "Save login"}</Button>
+            {app.login ? <Button size="sm" variant="secondary" disabled={busy || checking} onClick={onCheck}>{checking ? "Checking…" : "Check now"}</Button> : null}
+            {app.login ? <button type="button" className="cf-link-btn" disabled={busy} onClick={() => act({ action: "forget-login", id }, "Login removed.")}>Forget login</button> : null}
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function ProgressDetails({ app, act, busy, data, onWorkspaceChange }) {
   const { APP_ROUNDS, fmtDate } = window.cfApp;
-  const initial = { round: app.roundFromPortal ? "" : app.round || "", deadline: app.deadline || "", decisionDate: app.decisionDate && !app.decisionDate.estimated ? app.decisionDate.date : "", submittedAt: app.submittedAt || "", notes: app.notes || "", portalUrl: app.portalUrl || "" };
+  const initial = { round: app.roundFromPortal ? "" : app.round || "", deadline: app.deadline || "", decisionDate: app.decisionDate && !app.decisionDate.estimated ? app.decisionDate.date : "", submittedAt: app.submittedAt || "", notes: app.notes || "" };
   const [form, setForm] = React.useState(initial);
   const [fu, setFu] = React.useState({ text: "", due: "" });
-  const [login, setLogin] = React.useState({ username: (app.login && app.login.username) || "", password: "" });
-  const [confirmRemove, setConfirmRemove] = React.useState(false);
-  // Only changed fields are sent: resending an unchanged portal link must not count as the student checking it.
   const changed = Object.fromEntries(Object.entries(form).filter(([k, v]) => v !== initial[k]));
   const dirty = Object.keys(changed).length > 0;
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -86,10 +185,7 @@ function AppDetails({ app, act, busy, checking, onCheck, master, data, onWorkspa
           <input type="date" value={form.decisionDate} onChange={set("decisionDate")} />
           {app.decisionDate && app.decisionDate.estimated && !form.decisionDate ? <small>Last year: {fmtDate(app.decisionDate.date)}</small> : null}
         </label>
-        <label className="cf-field" style={{ gridColumn: "1 / -1" }}>Portal link
-          <input type="url" value={form.portalUrl} onChange={set("portalUrl")} placeholder="https://" />
-          {app.portalFromEmail ? <small>This link came from a forwarded email. Check it goes to the school, then edit and save it before opening it or saving a login.</small> : null}
-        </label>
+        <MajorField data={data} app={app} onWorkspaceChange={onWorkspaceChange} busy={busy} />
         {app.hasAidItems || app.ignoreAid ? (
           <label className="cf-check" style={{ gridColumn: "1 / -1", display: "flex", gap: 8, alignItems: "center" }}>
             <input type="checkbox" checked={app.ignoreAid} disabled={busy} onChange={(e) => act({ action: "update", id, edit: { ignoreAid: e.target.checked } }, e.target.checked ? "Financial aid items hidden for this school." : "Financial aid items count again.")} />
@@ -105,7 +201,6 @@ function AppDetails({ app, act, busy, checking, onCheck, master, data, onWorkspa
         </label>
         <div className="cf-row-actions" style={{ gridColumn: "1 / -1" }}>
           <Button type="submit" size="sm" disabled={busy || !dirty}>Save changes</Button>
-          {app.portalUrl && !app.portalFromEmail ? <a href={app.portalUrl} target="_blank" rel="noopener noreferrer" className="cf-link-btn" style={{ display: "inline-flex", alignItems: "center" }}>Open {app.portalName || "portal"} ↗</a> : null}
         </div>
       </form>
 
@@ -122,7 +217,7 @@ function AppDetails({ app, act, busy, checking, onCheck, master, data, onWorkspa
               </label></li>
             ))}
           </ul>
-        ) : <p className="cf-help" style={{ marginBottom: 10 }}>Nothing left to chase for this school. These show on your Progress tab.</p>}
+        ) : <p className="cf-help" style={{ marginBottom: 10 }}>Nothing left to chase for this school.</p>}
         <form className="cf-fields" style={{ alignItems: "end" }} onSubmit={(e) => { e.preventDefault(); act({ action: "followup-add", id, text: fu.text, due: fu.due }, "Follow-up added.").then((ok) => ok && setFu({ text: "", due: "" })); }}>
           <label className="cf-field" style={{ gridColumn: "span 2" }}>Add a follow-up
             <input value={fu.text} onChange={(e) => setFu({ ...fu, text: e.target.value })} placeholder="Counselor sends the mid-year report" maxLength={300} />
@@ -136,42 +231,7 @@ function AppDetails({ app, act, busy, checking, onCheck, master, data, onWorkspa
 
       {window.InterestLog ? <window.InterestLog app={app} act={act} busy={busy} /> : null}
 
-      <window.FinishSetup app={app} />
-
-      <form onSubmit={(e) => { e.preventDefault(); act({ action: "login", id, username: login.username, password: login.password }, "Login saved. Forge will check this portal for you.").then((ok) => ok && setLogin({ ...login, password: "" })); }}>
-        <h3 className="cf-subhead">Portal login</h3>
-        <p className="cf-help" style={{ marginBottom: 10 }}>
-          {app.login ? (app.login.source === "master" ? `Using your master login (${app.login.username}). Saving a login below replaces it for this school. ` : `Saved for ${app.login.username}. `) : ""}Forge signs in to check your status on your check schedule. Passwords are encrypted and never shown again, not even to assistants you connect.
-        </p>
-        <window.MasterToggle app={app} master={master} act={act} busy={busy} />
-        <div className="cf-fields" style={{ alignItems: "end" }}>
-          <label className="cf-field">Username or email
-            <input value={login.username} onChange={(e) => setLogin({ ...login, username: e.target.value })} autoComplete="off" name={`portal-user-${id}`} />
-          </label>
-          <label className="cf-field">Password
-            <input type="password" value={login.password} onChange={(e) => setLogin({ ...login, password: e.target.value })} autoComplete="new-password" name={`portal-pass-${id}`} placeholder={app.login ? "Saved. Type to replace" : ""} />
-          </label>
-          <div className="cf-row-actions">
-            <Button type="submit" size="sm" variant="secondary" disabled={busy || !login.username || !login.password}>{app.login ? "Replace login" : "Save login"}</Button>
-            {app.login ? <Button size="sm" variant="secondary" disabled={busy || checking} onClick={onCheck}>{checking ? "Checking…" : "Check now"}</Button> : null}
-            {app.login ? <button type="button" className="cf-link-btn" disabled={busy} onClick={() => act({ action: "forget-login", id }, "Login removed.")}>Forget login</button> : null}
-          </div>
-        </div>
-      </form>
-
-      <div className="cf-row-actions">
-        {!confirmRemove ? <button type="button" className="cf-link-btn cf-link-btn--danger" onClick={() => setConfirmRemove(true)}>Remove {app.name}</button> : (
-          <React.Fragment>
-            <span className="cf-help">{app.offList
-              ? "Remove this school and its saved login?"
-              : app.untouched
-                ? "Remove this school? It also leaves your college list. Essay drafts are kept."
-                : "Remove this application and its saved login? The school stays on your college list. Essay drafts are kept."}</span>
-            <Button size="sm" disabled={busy} onClick={() => act({ action: "remove", id }, `${app.name} removed.`)}>Remove</Button>
-            <Button size="sm" variant="secondary" onClick={() => setConfirmRemove(false)}>Keep it</Button>
-          </React.Fragment>
-        )}
-      </div>
+      <RemoveSchool app={app} act={act} busy={busy} />
     </div>
   );
 }
@@ -208,7 +268,7 @@ function AppRow({ app, open, onToggle, act, busy, checking, onCheck, compact, ma
         </button>
       </div>
       {!compact || open ? <PortalLine app={app} odds={window.cfOdds ? window.cfOdds.oddsForApp(data, app) : null} onFixLogin={open ? null : onToggle} /> : null}
-      {open ? <div id={`app-${app.id}`} className="cf-app-row__more"><AppDetails app={app} act={act} busy={busy} checking={checking} onCheck={onCheck} master={master} data={data} onWorkspaceChange={onWorkspaceChange} /></div> : null}
+      {open ? <div id={`app-${app.id}`} className="cf-app-row__more"><AppDetails mode="portal" app={app} act={act} busy={busy} checking={checking} onCheck={onCheck} master={master} data={data} onWorkspaceChange={onWorkspaceChange} /></div> : null}
     </li>
   );
 }
@@ -219,10 +279,11 @@ function AppRow({ app, open, onToggle, act, busy, checking, onCheck, compact, ma
  */
 function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
   const { APP_STAGES } = window.cfApp;
-  // A school still being written that was just added here stays shown, so its portal login can be saved.
-  const [pinned, setPinned] = React.useState(null);
-  const apps = tracker.apps.filter((a) => a.stage !== "working" || (a.login && a.login.hasPassword) || a.id === pinned);
-  const notYet = tracker.apps.length - apps.length;
+  // Schools with a portal Forge can check (a saved login, or a check already on file) get the full view; every
+  // other school sits under "No portal yet" so its link and login can be added from here.
+  const hasPortal = (a) => !!((a.login && a.login.hasPassword) || a.portal || a.decision.state === "hidden");
+  const apps = tracker.apps.filter(hasPortal);
+  const noPortal = tracker.apps.filter((a) => !hasPortal(a)).sort((a, b) => a.name.localeCompare(b.name));
   const [panel, setPanel] = React.useState(() => (window.location.hash.indexOf("import") > -1 ? "import" : apps.length ? null : "add"));
   const [open, setOpen] = React.useState(null);
   const [busy, setBusy] = React.useState(false);
@@ -295,12 +356,12 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
     onTrackerChange(j.data);
     // Already tracked on Progress and not submitted: the add keeps its status, so open its login form here.
     const stillWriting = j.app.stage === "working" && !(j.app.login && j.app.login.hasPassword);
-    if (stillWriting) { setPinned(j.app.id); setPanel(null); }
+    if (stillWriting) setPanel(null);
     setNotice(stillWriting
       ? `${j.app.name} is on Progress as ${j.app.statusLabel || "not submitted"}. Save its portal login below so Forge can check it, and set its status to Submitted once you have.`
       : j.app.portalFromEmail
         ? `${j.app.name} was already added from a forwarded email. Its portal link came from that email: check it and save it yourself.`
-        : `${j.app.name} added. Set its round and deadline, and save the portal login so Forge can check it.`);
+        : `${j.app.name} added. Save its portal login below so Forge can check it.`);
     setOpen({ id: j.app.id, attention: !stillWriting && window.cfApp.attentionOf(j.app).length > 0 });
     if (stillWriting) setTimeout(() => { const el = document.getElementById(`app-${j.app.id}`); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); }, 60);
   };
@@ -310,7 +371,7 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
       <header className="cf-page-header">
         <div>
           <h1 className="cf-page-title">Portals</h1>
-          <p className="cf-page-lede">Every applicant portal you’ve added: what each school says, what it’s still missing, and when to expect a decision. Forge signs in on your check schedule to keep this current.{notYet ? <React.Fragment>{" "}<a href="#progress">{notYet} school{notYet === 1 ? "" : "s"} you haven’t submitted yet {notYet === 1 ? "is" : "are"} on Progress.</a></React.Fragment> : null}</p>
+          <p className="cf-page-lede">Every applicant portal: what each school says, what it’s still missing, and when to expect a decision. Forge signs in on your check schedule to keep this current. Schools without a portal login yet are listed at the bottom.</p>
         </div>
         <div className="cf-row-actions">
           {withLogin.length ? <Button variant="secondary" size="sm" disabled={checkingAny} onClick={() => checkSome(withLogin)}>{checkingAny ? "Checking portals…" : "Check portals now"}</Button> : null}
@@ -330,9 +391,9 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
       }} /> : null}
       {panel === "forward" ? <ForwardEmails onClose={() => setPanel(null)} master={master} /> : null}
       {panel === "master" ? <window.MasterLoginPanel master={master} apps={tracker.apps} act={act} busy={busy} onClose={() => setPanel(null)} /> : null}
-      {panel === "add" ? <AddSchool title="Add a portal" tracked={apps} shortlist={data.colleges} onAdd={onAdd} onClose={() => setPanel(null)} /> : null}
+      {panel === "add" ? <AddSchool title="Add a portal" tracked={tracker.apps} shortlist={data.colleges} onAdd={onAdd} onClose={() => setPanel(null)} /> : null}
 
-      {apps.length === 0 ? (
+      {apps.length === 0 && noPortal.length === 0 ? (
         panel !== "import" ? (
           <div className="cf-empty">
             No portals yet. Once you submit, add the school here and save its portal login.{" "}
@@ -372,6 +433,15 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
               </section>
             );
           })}
+          {noPortal.length ? (
+            <section className="cf-apps-group" aria-labelledby="stage-noportal">
+              <div className="cf-apps-group__head"><h2 id="stage-noportal">No portal yet</h2><span>{noPortal.length}</span></div>
+              <p className="cf-help" style={{ margin: "0 0 8px" }}>Open a school to add its portal link and login once you have them.</p>
+              <ul className="cf-apps-list">
+                {noPortal.map((a) => <AppRow key={a.id} app={a} compact open={!!open && open.id === a.id} onToggle={() => setOpen(open && open.id === a.id ? null : { id: a.id, attention: false })} act={act} busy={busy} checking={!!checking[a.id]} onCheck={() => checkSome([a])} master={master} data={data} onWorkspaceChange={onWorkspaceChange} />)}
+              </ul>
+            </section>
+          ) : null}
           {panel !== "import" ? <p className="cf-help">Coming from College Apps? <button type="button" className="cf-link-btn" onClick={() => setPanel("import")}>Bring your schools over</button>.</p> : null}
           {panel !== "forward" ? <p className="cf-help">Got an email from a school about setting up your portal? <button type="button" className="cf-link-btn" onClick={() => setPanel("forward")}>Forward it to Forge</button>.</p> : null}
           {panel !== "master" ? <p className="cf-help">Use the same password on many portals? <button type="button" className="cf-link-btn" onClick={() => setPanel("master")}>{master && master.on ? "Manage your master login" : "Save a master login"}</button>.</p> : null}

@@ -8,12 +8,12 @@
 export const HUB_TABS: Record<string, { label: string; what: string; tools: string[] }> = {
   applications: {
     label: "Portals",
-    what: "Every applicant portal the student added: what each school's portal says, missing items, and the expected decision date. Forge signs in on the student's check schedule. A posted decision only shows as \"posted\" here.",
+    what: "Every applicant portal: what each school's portal says, missing items, the expected decision date and each application's status. Opening a school shows only its portal link, saved login and checks. Schools with no portal login yet are listed under \"No portal yet\". Forge signs in on the student's check schedule. A posted decision only shows as \"posted\" here.",
     tools: ["list_applications", "get_application", "check_portals", "set_portal_settings"],
   },
   progress: {
     label: "Progress",
-    what: "Where every application stands (status and round), with per-school follow-ups and cross-school flags. It is the page parents and counselors see through a share link.",
+    what: "Where every application stands (status and round), with per-school follow-ups and cross-school flags. Opening a school shows its round, dates, major, aid, supplements, notes, testing plan, follow-ups and interest (no portal fields). It is the page parents and counselors see through a share link.",
     tools: ["list_applications", "update_application", "add_application", "remove_application", "add_follow_up", "complete_follow_up", "add_flag", "resolve_flag"],
   },
   timeline: {
@@ -49,7 +49,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   shortlist: {
     label: "Your shortlist",
     what: "The student's saved college list with tier, round, supplements and sourced research; clicking a school opens its detail page (deadlines, essays, cost for them, major notes). Schools here also show on Progress as Not started.",
-    tools: ["get_shortlist", "upsert_college", "remove_college", "set_school_research", "set_application_rounds", "set_admission_odds"],
+    tools: ["get_shortlist", "upsert_college", "set_school_majors", "remove_college", "set_school_research", "set_application_rounds", "set_admission_odds"],
   },
   explore: {
     label: "Explore colleges",
