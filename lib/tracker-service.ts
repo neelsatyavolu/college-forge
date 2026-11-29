@@ -1,6 +1,6 @@
 import { emailHash } from "./service-auth";
 import { cycleShift } from "./cycle-dates";
-import { logoUrl } from "./catalog";
+import { collegeById, logoUrl } from "./catalog";
 import { deleteDoc, writeDoc } from "./doc-store";
 import { fetchCollegeAppsVault, toTracked } from "./collegeapps-import";
 import { clearMaster, readLogins, readMaster, saveLogins, saveMaster, setMasterFor, type PortalLogin } from "./portal-logins";
@@ -90,6 +90,8 @@ export function viewApp(app: TrackedApp, today = todayIso(), scores: StudentScor
     name: app.name,
     logo: app.collegeId ? (logoUrl(app.collegeId) ?? null) : null,
     portalName: app.portalName,
+    // How this school's portal wants you to sign in (NYU: NetID, not the email form), shown by the login form.
+    howToLogIn: (app.collegeId && collegeById(app.collegeId)?.howToLogIn) || null,
     portalUrl: app.portalUrl,
     // The link came from a forwarded email and the student hasn't saved it: show it, never as a link to open.
     portalFromEmail: !!app.portalFromEmail,
