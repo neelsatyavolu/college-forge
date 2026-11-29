@@ -38,6 +38,7 @@
 .cf-app-row--compact .cf-status select { min-height: 32px; }
 .cf-app-row--compact .cf-app-row__portal { margin-top: 6px; }
 .cf-app-row__said { color: var(--muted); }
+.cf-app-row__said.is-error { color: var(--coral); }
 .cf-app-row__hint { color: var(--muted-soft); }
 
 .cf-school-mark { width: 36px; height: 36px; border-radius: var(--radius-sm); display: grid; place-items: center; overflow: hidden; background: var(--surface-soft); font: 600 11px/1 var(--font-sans); letter-spacing: 0.02em; flex-shrink: 0; }

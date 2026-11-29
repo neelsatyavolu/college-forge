@@ -13,7 +13,7 @@ function portalSummary(app) {
   return { quoted: false, text: "No status shown in the portal" };
 }
 
-function PortalLine({ app, odds }) {
+function PortalLine({ app, odds, onFixLogin }) {
   const { ago } = window.cfApp;
   const p = app.portal;
   const hidden = app.decision.state === "hidden";
@@ -23,7 +23,17 @@ function PortalLine({ app, odds }) {
     if (!app.login) return chance ? <div className="cf-app-row__portal">{chance}</div> : null;
     return <div className="cf-app-row__portal"><span className="is-error">Login saved. The next check fills this in.</span>{chance ? <> · {chance}</> : null}</div>;
   }
-  if (!p.ok) return <div className="cf-app-row__portal"><span className="is-error">{p.error} · tried {ago(p.checkedAt)}</span></div>;
+  if (!p.ok) {
+    // A login problem gets a button that opens the login form, in place of the service's "update it on the school's page".
+    const loginProblem = p.code === "signin" || p.code === "mfa" || p.code === "sso";
+    const text = loginProblem ? p.error.replace(/\s*Update the login on this school.s page\.?\s*$/i, "") : p.error;
+    return (
+      <div className="cf-app-row__portal">
+        <span className="is-error">{text} · tried {ago(p.checkedAt)}</span>
+        {loginProblem && onFixLogin ? <> <button type="button" className="cf-link-btn" onClick={onFixLogin}>Update login →</button></> : null}
+      </div>
+    );
+  }
   const failed = app.lastFailure ? <div className="is-error">Latest check didn’t finish: {app.lastFailure.error} ({ago(app.lastFailure.at)}). Showing the last good check.</div> : null;
   // An unopened decision replaces the portal's own words (they could give it away), but missing items and failures still show.
   return (
@@ -173,7 +183,10 @@ function AppRow({ app, open, onToggle, act, busy, checking, onCheck, compact, ma
   const hint = open ? "" : detailsHint(app);
   const soon = next && daysUntil(next.date) <= 7;
   const summary = app.portal && app.portal.ok ? portalSummary(app) : null;
-  const said = summary ? `${summary.quoted ? `“${summary.text}”` : summary.text} · ${ago(app.portal.checkedAt)}` : app.login ? "Not checked yet" : "";
+  const failedCheck = app.portal && !app.portal.ok;
+  const said = summary ? `${summary.quoted ? `“${summary.text}”` : summary.text} · ${ago(app.portal.checkedAt)}`
+    : failedCheck ? (app.portal.code === "signin" ? "Sign-in failed" : "Check failed")
+    : app.login ? "Not checked yet" : "";
   return (
     <li className={"cf-app-row" + (compact ? " cf-app-row--compact" : "")}>
       <SchoolMark name={app.name} logo={app.logo} />
@@ -183,7 +196,7 @@ function AppRow({ app, open, onToggle, act, busy, checking, onCheck, compact, ma
           {app.round ? <span>{app.round}{app.roundFromPortal && !compact ? " (portal)" : ""}</span> : null}
           {next ? <span className={soon ? "is-soon" : ""}>{compact ? "" : `${next.kind} `}<b>{fmtDate(next.date)}</b> {compact ? (next.kind === "Decision" ? "decision" : "due") + (next.estimated ? " (est.)" : "") :next.estimated ? "· estimated from last year" : `· ${relDays(next.date)}`}</span> : null}
           {!next && app.deadline && app.stage === "working" ? <span>Deadline <b>{fmtDate(app.deadline)}</b> · passed</span> : null}
-          {compact && said && !checking ? <span className="cf-app-row__said">{said}</span> : null}
+          {compact && said && !checking ? <span className={"cf-app-row__said" + (failedCheck ? " is-error" : "")}>{said}</span> : null}
           {checking ? <span>Checking portal…</span> : null}
           {hint ? <span className="cf-app-row__hint">{hint}</span> : null}
         </div>
@@ -194,7 +207,7 @@ function AppRow({ app, open, onToggle, act, busy, checking, onCheck, compact, ma
           <span className="cf-sr-only">{open ? "Hide" : "Show"} details for {app.name}</span><Chevron />
         </button>
       </div>
-      {!compact || open ? <PortalLine app={app} odds={window.cfOdds ? window.cfOdds.oddsForApp(data, app) : null} /> : null}
+      {!compact || open ? <PortalLine app={app} odds={window.cfOdds ? window.cfOdds.oddsForApp(data, app) : null} onFixLogin={open ? null : onToggle} /> : null}
       {open ? <div id={`app-${app.id}`} className="cf-app-row__more"><AppDetails app={app} act={act} busy={busy} checking={checking} onCheck={onCheck} master={master} data={data} onWorkspaceChange={onWorkspaceChange} /></div> : null}
     </li>
   );
