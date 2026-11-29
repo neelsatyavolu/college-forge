@@ -32,7 +32,7 @@ function StatusBadgeSelect({ app, disabled, onChange }) {
   const { APP_STATUSES, statusMeta } = window.cfApp;
   return (
     <span className="cf-badge cf-badge--select" style={{ "--tone": statusMeta(app.status).tone }}>
-      <select aria-label={`Status for ${app.name}`} value={app.status} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+      <select aria-label={`Status for ${app.name}`} title={statusMeta(app.status).label} value={app.status} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
         {APP_STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
       </select>
     </span>

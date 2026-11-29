@@ -225,7 +225,7 @@ function ChancesPanel({ data, onWorkspaceChange, compact }) {
   const label = running ? "Estimating…" : staleCount ? "Re-estimate chances" : estimated.length ? "Estimate chances again" : "Estimate my chances";
   // One button (Progress's header, the shortlist's toolbar); progress, results and a stale warning show in a
   // short line under it, in the page's flow so it never covers what sits below.
-  const line = running ? "" : result ? result.text : staleCount ? `${staleCount} of ${estimated.length} estimates predate profile changes.` : "";
+  const line = running ? "" : result ? result.text : staleCount ? (compact ? `${staleCount} of ${estimated.length} out of date` : `${staleCount} of ${estimated.length} estimates predate profile changes.`) : "";
   return (
     <span className={"cf-odds-compact" + (compact ? "" : " cf-odds-compact--start")}>
       {running ? <OddsPill frac={frac} text={progress} /> : <Button size="sm" variant="secondary" onClick={run}

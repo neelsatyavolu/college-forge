@@ -97,7 +97,7 @@
 
 .cf-plist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
 .cf-prow { border-bottom: 1px solid var(--hairline); padding: 6px 2px; }
-.cf-prow__main { display: grid; grid-template-columns: 24px minmax(0, 1fr) 44px minmax(112px, 160px) minmax(112px, 184px) 140px; gap: 12px; align-items: center; }
+.cf-prow__main { display: grid; grid-template-columns: 24px minmax(0, 1fr) 44px minmax(112px, 160px) minmax(112px, 184px) 176px; gap: 12px; align-items: center; }
 .cf-prow__main .cf-school-mark { width: 24px; height: 24px; }
 .cf-prow__name { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0; border: 0; background: none; text-align: left; font: 500 16px/1.3 var(--font-display); color: var(--ink); cursor: default; min-width: 0; overflow-wrap: anywhere; }
 button.cf-prow__name { cursor: pointer; }
@@ -112,7 +112,10 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 .cf-prow__when.is-soon { color: var(--coral); font-weight: 500; }
 .cf-prow__when.is-late { color: var(--error); }
 .cf-prow__status { justify-self: end; }
-.cf-prow__status .cf-badge--select select { min-height: 30px; }
+/* A select is as wide as its longest option ("Submitted (no portal yet)"); keep it inside its column. */
+.cf-prow__status { min-width: 0; max-width: 176px; }
+.cf-prow__status .cf-badge--select { max-width: 100%; }
+.cf-prow__status .cf-badge--select select { min-height: 30px; max-width: 176px; text-overflow: ellipsis; }
 .cf-prow__signal { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cf-prow__signal.is-alert { color: var(--coral); font-weight: 500; }
 .cf-prow__signal .is-alert { color: var(--coral); font-weight: 500; }
@@ -256,6 +259,7 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
   .cf-prow__main { grid-template-columns: 24px minmax(0, 1fr) auto; row-gap: 0; align-items: center; }
   .cf-prow__meta { display: flex; flex-wrap: wrap; gap: 0 10px; grid-column: 2; grid-row: 2; }
   .cf-prow__status { grid-column: 3; grid-row: 1 / span 2; }
+  .cf-prow__status, .cf-prow__status .cf-badge--select select { max-width: 128px; }
   button.cf-prow__name { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
   button.cf-prow__name > span:first-child { max-width: calc(100% - 20px); }
   .cf-prow__hint { flex-basis: 100%; }
@@ -323,11 +327,9 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 .cf-odds-compact { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 320px; }
 .cf-odds-compact--start { align-items: flex-start; }
 .cf-odds-compact__line { font-size: 12px; line-height: 1.35; text-align: right; }
-/* In a row of header buttons, the note hangs below the button so the buttons stay on one line. */
-.cf-odds-compact:not(.cf-odds-compact--start) { position: relative; }
-/* When the buttons wrap onto two rows, leave room for the note between them. */
-.cf-row-actions:has(> .cf-odds-compact:not(.cf-odds-compact--start) .cf-odds-compact__line) { row-gap: 32px; }
-.cf-odds-compact:not(.cf-odds-compact--start) .cf-odds-compact__line { position: absolute; top: calc(100% + 6px); right: 0; width: max-content; max-width: 320px; }
+/* In a row of header buttons, the note sits on the button's left, on the same line. */
+.cf-odds-compact:not(.cf-odds-compact--start) { flex-direction: row-reverse; align-items: center; gap: 10px; max-width: none; }
+.cf-odds-compact:not(.cf-odds-compact--start) .cf-odds-compact__line { max-width: 260px; }
 .cf-odds-compact--start .cf-odds-compact__line { text-align: left; }
 @media (max-width: 850px) {
   .cf-workspace .cf-grid-short-stats.cf-short-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
