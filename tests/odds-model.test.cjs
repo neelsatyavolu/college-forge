@@ -118,15 +118,15 @@ test('a public school without a residency rate asks the AI to find one', () => {
   // Michigan's 2025-26 CDS leaves the residency columns blank.
   const umich = { slug: 'university-of-michigan-ann-arbor', name: 'University of Michigan--Ann Arbor', short: 'Michigan', admit: '16.4%' };
   const prompt = oddsPlan(student({ residency: 'MI' }, [umich])).schools[0].prompt;
-  assert.match(prompt, /student is in-state: look for its in-state admission rate/);
-  assert.doesNotMatch(oddsPlan(student({}, [umich])).schools[0].prompt, /look for its in-state/);
+  assert.match(prompt, /student is in-state: if one of your searches finds its in-state admission rate/);
+  assert.doesNotMatch(oddsPlan(student({}, [umich])).schools[0].prompt, /its in-state admission rate/);
 });
 
 test('the CDS residency fact sets a public school\'s starting rate', () => {
   const unc = { slug: 'university-of-north-carolina-chapel-hill', name: 'University of North Carolina--Chapel Hill', short: 'UNC', admit: '16.7%' };
   assert.match(odds.baselineFor(unc, student({ residency: 'NC' })).source, /^In-state admission rate 37%/);
   assert.match(odds.baselineFor(unc, student({ residency: 'VA' })).source, /^Out-of-state admission rate 9\.6%/);
-  assert.doesNotMatch(oddsPlan(student({ residency: 'NC' }, [unc])).schools[0].prompt, /look for its in-state/, 'no need to search');
+  assert.doesNotMatch(oddsPlan(student({ residency: 'NC' }, [unc])).schools[0].prompt, /its in-state admission rate/, 'no need to search');
 });
 
 test('deferred classmates near you are not counted as denials', () => {
@@ -140,4 +140,10 @@ test('deferred classmates near you are not counted as denials', () => {
   assert.deepEqual(localRecord(doc, w, odds.oddsTargets(w)[0]), { applicants: 2, accepted: 1 });
   const allDeferred = { ...doc, colleges: { 'tufts-university': { ...doc.colleges['tufts-university'], points: [point('Deferred'), point('Deferred')] } } };
   assert.equal(localRecord(allDeferred, w, odds.oddsTargets(w)[0]), undefined);
+});
+
+test('the school step limits fetches and asks for a save as soon as each school is done', () => {
+  const prompt = oddsPlan(student({ sat: '1500' }, [college()])).schools[0].prompt;
+  assert.match(prompt, /at most two web_search calls and at most two web_fetch calls/);
+  assert.match(prompt, /Save each school with set_admission_odds as soon as its research is done/);
 });

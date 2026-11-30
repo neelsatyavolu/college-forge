@@ -44,14 +44,16 @@ export function trimForFinal(output: string): string {
 
 /** Onboarding: research must not run past the server's 300-second limit; the list or question must come out. */
 /**
- * The hub copilot's last round: no tools, just a reply. Without it a long turn (reading several uploads into the
- * profile) ran out of rounds and the student got only the step-limit note, never hearing what was saved.
+ * The hub copilot's last round: a reply, and no tools except saving a chance estimate. Without the reply a long
+ * turn (reading several uploads into the profile) ran out of rounds and the student got only the step-limit note.
+ * "Estimate my chances" runs a turn per two schools; one that spent its rounds researching lost both estimates,
+ * so its save tools stay offered.
  */
 export const COPILOT_WRAP_UP: WrapUp = {
   afterMs: 210_000,
   deadlineMs: 290_000,
-  tools: [],
-  note: "You're at this turn's step limit, so stop calling tools. In a few short sentences, tell the student what you saved to their hub this turn and what's still left, and that they can say \"continue\" for you to finish.",
+  tools: ["set_admission_odds", "set_application_read"],
+  note: "You're at this turn's step limit, so stop researching. If you were estimating admission chances, call set_admission_odds now for every school in this request you haven't saved, from what you already know (keep the range wide where research is missing); likewise set_application_read if you were reading the application. Then, in a few short sentences, tell the student what you saved to their hub this turn and what's still left, and that they can say \"continue\" for you to finish.",
 };
 
 export const ONBOARDING_WRAP_UP: WrapUp = {
