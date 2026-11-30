@@ -60,6 +60,7 @@ struct GPAYearsTests {
 
     @Test func intakeSavesTheYearsItWasGiven() {
         var f = SetupIntakeForm()
+        f.gpaScale = "4.0" // other scales go to the AI to convert
         f.gpa9 = "3.6"
         f.gpa11 = " 3.9 "
         f.gpa10 = "nope"

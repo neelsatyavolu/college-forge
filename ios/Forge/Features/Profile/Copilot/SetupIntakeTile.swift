@@ -1,22 +1,28 @@
 import SwiftUI
 
-/// The quick start: paste a summary from an AI that knows the student, upload a file, or fill in what they
-/// know. Mirrors `OcIntakeTile` in public/hub/IntakeTile.jsx.
+/// The quick start: paste a summary from an AI that knows the student, or fill in what they know and upload
+/// files where they fit. Files are sent with the answers on Save. A half-filled form is kept on the device
+/// until it's sent. Mirrors `OcIntakeTile` in public/hub/IntakeTile.jsx.
 struct SetupIntakeTile: View {
     let model: SetupChatModel
-    let answer: (String) -> Void
+    /// Sends the answer; true when the AI got it.
+    let answer: (String) async -> Bool
     @State private var form = SetupIntakeForm()
+    @State private var files: [SetupAttachedFile] = []
     @State private var loaded = false
+    @State private var touched = false
+    /// The form as first shown; a change from it counts as the student's.
+    @State private var baseline: SetupIntakeForm?
+    @State private var showYears = false
     @State private var saving = false
     @State private var error: String?
 
+    private var draftKey: String { model.store.workspace.draftStorageKey }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.md) {
-            SetupAgentPaste(answer: answer)
-            SetupUploadTile(model: model, compact: true) { msg in
-                answer("\(msg) It has my grades, activities or other details; please read it and fill in what you can.")
-            }
-            Text("Or fill in what you know. Skip anything you're not sure about.")
+            SetupAgentPaste { text in Task { _ = await answer(text) } }
+            Text("Or fill in what you know. Skip anything you're not sure about, and upload files right where they fit.")
                 .font(.subheadline).foregroundStyle(Theme.body)
 
             group("You") {
@@ -37,22 +43,28 @@ struct SetupIntakeTile: View {
             }
 
             group("Grades and tests") {
+                field("Your school's grading scale", hint: "your transcript's grade key shows it") { chips("gpaScale", $form.gpaScale) }
                 HStack(spacing: Theme.Spacing.sm) {
-                    field("Unweighted GPA", hint: "out of 4.0") { TextField("3.8", text: $form.gpaUnweighted).keyboardType(.decimalPad) }
+                    field("Unweighted GPA", hint: "as on your transcript") { TextField("3.8", text: $form.gpaUnweighted).keyboardType(.decimalPad) }
                     field("Weighted GPA") { TextField("4.2", text: $form.gpaWeighted).keyboardType(.decimalPad) }
                 }
-                field("9th grade GPA", hint: "unweighted, if you know it") { TextField("", text: $form.gpa9).keyboardType(.decimalPad) }
-                HStack(spacing: Theme.Spacing.sm) {
-                    field("10th grade GPA", hint: "unweighted") { TextField("", text: $form.gpa10).keyboardType(.decimalPad) }
-                    field("11th grade GPA", hint: "unweighted") { TextField("", text: $form.gpa11).keyboardType(.decimalPad) }
+                Button(showYears ? "Hide grades by year" : "Grades by year (optional)") { withAnimation { showYears.toggle() } }
+                    .font(.subheadline)
+                if showYears {
+                    field("9th grade GPA", hint: "unweighted, if you know it") { TextField("", text: $form.gpa9).keyboardType(.decimalPad) }
+                    HStack(spacing: Theme.Spacing.sm) {
+                        field("10th grade GPA", hint: "unweighted") { TextField("", text: $form.gpa10).keyboardType(.decimalPad) }
+                        field("11th grade GPA", hint: "unweighted") { TextField("", text: $form.gpa11).keyboardType(.decimalPad) }
+                    }
+                    field("10th–11th GPA", hint: "unweighted, if you know it") { TextField("", text: $form.gpaRecent).keyboardType(.decimalPad) }
                 }
-                field("10th–11th GPA", hint: "unweighted, if you know it") { TextField("", text: $form.gpaRecent).keyboardType(.decimalPad) }
                 HStack(spacing: Theme.Spacing.sm) {
                     field("SAT") { TextField("", text: $form.sat).keyboardType(.numberPad).disabled(form.testOptional) }
                     field("ACT") { TextField("", text: $form.act).keyboardType(.numberPad).disabled(form.testOptional) }
                 }
                 Toggle("Not sending scores", isOn: $form.testOptional).font(.subheadline)
                 field("My grades are") { chips("gpaTrend", $form.gpaTrend) }
+                upload(slot: "grades", fallback: "Or just upload your transcripts")
             }
 
             group("What you want to study") {
@@ -72,10 +84,11 @@ struct SetupIntakeTile: View {
                     TextField("Student news show, co-executive producer, 9–12, 10 hrs/wk", text: $form.activities, axis: .vertical)
                         .lineLimit(3...8)
                 }
+                upload(slot: "activities", fallback: "Or just upload your resume or activities list")
             }
 
             group("Money") {
-                Text("Colleges price by family income, so this is how Forge estimates what each school would really cost you. It stays in your workspace.")
+                Text("Colleges price by family income, so this is how Forge estimates what each school would really cost you. It's saved in your Forge workspace and shared with the AI you connected (ChatGPT or Grok) so it can build your list.")
                     .font(.caption).foregroundStyle(Theme.muted)
                 field("Family income per year") { chips("incomeBracket", $form.incomeBracket) }
                 field("What your family can pay per year") { chips("budget", $form.budget) }
@@ -97,16 +110,63 @@ struct SetupIntakeTile: View {
                 field("Early Decision (binding)?") { chips("ed", $form.ed) }
             }
 
+            if !files.isEmpty { attached }
             PrimaryButton(title: "Save and continue", isLoading: saving, action: save)
             Text("You can change any of this later in your profile.").font(.caption).foregroundStyle(Theme.muted)
             if let error { Text(error).font(.footnote).foregroundStyle(Theme.danger) }
         }
         .textFieldStyle(.roundedBorder)
         .disabled(saving)
-        .onAppear {
-            guard !loaded else { return }
-            loaded = true
-            form = SetupIntakeForm(workspace: model.store.workspace)
+        .onAppear(perform: restore)
+        .onChange(of: form) {
+            if form != baseline { touched = true }
+            keepDraft()
+        }
+        .onChange(of: files) { keepDraft() }
+    }
+
+    /// Prefills from the workspace, then lays a saved draft over it.
+    private func restore() {
+        guard !loaded else { return }
+        loaded = true
+        if let draft = SetupIntakeDraft.load(draftKey) {
+            form = draft.form
+            files = draft.files
+            touched = true
+        } else {
+            form = SetupIntakeForm(workspace: model.store.workspace, gpaScale: model.snapshot?.gpaScale)
+        }
+        baseline = form
+        showYears = !(form.gpa9 + form.gpa10 + form.gpa11 + form.gpaRecent).isEmpty
+    }
+
+    private func keepDraft() {
+        guard loaded, touched else { return }
+        SetupIntakeDraft(form: form, files: files).save(draftKey)
+    }
+
+    private func upload(slot: String, fallback: String) -> some View {
+        SetupUploadTile(model: model, compact: true, title: SetupIntakeDraft.title(slot: slot, files: files, fallback: fallback),
+                        onUploaded: { names in
+                            touched = true
+                            files = SetupIntakeDraft.adding(names, slot: slot, to: files)
+                        })
+            .padding(.top, Theme.Spacing.xs)
+    }
+
+    /// Files waiting for Save; tapping one drops it.
+    private var attached: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+            FlowLayout(spacing: Theme.Spacing.xs) {
+                ForEach(files, id: \.name) { file in
+                    Button { files.removeAll { $0.name == file.name } } label: {
+                        Label(file.name, systemImage: "xmark").labelStyle(.titleAndIcon).font(.footnote)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel("Don't send \(file.name)")
+                }
+            }
+            Text("Sent with your answers when you save.").font(.caption).foregroundStyle(Theme.muted)
         }
     }
 
@@ -155,7 +215,8 @@ struct SetupIntakeTile: View {
 
     private func save() {
         let built = form.build()
-        guard !built.said.isEmpty else {
+        let names = files.map(\.name)
+        guard !built.said.isEmpty || !names.isEmpty else {
             error = "Fill in anything you know, or use one of the other ways above."
             return
         }
@@ -168,7 +229,11 @@ struct SetupIntakeTile: View {
                     try await model.store.api.setupPatch(built.patch)
                     await model.store.refresh()
                 }
-                answer(built.message)
+                // The draft goes only once the AI has the answer; if that turn fails, the form comes back filled in.
+                if await answer(built.message(files: names)) {
+                    touched = false
+                    SetupIntakeDraft.clear(draftKey)
+                }
             } catch {
                 self.error = APIError.wrap(error).message
             }

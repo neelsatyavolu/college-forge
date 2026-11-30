@@ -106,6 +106,7 @@ struct SetupIntakeTests {
         f.name = " Test Student "
         f.gradYear = "2027"
         f.residency = "CA"
+        f.gpaScale = "4.0"
         f.gpaUnweighted = "3.9"
         f.gpaWeighted = "9.0" // over 6: dropped
         f.sat = "1500"
@@ -115,7 +116,7 @@ struct SetupIntakeTests {
         f.ambition = "ambitious"
         f.settings = ["urban"]
         let built = f.build()
-        #expect(built.patch["applicant"] == .object(["name": .string("Test Student"), "gpaUnweighted": .string("3.9")]))
+        #expect(built.patch["applicant"] == .object(["name": .string("Test Student"), "gpaScale": .string("4.0"), "gpaUnweighted": .string("3.9")]))
         #expect(built.patch["profile"] == .object(["gradYear": .number(2027), "residency": .string("CA"), "testing": .object(["sat": .string("1500")])]))
         guard case .object(let lp)? = built.patch["listPrefs"] else { Issue.record("no listPrefs"); return }
         #expect(lp["suppCount"] == .number(9))
