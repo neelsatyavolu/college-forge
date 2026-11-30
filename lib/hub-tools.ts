@@ -20,7 +20,8 @@ import { essayView, withSuggestion } from "./essay-tools";
 import { applyRounds, workloadSummary, type RoundChoice } from "./application-rounds";
 import { editApp, findApp, isRound, isStatus, newApp, replaceApp, statusInfo } from "./tracker";
 import { oddsFromArgs, oddsTargets, readFromArgs } from "./admission-odds";
-import { applicationMaterial, schoolMaterial } from "./odds-plan";
+import { applicationMaterial, localRecord, schoolMaterial } from "./odds-plan";
+import { loadScattergrams } from "./scattergram-summary";
 import { PROFILE_TOOL_SPECS, runProfileTool } from "./hub-profile-tools";
 import { checkAidAgainstWorkspace, checkFinancialAid, checkScholarshipList, mergeScholarshipList } from "./aid-validate";
 import { aidPlan } from "./aid-plan";
@@ -701,10 +702,11 @@ export function makeHubTools(
           const key = typeof a.key === "string" ? a.key : typeof a.slug === "string" ? a.slug : "";
           if (!key) return "set_admission_odds requires the school's key.";
           let reply = "";
+          const scattergrams = await loadScattergrams(workspaceId);
           await mutate((ws) => {
             const target = oddsTargets(ws).find((t) => t.key === key);
             if (!target) throw new Error(`No school with key "${key}" is being estimated.`);
-            const r = oddsFromArgs(target.college, ws, a, new Date().toISOString(), target.app);
+            const r = oddsFromArgs(target.college, ws, a, new Date().toISOString(), target.app, localRecord(scattergrams, ws, target));
             if (!r.ok) throw new Error(r.error);
             reply = `Saved ${target.college.short || target.college.name}: ${r.odds.percent}% (${r.odds.low}–${r.odds.high}%).${r.note}`;
             return { ...ws, admissionOdds: { ...(ws.admissionOdds || {}), [key]: r.odds } };

@@ -1,12 +1,14 @@
 /**
  * Admission chances. A language model asked for "your odds" makes up a number, so every estimate here
- * starts from a published admission rate (the student's round when the school publishes one, else the
- * overall rate), nudged by where the SAT falls in the school's middle 50%. The AI's researched estimate
+ * starts from a published admission rate (the student's round, else their residency at a public school,
+ * else the overall rate), moved for where their SAT and GPA sit in the school's range and for their own
+ * high school's record (lib/odds-model.ts). The AI's researched estimate
  * may move it, but only within EST_FACTOR of that starting point, and never past MAX_PERCENT.
  */
 
 import type { College, Workspace } from "./store";
 import { decisionOf, effectiveRound, findApp, statusInfo, type TrackedApp } from "./tracker";
+import { academicPosition, adjustForPosition, blendLocal, residencyRate, type LocalRecord } from "./odds-model";
 
 export type OddsFactor = { label: string; effect: "up" | "down" | "neutral"; detail: string };
 
@@ -95,8 +97,6 @@ export const EST_FACTOR = 3;
 export const MAX_PERCENT = 95;
 export const MIN_PERCENT = 1;
 
-const SAT_EFFECT = { strong: 1.25, close: 1, reach: 0.6 } as const;
-
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const whole = (n: number) => Math.round(n);
 
@@ -119,16 +119,6 @@ export function roundKey(label: unknown): string {
   return "";
 }
 
-function satTone(college: College, ws: Workspace): keyof typeof SAT_EFFECT | null {
-  const sat = Number(String(ws.applicant?.sat ?? "").replace(/[^\d]/g, ""));
-  const band = String(college.satRange ?? "").match(/(\d+)\D+(\d+)/);
-  const note = ws.applicant?.satNote || ws.profile?.testing?.satNote || "";
-  // UC campuses are test-blind; a student not sending scores gets no test adjustment.
-  if (!sat || sat < 400 || sat > 1600 || !band || college.slug?.startsWith("university-of-california-")) return null;
-  if (/test[- ]optional|not (?:submitting|reporting)/i.test(note)) return null;
-  return sat >= Number(band[2]) ? "strong" : sat >= Number(band[1]) ? "close" : "reach";
-}
-
 /** The tracked application for a shortlisted school, matched by slug, then by name. */
 export function trackedFor(ws: Workspace, college: College): TrackedApp | undefined {
   const tracker = ws.tracker;
@@ -143,24 +133,36 @@ export function chosenRound(college: College, ws: Workspace, tracked?: TrackedAp
 }
 
 /**
- * The published starting point. `publishedRate` is a rate the AI found and cited this run (a newer
+ * The published starting point, moved for this student (lib/odds-model.ts): the round's rate when the school
+ * publishes one, else a public school's rate for the student's residency, else the overall rate; then shifted
+ * for where their SAT and GPA sit in the school's range, and blended with how past applicants near them from
+ * their own high school fared (`local`). `published` is a rate the AI found and cited this run (a newer
  * Common Data Set, say); it replaces the saved one.
  */
-export function baselineFor(college: College, ws: Workspace, published?: { rate: number; label: string }, app?: TrackedApp): Baseline | null {
+export function baselineFor(college: College, ws: Workspace, published?: { rate: number; label: string }, app?: TrackedApp, local?: LocalRecord): Baseline | null {
   const round = chosenRound(college, ws, app);
   const planRate = round ? (college.plans || []).find((p) => roundKey(p.plan) === round) : undefined;
   const planPct = planRate ? parsePercent(planRate.rate) : null;
+  const residency = planPct === null ? residencyRate(college, ws) : null;
   const overall = parsePercent(college.admit);
-  const saved = planPct ?? overall;
+  const saved = planPct ?? residency?.rate ?? overall;
   // A researched rate replaces the saved one only when it is plausibly the same kind of number.
   if (published && saved !== null && (published.rate > saved * EST_FACTOR || published.rate < saved / EST_FACTOR)) return null;
   const rate = published ? published.rate : saved;
   if (rate === null || !(rate > 0 && rate <= 100)) return null;
-  const label = published ? published.label : planPct !== null ? `${round} admission rate` : "Overall admission rate";
-  const tone = satTone(college, ws);
-  const percent = clamp(whole(rate * (tone ? SAT_EFFECT[tone] : 1)), MIN_PERCENT, MAX_PERCENT);
-  const testNote = tone === "strong" ? ", SAT above the middle 50%" : tone === "reach" ? ", SAT below the middle 50%" : tone === "close" ? ", SAT inside the middle 50%" : "";
-  return { percent, rate, source: `${label} ${rate}%${testNote}` };
+  const label = published ? published.label : planPct !== null ? `${round} admission rate` : residency ? residency.label : "Overall admission rate";
+  const steps = [`${label} ${rate}%`];
+  const position = academicPosition(college, ws);
+  let estimate = rate;
+  if (position) {
+    estimate = adjustForPosition(rate, position.z);
+    steps.push(`${whole(estimate)}% for your position (${position.notes.join("; ")})`);
+  }
+  if (local && local.applicants > 0) {
+    estimate = blendLocal(estimate, local);
+    steps.push(`${whole(estimate)}% with your high school's record (${local.accepted} of ${local.applicants} near you admitted)`);
+  }
+  return { percent: clamp(whole(estimate), MIN_PERCENT, MAX_PERCENT), rate, source: steps.join(" → ") };
 }
 
 /** How far the AI may move from the baseline. */
@@ -198,11 +200,11 @@ function factors(v: unknown): OddsFactor[] {
 export type OddsResult = { ok: true; odds: AdmissionOdds; note: string } | { ok: false; error: string };
 
 /** Turns the AI's set_admission_odds arguments into a saved estimate held to the published rate. */
-export function oddsFromArgs(college: College, ws: Workspace, a: Record<string, unknown>, now: string, app?: TrackedApp): OddsResult {
+export function oddsFromArgs(college: College, ws: Workspace, a: Record<string, unknown>, now: string, app?: TrackedApp, local?: LocalRecord): OddsResult {
   const sources = httpsUrls(a.sources);
   // Strict tool schemas make the model fill every field, so 0 means "none found".
   const publishedRate = typeof a.published_rate === "number" && a.published_rate !== 0 ? a.published_rate : NaN;
-  const saved = baselineFor(college, ws, undefined, app);
+  const saved = baselineFor(college, ws, undefined, app, local);
   let published: { rate: number; label: string } | undefined;
   if (Number.isFinite(publishedRate)) {
     if (!(publishedRate > 0 && publishedRate <= 100)) return { ok: false, error: "published_rate must be a percent between 0 and 100." };
@@ -211,7 +213,7 @@ export function oddsFromArgs(college: College, ws: Workspace, a: Record<string, 
     if (!echoed && sources.length) published = { rate: publishedRate, label: text(a.published_rate_label, 80) || "Published admission rate" };
     else if (!echoed && !saved) return { ok: false, error: "published_rate needs the https page it came from in sources." };
   }
-  const base = published ? baselineFor(college, ws, published, app) : saved;
+  const base = published ? baselineFor(college, ws, published, app, local) : saved;
   if (!base && published) {
     return { ok: false, error: `published_rate ${published.rate}% is too far from the saved rate for ${college.name}; check that it is an admission rate for this round.` };
   }

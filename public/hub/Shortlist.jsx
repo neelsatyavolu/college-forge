@@ -229,7 +229,7 @@ function ChancesPanel({ data, onWorkspaceChange, compact }) {
   return (
     <span className={"cf-odds-compact" + (compact ? "" : " cf-odds-compact--start")}>
       {running ? <OddsPill frac={frac} text={progress} /> : <Button size="sm" variant="secondary" onClick={run}
-        title="The AI reads your profile, essays, each school's supplements and your uploads, starts from each school's published rate for your round, and can move at most threefold from it. A rough guide.">{label}</Button>}
+        title="Starts from each school's published rate for your round (or your residency at a public school), moved for where your SAT and GPA sit in its range and how students near you from your high school fared. The AI then reads your profile, essays, supplements and uploads and can move it at most threefold. A rough guide.">{label}</Button>}
       {line ? <span role="status" aria-live="polite" className="cf-odds-compact__line" style={{ color: result && result.tone === "error" ? "var(--error)" : staleCount && !running && !result ? "var(--warning)" : "var(--muted)" }}>{line}</span> : null}
     </span>
   );

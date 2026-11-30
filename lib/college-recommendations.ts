@@ -262,6 +262,11 @@ export function averageNetPrice(name: string, slug?: string): number | null {
 }
 
 /** A college's state and whether it's public, when Forge's data knows. */
+/** The US News row (admit rate, SAT middle 50%, average GPA) for a college, by slug then name. */
+export function usNewsRow(name: string, slug?: string): UsNewsCollege | null {
+  return (slug && US_NEWS_BY_SLUG.get(slug)) || US_NEWS_BY_SLUG.get(slugify(name)) || null;
+}
+
 export function schoolPlace(name: string, slug?: string): { state: string; isPublic: boolean } | null {
   const row = (slug && US_NEWS_BY_SLUG.get(slug)) || US_NEWS_BY_SLUG.get(slugify(name));
   if (!row) return null;

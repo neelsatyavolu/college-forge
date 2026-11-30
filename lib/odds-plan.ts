@@ -14,6 +14,8 @@ import { essayGroupKey } from "./essay-supplements";
 import { interestOf } from "./interest-log";
 import type { ScattergramDoc } from "./scattergrams";
 import { studentPoint, summarizeCollege, summaryLine } from "./scattergram-summary";
+import type { LocalRecord } from "./odds-model";
+import { schoolPlace } from "./college-recommendations";
 
 export const ODDS_SCHOOLS_PER_STEP = 2;
 const ESSAY_CHARS = 24_000;
@@ -121,7 +123,7 @@ function readStep(): BuildStep {
 - summary: two or three sentences a reader would say about this applicant.
 - academics, activities, essays: a short honest assessment of each (rigor and trend; depth, leadership and impact; voice, specificity and what the essays show).
 - context: circumstances a reader weighs, such as first-generation status, family responsibilities, school context, in-state residency, or a recruited, legacy or donor connection when stated.
-- strengths and concerns: up to six short items each. Be candid; weak spots help the estimate more than praise.
+- strengths and concerns: up to six short items each. Be candid both ways: name real strengths as specifically as weak spots, and don't invent concerns to sound careful.
 ${PRIVACY}
 Reply in one sentence.`,
   };
@@ -136,7 +138,7 @@ For each school, run at most two web_search calls (issue both schools' calls tog
 - what this school weighs most (CDS C7: rigor, essays, interview, demonstrated interest, recommendations) and any institutional priorities that fit or miss this student.
 
 Then call set_admission_odds once per school, passing its key:
-- percent: your estimate. Start from the starting point given and move it for this applicant's actual strengths against what the school weighs. An admit at a more selective school is evidence the application reads well; denials at peer schools are evidence against. Deferrals say little. When a school's line gives your high school's past applicants, weigh how applicants near this student's GPA and SAT fared there (and in this round) as local evidence, discounted for small samples; name it as a factor.
+- percent: your estimate. The starting point already counts the round, the student's residency, where their SAT and GPA sit in the school's range, and (when given) their high school's record, so don't count those again. Move it for what it leaves out: course rigor, activities, essays, recommendations, the major, hooks and fit with what this school weighs. Compare the student with the students this school admits, not with all applicants, and move up as readily as down: a strong application for this school should sit well above the starting point. An admit at a more selective school is evidence the application reads well; denials at peer schools are evidence against. Deferrals say little. When a school's line gives the student's high school's past applicants, name that record as a factor; it is already in the starting point.
 - low and high: an honest range. Admissions at selective schools are noisy; keep ranges wide when evidence is thin.
 - factors: up to six, each {label, effect: up|down|neutral, detail}.
 - sources: the https pages you used. If you found a newer or round-specific rate than the starting point, pass it as published_rate (number) with published_rate_label and its page in sources. Otherwise leave published_rate out; never repeat the starting point as one.
@@ -153,6 +155,23 @@ export function openTargets(ws: Workspace): OddsTarget[] {
   });
 }
 
+/** A public school whose starting point isn't residency-specific: ask the AI to find the rate for the student's state. */
+function residencyHint(ws: Workspace, c: OddsTarget["college"], source: string): string {
+  const state = String(ws.profile?.residency ?? "").trim().toUpperCase();
+  const place = /^[A-Z]{2}$/.test(state) ? schoolPlace(c.name || "", c.slug) : null;
+  if (!place?.isPublic || !source.startsWith("Overall admission rate")) return "";
+  const which = place.state === state ? "in-state" : "out-of-state";
+  return ` Public school and the student is ${which}: look for its ${which} admission rate and pass it as published_rate.`;
+}
+
+/** How past applicants near the student from their own high school fared at this school (Maia scattergrams). */
+export function localRecord(scattergrams: ScattergramDoc | null, ws: Workspace, target: OddsTarget): LocalRecord | undefined {
+  if (!scattergrams) return undefined;
+  const c = scattergrams.colleges[target.college.slug] ?? (target.app?.slug ? scattergrams.colleges[target.app.slug] : undefined);
+  const near = c ? summarizeCollege(c, studentPoint(scattergrams, ws)).near_student : null;
+  return near && near.applicants ? { applicants: near.applicants, accepted: near.accepted } : undefined;
+}
+
 /** `scattergrams`: the student's imported Maia data, so each estimate sees how their own school's applicants fared. */
 export function oddsPlan(ws: Workspace, scattergrams: ScattergramDoc | null = null): OddsPlan {
   const open = openTargets(ws);
@@ -165,12 +184,13 @@ export function oddsPlan(ws: Workspace, scattergrams: ScattergramDoc | null = nu
   const schools: OddsStep[] = [];
   for (let i = 0; i < open.length; i += ODDS_SCHOOLS_PER_STEP) {
     const batch = open.slice(i, i + ODDS_SCHOOLS_PER_STEP);
-    const lines = batch.map(({ key, college: c, app }) => {
-      const base = baselineFor(c, ws, undefined, app);
+    const lines = batch.map((target) => {
+      const { key, college: c, app } = target;
+      const base = baselineFor(c, ws, undefined, app, localRecord(scattergrams, ws, target));
       const round = chosenRound(c, ws, app) || "round not chosen";
       if (!base) return `- ${c.name} [${key}], ${round}: no admission rate saved; find its published rate and pass it as published_rate.${local(c.slug)}`;
       const { min, max } = boundsFor(base.percent);
-      return `- ${c.name} [${key}], ${round}: starting point ${base.percent}% (${base.source}); estimates are held between ${min}% and ${max}%.${local(c.slug)}`;
+      return `- ${c.name} [${key}], ${round}: starting point ${base.percent}% (${base.source}); estimates are held between ${min}% and ${max}%.${residencyHint(ws, c, base.source)}${local(c.slug)}`;
     });
     schools.push({
       label: batch.map(({ college: c }) => c.short || c.name).join(" & "),
