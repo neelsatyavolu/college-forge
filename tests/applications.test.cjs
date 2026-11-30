@@ -700,3 +700,11 @@ test('a "no need-based aid" answer is every school\'s default; a school turned b
   assert.deepEqual(view(true), { a1: false, a2: false });
   assert.deepEqual(view(undefined), { a1: false, a2: false });
 });
+
+test('an app saved with a retired catalog portal link gets the current one', () => {
+  const saved = { ...app(), collegeId: 'bu', name: 'Boston University', portalUrl: 'https://applicant.bu.edu/myBU/s/login/' };
+  const t = tracker.normalizeTracker({ apps: [saved], autocheck: true, flags: [] });
+  assert.equal(t.apps[0].portalUrl, 'https://applicant.bu.edu/myBU/s/');
+  const other = { ...app(), portalUrl: 'https://example.edu/portal' };
+  assert.equal(tracker.updatePortalUrl(other), other);
+});
