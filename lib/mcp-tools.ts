@@ -71,6 +71,10 @@ function brief(a: AppView) {
           says: a.portal.ok ? a.portal.statusText || null : null,
           error: a.portal.ok ? null : a.portal.error,
           missing_items: a.missing,
+          // Mid-year items the portal lists before Jan 5: not missing yet; the Portals tab shows them as "not due until Jan 5".
+          ...(a.notDueYet.length ? { not_due_until_jan_5: a.notDueYet } : {}),
+          // The whole checklist the Portals tab shows when the school is opened.
+          checklist: a.portal.ok ? a.portal.checklist.map((c) => ({ item: c.item, status: c.status || null, received: c.done, ...(c.date ? { date: c.date } : {}), ...(c.optional ? { optional: true } : {}) })) : [],
           last_check_failed: a.lastFailure ? `${new Date(a.lastFailure.at).toISOString()}: ${a.lastFailure.error}` : null,
         }
       : null,

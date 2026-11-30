@@ -10,7 +10,7 @@ function portalSummary(app) {
   const missing = app.missing.length;
   const later = (app.notDueYet || []).length;
   if (missing) return { quoted: false, text: `${missing} item${missing === 1 ? "" : "s"} missing` };
-  if (later) return { quoted: false, text: `${required.length - later} of ${required.length} received · mid-year not due yet` };
+  if (later) return { quoted: false, text: `${required.filter((c) => c.done).length} of ${required.length} received · mid-year not due yet` };
   if (required.length) return { quoted: false, text: `All ${required.length} item${required.length === 1 ? "" : "s"} received` };
   return { quoted: false, text: "No status shown in the portal" };
 }
