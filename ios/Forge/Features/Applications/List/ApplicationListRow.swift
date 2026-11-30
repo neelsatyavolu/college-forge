@@ -188,8 +188,12 @@ struct PortalSummaryLine: View {
                     .fontWeight(.medium)
             } else if let portal = app.portal {
                 if !portal.ok {
-                    Label("\(portal.error) · tried \(ForgeDates.ago(milliseconds: portal.checkedAt))", systemImage: "exclamationmark.triangle")
+                    Label("\(PortalPresentation.errorText(portal)) · tried \(ForgeDates.ago(milliseconds: portal.checkedAt))", systemImage: "exclamationmark.triangle")
                         .foregroundStyle(Theme.danger)
+                } else if portal.statusText.isEmpty, let summary = PortalPresentation.notDueSummary(app) {
+                    Text(withChance("\(summary) · \(ForgeDates.ago(milliseconds: portal.checkedAt))"))
+                        .foregroundStyle(Theme.body)
+                        .lineLimit(expanded ? 3 : 1)
                 } else if expanded || !portal.statusText.isEmpty {
                     Text(withChance(portal.statusText.isEmpty ? "Checked \(ForgeDates.ago(milliseconds: portal.checkedAt))" : "“\(portal.statusText)” · \(ForgeDates.ago(milliseconds: portal.checkedAt))"))
                         .foregroundStyle(Theme.body)
@@ -199,6 +203,9 @@ struct PortalSummaryLine: View {
                 }
             } else if app.login != nil {
                 Text(withChance("Login saved. The next check fills this in.")).foregroundStyle(Theme.muted)
+            } else if !PortalPresentation.hasPortal(app), app.stage == .working || app.stage == .waiting {
+                // The web lists these under "No portal yet"; here the row says so and the school's screen adds the login.
+                Text(withChance("No portal yet")).foregroundStyle(Theme.muted)
             } else if let chance {
                 Text(chance).foregroundStyle(Theme.muted)
             }
@@ -212,6 +219,13 @@ struct PortalSummaryLine: View {
                     .foregroundStyle(Theme.amber)
                     .lineLimit(expanded ? 4 : 1)
             }
+            // Mid-year items before Jan 5: quiet, not amber; they aren't missing yet.
+            if let later = PortalPresentation.notDueLine(app.notDueYet), app.decision.state != .hidden,
+               app.stage == .working || app.stage == .waiting {
+                Label(later, systemImage: "calendar.badge.clock")
+                    .foregroundStyle(Theme.muted)
+                    .lineLimit(expanded ? 3 : 1)
+            }
         }
         .font(.footnote)
         // Status labels line up with the text lines above them instead of taking the list's icon column.
@@ -223,10 +237,14 @@ struct PortalSummaryLine: View {
     var attention = PreviewData.tracker.apps[1]
     attention.missing = ["Counselor recommendation", "Mid-year school report from the counseling office", "Teacher evaluation"]
     attention.lastFailure = PortalFailure(at: 0, error: "The portal asked for a verification code")
+    var later = PreviewData.tracker.apps[0]
+    later.missing = []
+    later.notDueYet = ["Senior Grades"]
     return List {
         ApplicationListRow(app: PreviewData.tracker.apps[0], expanded: true)
         ApplicationListRow(app: PreviewData.tracker.apps[1])
         ApplicationListRow(app: attention, expanded: true)
+        ApplicationListRow(app: later)
     }
     .environment(PortalCheckModel())
     .previewEnvironment()

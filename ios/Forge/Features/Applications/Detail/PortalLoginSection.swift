@@ -74,7 +74,8 @@ struct PortalLoginSection: View {
     }
 }
 
-private struct PortalLoginSheet: View {
+/// Save or replace one school's portal login. Also opened by "Update login" after a sign-in failure.
+struct PortalLoginSheet: View {
     let app: TrackedApplication
     @Environment(WorkspaceStore.self) private var store
     @Environment(PortalCheckModel.self) private var checks
@@ -100,7 +101,8 @@ private struct PortalLoginSheet: View {
                     SecureField(app.login == nil ? "Password" : "New password", text: $password)
                         .textContentType(.password)
                 } footer: {
-                    Text("Use the login for \(app.portalName). Forge encrypts the password and never shows it again.")
+                    Text([app.howToLogIn, "Use the login for \(app.portalName). Forge encrypts the password and never shows it again."]
+                        .compactMap { $0 }.joined(separator: " "))
                 }
             }
             .navigationTitle(app.login == nil ? "Save login" : "Replace login")

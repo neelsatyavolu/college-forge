@@ -62,6 +62,9 @@ struct TrackedApplication: Codable, Hashable, Sendable, Identifiable {
     var portal: PortalSnapshot?
     /// Required checklist items the portal shows as missing.
     var missing: [String]
+    /// Mid-year items the portal lists before Jan 5 ("Senior Grades"): not missing yet, shown as not due.
+    /// Empty from servers that predate it.
+    var notDueYet: [String] = []
     var submittedAt: String
     /// Open follow-ups, soonest first.
     var followUps: [FollowUp]
@@ -90,6 +93,8 @@ struct TrackedApplication: Codable, Hashable, Sendable, Identifiable {
     /// Where this app's chance estimate is saved in `Workspace.admissionOdds`: the shortlist slug the server
     /// matched to it, or "app:<id>" (lib/tracker-service.ts). Nil from servers that predate it.
     var oddsKey: String? = nil
+    /// How this school's portal wants you to sign in ("Sign in with your NYU NetID…"), from the catalog; nil when none.
+    var howToLogIn: String? = nil
 
     var lastCheckedDate: Date? { lastChecked.map(Date.init(milliseconds:)) }
 }
@@ -117,6 +122,7 @@ extension TrackedApplication {
         decision = c.value(.decision, DecisionView())
         portal = c.optional(PortalSnapshot.self, .portal)
         missing = c.array(.missing)
+        notDueYet = c.array(.notDueYet)
         submittedAt = c.string(.submittedAt)
         followUps = c.array(.followUps)
         lastFailure = c.optional(PortalFailure.self, .lastFailure)
@@ -134,6 +140,7 @@ extension TrackedApplication {
         setupWaiting = c.bool(.setupWaiting)
         portalFromEmail = c.bool(.portalFromEmail)
         oddsKey = c.optionalString(.oddsKey)
+        howToLogIn = c.optionalString(.howToLogIn).flatMap { $0.isEmpty ? nil : $0 }
     }
 }
 
@@ -199,6 +206,9 @@ struct PortalSnapshot: Codable, Hashable, Sendable {
     /// Words saying an update or decision was posted; "" if none.
     var update: String
     var checklist: [PortalItem]
+    /// Why a failed check failed ("signin", "mfa", "sso", "not_slate", "unreachable", "other"); nil when the
+    /// server doesn't say.
+    var code: String? = nil
 
     var checkedDate: Date { Date(milliseconds: checkedAt) }
 }
@@ -212,6 +222,7 @@ extension PortalSnapshot {
         statusText = c.string(.statusText)
         update = c.string(.update)
         checklist = c.array(.checklist)
+        code = c.optionalString(.code)
     }
 }
 
