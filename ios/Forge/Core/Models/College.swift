@@ -1,8 +1,9 @@
 import Foundation
 
-/// A school on the student's shortlist (`Workspace.colleges`). Every field the web keeps is modeled here so
-/// that sending a whole `colleges` array back never drops data. Prefer `WorkspacePatch.collegePatch` anyway.
-struct College: Codable, Hashable, Sendable, Identifiable {
+/// A school on the student's shortlist (`Workspace.colleges`). Fields the app doesn't model (research,
+/// netPriceForYou, supplementsNeeded, ...) are kept in `extras` and sent back, so writing the whole `colleges`
+/// array never drops data. Prefer `WorkspacePatch.collegePatch` anyway.
+struct College: PassThroughCodable, Hashable, Sendable, Identifiable {
     var slug: String
     var name: String
     var short: String
@@ -40,8 +41,12 @@ struct College: Codable, Hashable, Sendable, Identifiable {
     var pellRate: String?
     var url: String?
     var priceCalcUrl: String?
+    var extras: [String: JSONValue] = [:]
 
     var id: String { slug }
+    enum CodingKeys: String, CodingKey { case slug, name, short, location, setting, rank, admit, satRange, gpa, photo, tier, verdict, priority, major, deadline, supp, tags, size, act, netPrice, grad6, earnings, plans, deadlines, fee, transfer, scorecardId, coa, tuitionIn, tuitionOut, grad4, retention, ownership, testPolicy, pellRate, url, priceCalcUrl }
+    static var blank: College { College(slug: "", name: "") }
+    func encode(to encoder: any Encoder) throws { try encodePassingThrough(to: encoder) }
 
     init(slug: String, name: String, short: String = "") {
         self.slug = slug
@@ -90,6 +95,7 @@ extension College {
         pellRate = c.optionalString(.pellRate)
         url = c.optionalString(.url)
         priceCalcUrl = c.optionalString(.priceCalcUrl)
+        extras = Self.unmodeledFields(in: decoder)
     }
 }
 
@@ -119,9 +125,13 @@ extension Verdict {
     }
 }
 
-struct Tag: Codable, Hashable, Sendable {
+struct Tag: PassThroughCodable, Hashable, Sendable {
     var label = ""
     var tone = ""
+    var extras: [String: JSONValue] = [:]
+    enum CodingKeys: String, CodingKey { case label, tone }
+    static var blank: Tag { Tag() }
+    func encode(to encoder: any Encoder) throws { try encodePassingThrough(to: encoder) }
 }
 
 extension Tag {
@@ -129,13 +139,18 @@ extension Tag {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         label = c.string(.label)
         tone = c.string(.tone)
+        extras = Self.unmodeledFields(in: decoder)
     }
 }
 
 /// Admit rate for one round ("ED", "18%").
-struct PlanRate: Codable, Hashable, Sendable {
+struct PlanRate: PassThroughCodable, Hashable, Sendable {
     var plan = ""
     var rate = ""
+    var extras: [String: JSONValue] = [:]
+    enum CodingKeys: String, CodingKey { case plan, rate }
+    static var blank: PlanRate { PlanRate() }
+    func encode(to encoder: any Encoder) throws { try encodePassingThrough(to: encoder) }
 }
 
 extension PlanRate {
@@ -143,13 +158,18 @@ extension PlanRate {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         plan = c.string(.plan)
         rate = c.string(.rate)
+        extras = Self.unmodeledFields(in: decoder)
     }
 }
 
 /// Deadline for one round ("EA", "Nov 1").
-struct PlanDeadline: Codable, Hashable, Sendable {
+struct PlanDeadline: PassThroughCodable, Hashable, Sendable {
     var plan = ""
     var date = ""
+    var extras: [String: JSONValue] = [:]
+    enum CodingKeys: String, CodingKey { case plan, date }
+    static var blank: PlanDeadline { PlanDeadline() }
+    func encode(to encoder: any Encoder) throws { try encodePassingThrough(to: encoder) }
 }
 
 extension PlanDeadline {
@@ -157,5 +177,6 @@ extension PlanDeadline {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         plan = c.string(.plan)
         date = c.string(.date)
+        extras = Self.unmodeledFields(in: decoder)
     }
 }
