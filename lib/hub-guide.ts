@@ -8,7 +8,7 @@
 export const HUB_TABS: Record<string, { label: string; what: string; tools: string[] }> = {
   applications: {
     label: "Portals",
-    what: "Every applicant portal: what each school's portal says, missing items, the expected decision date and each application's status. Opening a school shows only its portal link, saved login and checks. Schools with no portal login yet are listed under \"No portal yet\". Forge signs in on the student's check schedule. A posted decision only shows as \"posted\" here. A \"Find a school\" box narrows every section to the schools whose name or initials match.",
+    what: "Every applicant portal: what each school's portal says, missing items, the expected decision date and each application's status. Opening a school shows its full portal checklist (missing items first, each with its status and date), its portal link, saved login and checks. Mid-year items (mid-year report, BU's \"Senior Grades\") aren't counted as missing before Jan 5; they show as \"not due until Jan 5\" instead. Schools with no portal login yet are listed under \"No portal yet\". Forge signs in on the student's check schedule. A posted decision only shows as \"posted\" here. A \"Find a school\" box narrows every section to the schools whose name or initials match.",
     tools: ["list_applications", "get_application", "check_portals", "set_portal_settings"],
   },
   progress: {

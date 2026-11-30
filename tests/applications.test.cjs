@@ -711,3 +711,13 @@ test('an app saved with a retired catalog portal link gets the current one', () 
   const other = { ...app(), portalUrl: 'https://example.edu/portal' };
   assert.equal(tracker.updatePortalUrl(other), other);
 });
+
+test('mid-year items before Jan 5 are listed as not due yet, not missing', () => {
+  const item = (name, done = false) => ({ item: name, status: done ? 'Received' : 'Awaiting', date: '', done, optional: false });
+  const portal = { ok: true, checkedAt: 1, statusText: '', update: '', checklist: [item('Senior Grades'), item('School Report', true)], decisionDate: '', round: '', outcome: '' };
+  const a = { ...app(), portal };
+  assert.deepEqual(tracker.notDueYetItems(a, '2026-11-30'), ['Senior Grades']);
+  assert.deepEqual(tracker.missingItems(a, '2026-11-30'), []);
+  assert.deepEqual(tracker.notDueYetItems(a, '2027-01-05'), []);
+  assert.deepEqual(service.viewApp(a, '2026-12-01').notDueYet, ['Senior Grades']);
+});

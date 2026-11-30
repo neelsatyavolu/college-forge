@@ -8,7 +8,9 @@ function portalSummary(app) {
   if (p.statusText) return { quoted: true, text: p.statusText };
   const required = (p.checklist || []).filter((c) => !c.optional);
   const missing = app.missing.length;
+  const later = (app.notDueYet || []).length;
   if (missing) return { quoted: false, text: `${missing} item${missing === 1 ? "" : "s"} missing` };
+  if (later) return { quoted: false, text: `${required.length - later} of ${required.length} received · mid-year not due yet` };
   if (required.length) return { quoted: false, text: `All ${required.length} item${required.length === 1 ? "" : "s"} received` };
   return { quoted: false, text: "No status shown in the portal" };
 }
@@ -46,9 +48,10 @@ function PortalLine({ app, odds, onFixLogin }) {
         </React.Fragment>
       )}
       {failed}
-      {app.missing.length ? (
+      {app.missing.length || (app.notDueYet || []).length ? (
         <div className="cf-app-row__missing" aria-label="Still missing">
           {app.missing.map((m) => <span key={m}>Missing: {m}</span>)}
+          {(app.notDueYet || []).map((m) => <span key={m} className="is-later" title="Mid-year grades can't be sent before first semester ends, so this isn't counted as missing until Jan 5.">{m} · not due until Jan 5</span>)}
         </div>
       ) : null}
     </div>
@@ -112,6 +115,39 @@ function RemoveSchool({ app, act, busy }) {
   );
 }
 
+/** The portal's whole checklist, like the app's portal screen: missing first, then the rest, in portal order. */
+function PortalChecklist({ app }) {
+  const { fmtDate } = window.cfApp;
+  const list = (app.portal && app.portal.ok && app.portal.checklist) || [];
+  if (!list.length || app.decision.state === "hidden") return null;
+  const missing = new Set(app.missing);
+  const later = new Set(app.notDueYet || []);
+  const rows = list.map((c) => ({ ...c, missing: missing.has(c.item), later: later.has(c.item) }));
+  const ordered = [...rows.filter((r) => r.missing), ...rows.filter((r) => r.later), ...rows.filter((r) => !r.missing && !r.later)];
+  const received = list.filter((c) => c.done).length;
+  return (
+    <section className="cf-app-checklist" aria-label="Portal checklist">
+      <h3>Checklist <span className="cf-nums">{received} of {list.length} received</span></h3>
+      <ul>
+        {ordered.map((c, i) => {
+          const detail = [c.status, c.date && /^\d{4}-\d{2}-\d{2}$/.test(c.date) ? fmtDate(c.date) : c.date, c.optional ? "Optional" : ""].filter(Boolean).join(" · ");
+          return (
+            <li key={i} className={c.done ? "is-done" : c.missing ? "is-missing" : c.later ? "is-later" : ""}>
+              <span aria-hidden="true">{c.done ? "✓" : "○"}</span>
+              <div>
+                <span>{c.item}</span>
+                {c.missing ? <small className="is-missing">Missing{detail ? ` · ${detail}` : ""}</small>
+                  : c.later ? <small>Not due until Jan 5{detail ? ` · ${detail}` : ""}</small>
+                  : detail ? <small>{detail}</small> : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function PortalDetails({ app, act, busy, checking, onCheck, master, data }) {
   const [portalUrl, setPortalUrl] = React.useState(app.portalUrl || "");
   const [login, setLogin] = React.useState({ username: (app.login && app.login.username) || "", password: "" });
@@ -120,6 +156,7 @@ function PortalDetails({ app, act, busy, checking, onCheck, master, data }) {
   return (
     <div className="cf-app-details">
       {major ? <p className="cf-help" style={{ margin: 0 }}>Applying for <strong style={{ color: "var(--ink)", fontWeight: 500 }}>{major}</strong></p> : null}
+      <PortalChecklist app={app} />
       <form className="cf-fields" style={{ alignItems: "end" }} onSubmit={(e) => { e.preventDefault(); act({ action: "update", id, edit: { portalUrl } }, "Portal link saved."); }}>
         <label className="cf-field" style={{ gridColumn: "span 3" }}>Portal link
           <input type="url" value={portalUrl} onChange={(e) => setPortalUrl(e.target.value)} placeholder="https://" />

@@ -246,6 +246,15 @@ export function missingItems(app: TrackedApp, today = todayIso()): string[] {
     .map((c) => c.item);
 }
 
+/** Mid-year items the portal still lists before Jan 5: not missing yet, but shown so the student knows they're coming. */
+export function notDueYetItems(app: TrackedApp, today = todayIso()): string[] {
+  const p = app.portal;
+  if (!p?.ok || !midYearNotDue(today)) return [];
+  return countedItems(app, p.checklist)
+    .filter((c) => !c.done && !c.optional && !revealsDecision(c.item) && MID_YEAR.test(c.item))
+    .map((c) => c.item);
+}
+
 // ── Dates ─────────────────────────────────────────────────────────────────
 
 export const effectiveRound = (app: TrackedApp): string => app.round || app.portal?.round || "";
