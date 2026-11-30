@@ -54,11 +54,11 @@ function OddsLine({ odds, stale }) {
       <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
         <span className="cf-nums" style={{ fontSize: 15, fontWeight: 600, color: "var(--ink)" }}>{odds.percent}% chance</span>
         <span className="cf-nums" style={{ fontSize: 12, color: "var(--muted)" }}>likely range {odds.low}–{odds.high}% · from {odds.baselineSource}</span>
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}
-          style={{ fontSize: 12, color: "var(--workspace-accent)", background: "none", border: 0, padding: 0, cursor: "pointer" }}>{open ? "Hide why" : "Why"}</button>
+        {odds.summary || (odds.factors && odds.factors.length) ? <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}
+          style={{ fontSize: 12, color: "var(--workspace-accent)", background: "none", border: 0, padding: 0, cursor: "pointer" }}>{open ? "Hide why" : "Why"}</button> : null}
       </div>
       {stale ? <div style={{ fontSize: 12, color: "var(--warning)", marginTop: 4 }}>Estimated before your profile changed</div> : null}
-      {open ? (
+      {open && (odds.summary || (odds.factors && odds.factors.length)) ? (
         <div style={{ marginTop: 8, paddingLeft: 12, borderLeft: "2px solid var(--hairline)", fontSize: 13, color: "var(--body)" }}>
           <p style={{ margin: "0 0 8px" }}>{odds.summary}</p>
           {odds.factors && odds.factors.length ? (

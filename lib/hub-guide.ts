@@ -78,7 +78,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   share: {
     label: "Share & export",
-    what: "Read-only share links for parents or a counselor, and exports of the workspace.",
+    what: "Read-only share links for parents or a counselor, family and counselor invites with a level, and exports of the workspace. An invited parent or counselor gets a dashboard with Progress, Portals, Decisions and Dates tabs at every level: status, round, deadlines, % chance (the AI's reasons only at Full), expected decision dates, what each portal received and still needs, and decisions only after the student opens them. Standard adds to-dos, the college list, letters and aid; Full adds the profile and essays.",
     tools: ["list_share_links", "create_share_link", "revoke_share_link"],
   },
   settings: {
