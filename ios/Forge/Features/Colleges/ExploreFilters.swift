@@ -74,13 +74,12 @@ struct ExploreFilterState: Codable, Hashable, Sendable {
     var admit = "all"
     var net = "all"
     var on: Set<ExploreToggle> = []
-    var favoritesOnly = false
 
     static let defaults = ExploreFilterState()
 
     init() {}
 
-    private enum CodingKeys: String, CodingKey { case sort, setting, type, control, region, state, size, admit, net, on, favoritesOnly }
+    private enum CodingKeys: String, CodingKey { case sort, setting, type, control, region, state, size, admit, net, on }
 
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -88,13 +87,14 @@ struct ExploreFilterState: Codable, Hashable, Sendable {
         setting = c.string(.setting, "all")
         type = c.string(.type, "all")
         control = c.string(.control, "all")
-        region = c.string(.region, "all")
+        // A region saved by an older build ("northeast" now means New England) stays only if it is known.
+        let savedRegion = c.string(.region, "all")
+        region = ExploreFilters.regionStates[savedRegion] == nil ? "all" : savedRegion
         state = c.string(.state)
         size = c.string(.size, "all")
         admit = c.string(.admit, "all")
         net = c.string(.net, "all")
         on = Set(c.array(.on, of: String.self).compactMap(ExploreToggle.init(rawValue:)))
-        favoritesOnly = c.bool(.favoritesOnly)
     }
 
     func with<T>(_ key: WritableKeyPath<ExploreFilterState, T>, _ value: T) -> ExploreFilterState {
@@ -118,22 +118,32 @@ struct ExploreChip: Identifiable, Hashable, Sendable {
     let cleared: ExploreFilterState
 }
 
-/// The SAT-range filter and favorites need context the rows don't carry.
+/// Context the rows don't carry.
 struct ExploreFilterContext: Sendable {
-    var favorites: Set<String> = []
     /// Search results keep their relevance order unless a sort is picked.
     var searchMode = false
 }
 
 enum ExploreFilters {
+    /// Labels match onboarding's campus settings; the values are the catalog's, so saved filters keep working.
     static let settings: [(value: String, label: String)] = [
-        ("all", "Any setting"), ("urban", "Urban"), ("suburban", "Suburban"), ("town", "Town"), ("rural", "Rural"),
+        ("all", "Any setting"), ("urban", "City"), ("suburban", "Suburban"), ("town", "College town"), ("rural", "Rural"),
+    ]
+
+    /// States per region, as in lib/college-recommendations.ts REGIONS; change both together.
+    static let regionStates: [String: [String]] = [
+        "northeast": ["ME", "NH", "VT", "MA", "RI", "CT"],
+        "mid-atlantic": ["NY", "NJ", "PA", "DE", "MD", "DC"],
+        "south": ["VA", "WV", "KY", "TN", "NC", "SC", "GA", "FL", "AL", "MS", "LA", "AR", "OK", "TX"],
+        "midwest": ["OH", "IN", "IL", "MI", "WI", "MN", "IA", "MO", "ND", "SD", "NE", "KS"],
+        "west": ["MT", "WY", "CO", "NM", "ID", "UT", "AZ", "NV", "WA", "OR", "CA", "AK", "HI"],
     ]
 
     static let selects: [ExploreSelect] = [
         ExploreSelect(key: \.type, id: "type", label: "Type", options: [("all", "Any type"), ("national", "Research universities"), ("liberal-arts", "Liberal arts colleges"), ("other", "Other four-year colleges")]),
         ExploreSelect(key: \.control, id: "control", label: "Public or private", options: [("all", "Public or private"), ("public", "Public"), ("private", "Private")]),
-        ExploreSelect(key: \.region, id: "region", label: "Region", options: [("all", "Any region"), ("northeast", "Northeast"), ("midwest", "Midwest"), ("south", "South"), ("west", "West")]),
+        // The same regions and names as onboarding's list preferences (lib/college-recommendations.ts REGIONS).
+        ExploreSelect(key: \.region, id: "region", label: "Region", options: [("all", "Any region"), ("west", "West"), ("midwest", "Midwest"), ("south", "South"), ("mid-atlantic", "Mid-Atlantic"), ("northeast", "New England")]),
         ExploreSelect(key: \.size, id: "size", label: "Size", options: [("all", "Any size"), ("small", "Under 5,000 students"), ("medium", "5,000–15,000"), ("large", "Over 15,000")]),
         ExploreSelect(key: \.admit, id: "admit", label: "Admit rate", options: [("all", "Any admit rate"), ("lt15", "Under 15%"), ("15-40", "15–40%"), ("40-70", "40–70%"), ("gt70", "Over 70%")]),
         ExploreSelect(key: \.net, id: "net", label: "Net price", options: [("all", "Any net price"), ("lt15", "Under $15,000"), ("lt25", "Under $25,000"), ("lt35", "Under $35,000")]),
@@ -179,12 +189,11 @@ enum ExploreFilters {
         if s.setting != "all", item.college.setting != s.setting { return false }
         if s.type != "all", kind(item) != s.type { return false }
         if s.control != "all", f.control != s.control { return false }
-        if s.region != "all", f.region != s.region { return false }
+        if s.region != "all", !(regionStates[s.region] ?? []).contains(f.state ?? "") { return false }
         if !s.state.isEmpty, f.state != s.state { return false }
         if s.size != "all", !inBand(f.size, "size", s.size) { return false }
         if s.admit != "all", !inBand(f.admit, "admit", s.admit) { return false }
         if s.net != "all", !inBand(f.net, "net", s.net) { return false }
-        if s.favoritesOnly, !ctx.favorites.contains(item.college.slug) { return false }
         return s.on.allSatisfy { passes($0, item) }
     }
 
@@ -257,20 +266,19 @@ enum ExploreFilters {
         }
     }
 
-    /// Filters beyond setting and favorites, as the web's "Filters (n)" count.
+    /// Filters beyond setting, as the web's "Filters (n)" count.
     static func activeCount(_ s: ExploreFilterState) -> Int {
         selects.filter { s[keyPath: $0.key] != "all" }.count + (s.state.isEmpty ? 0 : 1) + s.on.count
     }
 
-    /// Chips for the active filters, each removable. Setting and favorites get chips too, since the app
-    /// has no always-visible pills for them.
+    /// Chips for the active filters, each removable. Setting gets a chip too, since the app has no
+    /// always-visible pills for it.
     static func chips(_ s: ExploreFilterState) -> [ExploreChip] {
         var chips: [ExploreChip] = []
         if s.setting != "all" {
             let label = settings.first { $0.value == s.setting }?.label ?? s.setting
             chips.append(ExploreChip(id: "setting", label: label, cleared: s.with(\.setting, "all")))
         }
-        if s.favoritesOnly { chips.append(ExploreChip(id: "favorites", label: "Favorites", cleared: s.with(\.favoritesOnly, false))) }
         for select in selects where s[keyPath: select.key] != "all" {
             let value = s[keyPath: select.key]
             let label = select.options.first { $0.value == value }?.label ?? value

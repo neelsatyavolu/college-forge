@@ -104,6 +104,20 @@ enum ScattergramLogic {
         return ScatterChartDomain(sat: minSat...maxSat, gpa: minGpa...maxGpa, satTicks: satTicks, gpaTicks: gpaTicks)
     }
 
+    /// The list in the Ranked list's order (best weighted average rank first), like the web page. `rankedAppIDs` are
+    /// the ranked applications' ids in order; schools without a ranked application follow, by name. Nil keeps the
+    /// list's own order (the ranking hasn't loaded).
+    static func rankedOrder(_ list: [College], rankedAppIDs: [String]?, apps: [TrackedApplication]) -> [College] {
+        guard let rankedAppIDs else { return list }
+        let position = Dictionary(rankedAppIDs.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+        let keyed = list.map { college in
+            (college, CollegesShortlist.trackedApplication(for: college, in: apps).flatMap { position[$0.id] })
+        }
+        let ranked = keyed.compactMap { college, index in index.map { (college, $0) } }.sorted { $0.1 < $1.1 }.map(\.0)
+        let rest = keyed.filter { $0.1 == nil }.map(\.0).sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
+        return ranked + rest
+    }
+
     static func sections(doc: ScattergramDoc, list: [College], query: String = "") -> ScattergramSections {
         let onListSlugs = Set(list.map(\.slug))
         let onList = list.compactMap { doc.colleges[$0.slug] }

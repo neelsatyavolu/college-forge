@@ -135,6 +135,13 @@ private struct ApplicationDetailHeader: View {
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(app.portalName).font(.subheadline).foregroundStyle(Theme.muted)
+                // Read-only here; the major is saved on the school's shortlist entry.
+                if let major = PortalPresentation.major(for: app, in: store.workspace.colleges) {
+                    Text("Applying for \(Text(major).foregroundStyle(Theme.ink).fontWeight(.medium))")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 statusMenu.padding(.top, 2)
             }
         }

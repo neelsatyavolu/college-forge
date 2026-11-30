@@ -5,9 +5,9 @@ import SwiftUI
 /// Shows the tapped row at once and fills in the full College Scorecard record when it arrives.
 struct CollegeDetailView: View {
     let college: College
+    var fromShortlist = false
 
     @Environment(WorkspaceStore.self) private var store
-    @Environment(CollegesFavorites.self) private var favorites
     @State private var detail: CollegesDetail?
     @State private var isLoading = false
     @State private var loadError: APIError?
@@ -37,6 +37,13 @@ struct CollegeDetailView: View {
         let research = extras?.research
         List {
             CollegeDetailHero(college: d, config: store.config, extras: extras)
+            if !fromShortlist, let saved = store.shortlistCollege(matching: d) {
+                Section {
+                    NavigationLink(value: ShortlistSchoolRoute(slug: saved.slug)) {
+                        Label("Open on your shortlist", systemImage: "list.star").foregroundStyle(Theme.accent)
+                    }
+                }
+            }
             if let loadError {
                 ErrorBanner(message: loadError.message, retry: { Task { await load() } }, dismiss: { self.loadError = nil })
                     .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
@@ -79,14 +86,6 @@ struct CollegeDetailView: View {
     @ToolbarContentBuilder
     private func toolbar(_ d: College) -> some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
-            let isFavorite = favorites.contains(college.slug)
-            Button {
-                favorites.toggle(college.slug)
-                Haptics.selection()
-            } label: {
-                Label(isFavorite ? "Unfavorite" : "Favorite", systemImage: isFavorite ? "star.fill" : "star")
-            }
-            .tint(isFavorite ? Theme.amber : Theme.accent)
             Menu {
                 if let url = d.url.flatMap(URL.init(string:)) {
                     Link(destination: url) { Label("College website", systemImage: "safari") }

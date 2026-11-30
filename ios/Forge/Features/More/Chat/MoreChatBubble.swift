@@ -1,15 +1,16 @@
 import SwiftUI
 
-/// One chat message. Replies render inline Markdown (bold, italics, links) and can be selected or copied.
+/// One chat message. Replies render Markdown (bold, italics, links, lists and tables) and can be selected or copied.
 struct MoreChatBubble: View {
     let message: MoreChatMessage
+    @Environment(WorkspaceStore.self) private var store
 
     private var isUser: Bool { message.role == .user }
 
     var body: some View {
         HStack {
             if isUser { Spacer(minLength: 48) }
-            Text(rendered)
+            content
                 .font(.body)
                 .foregroundStyle(isUser ? Theme.canvas : Theme.ink)
                 .tint(isUser ? Theme.canvas : Theme.accent)
@@ -32,15 +33,13 @@ struct MoreChatBubble: View {
 
     private var background: Color { isUser ? Theme.accent : Theme.card }
 
-    private var rendered: AttributedString {
-        Self.render(message.content, markdown: !isUser)
-    }
-
-    /// Inline Markdown with line breaks kept. Falls back to plain text when it doesn't parse.
-    static func render(_ text: String, markdown: Bool) -> AttributedString {
-        guard markdown else { return AttributedString(text) }
-        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
+    /// The student's own words stay plain text; replies are laid out from their Markdown.
+    @ViewBuilder private var content: some View {
+        if isUser {
+            Text(message.content)
+        } else {
+            MoreChatRichText(blocks: MoreChatMarkdown.blocks(message.content), baseURL: store.config.baseURL)
+        }
     }
 }
 
@@ -50,4 +49,5 @@ struct MoreChatBubble: View {
         MoreChatBubble(message: .init(role: .assistant, content: "**Rice** is first: Early Decision closes Nov 1."))
     }
     .padding()
+    .previewEnvironment()
 }

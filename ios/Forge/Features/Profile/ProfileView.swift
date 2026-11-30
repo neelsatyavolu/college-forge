@@ -11,6 +11,7 @@ struct ProfileView: View {
                 .navigationTitle("Profile")
                 .forgeScreenBackground()
                 .navigationDestination(for: ProfileRoute.self) { ProfileDestination(route: $0) }
+                .navigationDestination(for: TimelineRoute.self) { TimelineView(route: $0) }
         }
     }
 }
@@ -35,7 +36,13 @@ private struct ProfileDestination: View {
 /// The tab's root list.
 private struct ProfileHome: View {
     @Environment(WorkspaceStore.self) private var store
-    @State private var showSetup = false
+    /// The setup chat, opened to redo setup or, for "Change my major or plan", as the follow-up (revisit).
+    @State private var setup: SetupOpening?
+
+    private enum SetupOpening: String, Identifiable {
+        case redo, revisit
+        var id: String { rawValue }
+    }
 
     var body: some View {
         List {
@@ -48,7 +55,16 @@ private struct ProfileHome: View {
             ProfileSummarySections()
             Section {
                 Button {
-                    showSetup = true
+                    setup = .revisit
+                } label: {
+                    Label("Change my major or plan", systemImage: "bubble.left.and.text.bubble.right")
+                }
+            } footer: {
+                Text("Tell your AI what changed, like a new major, new scores or a list you want to rework, in the same chat you set up with. It keeps everything else.")
+            }
+            Section {
+                Button {
+                    setup = .redo
                 } label: {
                     Label("Redo setup", systemImage: "arrow.counterclockwise")
                 }
@@ -58,8 +74,8 @@ private struct ProfileHome: View {
         }
         .listStyle(.insetGrouped)
         .refreshable { await store.refresh() }
-        .fullScreenCover(isPresented: $showSetup) {
-            SetupChatView(canCancel: true)
+        .fullScreenCover(item: $setup) { opening in
+            SetupChatView(canCancel: true, revisit: opening == .revisit)
         }
     }
 }

@@ -1,13 +1,18 @@
 import SwiftUI
 
 /// "Status" view: schools that need attention first, then one section per stage.
+/// "Find a school" narrows every section to the schools whose name or initials match.
 struct ApplicationsStatusList: View {
     let picker: ApplicationsModePicker
     @Binding var sheet: ApplicationsSheet?
     @Environment(WorkspaceStore.self) private var store
+    @State private var query = ""
+
+    private var searching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
-        let groups = ApplicationsOrdering.byStatus(store.applications)
+        let shown = store.applications.filter { SchoolSearch.matches(name: $0.name, query: query) }
+        let groups = ApplicationsOrdering.byStatus(shown)
         List {
             Section { picker }
             if let error = store.refreshError {
@@ -15,9 +20,16 @@ struct ApplicationsStatusList: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             }
-            Section { ApplicationsSummary(apps: store.applications) }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: Theme.Spacing.md, bottom: 0, trailing: Theme.Spacing.md))
+            if searching {
+                if groups.isEmpty {
+                    ContentUnavailableView.search(text: query.trimmingCharacters(in: .whitespaces))
+                        .listRowBackground(Color.clear)
+                }
+            } else {
+                Section { ApplicationsSummary(apps: store.applications) }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: Theme.Spacing.md, bottom: 0, trailing: Theme.Spacing.md))
+            }
             ForEach(groups) { group in
                 Section {
                     ForEach(group.apps) { app in
@@ -27,24 +39,31 @@ struct ApplicationsStatusList: View {
                     ApplicationsSectionHeader(title: group.title, count: group.apps.count, tone: group.isAttention ? Theme.coral : nil)
                 }
             }
-            Section {
-                NavigationLink(value: ApplicationsDestination.lettersAid) {
-                    Label("Letters & financial aid", systemImage: "envelope.open")
-                }
-                Button { sheet = .importCollegeApps } label: {
-                    Label("Bring schools from College Apps", systemImage: "square.and.arrow.down")
-                }
-                Button { sheet = .forwardEmails } label: {
-                    Label("Forward a portal setup email", systemImage: "envelope.arrow.triangle.branch")
-                }
-            } header: {
-                ApplicationsSectionHeader(title: "More", count: nil, tone: nil)
-            }
+            if !searching { moreSection }
         }
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
+        .searchable(text: $query, prompt: "Find a school")
+        .autocorrectionDisabled()
+        .textInputAutocapitalization(.never)
         .refreshable { await store.refresh() }
         .animation(.snappy, value: groups.map(\.id))
+    }
+
+    private var moreSection: some View {
+        Section {
+            NavigationLink(value: ApplicationsDestination.lettersAid) {
+                Label("Letters & financial aid", systemImage: "envelope.open")
+            }
+            Button { sheet = .importCollegeApps } label: {
+                Label("Bring schools from College Apps", systemImage: "square.and.arrow.down")
+            }
+            Button { sheet = .forwardEmails } label: {
+                Label("Forward a portal setup email", systemImage: "envelope.arrow.triangle.branch")
+            }
+        } header: {
+            ApplicationsSectionHeader(title: "More", count: nil, tone: nil)
+        }
     }
 }
 

@@ -32,9 +32,9 @@ struct SetupActivitiesTile: View {
                 .font(.caption).foregroundStyle(Theme.muted)
             if let error { Text(error).font(.footnote).foregroundStyle(Theme.danger) }
             Text("Have a resume or activities list already?").font(.subheadline).foregroundStyle(Theme.body)
-            SetupUploadTile(model: model, compact: true) { msg in
+            SetupUploadTile(model: model, compact: true, answer: { msg in
                 answer("\(msg) It has my activities and awards; please read it and fill in my list.")
-            }
+            })
         }
         .disabled(saving)
         .onAppear(perform: prefill)

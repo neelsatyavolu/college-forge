@@ -3,7 +3,6 @@ import SwiftUI
 /// Sort, setting, dropdown filters and the "only show colleges that…" switches (web ExploreFilterPanel).
 struct ExploreFilterSheet: View {
     @Environment(CollegesExploreModel.self) private var model
-    @Environment(CollegesFavorites.self) private var favorites
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -20,7 +19,6 @@ struct ExploreFilterSheet: View {
                     picker("State", \.state, [("", "Any state")] + model.states.map { ($0, $0) })
                 }
                 Section {
-                    toggle(favorites.slugs.isEmpty ? "Favorites only" : "Favorites only (\(favorites.slugs.count))", isOn: binding(\.favoritesOnly))
                     ForEach(ExploreToggle.allCases) { item in
                         toggle(item.label, isOn: Binding(
                             get: { model.filters.on.contains(item) },

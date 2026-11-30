@@ -45,3 +45,31 @@ enum SchoolSearch {
         return Results(shortlist: Array(fromShortlist), catalog: fromCatalog, offersCustom: !q.isEmpty && !exact)
     }
 }
+
+/// "Find a school" on the Status list. Mirrors foldName and matchesSchool in public/hub/ApplicationParts.jsx.
+extension SchoolSearch {
+    private static let initialsSkip: Set<Substring> = ["of", "the", "at", "and", "in"]
+
+    /// Lowercased, accents and apostrophes dropped, other punctuation as single spaces: "Université" matches "universite".
+    static func fold(_ s: String) -> String {
+        let plain = s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+            .lowercased()
+            .replacingOccurrences(of: "'", with: "")
+            .replacingOccurrences(of: "\u{2019}", with: "")
+        let mapped = plain.unicodeScalars.map { scalar -> Character in
+            let c = Character(scalar)
+            return (("a"..."z").contains(c) || ("0"..."9").contains(c)) ? c : " "
+        }
+        return String(mapped).split(separator: " ").joined(separator: " ")
+    }
+
+    /// True when the name contains the query, or its initials start with it ("ucla", "nyu", "usc"). An empty query matches all.
+    static func matches(name: String, query: String) -> Bool {
+        let q = fold(query)
+        if q.isEmpty { return true }
+        let folded = fold(name)
+        if folded.contains(q) { return true }
+        let initials = String(folded.split(separator: " ").filter { !initialsSkip.contains($0) }.compactMap(\.first))
+        return !q.contains(" ") && initials.hasPrefix(q)
+    }
+}

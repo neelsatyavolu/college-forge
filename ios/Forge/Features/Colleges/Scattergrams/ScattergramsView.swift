@@ -15,6 +15,8 @@ struct ScattergramsView: View {
 
     @Environment(WorkspaceStore.self) private var store
     @State private var state = LoadState.loading
+    /// The Ranked list's application ids in order; the charts follow it once it loads.
+    @State private var rankedAppIDs: [String]?
     @State private var query = ""
     @State private var othersShown = Self.othersPage
     @State private var confirmingDelete = false
@@ -74,7 +76,8 @@ struct ScattergramsView: View {
 
     private func list(_ doc: ScattergramDoc) -> some View {
         let student = ScattergramLogic.studentMarker(doc: doc, applicant: store.workspace.applicant)
-        let sections = ScattergramLogic.sections(doc: doc, list: store.workspace.colleges, query: query)
+        let ordered = ScattergramLogic.rankedOrder(store.workspace.colleges, rankedAppIDs: rankedAppIDs, apps: store.applications)
+        let sections = ScattergramLogic.sections(doc: doc, list: ordered, query: query)
         return List {
             Section {
                 ScattergramsIntro(doc: doc, student: student)
@@ -125,9 +128,12 @@ struct ScattergramsView: View {
     }
 
     private func load() async {
+        let api = store.api
+        async let ranking = try? api.rankList()
         do {
-            let loaded = try await store.api.scattergrams()
+            let loaded = try await api.scattergrams()
             state = .loaded(loaded)
+            if let rows = await ranking?.rows { rankedAppIDs = rows.filter { $0.position != nil }.map(\.id) }
         } catch {
             let apiError = APIError.wrap(error)
             guard apiError != .cancelled else { return }
@@ -161,7 +167,7 @@ private struct ScattergramsIntro: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            Text("Where past applicants from your high school landed, by GPA and SAT.")
+            Text("Where past applicants from your high school landed, by GPA and SAT, in your Ranked list’s order.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.body)
             if let imported = ScattergramLogic.importedLabel(doc) {

@@ -169,3 +169,22 @@ struct ScattergramLogicTests {
             .hasPrefix("You: SAT 1500, unweighted GPA 3.9 (from Maia)."))
     }
 }
+
+@Suite("Scattergram order")
+struct ScattergramOrderTests {
+    private func app(_ id: String, slug: String, name: String) throws -> TrackedApplication {
+        try JSONDecoder().decode(TrackedApplication.self, from: Data(#"{"id": "\#(id)", "slug": "\#(slug)", "name": "\#(name)"}"#.utf8))
+    }
+
+    @Test func followsTheRankedListThenNames() throws {
+        let list = [College(slug: "cedar", name: "Cedar Institute"), College(slug: "alder", name: "Alder College"),
+                    College(slug: "birch", name: "Birch University"), College(slug: "dogwood", name: "Dogwood College")]
+        let apps = [try app("a1", slug: "alder", name: "Alder College"), try app("b1", slug: "birch", name: "Birch University"),
+                    try app("c1", slug: "cedar", name: "Cedar Institute")]
+        // Birch ranks first; Alder has no rank and Dogwood no application, so they follow by name.
+        let ordered = ScattergramLogic.rankedOrder(list, rankedAppIDs: ["b1", "c1"], apps: apps)
+        #expect(ordered.map(\.slug) == ["birch", "cedar", "alder", "dogwood"])
+        // Before the ranking loads, the list keeps its own order.
+        #expect(ScattergramLogic.rankedOrder(list, rankedAppIDs: nil, apps: apps).map(\.slug) == list.map(\.slug))
+    }
+}
