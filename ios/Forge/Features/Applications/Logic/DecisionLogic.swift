@@ -50,8 +50,16 @@ enum DecisionLogic {
             hidden: apps.filter { $0.decision.state == .hidden },
             known: apps.filter { $0.decision.state == .revealed || $0.decision.state == .recorded },
             waiting: apps.filter { $0.decision.state == .none && $0.stage == .waiting }
-                .sorted(by: ApplicationsOrdering.bySoonest)
+                .sorted(by: byExpectedDecision)
         )
+    }
+
+    /// Soonest expected decision first; schools with no date yet go last, then by name (public/hub/Decisions.jsx).
+    static func byExpectedDecision(_ a: TrackedApplication, _ b: TrackedApplication) -> Bool {
+        let da = a.decisionDate.map(\.date).flatMap { $0.isEmpty ? nil : $0 } ?? "9999"
+        let db = b.decisionDate.map(\.date).flatMap { $0.isEmpty ? nil : $0 } ?? "9999"
+        if da != db { return da < db }
+        return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
     }
 
     /// "Expected Mar 28, going by last year" / "No decision date yet".
