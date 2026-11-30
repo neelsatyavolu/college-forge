@@ -1,8 +1,8 @@
 /* Applications, Decisions and sign-in — built on the hub tokens in /styles.css and workspace.css. */
 
-.cf-apps-summary { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: -6px 0 18px; font-size: 13px; color: var(--muted); }
+.cf-apps-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-right: 18px; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .cf-apps-summary strong { font: 500 24px/1 var(--font-display); color: var(--ink); margin-right: 6px; font-variant-numeric: lining-nums tabular-nums; }
-.cf-apps-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+.cf-apps-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-bottom: 22px; }
 .cf-apps-toolbar__views { display: flex; gap: 4px; }
 .cf-apps-toolbar__auto { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
 .cf-apps-auto { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--body); cursor: pointer; min-height: 36px; }
@@ -370,8 +370,9 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 .cf-school-search input { width: 100%; min-width: 0; height: 32px; padding: 0 10px 0 30px; border: 1px solid var(--hairline); border-radius: 6px; background: transparent; color: var(--ink); font: 400 13px/1 var(--font-sans); }
 .cf-school-search input::placeholder { color: var(--muted-soft); }
 .cf-school-search input:focus { outline: none; border-color: var(--ink); }
-.cf-apps-toolbar__views .cf-school-search { width: 220px; margin-right: 14px; }
-.cf-apps-toolbar__views { align-items: center; }
+.cf-apps-toolbar__views .cf-school-search { width: 200px; margin-right: 14px; }
+.cf-apps-toolbar__views { align-items: center; flex-wrap: wrap; row-gap: 8px; }
+.cf-apps-toolbar__views > .cf-link-btn { display: inline-flex; align-items: center; }
 .cf-ptabs--scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .cf-ptabs--scroll::-webkit-scrollbar { display: none; }
 .cf-ptabs--scroll .cf-ptab { flex: none; white-space: nowrap; }
