@@ -107,7 +107,7 @@ export function viewApp(app: TrackedApp, today = todayIso(), scores: StudentScor
     nextDate: decision.state === "hidden" || decision.state === "revealed" ? null : nextDate(app, today, cycleShift),
     decision,
     portal: portal
-      ? { checkedAt: portal.checkedAt, ok: portal.ok, error: portal.error, statusText: portal.statusText, update: portal.update, checklist: countedItems(app, portal.checklist) }
+      ? { checkedAt: portal.checkedAt, ok: portal.ok, error: portal.error, ...(portal.code ? { code: portal.code } : {}), statusText: portal.statusText, update: portal.update, checklist: countedItems(app, portal.checklist) }
       : null,
     missing: withoutWithheldTests(app, missingItems(app, today), testingPlan.policy.kind),
     // Mid-year items listed before Jan 5: not missing yet (see missingItems), shown as coming.

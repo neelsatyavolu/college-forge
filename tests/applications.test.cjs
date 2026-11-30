@@ -721,3 +721,8 @@ test('mid-year items before Jan 5 are listed as not due yet, not missing', () =>
   assert.deepEqual(tracker.notDueYetItems(a, '2027-01-05'), []);
   assert.deepEqual(service.viewApp(a, '2026-12-01').notDueYet, ['Senior Grades']);
 });
+
+test('a failed check keeps its error code so the row can offer Update login', () => {
+  const portal = { ok: false, checkedAt: 1, error: "The portal didn't accept the saved username and password.", code: 'signin', statusText: '', update: '', checklist: [], decisionDate: '', round: '', outcome: '' };
+  assert.equal(service.viewApp({ ...app(), portal }, '2026-12-01').portal.code, 'signin');
+});
