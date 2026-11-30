@@ -26,6 +26,45 @@ enum CollegesAmbition: String, CaseIterable, Sendable {
         case .ambitious: .balanced
         }
     }
+
+    /// The balance "More ambitious" (`up`) or "Safer" previews next, stepping from the shown preview. Nil at either
+    /// end, or when the step lands back on the saved balance (the preview then closes).
+    static func previewStep(saved: Self, previewing: Self?, up: Bool) -> Self? {
+        let from = previewing ?? saved
+        guard let next = up ? from.moreAmbitious : from.safer, next != saved else { return nil }
+        return next
+    }
+}
+
+/// What a rebalance at another balance would add and remove (POST /api/workspace {action: "rebalance-preview"}).
+/// Nothing is saved until "Rebalance list".
+struct CollegesRebalancePreview: Decodable, Hashable, Sendable {
+    var ambition: CollegesAmbition = .balanced
+    let added: [String]
+    let removed: [String]
+
+    private enum CodingKeys: String, CodingKey { case added, removed }
+
+    init(ambition: CollegesAmbition, added: [String], removed: [String]) {
+        self.ambition = ambition
+        self.added = added
+        self.removed = removed
+    }
+
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        added = c.array(.added)
+        removed = c.array(.removed)
+    }
+
+    /// "More reaches: Adds A, B. Removes C. Press Rebalance list to save it."
+    var summary: String {
+        let change = added.isEmpty && removed.isEmpty
+            ? "Your list wouldn’t change: every school on it is one you or the copilot added, or it already fits."
+            : [added.isEmpty ? "" : "Adds \(added.joined(separator: ", ")).", removed.isEmpty ? "" : "Removes \(removed.joined(separator: ", "))."]
+                .filter { !$0.isEmpty }.joined(separator: " ")
+        return "\(ambition.label): \(change) Press Rebalance list to save it."
+    }
 }
 
 extension CollegesShortlist {
@@ -77,5 +116,11 @@ struct CollegesRebalanceResponse: Decodable, Sendable {
 extension APIClient {
     func rebalanceCollegeList() async throws -> CollegesRebalanceResponse {
         try await post("/api/workspace", body: ["action": "rebalance"])
+    }
+
+    func previewCollegeRebalance(_ ambition: CollegesAmbition) async throws -> CollegesRebalancePreview {
+        var preview: CollegesRebalancePreview = try await post("/api/workspace", body: ["action": "rebalance-preview", "ambition": ambition.rawValue])
+        preview.ambition = ambition
+        return preview
     }
 }

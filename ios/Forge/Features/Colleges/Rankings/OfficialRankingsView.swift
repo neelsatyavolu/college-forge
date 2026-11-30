@@ -9,6 +9,7 @@ struct OfficialRankingsView: View {
     @Environment(WorkspaceStore.self) private var store
     @AppStorage("forge.officialRankings.list") private var list: OfficialRankingList = .forge
     @State private var state = LoadState.loading
+    @State private var query = ""
 
     var body: some View {
         content
@@ -40,6 +41,7 @@ struct OfficialRankingsView: View {
 
     private func rows(_ data: OfficialRankings) -> some View {
         let rows = data.lists[list.rawValue] ?? []
+        let shown = OfficialRankingMatch.filter(rows, query: query)
         return List {
             Section {
                 OfficialListStrip(selected: $list)
@@ -49,7 +51,11 @@ struct OfficialRankingsView: View {
             .listSectionSpacing(Theme.Spacing.xs)
 
             Section {
-                ForEach(rows, id: \.self) { row in
+                if shown.isEmpty {
+                    Text("No school on this list matches “\(query.trimmingCharacters(in: .whitespaces))”.")
+                        .foregroundStyle(Theme.muted)
+                }
+                ForEach(shown, id: \.self) { row in
                     NavigationLink(value: OfficialRankingRoute(row: row, list: list.rawValue)) {
                         OfficialRankingRowView(row: row, config: store.config)
                     }
@@ -69,6 +75,7 @@ struct OfficialRankingsView: View {
         }
         .listStyle(.insetGrouped)
         .contentMargins(.top, Theme.Spacing.xxs, for: .scrollContent)
+        .searchable(text: $query, prompt: "Search this list")
     }
 
     private func sourceLine(_ data: OfficialRankings, rows: Int) -> String {
@@ -139,6 +146,9 @@ struct OfficialRankingDetailView: View {
     let row: OfficialRankingRow
     let list: String
     @Environment(WorkspaceStore.self) private var store
+    @Environment(CollegesExploreModel.self) private var explore
+    @State private var isAdding = false
+    @State private var error: APIError?
 
     var body: some View {
         List {
@@ -153,6 +163,7 @@ struct OfficialRankingDetailView: View {
                 }
                 .padding(.vertical, Theme.Spacing.xxs)
             }
+            actions
             if facts.isEmpty {
                 Section { Text("No admissions or cost figures on file for this school.").foregroundStyle(Theme.muted) }
             } else {
@@ -178,6 +189,46 @@ struct OfficialRankingDetailView: View {
         .navigationTitle(row.name)
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
+        .task { await explore.loadBrowse(api: store.api) }
+        .errorAlert($error)
+    }
+
+    /// Open in Explore and Add to shortlist, for a school Explore's catalog knows.
+    @ViewBuilder private var actions: some View {
+        if let item = OfficialRankingMatch.item(for: row, in: OfficialRankingMatch.index(explore.browseItems)) {
+            let college = item.college
+            Section {
+                NavigationLink(value: CollegesDetailRoute(college: college)) {
+                    Label("Open in Explore", systemImage: "building.columns").foregroundStyle(Theme.accent)
+                }
+                if let saved = store.shortlistCollege(matching: college) {
+                    NavigationLink(value: ShortlistSchoolRoute(slug: saved.slug)) {
+                        Label("On your shortlist", systemImage: "checkmark.circle").foregroundStyle(Theme.success)
+                    }
+                } else {
+                    Button { Task { await add(college) } } label: {
+                        HStack {
+                            Label("Add to shortlist", systemImage: "plus")
+                            if isAdding { Spacer(); ProgressView() }
+                        }
+                    }
+                    .tint(Theme.accent)
+                    .disabled(isAdding)
+                }
+            }
+        }
+    }
+
+    private func add(_ college: College) async {
+        isAdding = true
+        defer { isAdding = false }
+        do {
+            try await store.shortlistAdd(college)
+            Haptics.success()
+        } catch {
+            self.error = APIError.wrap(error)
+            Haptics.error()
+        }
     }
 
     private var facts: [(String, String)] {

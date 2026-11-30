@@ -77,7 +77,7 @@ struct ShortlistView: View {
             ForEach(sections) { section in
                 Section {
                     ForEach(section.colleges) { college in
-                        NavigationLink(value: CollegesDetailRoute(college: college)) {
+                        NavigationLink(value: ShortlistSchoolRoute(slug: college.slug)) {
                             ShortlistRow(college: college, odds: store.workspace.admissionOdds[college.slug])
                         }
                         .swipeActions(edge: .trailing) {
@@ -114,7 +114,7 @@ struct ShortlistView: View {
     }
 
     private var disclaimer: String {
-        var text = "Reach, target and likely are planning categories, not admission or aid guarantees. Overall admission rates are not your personal odds. Schools you add here also show on Applications as Not started; a suggested school joins them once you track or star it."
+        var text = "Schools here also show on Applications as Not started."
         if colleges.contains(where: CollegesShortlist.isUCCampus) {
             text += " UC campuses share one UC Application, so they count as one app slot."
         }
@@ -193,7 +193,7 @@ struct ShortlistView: View {
     }
 }
 
-/// Campuses, app slots, reaches and schools with supplements.
+/// Campuses, app slots, reaches, targets and likely schools.
 private struct ShortlistStats: View {
     let colleges: [College]
 
@@ -202,12 +202,13 @@ private struct ShortlistStats: View {
             ("Campuses", "\(colleges.count)"),
             ("App slots", "\(CollegesShortlist.applicationSlots(colleges))"),
             ("Reaches", "\(colleges.filter { $0.tier == .reach }.count)"),
-            ("Supps", "\(CollegesShortlist.withSupplements(colleges))/\(colleges.count)"),
+            ("Targets", "\(colleges.filter { $0.tier == .target }.count)"),
+            ("Likely", "\(colleges.filter { $0.tier == .safety }.count)"),
         ]
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .top) { cells(items) }
             Grid(alignment: .leading, horizontalSpacing: Theme.Spacing.md, verticalSpacing: Theme.Spacing.sm) {
-                GridRow { cells(Array(items.prefix(2))) }
+                GridRow { cells(Array(items.prefix(3))) }
                 GridRow { cells(Array(items.suffix(2))) }
             }
         }

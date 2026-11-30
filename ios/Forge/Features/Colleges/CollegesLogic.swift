@@ -101,10 +101,6 @@ enum CollegesShortlist {
         return others + (list.contains(where: isUCCampus) ? 1 : 0)
     }
 
-    static func withSupplements(_ list: [College]) -> Int {
-        list.filter { ($0.supp ?? "").isEmpty == false && $0.supp != "No supps" }.count
-    }
-
     /// Reach, target and likely sections in that order, then unassessed schools (only under "All").
     /// Empty sections are left out.
     static func sections(_ list: [College], filter: CollegesTierFilter) -> [CollegesTierSection] {

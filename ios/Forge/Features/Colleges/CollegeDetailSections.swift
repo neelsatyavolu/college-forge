@@ -44,7 +44,9 @@ struct CollegeDetailHero: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Theme.Spacing.xs) {
                     if college.priority == true { Badge(text: "Priority", tone: Theme.coral) }
-                    if let verdict = college.verdict, !verdict.label.isEmpty {
+                    // With a tier set, a verdict that only names a tier is stale or repeats it.
+                    if let verdict = college.verdict, !verdict.label.isEmpty,
+                       college.tier?.isPlanning != true || CollegesSchoolPage.showsVerdict(verdict) {
                         Badge(text: verdict.label, tone: ToneName.color(verdict.tone))
                     }
                     if let tier = college.tier, tier.isPlanning { CollegesTierBadge(tier: tier) }
