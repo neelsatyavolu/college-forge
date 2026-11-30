@@ -13,6 +13,14 @@
       "thirdParty": true
     },
     {
+      "key": "residency_admit_rate",
+      "value": "In-state 71.1% (8,559 of 12,040), out-of-state 43.6% (25,650 of 58,853); first-time first-year, Fall 2025 entry, CDS 2025-26 C1",
+      "sourceUrl": "https://api.collegedata.fyi/storage/v1/object/public/sources/purdue-university/2025-26/dde921d3374f139366a3fe19d23023454f1511ed9dc83e6ba39b3e1c8c2c8d1b.xlsx",
+      "checkedAt": "2026-11-30",
+      "cycle": "2025-26",
+      "thirdParty": false
+    },
+    {
       "key": "sat_mid50",
       "value": "1220-1470 enrolled (84% submitted SAT; CDS 2025-26)",
       "sourceUrl": "https://api.collegedata.fyi/storage/v1/object/public/sources/purdue-university/2025-26/dde921d3374f139366a3fe19d23023454f1511ed9dc83e6ba39b3e1c8c2c8d1b.xlsx",

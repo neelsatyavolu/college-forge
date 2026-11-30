@@ -23,6 +23,7 @@ Today's admissions cycle is **2026-27**: students apply in fall 2026 and winter 
 | key | what |
 |---|---|
 | `admit_rate` | overall admit rate, with the class/year |
+| `residency_admit_rate` | public universities: in-state and out-of-state admit rates from CDS C1, as `In-state X% (a of b), out-of-state Y% (c of d)`. `scripts/research/residency_rates.py` fills it |
 | `ed_admit_rate` | the ED or early admit rate, if published |
 | `sat_mid50`, `act_mid50` | middle 50% of enrolled students (CDS C9) |
 | `gpa_note` | GPA or class-rank context (CDS C11/C12), if useful |

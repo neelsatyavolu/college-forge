@@ -48,7 +48,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   shortlist: {
     label: "Your shortlist",
-    what: "The student's saved college list with tier, round, supplements and sourced research; clicking a school opens its detail page (deadlines, essays, cost for them, major notes). Schools here also show on Progress as Not started.",
+    what: "The student's saved college list with tier, round, supplements and sourced research; clicking a school opens its detail page (deadlines, essays, cost for them, major notes). Schools here also show on Progress as Not started. \"Estimate my chances\" gives each school a % chance and a likely range. The starting point is the school's published rate for the student's round (or, at a public university, the in-state or out-of-state rate from its Common Data Set), moved for where their SAT and unweighted GPA sit in the school's range, then blended with how past applicants near them from their own high school fared (Maia scattergrams; deferrals don't count). The line under each estimate shows those steps. The AI then reads the profile, essays, supplements and uploads and may move it at most threefold. An estimate is marked stale when the scores, GPAs, testing plan, major or residency change.",
     tools: ["get_shortlist", "upsert_college", "set_school_majors", "remove_college", "set_school_research", "set_application_rounds", "set_admission_odds"],
   },
   explore: {

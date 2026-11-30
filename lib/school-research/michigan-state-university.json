@@ -13,6 +13,14 @@
    "thirdParty": false
   },
   {
+   "key": "residency_admit_rate",
+   "value": "In-state 83.9% (21,067 of 25,102), out-of-state 81.5% (25,087 of 30,768); first-time first-year, Fall 2025 entry, CDS 2025-26 C1",
+   "sourceUrl": "https://edge.sitecorecloud.io/michiganstab57e-msustrategi129d-prod9868-7e5e/media/project/msu/ir/docs/cds/cds-2025-2026.pdf",
+   "checkedAt": "2026-11-30",
+   "cycle": "2025-26",
+   "thirdParty": false
+  },
+  {
    "key": "sat_mid50",
    "value": "1100-1310 (enrolled Fall 2025, CDS 2025-26 C9)",
    "sourceUrl": "https://edge.sitecorecloud.io/michiganstab57e-msustrategi129d-prod9868-7e5e/media/project/msu/ir/docs/cds/cds-2025-2026.pdf",

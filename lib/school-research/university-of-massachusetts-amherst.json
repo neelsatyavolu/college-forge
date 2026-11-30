@@ -13,6 +13,14 @@
    "thirdParty": false
   },
   {
+   "key": "residency_admit_rate",
+   "value": "In-state 57.8% (13,062 of 22,603), out-of-state 63.5% (15,117 of 23,800); first-time first-year, Fall 2025 entry, CDS 2025-26 C1",
+   "sourceUrl": "https://www.umass.edu/uair/media/1062/download",
+   "checkedAt": "2026-11-30",
+   "cycle": "2025-26",
+   "thirdParty": false
+  },
+  {
    "key": "sat_mid50",
    "value": "1330-1480 (enrolled Fall 2025, CDS 2025-26 C9)",
    "sourceUrl": "https://www.umass.edu/uair/media/1062/download",

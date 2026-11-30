@@ -99,7 +99,7 @@ export function researchPrompt(c: College, ws: Workspace): string {
   const text = [
     `Research ${c.name} [${c.slug}] for this student (${student || "no profile details"}).`,
     task,
-    "Keys: admit_rate, ed_admit_rate, sat_mid50, act_mid50, test_policy, meets_full_need, css_profile, merit_aid, net_price by income (net_price_lt30k, net_price_30_48k, net_price_48_75k, net_price_75_110k, net_price_gt110k), sticker_cost, ed_ea_options, interview, demonstrated_interest, major_notes (about their intended major), notes.",
+    "Keys: admit_rate, residency_admit_rate (public universities: in-state and out-of-state rates from CDS C1), ed_admit_rate, sat_mid50, act_mid50, test_policy, meets_full_need, css_profile, merit_aid, net_price by income (net_price_lt30k, net_price_30_48k, net_price_48_75k, net_price_75_110k, net_price_gt110k), sticker_cost, ed_ea_options, interview, demonstrated_interest, major_notes (about their intended major), notes.",
     `Save: set_school_research (college "${c.slug}"), deadlines with upsert_college (slug "${c.slug}", deadlines [{plan, date}] for ${CURRENT_CYCLE}), verbatim prompts with set_essays (supplements {"${c.slug}": [...]}) unless the prompts on file are already current.`,
     known,
   ].filter(Boolean).join("\n\n");

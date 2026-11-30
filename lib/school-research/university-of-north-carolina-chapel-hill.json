@@ -13,6 +13,14 @@
    "thirdParty": false
   },
   {
+   "key": "residency_admit_rate",
+   "value": "In-state 37.0% (6,605 of 17,846), out-of-state 9.6% (4,685 of 48,645); first-time first-year, Fall 2025 entry, CDS 2025-26 C1",
+   "sourceUrl": "https://api.collegedata.fyi/storage/v1/object/public/sources/unc/2025-26/faab453ba03d65f687ad684f80c466db8e16799d665703897b722d85231ecc88.pdf",
+   "checkedAt": "2026-11-30",
+   "cycle": "2025-26",
+   "thirdParty": false
+  },
+  {
    "key": "sat_mid50",
    "value": "1400-1530 (CDS 2025-26)",
    "sourceUrl": "https://api.collegedata.fyi/storage/v1/object/public/sources/unc/2025-26/faab453ba03d65f687ad684f80c466db8e16799d665703897b722d85231ecc88.pdf",

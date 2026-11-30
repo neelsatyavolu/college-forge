@@ -169,7 +169,9 @@ export function localRecord(scattergrams: ScattergramDoc | null, ws: Workspace, 
   if (!scattergrams) return undefined;
   const c = scattergrams.colleges[target.college.slug] ?? (target.app?.slug ? scattergrams.colleges[target.app.slug] : undefined);
   const near = c ? summarizeCollege(c, studentPoint(scattergrams, ws)).near_student : null;
-  return near && near.applicants ? { applicants: near.applicants, accepted: near.accepted } : undefined;
+  // Only final results count: a deferral (or an unknown result) is neither an admit nor a denial.
+  const decided = near ? near.accepted + near.denied + near.waitlisted : 0;
+  return near && decided ? { applicants: decided, accepted: near.accepted } : undefined;
 }
 
 /** `scattergrams`: the student's imported Maia data, so each estimate sees how their own school's applicants fared. */

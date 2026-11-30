@@ -31,6 +31,7 @@ function profileFingerprint(ws) {
   const parts = [
     field(a.gpaUnweighted), field(a.gpaWeighted), field(a.sat) || field(t.sat), field(t.act),
     field(a.satNote) || field(t.satNote), field(p.intended).toLowerCase(), field(p.residency).toUpperCase(),
+    ...(field(a.gpaRecent) ? [field(a.gpaRecent)] : []),
   ];
   let h = 0x811c9dc5;
   for (const ch of JSON.stringify(parts)) {

@@ -19,6 +19,9 @@ struct CollegesStaleOddsTests {
         let initial = try CollegesOdds.profileFingerprint(applicant: applicant, profile: profile, act: "31")
         #expect(initial == "11db29b5")
         #expect(try CollegesOdds.profileFingerprint(applicant: applicant, profile: profile, act: "32") != initial)
+        applicant.gpaRecent = "3.95"
+        #expect(try CollegesOdds.profileFingerprint(applicant: applicant, profile: profile, act: "31") == "c833818a")
+        applicant.gpaRecent = nil
 
         applicant.sat = "1430"
         applicant.satNote = profile.testing.satNote

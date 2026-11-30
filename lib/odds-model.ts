@@ -104,8 +104,8 @@ const pct = (text: string, re: RegExp) => {
 };
 
 /**
- * A public university's admission rate for the student's residency, from the research file's admit_rate
- * fact ("In-state 52.9% (...), out-of-state 40.4% (...)"). Null for private schools, unknown residency, or
+ * A public university's admission rate for the student's residency, from the research file's
+ * residency_admit_rate fact (or, in older files, admit_rate): "In-state 52.9% (...), out-of-state 40.4% (...)". Null for private schools, unknown residency, or
  * no published split.
  */
 export function residencyRate(college: College, ws: Workspace): { rate: number; label: string } | null {
@@ -113,8 +113,9 @@ export function residencyRate(college: College, ws: Workspace): { rate: number; 
   if (!/^[A-Z]{2}$/.test(residency)) return null;
   const place = schoolPlace(college.name || "", college.slug);
   if (!place?.isPublic) return null;
-  const fact = (college.research ?? loadSchoolResearch(college.slug) ?? loadSchoolResearch(college.name || ""))?.facts
-    .find((f) => f.key === "admit_rate")?.value;
+  const facts = (college.research ?? loadSchoolResearch(college.slug) ?? loadSchoolResearch(college.name || ""))?.facts || [];
+  // The CDS C1 residency fact first; older files put the split inside admit_rate.
+  const fact = facts.find((f) => f.key === "residency_admit_rate")?.value ?? facts.find((f) => f.key === "admit_rate")?.value;
   if (!fact) return null;
   const inState = place.state === residency;
   const rate = inState

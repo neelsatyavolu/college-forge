@@ -82,6 +82,7 @@ export function researchFlags(r: SchoolResearch | null): ResearchFlags {
 /** Labels for the school page, in reading order. Net-price bands go in their own table. */
 export const NOTE_LABELS: Partial<Record<ResearchKey, string>> = {
   admit_rate: "Admit rate",
+  residency_admit_rate: "Admit rate by residency",
   ed_admit_rate: "Early admit rate",
   ed_ea_options: "Application rounds",
   sat_mid50: "SAT middle 50%",
