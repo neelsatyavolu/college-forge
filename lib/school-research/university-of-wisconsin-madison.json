@@ -5,6 +5,7 @@
   "complete": true,
   "facts": [
     { "key": "admit_rate", "value": "40.8% (30,167 of 73,912 first-year applicants admitted, Fall 2025 entry, CDS 2025-26)", "sourceUrl": "https://uwmadison.box.com/shared/static/ilx9kil11ninf8vwj1z87vumhuvpw4px.xlsx", "checkedAt": "2026-11-25", "cycle": "2025-26", "thirdParty": false },
+    { "key": "residency_admit_rate", "value": "In-state 56.4% (5,672 of 10,058), out-of-state 40.3% (19,948 of 49,463); first-time first-year, Fall 2025 entry, CDS 2025-26 C1", "sourceUrl": "https://uwmadison.box.com/shared/static/ilx9kil11ninf8vwj1z87vumhuvpw4px.xlsx", "checkedAt": "2026-11-30", "cycle": "2025-26", "thirdParty": false },
     { "key": "sat_mid50", "value": "1400-1490 (enrolled Fall 2025; 12% submitted SAT; CDS 2025-26)", "sourceUrl": "https://uwmadison.box.com/shared/static/ilx9kil11ninf8vwj1z87vumhuvpw4px.xlsx", "checkedAt": "2026-11-25", "cycle": "2025-26", "thirdParty": false },
     { "key": "act_mid50", "value": "29-33 (enrolled Fall 2025; 29% submitted ACT; CDS 2025-26)", "sourceUrl": "https://uwmadison.box.com/shared/static/ilx9kil11ninf8vwj1z87vumhuvpw4px.xlsx", "checkedAt": "2026-11-25", "cycle": "2025-26", "thirdParty": false },
     { "key": "gpa_note", "value": "CDS C7: rigor and academic GPA 'very important'; class rank and test scores 'considered'; state residency 'important'", "sourceUrl": "https://uwmadison.box.com/shared/static/ilx9kil11ninf8vwj1z87vumhuvpw4px.xlsx", "checkedAt": "2026-11-25", "cycle": "2025-26", "thirdParty": false },

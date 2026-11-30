@@ -52,8 +52,8 @@ const field = (v: unknown) => {
 };
 
 /**
- * A short hash of the profile fields an estimate depends on: GPAs, SAT, ACT, the SAT note (test-optional),
- * intended major and residency. Public/hub/Shortlist.jsx computes the same hash to spot stale estimates,
+ * A short hash of the profile fields an estimate depends on: GPAs (with the 10th-11th grade GPA when set),
+ * SAT, ACT, the SAT note (test-optional), intended major and residency. Public/hub/Shortlist.jsx computes the same hash to spot stale estimates,
  * so the two must change together.
  */
 export function profileFingerprint(ws: Workspace): string {
@@ -63,6 +63,8 @@ export function profileFingerprint(ws: Workspace): string {
   const parts = [
     field(a.gpaUnweighted), field(a.gpaWeighted), field(a.sat) || field(t.sat), field(t.act),
     field(a.satNote) || field(t.satNote), field(p.intended).toLowerCase(), field(p.residency).toUpperCase(),
+    // The UCs read the 10th-11th grade GPA. Only when set, so profiles without it keep their old hash.
+    ...(field(a.gpaRecent) ? [field(a.gpaRecent)] : []),
   ];
   // FNV-1a, 32 bits.
   let h = 0x811c9dc5;

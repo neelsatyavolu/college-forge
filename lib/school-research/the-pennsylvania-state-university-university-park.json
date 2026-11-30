@@ -5,6 +5,7 @@
   "complete": true,
   "facts": [
     { "key": "admit_rate", "value": "55.3% (58,952 of 106,547; Class of 2029, CDS 2025-26, University Park)", "sourceUrl": "https://opair.psu.edu/files/2026/09/CDS_2025_2026_UniversityPark_v3.pdf", "checkedAt": "2026-11-25", "cycle": "2025-26", "thirdParty": false },
+    { "key": "residency_admit_rate", "value": "In-state 56.7% (12,096 of 21,321), out-of-state 53.3% (38,846 of 72,861); first-time first-year, Fall 2025 entry, CDS 2025-26 C1", "sourceUrl": "https://opair.psu.edu/files/2026/09/CDS_2025_2026_UniversityPark_v3.pdf", "checkedAt": "2026-11-30", "cycle": "2025-26", "thirdParty": false },
     { "key": "sat_mid50", "value": "1280-1410 enrolled (28.6% submitted SAT; CDS 2025-26)", "sourceUrl": "https://opair.psu.edu/files/2026/09/CDS_2025_2026_UniversityPark_v3.pdf", "checkedAt": "2026-11-25", "cycle": "2025-26", "thirdParty": false },
     { "key": "act_mid50", "value": "28-32 enrolled (5% submitted ACT; CDS 2025-26)", "sourceUrl": "https://opair.psu.edu/files/2026/09/CDS_2025_2026_UniversityPark_v3.pdf", "checkedAt": "2026-11-25", "cycle": "2025-26", "thirdParty": false },
     { "key": "gpa_note", "value": "Average HS GPA 3.67 (96% submitted); 37% top tenth, 74% top quarter of class (33% submitted rank) (CDS 2025-26 C10/C12)", "sourceUrl": "https://opair.psu.edu/files/2026/09/CDS_2025_2026_UniversityPark_v3.pdf", "checkedAt": "2026-11-25", "cycle": "2025-26", "thirdParty": false },

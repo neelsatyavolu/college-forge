@@ -9,6 +9,7 @@ import { isHttpUrl, slugify } from "./colleges";
 
 export const RESEARCH_KEYS = [
   "admit_rate",
+  "residency_admit_rate",
   "ed_admit_rate",
   "sat_mid50",
   "act_mid50",

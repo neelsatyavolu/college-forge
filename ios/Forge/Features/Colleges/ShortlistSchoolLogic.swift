@@ -61,7 +61,7 @@ enum CollegesSchoolPage {
     static let currentCycle = "2026-27"
 
     static let researchGroups: [(title: String, keys: [(key: String, label: String)])] = [
-        ("Admissions", [("admit_rate", "Admit rate"), ("ed_admit_rate", "Early admit rate"), ("sat_mid50", "SAT middle 50%"), ("act_mid50", "ACT middle 50%"), ("gpa_note", "GPA"), ("test_policy", "Testing")]),
+        ("Admissions", [("admit_rate", "Admit rate"), ("residency_admit_rate", "In-state / out-of-state"), ("ed_admit_rate", "Early admit rate"), ("sat_mid50", "SAT middle 50%"), ("act_mid50", "ACT middle 50%"), ("gpa_note", "GPA"), ("test_policy", "Testing")]),
         ("Cost and aid", [("sticker_cost", "Cost of attendance"), ("meets_full_need", "Need-based aid"), ("css_profile", "CSS Profile"), ("merit_aid", "Merit aid"), ("net_price_lt30k", "Net price, under $30k income"), ("net_price_30_48k", "Net price, $30–48k"), ("net_price_48_75k", "Net price, $48–75k"), ("net_price_75_110k", "Net price, $75–110k"), ("net_price_gt110k", "Net price, over $110k")]),
         ("Applying", [("ed_ea_options", "Early rounds"), ("interview", "Interview"), ("demonstrated_interest", "Demonstrated interest"), ("major_notes", "Your major"), ("notes", "Notes")]),
     ]

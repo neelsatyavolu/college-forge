@@ -5,6 +5,7 @@
   "complete": true,
   "facts": [
     { "key": "admit_rate", "value": "72.6% (29,745 of 40,943; Fall 2025 entry, CDS 2025-26)", "sourceUrl": "https://ire.udel.edu/files/2026/10/CDS2526_UDelaware.pdf", "checkedAt": "2026-11-25", "cycle": "2025-26", "thirdParty": false },
+    { "key": "residency_admit_rate", "value": "In-state 69.4% (2,802 of 4,036), out-of-state 73.9% (25,687 of 34,751); first-time first-year, Fall 2025 entry, CDS 2025-26 C1", "sourceUrl": "https://ire.udel.edu/files/2026/10/CDS2526_UDelaware.pdf", "checkedAt": "2026-11-30", "cycle": "2025-26", "thirdParty": false },
     { "key": "sat_mid50", "value": "1240-1390 (Fall 2025 enrolled, CDS 2025-26)", "sourceUrl": "https://ire.udel.edu/files/2026/10/CDS2526_UDelaware.pdf", "checkedAt": "2026-11-25", "cycle": "2025-26", "thirdParty": false },
     { "key": "act_mid50", "value": "27-32 (Fall 2025 enrolled, CDS 2025-26)", "sourceUrl": "https://ire.udel.edu/files/2026/10/CDS2526_UDelaware.pdf", "checkedAt": "2026-11-25", "cycle": "2025-26", "thirdParty": false },
     { "key": "gpa_note", "value": "Average HS GPA 3.90 for enrolled first-years (CDS 2025-26 C12). Admissions page: admitted mid-50% GPA 3.68-4.22; Honors admits 4.24-4.51 GPA, 1350-1460 SAT", "sourceUrl": "https://www.udel.edu/apply/undergraduate-admissions/apply-to-ud/freshman-admissions", "checkedAt": "2026-11-25", "cycle": "2026-27", "thirdParty": false },

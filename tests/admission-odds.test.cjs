@@ -238,3 +238,15 @@ test('each school step reads that school’s own supplements and interest, and t
   assert.match(step, /read_application with school/);
   assert.ok(step.length < 8000);
 });
+
+test('the web copy of the profile fingerprint matches the server, including the 10th-11th grade GPA', () => {
+  const src = fs.readFileSync(require.resolve('../public/hub/Shortlist.jsx'), 'utf8');
+  const body = src.slice(src.indexOf('function profileFingerprint(ws) {'), src.indexOf('/** True when an estimate records'));
+  const webFingerprint = new Function(`${body}; return profileFingerprint;`)();
+  const sample = { applicant: { gpaUnweighted: '3.8', gpaWeighted: ' 4.2 ', sat: '—', satNote: ' ' }, profile: { testing: { sat: '1430', satNote: 'Use "SAT"', act: '31' }, intended: ' ART/🎨 ', residency: 'ca' } };
+  const recent = { ...sample, applicant: { ...sample.applicant, gpaRecent: '3.95' } };
+  assert.equal(odds.profileFingerprint(sample), '11db29b5', 'unchanged for profiles without a recent GPA');
+  assert.equal(odds.profileFingerprint(recent), 'c833818a', 'same value the iOS test pins');
+  assert.equal(webFingerprint(sample), odds.profileFingerprint(sample));
+  assert.equal(webFingerprint(recent), odds.profileFingerprint(recent));
+});

@@ -115,8 +115,29 @@ test('the prompts ask for a balanced read measured against admitted students', (
 });
 
 test('a public school without a residency rate asks the AI to find one', () => {
-  const unc = { slug: 'university-of-north-carolina-chapel-hill', name: 'University of North Carolina--Chapel Hill', short: 'UNC', admit: '16.7%' };
-  const prompt = oddsPlan(student({ residency: 'NC' }, [unc])).schools[0].prompt;
+  // Michigan's 2025-26 CDS leaves the residency columns blank.
+  const umich = { slug: 'university-of-michigan-ann-arbor', name: 'University of Michigan--Ann Arbor', short: 'Michigan', admit: '16.4%' };
+  const prompt = oddsPlan(student({ residency: 'MI' }, [umich])).schools[0].prompt;
   assert.match(prompt, /student is in-state: look for its in-state admission rate/);
-  assert.doesNotMatch(oddsPlan(student({}, [unc])).schools[0].prompt, /look for its in-state/);
+  assert.doesNotMatch(oddsPlan(student({}, [umich])).schools[0].prompt, /look for its in-state/);
+});
+
+test('the CDS residency fact sets a public school\'s starting rate', () => {
+  const unc = { slug: 'university-of-north-carolina-chapel-hill', name: 'University of North Carolina--Chapel Hill', short: 'UNC', admit: '16.7%' };
+  assert.match(odds.baselineFor(unc, student({ residency: 'NC' })).source, /^In-state admission rate 37%/);
+  assert.match(odds.baselineFor(unc, student({ residency: 'VA' })).source, /^Out-of-state admission rate 9\.6%/);
+  assert.doesNotMatch(oddsPlan(student({ residency: 'NC' }, [unc])).schools[0].prompt, /look for its in-state/, 'no need to search');
+});
+
+test('deferred classmates near you are not counted as denials', () => {
+  const c = college({ slug: 'tufts-university', name: 'Tufts University' });
+  const w = student({ sat: '1500', gpa: '3.9' }, [c]);
+  const point = (result) => ({ sat: 1500, gpa: 3.9, result, round: 'EA' });
+  const doc = {
+    importedAt: Date.now(), classOfYears: 3, student: null,
+    colleges: { 'tufts-university': { slug: 'tufts-university', name: 'Tufts University', n: 4, counts: {}, averages: { gpa: null, sat: null }, points: [point('Accepted'), point('Deferred'), point('Deferred'), point('Waitlisted')] } },
+  };
+  assert.deepEqual(localRecord(doc, w, odds.oddsTargets(w)[0]), { applicants: 2, accepted: 1 });
+  const allDeferred = { ...doc, colleges: { 'tufts-university': { ...doc.colleges['tufts-university'], points: [point('Deferred'), point('Deferred')] } } };
+  assert.equal(localRecord(allDeferred, w, odds.oddsTargets(w)[0]), undefined);
 });

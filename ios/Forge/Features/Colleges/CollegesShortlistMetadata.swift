@@ -63,12 +63,14 @@ extension CollegesOdds {
         }
         let sat = field(applicant.sat)
         let note = field(applicant.satNote)
+        let recent = field(applicant.gpaRecent ?? "")
+        // The UCs read the 10th-11th grade GPA. Only when set, so profiles without it keep their old hash.
         let parts = [
             field(applicant.gpaUnweighted), field(applicant.gpaWeighted),
             sat.isEmpty ? field(profile.testing.sat) : sat, field(act),
             note.isEmpty ? field(profile.testing.satNote) : note,
             field(profile.intended).lowercased(), field(profile.residency).uppercased()
-        ]
+        ] + (recent.isEmpty ? [] : [recent])
         let encoder = JSONEncoder()
         encoder.outputFormatting = .withoutEscapingSlashes
         let json = String(decoding: try encoder.encode(parts), as: UTF8.self)
