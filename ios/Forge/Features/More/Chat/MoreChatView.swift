@@ -5,7 +5,7 @@ struct MoreChatView: View {
     @Environment(WorkspaceStore.self) private var store
     @Environment(Router.self) private var router
     @Bindable var model: MoreChatModel
-    @State private var confirmClear = false
+    @State private var showHistory = false
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -38,7 +38,18 @@ struct MoreChatView: View {
             .onChange(of: model.isSending) { proxy.scrollTo(bottomID, anchor: .bottom) }
         }
         .safeAreaInset(edge: .bottom) {
-            MoreChatComposer(model: model) { send(nil) }
+            VStack(spacing: 0) {
+                if let note = model.saveNote, model.error == nil {
+                    Text(note)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.muted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, Theme.Spacing.md)
+                        .padding(.vertical, Theme.Spacing.xs)
+                        .background(Theme.canvas)
+                }
+                MoreChatComposer(model: model) { send(nil) }
+            }
         }
         .navigationTitle("Copilot")
         .navigationBarTitleDisplayMode(.inline)
@@ -50,15 +61,15 @@ struct MoreChatView: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("New chat", systemImage: "square.and.pencil") { confirmClear = true }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button("History", systemImage: "clock.arrow.circlepath") { showHistory = true }
+                Button("New chat", systemImage: "square.and.pencil") { model.clear() }
                     .disabled(model.messages.isEmpty || model.isSending)
             }
         }
-        .confirmationDialog("Start a new chat?", isPresented: $confirmClear, titleVisibility: .visible) {
-            Button("Clear this chat", role: .destructive) { model.clear() }
-        } message: {
-            Text("Changes the copilot already saved to your hub stay.")
+        .sheet(isPresented: $showHistory) {
+            MoreChatHistorySheet(model: model)
+                .presentationDetents([.medium, .large])
         }
         .background(Theme.canvas.ignoresSafeArea())
         .task { await model.loadStatus() }
