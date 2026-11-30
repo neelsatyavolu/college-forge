@@ -628,15 +628,15 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 .cf-pt-card__name strong { font-size: 15px; font-weight: 600; color: var(--ink); }
 .cf-pt-card__name small { font-size: 12.5px; color: var(--muted); }
 .cf-pt-pill { flex-shrink: 0; font-size: 12px; padding: 3px 10px; border-radius: var(--radius-pill); border: 1px solid var(--hairline); color: var(--body); white-space: nowrap; }
-.cf-pt-pill.is-warn { border-color: var(--warning); color: var(--warning); }
+.cf-pt-pill.is-warn { border-color: var(--error); color: var(--error); }
 .cf-pt-note { margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--body); }
-.cf-pt-missing { margin: 10px 0 0; padding: 0 0 0 18px; font-size: 13.5px; color: var(--warning); }
+.cf-pt-missing { margin: 10px 0 0; padding: 0 0 0 18px; font-size: 13.5px; color: var(--error); }
 .cf-pt-missing li { margin: 2px 0; }
 .cf-pt-checklist { margin-top: 10px; font-size: 13px; }
 .cf-pt-checklist summary { cursor: pointer; color: var(--muted); }
 .cf-pt-checklist ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .cf-pt-checklist li { display: flex; gap: 8px; color: var(--ink); }
-.cf-pt-checklist li > span { width: 14px; color: var(--warning); }
+.cf-pt-checklist li > span { width: 14px; color: var(--error); }
 .cf-pt-checklist li.is-done > span { color: var(--success); }
 .cf-pt-checklist small { color: var(--muted); }
 .cf-pt-sub { margin-top: 28px; }

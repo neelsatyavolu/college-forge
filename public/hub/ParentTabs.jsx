@@ -6,9 +6,10 @@ const ptFirst = (name) => (name || "Your student").trim().split(/\s+/)[0];
 
 /** A decision the student has opened or recorded, with its tone for the badge. */
 function ptOutcome(app) {
-  if (app.decision && app.decision.state === "hidden") return null;
   const { statusMeta } = window.cfApp;
+  // A status the student recorded themselves is already on Progress; only the portal's own words wait for them.
   if (PT_DECIDED.has(app.status)) return statusMeta(app.status);
+  if (app.decision && app.decision.state === "hidden") return null;
   if (app.decision && app.decision.result) return statusMeta(app.decision.result);
   return null;
 }
@@ -43,7 +44,9 @@ function ParentSummary({ apps }) {
 /** Each portal: whether Forge reads it, what it says, and every checklist item with what's still missing first. */
 function ParentPortals({ apps, name }) {
   const { SchoolMark, ago } = window.cfApp;
-  const linked = apps.filter((a) => a.portalLinked);
+  // What still needs sending first, then schools waiting on a decision, then decided ones.
+  const rank = (a) => ((a.missing || []).length ? 0 : ptOutcome(a) ? 2 : 1);
+  const linked = apps.filter((a) => a.portalLinked).sort((x, y) => rank(x) - rank(y) || (y.missing || []).length - (x.missing || []).length || x.name.localeCompare(y.name));
   const unlinked = apps.filter((a) => !a.portalLinked);
   return (
     <React.Fragment>
@@ -92,7 +95,7 @@ function ParentPortals({ apps, name }) {
 function ParentDecisions({ apps, name }) {
   const { SchoolMark } = window.cfApp;
   const decided = apps.filter(ptOutcome);
-  const posted = apps.filter((a) => a.decision && a.decision.state === "hidden");
+  const posted = apps.filter((a) => a.decision && a.decision.state === "hidden" && !ptOutcome(a));
   const waiting = apps.filter((a) => !ptOutcome(a) && !posted.includes(a) && (a.stage === "waiting" || a.stage === "working"))
     .sort((a, b) => ((a.decisionDate && a.decisionDate.date) || "9999").localeCompare((b.decisionDate && b.decisionDate.date) || "9999"));
   return (
@@ -108,7 +111,7 @@ function ParentDecisions({ apps, name }) {
                   <div className="cf-pt-card__name"><strong>{a.name}</strong><small>{a.round}</small></div>
                   <span className="cf-outcome" style={{ "--tone": meta.tone }}>{meta.label}</span>
                 </div>
-                {a.decision.portalText ? <p className="cf-pt-note">“{a.decision.portalText}”</p> : null}
+                {a.decision.portalText && a.decision.portalText.trim().toLowerCase() !== meta.label.toLowerCase() ? <p className="cf-pt-note">“{a.decision.portalText}”</p> : null}
                 {a.decisionNote ? <p className="cf-pt-note"><strong>{name}:</strong> {a.decisionNote}</p> : null}
               </li>
             );

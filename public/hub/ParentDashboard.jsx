@@ -48,7 +48,8 @@ function ParentSection({ title, count, children }) {
 function deadlinesOf(d) {
   const rows = [
     ...(d.criticalDates || []).map((x) => ({ date: x.date, title: x.label, detail: x.detail })),
-    ...(d.progress.apps || []).filter((a) => a.deadline && !a.submittedAt).map((a) => ({ date: a.deadline, title: `${a.name}${a.round ? ` · ${a.round}` : ""}` })),
+    // Only applications still being written: a submitted one's deadline is past news, as on the student's Timeline.
+    ...(d.progress.apps || []).filter((a) => a.deadline && !a.submittedAt && a.stage === "working").map((a) => ({ date: a.deadline, title: `${a.name}${a.round ? ` ${a.round}` : ""} deadline` })),
     ...(d.scholarships || []).filter((s) => s.deadline).map((s) => ({ date: s.deadline, title: `Scholarship: ${s.name}` })),
     ...(d.recommendations || []).filter((r) => r.deadline).map((r) => ({ date: r.deadline, title: `Letter: ${r.name}` })),
   ];
