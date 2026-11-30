@@ -23,6 +23,7 @@ import {
   findApp,
   matchCatalog,
   missingItems,
+  notDueYetItems,
   countedItems,
   isAidItem,
   newApp,
@@ -109,6 +110,8 @@ export function viewApp(app: TrackedApp, today = todayIso(), scores: StudentScor
       ? { checkedAt: portal.checkedAt, ok: portal.ok, error: portal.error, statusText: portal.statusText, update: portal.update, checklist: countedItems(app, portal.checklist) }
       : null,
     missing: withoutWithheldTests(app, missingItems(app, today), testingPlan.policy.kind),
+    // Mid-year items listed before Jan 5: not missing yet (see missingItems), shown as coming.
+    notDueYet: notDueYetItems(app, today),
     testingPlan,
     ignoreAid: !!app.ignoreAid,
     hasAidItems: !!app.portal?.checklist.some((c) => isAidItem(c.item)),
