@@ -10,45 +10,73 @@ struct SetupChatTurn: Identifiable, Hashable, Sendable {
     var board = false
 }
 
-/// One school on the research board.
+/// One school on the research board. `round` is the round chosen for it (ED I, EA, RD…).
 struct SetupResearchCard: Identifiable, Hashable, Sendable {
     var slug: String
     var name: String
     var stage: String
     var facts: Int
     var note = ""
+    var round = ""
     var id: String { slug }
 }
 
+/// The answer whose turn failed. "Try again" resends `text`, or reruns the step when `rerun` is set;
+/// "Edit answer first" moves `text` into the answer box.
+struct SetupRetry: Hashable, Sendable {
+    var text: String
+    var rerun: SetupChatModel.Step?
+}
+
 /// The onboarding interview: the student's own AI asks questions (tiles come from its tool calls), proposes
-/// a list, researches each school while they watch, recommends an ED/EA plan, then builds the timeline.
+/// a list, researches each school (on Forge's server, so it keeps going after the app closes), recommends
+/// an ED/EA plan, then builds the timeline. With `revisit` it's the open-ended follow-up after setup.
 /// Progress lives in the workspace, so closing the app resumes. Port of public/hub/OnboardingChat.jsx.
 @MainActor
 @Observable
 final class SetupChatModel {
+    enum Step: Hashable, Sendable { case confirmStrategy }
+
     /// nil while checking, then whether ChatGPT or Grok is connected.
     private(set) var aiConnected: Bool?
-    private(set) var turns: [SetupChatTurn] = []
-    private(set) var busy = false
-    private(set) var status = ""
-    private(set) var cards: [SetupResearchCard] = []
+    var turns: [SetupChatTurn] = []
+    var busy = false
+    var status = ""
+    var cards: [SetupResearchCard] = []
     private(set) var finished = false
+    /// Interview details the app's `Workspace` doesn't carry (mode, draft list, early plan, rounds).
+    private(set) var snapshot: SetupSnapshot?
     var error: String?
+    var retry: SetupRetry?
+    /// The answer box, here so "Edit answer first" can fill it.
+    var draft = ""
 
     @ObservationIgnored let store: WorkspaceStore
     @ObservationIgnored let ai: MoreAIClient
+    @ObservationIgnored let research: SetupResearchRunClient
+    @ObservationIgnored let revisit: Bool
     @ObservationIgnored private var started = false
+    /// Set when the screen closes: following the server's research stops (the research itself doesn't).
+    @ObservationIgnored private(set) var stopped = false
+    @ObservationIgnored var researchQueue: [SetupResearchStep] = []
+    @ObservationIgnored var researchRunning: Set<String> = []
+    @ObservationIgnored var researchFailed: Set<String> = []
 
-    init(store: WorkspaceStore, ai: MoreAIClient) {
+    init(store: WorkspaceStore, ai: MoreAIClient, accountEmail: String, revisit: Bool = false) {
         self.store = store
         self.ai = ai
+        self.research = SetupResearchRunClient(ai: ai, accountEmail: accountEmail)
+        self.revisit = revisit
         turns = Self.turns(from: store.workspace.onboarding.interview)
     }
 
     var interview: OnboardingInterview? { store.workspace.onboarding.interview }
     var phase: String { interview?.phase ?? "interview" }
     var section: String { interview?.section ?? "basics" }
-    var composerLocked: Bool { busy || phase == "research" || phase == "plan" }
+    var isRevisit: Bool { snapshot?.isRevisit ?? revisit }
+    /// A follow-up that ended without a list change waits for the student to go back.
+    var revisitDone: Bool { isRevisit && phase == "done" && !busy }
+    var composerLocked: Bool { busy || phase == "research" || phase == "plan" || revisitDone }
 
     /// Turns shown in the thread: messages Forge sent for the student are hidden.
     var shownTurns: [SetupChatTurn] {
@@ -59,6 +87,35 @@ final class SetupChatModel {
     var liveTurnID: UUID? {
         guard phase != "research", let last = shownTurns.last, last.role == "assistant", last.ui != nil else { return nil }
         return last.id
+    }
+
+    private var liveUI: InterviewUI? {
+        guard let id = liveTurnID else { return nil }
+        return turns.first { $0.id == id }?.ui
+    }
+
+    /// The quick-start form is the live question, so the answer box steps aside.
+    var formLive: Bool {
+        if case .question(let q)? = liveUI { return q.kind == "intake" }
+        return false
+    }
+
+    /// The saved draft list, shown again when the AI answered a list question in words.
+    var standingList: [InterviewSchool]? {
+        guard phase == "list", !busy, let draft = snapshot?.listDraft, !draft.isEmpty else { return nil }
+        switch liveUI {
+        case .list?, .question?: return nil
+        default: return draft
+        }
+    }
+
+    /// The saved early plan, shown again when the last reply has no buttons to confirm it.
+    var standingStrategy: SetupSavedStrategy? {
+        guard phase == "strategy", !busy, let saved = snapshot?.strategy else { return nil }
+        switch liveUI {
+        case .strategy?, .question?: return nil
+        default: return saved
+        }
     }
 
     static func turns(from interview: OnboardingInterview?) -> [SetupChatTurn] {
@@ -82,19 +139,37 @@ final class SetupChatModel {
         guard aiConnected == true, !started else { return }
         started = true
         do {
-            if interview == nil || interview?.phase == "done" {
-                try await store.postAction("start-interview")
+            await reloadSnapshot()
+            if SetupChat.startsFresh(revisit: revisit, saved: interview.map { ($0.phase, snapshot?.mode) }) {
+                try await store.postAction("start-interview", fields: revisit ? ["mode": .string("revisit")] : [:])
                 turns = []
+                await reloadSnapshot()
             }
             switch phase {
             case "research": await runResearch()
             case "plan": await runPlan()
-            default: if interview?.transcript.isEmpty ?? true { await send(SetupChat.kickoff) }
+            default:
+                if interview?.transcript.isEmpty ?? true { await send(revisit ? SetupChat.revisitKickoff : SetupChat.kickoff) }
             }
         } catch {
             started = false
             self.error = APIError.wrap(error).message
         }
+    }
+
+    /// The screen closed.
+    func stop() {
+        stopped = true
+    }
+
+    /// Refreshes the workspace and the interview details read alongside it.
+    func reload() async {
+        await store.refresh()
+        await reloadSnapshot()
+    }
+
+    private func reloadSnapshot() async {
+        if let next = try? await store.api.setupSnapshot() { snapshot = next }
     }
 
     // MARK: Sending
@@ -105,9 +180,11 @@ final class SetupChatModel {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !busy, !text.isEmpty else { return false }
         error = nil
+        retry = nil
         busy = true
         status = "Thinking…"
-        let history = turns + [SetupChatTurn(role: "user", content: text)]
+        let before = turns
+        let history = before + [SetupChatTurn(role: "user", content: text)]
         turns = history + [SetupChatTurn(role: "assistant", content: "")]
         var shownUI: InterviewUI?
         do {
@@ -126,7 +203,7 @@ final class SetupChatModel {
                     }
                 }
             }
-            await store.refresh()
+            await reload()
             busy = false
             status = ""
             // The interview is done but the AI ended its turn without a list: ask for it once.
@@ -135,8 +212,13 @@ final class SetupChatModel {
             }
             return true
         } catch {
+            // Put the thread back as it was, so the last question keeps its tiles, and keep the answer so
+            // "Try again" resends exactly it (or the student edits it first).
             self.error = Self.message(error)
-            turns = history
+            turns = before
+            retry = SetupRetry(text: text)
+            // A tile may have saved to the profile before the AI failed; fresh data keeps its next save from conflicting.
+            await reload()
         }
         busy = false
         status = ""
@@ -153,12 +235,20 @@ final class SetupChatModel {
         return false
     }
 
-    private func stream(_ messages: [MoreAIClient.ChatTurn], mode: String?, onEvent: (SetupChatEvent) -> Void) async throws {
+    func stream(_ messages: [MoreAIClient.ChatTurn], mode: String?, onEvent: (SetupChatEvent) -> Void) async throws {
         try await ai.setupStream(messages, mode: mode, onEvent: onEvent)
     }
 
-    private static func message(_ error: any Error) -> String {
+    static func message(_ error: any Error) -> String {
         (error as? MoreChatError)?.message ?? APIError.wrap(error).message
+    }
+
+    /// Moves the failed answer into the answer box.
+    func editRetry() {
+        guard let retry else { return }
+        draft = retry.text
+        self.retry = nil
+        error = nil
     }
 
     // MARK: List
@@ -167,6 +257,7 @@ final class SetupChatModel {
         guard !busy else { return }
         busy = true
         error = nil
+        retry = nil
         do {
             try await store.postAction("apply-list", fields: [
                 "keep": .array(keep.map(JSONValue.string)), "drop": .array(drop.map(JSONValue.string)),
@@ -175,6 +266,7 @@ final class SetupChatModel {
                 SetupChatTurn(role: "user", content: "Let's research these \(keep.count) schools."),
                 SetupChatTurn(role: "assistant", content: "", board: true),
             ]
+            await reload()
             busy = false
             await runResearch()
         } catch {
@@ -187,123 +279,45 @@ final class SetupChatModel {
         await send(SetupChat.reviseMessage(note, dropped: dropped))
     }
 
-    // MARK: Research
-
-    /// Researches each school while the student watches, three at a time; resumes where it stopped.
-    func runResearch() async {
-        busy = true
-        error = nil
-        status = "Researching your schools…"
-        do {
-            let steps = try await store.api.setupResearchSteps(action: "start")
-            await store.refresh()
-            let states = try await store.api.setupResearchStates()
-            cards = states.map { SetupResearchCard(slug: $0.slug, name: $0.name, stage: Self.stage($0), facts: $0.facts) }
-            researchQueue = steps
-            researchRunning = []
-            researchFailed = []
-            async let a: Void = researchWorker()
-            async let b: Void = researchWorker()
-            async let c: Void = researchWorker()
-            _ = await (a, b, c)
-            let failed = researchFailed
-            await store.refresh()
-            busy = false
-            status = ""
-            if !failed.isEmpty {
-                error = "Research didn't finish for \(failed.count) \(failed.count == 1 ? "school" : "schools") because the AI didn't answer."
-                return
-            }
-            let ok = await send(SetupChat.researchDone)
-            // The AI must answer with a recommendation; without one the phase can't move, so offer a retry.
-            if ok, phase == "research" { error = "The AI didn't suggest an early plan yet." }
-        } catch {
-            self.error = Self.message(error)
-            busy = false
-            status = ""
-        }
-    }
-
-    @ObservationIgnored private var researchQueue: [SetupResearchStep] = []
-    @ObservationIgnored private var researchRunning: Set<String> = []
-    @ObservationIgnored private var researchFailed: Set<String> = []
-
-    /// Takes schools off the shared queue until it's empty (three run at once, like the web).
-    private func researchWorker() async {
-        while !researchQueue.isEmpty {
-            let step = researchQueue.removeFirst()
-            if researchRunning.contains(step.slug) { continue }
-            researchRunning.insert(step.slug)
-            let next = await research(step)
-            researchRunning.remove(step.slug)
-            switch next {
-            case .none: researchFailed.insert(step.slug)
-            case .some(.some(let again)): researchQueue.append(again)
-            case .some(.none): break
-            }
-        }
-    }
-
-    /// Runs one school's research request. nil: the AI didn't answer (stays queued). `.some(step)`: run it
-    /// again; `.some(nil)`: finished for now.
-    private func research(_ step: SetupResearchStep) async -> SetupResearchStep?? {
-        update(step.slug) { $0.stage = "searching" }
-        do {
-            try await stream([.init(role: "user", content: step.prompt)], mode: "research") { [weak self] event in
-                switch event {
-                case .tool(let name, _) where name == "web_fetch":
-                    self?.update(step.slug) { $0.stage = "reading" }
-                case .research(let slug, let stage, let facts):
-                    self?.update(slug) { $0.stage = stage; $0.note = "\(facts) facts saved"; $0.facts = 0 }
-                default: break
-                }
-            }
-        } catch {
-            // A failed AI call (rate limit, network) isn't an attempt: the school stays queued for "Try again".
-            update(step.slug) { $0.stage = "queued"; $0.note = "The AI didn't answer. It will retry." }
-            return nil
-        }
-        let after = (try? await store.api.setupResearchSteps(action: "attempt", slug: step.slug)) ?? []
-        if let again = after.first(where: { $0.slug == step.slug }) { return .some(again) }
-        if let state = try? await store.api.setupResearchStates().first(where: { $0.slug == step.slug }) {
-            update(step.slug) { $0.stage = Self.stage(state); $0.facts = state.facts; $0.note = "" }
-        } else {
-            update(step.slug) { $0.stage = "done"; $0.note = "" }
-        }
-        return .some(nil)
-    }
-
-    private func update(_ slug: String, _ change: (inout SetupResearchCard) -> Void) {
-        guard let i = cards.firstIndex(where: { $0.slug == slug }) else { return }
-        change(&cards[i])
-    }
-
-    private static func stage(_ s: SetupResearchState) -> String {
-        s.complete ? "done" : s.needsReview ? "needs_review" : "queued"
-    }
-
     // MARK: Plan
 
     /// After the student confirms the strategy: save it, then build rounds and the timeline.
     func confirmStrategy() async {
-        guard await send(SetupChat.confirm) else { return }
+        guard await send(SetupChat.confirm) else {
+            retry = SetupRetry(text: SetupChat.confirm, rerun: .confirmStrategy)
+            return
+        }
         do {
             try await store.postAction("set-interview-phase", fields: ["phase": .string("plan"), "strategyConfirmed": .bool(true)])
         } catch {
             self.error = Self.message(error)
+            retry = SetupRetry(text: SetupChat.confirm, rerun: .confirmStrategy)
             return
         }
         await runPlan()
     }
 
+    /// Looks up missing deadlines and essay prompts (three schools at a time; one failing doesn't stop the
+    /// rest), then sets rounds and builds the timeline, then finishes setup.
     func runPlan() async {
         busy = true
         error = nil
         do {
             let plan = try await store.api.setupBuildPlan()
-            for step in [plan.rounds, plan.milestones].compactMap({ $0 }) {
-                status = "\(step.label)…"
-                try await stream([.init(role: "user", content: step.prompt)], mode: nil) { _ in }
+            lookupQueue = plan.schools ?? []
+            lookupTotal = lookupQueue.count
+            lookupDone = 0
+            async let a: Void = lookupWorker()
+            async let b: Void = lookupWorker()
+            async let c: Void = lookupWorker()
+            _ = await (a, b, c)
+            if let rounds = plan.rounds {
+                status = "Setting your application rounds…"
+                try await stream([.init(role: "user", content: rounds.prompt)], mode: nil) { _ in }
+            }
+            if let milestones = plan.milestones {
+                status = "Building your timeline…"
+                try await stream([.init(role: "user", content: milestones.prompt)], mode: nil) { _ in }
             }
             try await store.postAction("finish-onboarding")
             await store.refreshApplications()
@@ -315,12 +329,32 @@ final class SetupChatModel {
         status = ""
     }
 
+    @ObservationIgnored private var lookupQueue: [SetupBuildStep] = []
+    @ObservationIgnored private var lookupTotal = 0
+    @ObservationIgnored private var lookupDone = 0
+
+    /// Takes schools off the lookup queue until it's empty.
+    private func lookupWorker() async {
+        while !lookupQueue.isEmpty {
+            let step = lookupQueue.removeFirst()
+            status = SetupChat.lookupStatus(done: lookupDone, total: lookupTotal, label: step.label)
+            // The hub's Rebuild retries a school that fails here.
+            try? await stream([.init(role: "user", content: step.prompt)], mode: nil) { _ in }
+            lookupDone += 1
+        }
+    }
+
     /// What "Try again" does for the current phase.
-    func retry() async {
+    func tryAgain() async {
         switch phase {
         case "research": await runResearch()
         case "plan": await runPlan()
-        default: error = nil
+        default:
+            guard let retry else { error = nil; return }
+            switch retry.rerun {
+            case .confirmStrategy?: await confirmStrategy()
+            case nil: await send(retry.text)
+            }
         }
     }
 }

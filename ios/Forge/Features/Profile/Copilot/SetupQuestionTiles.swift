@@ -24,7 +24,7 @@ struct SetupQuestionView: View {
 
     @ViewBuilder private var tiles: some View {
         switch question.kind {
-        case "intake": SetupIntakeTile(model: model, answer: answer)
+        case "intake": SetupIntakeTile(model: model) { await model.send($0) }
         case "activities": SetupActivitiesTile(model: model, answer: answer)
         case "upload": SetupUploadTile(model: model, compact: false, answer: answer)
         case "number": SetupNumberTile(question: question, answer: answer)
@@ -131,11 +131,14 @@ struct SetupNumberTile: View {
     }
 }
 
-/// Uploads a transcript or resume for the AI to read.
+/// Uploads a transcript or resume for the AI to read. With `onUploaded`, the saved names go there instead of
+/// being sent as an answer (the quick-start form sends them with the rest on Save).
 struct SetupUploadTile: View {
     let model: SetupChatModel
     let compact: Bool
-    let answer: (String) -> Void
+    var title: String?
+    var onUploaded: (([String]) -> Void)?
+    var answer: (String) -> Void = { _ in }
     @State private var importing = false
     @State private var uploading = false
     @State private var error: String?
@@ -146,9 +149,10 @@ struct SetupUploadTile: View {
                 HStack(spacing: Theme.Spacing.sm) {
                     if uploading { ProgressView() } else { Image(systemName: "arrow.up.doc").font(.title3) }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(uploading ? "Reading your file…" : compact ? "Upload a resume or activities list" : "Upload your transcript")
+                        Text(uploading ? "Reading your file…" : title ?? (compact ? "Upload a resume or activities list" : "Upload your transcript"))
                             .font(.subheadline.weight(.semibold))
-                        Text("PDF, Word or text · up to 15 MB").font(.caption).foregroundStyle(Theme.muted)
+                            .multilineTextAlignment(.leading)
+                        Text("PDF, Word, text or Markdown · up to 15 MB").font(.caption).foregroundStyle(Theme.muted)
                     }
                     Spacer(minLength: 0)
                 }
@@ -161,7 +165,7 @@ struct SetupUploadTile: View {
             .buttonStyle(.plain)
             .disabled(uploading)
             if let error { Text(error).font(.footnote).foregroundStyle(Theme.danger) }
-            if !compact {
+            if !compact, onUploaded == nil {
                 Button("I'll type my grades instead") { answer("I don't have my transcript handy. Let's do it by hand.") }
                     .font(.subheadline)
                     .disabled(uploading)
@@ -186,7 +190,7 @@ struct SetupUploadTile: View {
                 error = result.errors.isEmpty ? "That file couldn't be read." : result.errors.joined(separator: " · ")
                 return
             }
-            answer("I uploaded \(names.joined(separator: ", ")).")
+            if let onUploaded { onUploaded(names) } else { answer("I uploaded \(names.joined(separator: ", ")).") }
         } catch {
             self.error = APIError.wrap(error).message
         }
