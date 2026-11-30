@@ -229,7 +229,8 @@ export const isAidItem = (text: string): boolean => AID_WORDS.test(text);
 export const countedItems = (app: TrackedApp, checklist: PortalItem[]): PortalItem[] =>
   app.ignoreAid ? checklist.filter((c) => !isAidItem(c.item)) : checklist;
 
-const MID_YEAR = /\bmid[\s-]?year\b/i;
+/** Mid-year grades under the names portals give them ("Mid-Year Report", BU's "Senior Grades", "First Semester Grades"). */
+const MID_YEAR = /\bmid[\s-]?year\b|\bsenior[\s-]?(year )?grades\b|\b(1st|first)[\s-]semester( senior)? grades\b|\bmid[\s-]?term grades\b/i;
 /** Mid-year grades can't exist before first-semester grades close, so they aren't missing until Jan 5 (Aug–Jan 4). */
 const midYearNotDue = (today: string): boolean => {
   const md = today.slice(5);

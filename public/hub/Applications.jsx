@@ -385,8 +385,6 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
         </div>
       </header>
 
-      {counts.length ? <div className="cf-apps-summary" aria-label="Summary">{counts.map(([s, n]) => <span key={s.id}><strong>{n}</strong>{s.label.toLowerCase()}</span>)}</div> : null}
-
       {busy || progress || notice ? <div role="status" aria-live="polite" className="cf-apps-progress">{busy ? "Saving…" : progress || notice}</div> : <div role="status" aria-live="polite" className="cf-sr-only" />}
       {error ? <div role="alert" className="cf-notice">{error}</div> : null}
 
@@ -411,8 +409,9 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
         <React.Fragment>
           <div className="cf-apps-toolbar">
             <div className="cf-apps-toolbar__views">
+              {counts.length ? <div className="cf-apps-summary" aria-label="Summary">{counts.map(([s, n]) => <span key={s.id}><strong>{n}</strong>{s.label.toLowerCase()}</span>)}</div> : null}
               <SchoolSearch value={query} onChange={setQuery} />
-              <a className="cf-link-btn" href="#timeline/dates">Every deadline and decision date is on the Timeline →</a>
+              <a className="cf-link-btn" href="#timeline/dates" title="Every deadline and decision date is on the Timeline" aria-label="Every deadline and decision date is on the Timeline">Timeline →</a>
             </div>
             <div className="cf-apps-toolbar__auto">
               <span className="cf-apps-autocheck">
@@ -423,8 +422,8 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
                 {tracker.autocheck ? <window.CheckSchedule schedule={tracker.schedule} act={act} busy={busy} /> : <span className="cf-apps-schedule__next">automatically</span>}
               </span>
               <label className="cf-apps-auto">
-                <input type="checkbox" checked={tracker.emails !== false} disabled={busy || !tracker.autocheck} onChange={(e) => act({ action: "emails", on: e.target.checked }, e.target.checked ? "Forge will email you when a portal changes." : "Portal emails are off.")} />
-                Email me on changes
+                <input type="checkbox" aria-label="Email me when a portal changes" checked={tracker.emails !== false} disabled={busy || !tracker.autocheck} onChange={(e) => act({ action: "emails", on: e.target.checked }, e.target.checked ? "Forge will email you when a portal changes." : "Portal emails are off.")} />
+                Email changes
               </label>
             </div>
           </div>

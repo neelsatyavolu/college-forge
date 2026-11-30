@@ -67,6 +67,9 @@ test('mid-year reports are not missing until Jan 5', () => {
   assert.deepEqual(tracker.missingItems(app({ portal }), '2027-01-04'), ['School Report']);
   assert.deepEqual(tracker.missingItems(app({ portal }), '2027-01-05'), ['School Report', 'Mid-Year Report (Due Feb. 8)', 'Mid-Year/1st Trimester Grades', 'Midyear Transcript']);
   assert.deepEqual(service.viewApp(app({ portal }), '2026-12-01').missing, ['School Report']);
+  const other = result({ checklist: [item('Senior Grades'), item('First Semester Grades'), item('Midterm Grades'), item('Final Transcript')] });
+  assert.deepEqual(tracker.missingItems(app({ portal: other }), '2026-11-30'), ['Final Transcript']);
+  assert.equal(tracker.missingItems(app({ portal: other }), '2027-01-05').length, 4);
 });
 
 test('submitted_npy is a waiting status a portal check can move on', () => {
