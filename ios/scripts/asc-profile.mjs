@@ -106,7 +106,11 @@ async function main(out, bundleId = BUNDLE_ID) {
   const listed = await api('GET', `/v1/bundleIds/${bundle.id}/profiles?limit=200`);
   const profiles = await Promise.all(listed.data.map(async (p) => ({
     ...p,
-    certificateIds: (await api('GET', `/v1/profiles/${p.id}/relationships/certificates`)).data.map((c) => c.id),
+    // A profile Apple lists but no longer serves (deleted or invalidated a moment ago) has no usable certificates.
+    certificateIds: await api('GET', `/v1/profiles/${p.id}/relationships/certificates`).then((r) => r.data.map((c) => c.id), (err) => {
+      if (/HTTP 404/.test(String(err && err.message))) return [];
+      throw err;
+    }),
   })));
   let profile = capabilitiesChanged ? undefined : pickProfile(profiles, certificate.id, target.profile);
 
