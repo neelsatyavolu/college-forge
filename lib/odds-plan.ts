@@ -133,11 +133,13 @@ const SCHOOL_INSTRUCTIONS = `Estimate the student's chance of admission at each 
 
 First call read_application with school set to each school's key (both together): it returns the supplements the student is writing for that school, with their drafts and status, and the demonstrated interest they logged. Weigh them as this school's reader would: how specific and convincing the why-this-school and major essays are, required supplements still unwritten, and logged visits or interviews where the school considers interest.
 
-For each school, run at most two web_search calls (issue both schools' calls together), looking for:
+For each school, run at most two web_search calls and at most two web_fetch calls (issue both schools' calls together), looking for:
 - the latest published admission rate for the student's round and residency (Common Data Set section C, the school's class profile), and how the intended major is admitted (some schools admit to competitive or capped majors separately);
 - what this school weighs most (CDS C7: rigor, essays, interview, demonstrated interest, recommendations) and any institutional priorities that fit or miss this student.
 
-Then call set_admission_odds once per school, passing its key:
+Save each school with set_admission_odds as soon as its research is done; this request has a limited number of steps, and a school not saved is lost. If a page won't load or a number isn't published, keep the starting point and save anyway.
+
+Call set_admission_odds once per school, passing its key:
 - percent: your estimate. The starting point already counts the round, the student's residency, where their SAT and GPA sit in the school's range, and (when given) their high school's record, so don't count those again. Move it for what it leaves out: course rigor, activities, essays, recommendations, the major, hooks and fit with what this school weighs. Compare the student with the students this school admits, not with all applicants, and move up as readily as down: a strong application for this school should sit well above the starting point. An admit at a more selective school is evidence the application reads well; denials at peer schools are evidence against. Deferrals say little. When a school's line gives the student's high school's past applicants, name that record as a factor; it is already in the starting point.
 - low and high: an honest range. Admissions at selective schools are noisy; keep ranges wide when evidence is thin.
 - factors: up to six, each {label, effect: up|down|neutral, detail}.
@@ -161,7 +163,7 @@ function residencyHint(ws: Workspace, c: OddsTarget["college"], source: string):
   const place = /^[A-Z]{2}$/.test(state) ? schoolPlace(c.name || "", c.slug) : null;
   if (!place?.isPublic || !source.startsWith("Overall admission rate")) return "";
   const which = place.state === state ? "in-state" : "out-of-state";
-  return ` Public school and the student is ${which}: look for its ${which} admission rate and pass it as published_rate.`;
+  return ` Public school and the student is ${which}: if one of your searches finds its ${which} admission rate, pass it as published_rate; don't spend extra steps hunting for it.`;
 }
 
 /** How past applicants near the student from their own high school fared at this school (Maia scattergrams). */
