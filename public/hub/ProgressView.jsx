@@ -158,7 +158,7 @@ const STAGE_ORDER = { working: 0, waiting: 1, admitted: 2, denied: 3, closed: 4 
 const byProgress = (a, b) => STAGE_ORDER[a.stage] - STAGE_ORDER[b.stage] || byDeadline(a, b);
 
 function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDetails, checking, initialTab, oddsFor }) {
-  const { fmtDate, statusMeta, SchoolMark } = window.cfApp;
+  const { fmtDate, statusMeta, SchoolMark, SchoolSearch, matchesSchool } = window.cfApp;
   const apps = tracker.apps;
   const flags = tracker.flags || [];
   const groups = { early: [], rd: [], rolling: [], uc: [], other: [] };
@@ -181,6 +181,10 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
   // Share links don't pass open state, so rows open here: parents can still read what a school is missing.
   const [ownOpen, setOwnOpen] = React.useState(null);
   const [showWaiting, setShowWaiting] = React.useState(false);
+  // A search replaces whichever tab is open with just the schools that match.
+  const [query, setQuery] = React.useState("");
+  const searching = query.trim() !== "";
+  const found = searching ? apps.filter((a) => matchesSchool(a, query)).sort(byProgress) : [];
 
   const submitted = apps.filter((a) => a.stage !== "working" && a.status !== "withdrawn").length;
   const working = apps.filter((a) => a.stage === "working").sort(byDeadline);
@@ -212,16 +216,25 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
 
   return (
     <div className="cf-progress">
-      <div className="cf-ptabs cf-ptabs--scroll" role="tablist" aria-label="Applications" onKeyDown={onTabKey}>
-        {tabs.map((t) => (
-          <button key={t.id} type="button" role="tab" id={`${tabIdBase}-${t.id}`} aria-controls={`${tabIdBase}-panel`} aria-selected={current === t.id} tabIndex={current === t.id ? 0 : -1}
-            className={"cf-ptab" + (current === t.id ? " is-active" : "")} onClick={() => setTab(t.id)}>
-            {t.label}<span className="cf-ptab__n">{t.count}</span>
-          </button>
-        ))}
+      <div className="cf-ptabs-bar">
+        <div className={"cf-ptabs cf-ptabs--scroll" + (searching ? " is-searching" : "")} role="tablist" aria-label="Applications" onKeyDown={onTabKey}>
+          {tabs.map((t) => (
+            <button key={t.id} type="button" role="tab" id={`${tabIdBase}-${t.id}`} aria-controls={`${tabIdBase}-panel`} aria-selected={current === t.id} tabIndex={current === t.id ? 0 : -1}
+              className={"cf-ptab" + (current === t.id ? " is-active" : "")} onClick={() => { setTab(t.id); setQuery(""); }}>
+              {t.label}<span className="cf-ptab__n">{t.count}</span>
+            </button>
+          ))}
+        </div>
+        <SchoolSearch value={query} onChange={setQuery} />
       </div>
 
-      {current === "overview" ? (
+      {searching ? (
+        <div {...panelProps}>
+          {found.length ? <Rows apps={found} {...rowProps} /> : <div className="cf-empty">No school matches “{query.trim()}”.</div>}
+        </div>
+      ) : null}
+
+      {!searching && current === "overview" ? (
         <div {...panelProps}>
           <p className="cf-psummary">
             <strong>{submitted}/{apps.length}</strong> submitted
@@ -281,7 +294,7 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
         </div>
       ) : null}
 
-      {current === "decisions" ? (
+      {!searching && current === "decisions" ? (
         <div {...panelProps}>
           <ul className="cf-plist">
             {decided.map((a) => {
@@ -309,11 +322,11 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
         </div>
       ) : null}
 
-      {["early", "rd", "rolling", "uc", "other"].includes(current) ? (
+      {!searching && ["early", "rd", "rolling", "uc", "other"].includes(current) ? (
         <div {...panelProps}><Rows apps={groups[current].slice().sort(byProgress)} {...rowProps} /></div>
       ) : null}
 
-      {current === "followups" ? (
+      {!searching && current === "followups" ? (
         <div {...panelProps}>
           <ul className="cf-plist">
             {followUps.map((f) => (

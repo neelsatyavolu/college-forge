@@ -355,6 +355,23 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
   .cf-orank__line { flex-wrap: wrap; }
   .cf-orank__actions { flex-basis: 100%; padding: 0 12px 8px calc(2.4em + 22px + 34px); }
 }
+/* Tab strip with the school search at its right end, sharing one rule underneath. */
+.cf-ptabs-bar { display: flex; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--hairline); margin: 4px 0 22px; }
+.cf-ptabs-bar .cf-ptabs { flex: 1 1 auto; min-width: 0; border-bottom: 0; margin: 0 0 -1px; }
+.cf-ptabs-bar .cf-ptabs.is-searching .cf-ptab.is-active::after { display: none; }
+.cf-ptabs-bar .cf-ptabs.is-searching .cf-ptab.is-active { color: var(--muted); }
+.cf-ptabs-bar .cf-school-search { flex: 0 0 200px; margin-bottom: 6px; }
+@media (max-width: 720px) {
+  .cf-ptabs-bar { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+  .cf-ptabs-bar .cf-school-search { flex-basis: auto; margin: 0; }
+}
+.cf-school-search { position: relative; display: inline-flex; align-items: center; color: var(--muted); }
+.cf-school-search svg { position: absolute; left: 10px; pointer-events: none; }
+.cf-school-search input { width: 100%; min-width: 0; height: 32px; padding: 0 10px 0 30px; border: 1px solid var(--hairline); border-radius: 6px; background: transparent; color: var(--ink); font: 400 13px/1 var(--font-sans); }
+.cf-school-search input::placeholder { color: var(--muted-soft); }
+.cf-school-search input:focus { outline: none; border-color: var(--ink); }
+.cf-apps-toolbar__views .cf-school-search { width: 220px; margin-right: 14px; }
+.cf-apps-toolbar__views { align-items: center; }
 .cf-ptabs--scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .cf-ptabs--scroll::-webkit-scrollbar { display: none; }
 .cf-ptabs--scroll .cf-ptab { flex: none; white-space: nowrap; }

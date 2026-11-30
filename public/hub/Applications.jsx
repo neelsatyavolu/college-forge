@@ -278,7 +278,7 @@ function AppRow({ app, open, onToggle, act, busy, checking, onCheck, compact, ma
  * a login for. Schools you haven't submitted yet live on Progress.
  */
 function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
-  const { APP_STAGES } = window.cfApp;
+  const { APP_STAGES, SchoolSearch, matchesSchool } = window.cfApp;
   // Schools with a portal Forge can check (a saved login, or a check already on file) get the full view; every
   // other school sits under "No portal yet" so its link and login can be added from here.
   const hasPortal = (a) => !!((a.login && a.login.hasPassword) || a.portal || a.decision.state === "hidden");
@@ -292,6 +292,8 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
   const [notice, setNotice] = React.useState("");
   const [error, setError] = React.useState("");
   const [master, setMaster] = React.useState(null);
+  const [query, setQuery] = React.useState("");
+  const searching = query.trim() !== "";
   React.useEffect(() => {
     window.cfApi.applications().then((j) => { if (j && j.master) setMaster(j.master); }).catch(() => undefined);
   }, []);
@@ -342,8 +344,11 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
   // Schools with something to act on lead the page in full; the rest are one line each, by stage.
   // The open school stays in the section it was opened in, so a check that changes it can't remount the editor mid-edit.
   const inAttention = (a) => (open && open.id === a.id ? open.attention : window.cfApp.attentionOf(a).length > 0);
-  const attention = apps.filter(inAttention);
-  const quiet = apps.filter((a) => !inAttention(a));
+  // A search narrows every section below to the schools that match.
+  const shown = (list) => (searching ? list.filter((a) => matchesSchool(a, query)) : list);
+  const attention = shown(apps.filter(inAttention));
+  const quiet = shown(apps.filter((a) => !inAttention(a)));
+  const noPortalShown = shown(noPortal);
   const bySoonest = (a, b) => ((a.nextDate && a.nextDate.date) || "9999").localeCompare((b.nextDate && b.nextDate.date) || "9999") || a.name.localeCompare(b.name);
   // Unopened decisions first, then failed checks, then missing documents.
   const RANK = { decision: 0, check: 1, missing: 2 };
@@ -405,6 +410,7 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
         <React.Fragment>
           <div className="cf-apps-toolbar">
             <div className="cf-apps-toolbar__views">
+              <SchoolSearch value={query} onChange={setQuery} />
               <a className="cf-link-btn" href="#timeline/dates">Every deadline and decision date is on the Timeline →</a>
             </div>
             <div className="cf-apps-toolbar__auto">
@@ -433,12 +439,13 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
               </section>
             );
           })}
-          {noPortal.length ? (
+          {searching && !attention.length && !quiet.length && !noPortalShown.length ? <div className="cf-empty">No school matches “{query.trim()}”.</div> : null}
+          {noPortalShown.length ? (
             <section className="cf-apps-group" aria-labelledby="stage-noportal">
-              <div className="cf-apps-group__head"><h2 id="stage-noportal">No portal yet</h2><span>{noPortal.length}</span></div>
+              <div className="cf-apps-group__head"><h2 id="stage-noportal">No portal yet</h2><span>{noPortalShown.length}</span></div>
               <p className="cf-help" style={{ margin: "0 0 8px" }}>Open a school to add its portal link and login once you have them.</p>
               <ul className="cf-apps-list">
-                {noPortal.map((a) => <AppRow key={a.id} app={a} compact open={!!open && open.id === a.id} onToggle={() => setOpen(open && open.id === a.id ? null : { id: a.id, attention: false })} act={act} busy={busy} checking={!!checking[a.id]} onCheck={() => checkSome([a])} master={master} data={data} onWorkspaceChange={onWorkspaceChange} />)}
+                {noPortalShown.map((a) => <AppRow key={a.id} app={a} compact open={!!open && open.id === a.id} onToggle={() => setOpen(open && open.id === a.id ? null : { id: a.id, attention: false })} act={act} busy={busy} checking={!!checking[a.id]} onCheck={() => checkSome([a])} master={master} data={data} onWorkspaceChange={onWorkspaceChange} />)}
               </ul>
             </section>
           ) : null}
