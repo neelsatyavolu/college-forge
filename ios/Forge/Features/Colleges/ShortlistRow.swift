@@ -17,7 +17,8 @@ struct ShortlistRow: View {
                     .font(.forgeDisplay(.headline))
                     .foregroundStyle(Theme.ink)
                 Spacer(minLength: Theme.Spacing.xs)
-                if let verdict = college.verdict, !verdict.label.isEmpty {
+                // A verdict naming only a tier goes stale when the Tier menu changes; other labels still show.
+                if CollegesSchoolPage.showsVerdict(college.verdict), let verdict = college.verdict {
                     Badge(text: verdict.label, tone: ToneName.color(verdict.tone))
                 }
             }
@@ -61,9 +62,11 @@ struct ShortlistRow: View {
             if college.priority == true { Badge(text: "Priority", tone: Theme.coral) }
             if CollegesShortlist.isUCCampus(college) { Badge(text: "UC App", tone: Theme.teal, showsDot: false) }
             CollegesSuppBadge(load: college.supp)
-            if let deadline = college.deadline, !deadline.isEmpty {
-                Text(deadline).font(.caption.weight(.medium)).foregroundStyle(Theme.muted).lineLimit(1)
-            }
+            let round = CollegesSchoolPage.chosenRound(college)
+            Text(round?.label ?? "Round not chosen")
+                .font(.forgeNumber(.caption, weight: round == nil ? .regular : .medium))
+                .foregroundStyle(round == nil ? Theme.mutedSoft : Theme.body)
+                .lineLimit(1)
         }
     }
 

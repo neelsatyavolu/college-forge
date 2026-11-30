@@ -90,6 +90,7 @@ struct ExploreFiltersTests {
         ]
         #expect(ids(items, ExploreFilterState.defaults.with(\.control, "public")) == ["pub"])
         #expect(ids(items, ExploreFilterState.defaults.with(\.region, "south")) == ["priv"])
+        #expect(ids(items, ExploreFilterState.defaults.with(\.region, "west")) == ["pub"])
         #expect(ids(items, ExploreFilterState.defaults.with(\.state, "CA")) == ["pub"])
         #expect(ids(items, ExploreFilterState.defaults.with(\.setting, "rural")) == ["priv"])
         #expect(ExploreFilters.states(items) == ["CA", "TX"])
@@ -118,15 +119,15 @@ struct ExploreFiltersTests {
 
     @Test func countChipsAndClearing() {
         let state = ExploreFilterState.defaults
-            .with(\.sort, .netAsc).with(\.setting, "town").with(\.favoritesOnly, true)
+            .with(\.sort, .netAsc).with(\.setting, "town")
             .with(\.control, "private").with(\.state, "OH").toggling(.hbcu)
-        // Setting and favorites don't count, as on the web.
+        // Setting doesn't count, as on the web.
         #expect(ExploreFilters.activeCount(state) == 3)
         let chips = ExploreFilters.chips(state)
-        #expect(chips.map(\.label) == ["Town", "Favorites", "Private", "OH", "HBCU"])
-        #expect(chips[2].cleared.control == "all")
-        #expect(chips[2].cleared.state == "OH")
-        #expect(chips[4].cleared.on.isEmpty)
+        #expect(chips.map(\.label) == ["College town", "Private", "OH", "HBCU"])
+        #expect(chips[1].cleared.control == "all")
+        #expect(chips[1].cleared.state == "OH")
+        #expect(chips[3].cleared.on.isEmpty)
         let cleared = state.cleared()
         #expect(cleared.sort == .netAsc)
         #expect(ExploreFilters.chips(cleared).isEmpty)
@@ -140,8 +141,24 @@ struct ExploreFiltersTests {
         #expect(state.type == "national")
         #expect(state.on == [.hbcu])
         #expect(state.control == "all")
+        #expect(state.region == "all")
         let roundTrip = try JSONDecoder().decode(ExploreFilterState.self, from: JSONEncoder().encode(state))
         #expect(roundTrip == state)
+    }
+
+    @Test func regionsMatchOnboardingByState() throws {
+        let items = [
+            item("boston", { $0.state = "MA"; $0.region = "northeast" }),
+            item("nyc", { $0.state = "NY"; $0.region = "northeast" }),
+            item("dc", { $0.state = "DC" }),
+        ]
+        // "northeast" is New England only; New York and D.C. are Mid-Atlantic.
+        #expect(ids(items, ExploreFilterState.defaults.with(\.region, "northeast")) == ["boston"])
+        #expect(ids(items, ExploreFilterState.defaults.with(\.region, "mid-atlantic")).sorted() == ["dc", "nyc"])
+        let labels = try #require(ExploreFilters.selects.first { $0.id == "region" }).options.map(\.label)
+        #expect(labels == ["Any region", "West", "Midwest", "South", "Mid-Atlantic", "New England"])
+        let unknown = try JSONDecoder().decode(ExploreFilterState.self, from: Data(#"{"region":"pacific"}"#.utf8))
+        #expect(unknown.region == "all")
     }
 
     @MainActor @Test func modelPersistsFilters() throws {

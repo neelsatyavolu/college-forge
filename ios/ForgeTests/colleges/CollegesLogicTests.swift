@@ -46,11 +46,6 @@ struct CollegesShortlistTests {
         #expect(CollegesShortlist.applicationSlots([]) == 0)
     }
 
-    @Test func supplementCountIgnoresNoSuppsAndBlank() {
-        let list = [college("a", supp: "No supps"), college("b", supp: "Supps required"), college("c", supp: "Supps optional"), college("d"), college("e", supp: "")]
-        #expect(CollegesShortlist.withSupplements(list) == 2)
-    }
-
     @Test func addingAppendsNewSchool() {
         let list = [college("rice")]
         #expect(CollegesShortlist.adding(college("mit"), to: list).map(\.slug) == ["rice", "mit"])
@@ -87,14 +82,13 @@ struct CollegesShortlistTests {
 
 @Suite("Explore and programs")
 struct CollegesExploreTests {
-    @Test func filtersBySettingAndFavorites() {
+    @Test func filtersBySetting() {
         var a = college("a"); a.setting = "urban"
         var b = college("b"); b.setting = "rural"
         let rows = [a, b].map { ExploreItem(college: $0, extras: ExploreRowExtras(slug: $0.slug)) }
-        let search = ExploreFilterContext(favorites: ["a"], searchMode: true)
+        let search = ExploreFilterContext(searchMode: true)
         #expect(ExploreFilters.apply(rows, .defaults, search).count == 2)
         #expect(ExploreFilters.apply(rows, ExploreFilterState.defaults.with(\.setting, "rural"), search).map(\.id) == ["b"])
-        #expect(ExploreFilters.apply(rows, ExploreFilterState.defaults.with(\.favoritesOnly, true), search).map(\.id) == ["a"])
     }
 
     @Test func searchNeedsTwoCharacters() {

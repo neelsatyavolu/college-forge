@@ -1,10 +1,9 @@
 import SwiftUI
 
-/// The Explore catalog (1,000+ colleges), live search, sort, filters and favorites.
+/// The Explore catalog (1,000+ colleges), live search, sort and filters.
 struct ExploreView: View {
     @Environment(WorkspaceStore.self) private var store
     @Environment(CollegesExploreModel.self) private var model
-    @Environment(CollegesFavorites.self) private var favorites
     @State private var busySlug: String?
     @State private var error: APIError?
     @State private var showsFilters = false
@@ -37,7 +36,7 @@ struct ExploreView: View {
     }
 
     private var list: some View {
-        let rows = model.rows(favorites: favorites.slugs)
+        let rows = model.rows()
         let chips = ExploreFilters.chips(model.filters)
         return List {
             if !chips.isEmpty {
@@ -55,13 +54,11 @@ struct ExploreView: View {
                         ExploreRow(
                             item: item,
                             isSaved: store.shortlistContains(college),
-                            isFavorite: favorites.contains(college.slug),
                             config: store.config
                         )
                     }
-                    .swipeActions(edge: .leading) { favoriteButton(college) }
                     .swipeActions(edge: .trailing) { addButton(college) }
-                    .contextMenu { addButton(college); favoriteButton(college) }
+                    .contextMenu { addButton(college) }
                 }
             } header: {
                 header(count: rows.count)
@@ -99,8 +96,8 @@ struct ExploreView: View {
             } else {
                 ContentUnavailableView(
                     "No colleges match these filters",
-                    systemImage: model.filters.favoritesOnly ? "star" : "line.3.horizontal.decrease.circle",
-                    description: Text(model.filters.favoritesOnly ? "Swipe right on a college to add it to your favorites." : "Remove a filter or try another one.")
+                    systemImage: "line.3.horizontal.decrease.circle",
+                    description: Text("Remove a filter or try another one.")
                 )
             }
         }
@@ -132,17 +129,6 @@ struct ExploreView: View {
         }
     }
 
-    private func favoriteButton(_ college: College) -> some View {
-        let isFavorite = favorites.contains(college.slug)
-        return Button {
-            favorites.toggle(college.slug)
-            Haptics.selection()
-        } label: {
-            Label(isFavorite ? "Unfavorite" : "Favorite", systemImage: isFavorite ? "star.slash" : "star")
-        }
-        .tint(Theme.amber)
-    }
-
     private func add(_ college: College) async {
         busySlug = college.slug
         defer { busySlug = nil }
@@ -160,7 +146,6 @@ struct ExploreView: View {
 struct ExploreRow: View {
     let item: ExploreItem
     let isSaved: Bool
-    let isFavorite: Bool
     let config: AppConfig
 
     private var college: College { item.college }
@@ -172,15 +157,9 @@ struct ExploreRow: View {
                 .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
                 .overlay(alignment: .bottomLeading) { rankTag }
             VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(college.name)
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(Theme.ink)
-                    if isFavorite {
-                        Image(systemName: "star.fill").font(.caption).foregroundStyle(Theme.amber)
-                            .accessibilityLabel("Favorite")
-                    }
-                }
+                Text(college.name)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(Theme.ink)
                 Text(college.location?.isEmpty == false ? college.location! : "Location unavailable")
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)

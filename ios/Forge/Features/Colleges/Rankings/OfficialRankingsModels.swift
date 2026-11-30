@@ -93,6 +93,42 @@ enum OfficialRankingList: String, CaseIterable, Identifiable, Sendable {
     static let forgeAbout = "Each school’s ranks averaged with fixed weights: U.S. News and Forbes count fully, Niche ¾, WSJ ½ and the Princeton Review ¼. Liberal arts and Princeton Review ranks count at the national rank of the same standing. A school needs U.S. News plus Niche’s worth of weight or more to be ranked, so one list alone can’t place it."
 }
 
+/// Links an official-list school to Explore's catalog (public/hub/OfficialRankings.jsx), so it can open in Explore
+/// and be added to the shortlist. Names match loosely: "University of Michigan--Ann Arbor" and "University of
+/// Michigan Ann Arbor" are one key.
+enum OfficialRankingMatch {
+    static func nameKey(_ name: String) -> String {
+        name.lowercased()
+            .replacingOccurrences(of: "&", with: "and")
+            .replacing(/\bthe\b/, with: " ")
+            .replacing(/[^a-z0-9]+/, with: " ")
+            .trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Catalog rows by "name|state", and by name alone (the first one wins).
+    static func index(_ items: [ExploreItem]) -> [String: ExploreItem] {
+        var map: [String: ExploreItem] = [:]
+        for item in items {
+            let key = nameKey(item.college.name)
+            map[key + "|" + (item.facets.state ?? "")] = item
+            if map[key] == nil { map[key] = item }
+        }
+        return map
+    }
+
+    static func item(for row: OfficialRankingRow, in index: [String: ExploreItem]) -> ExploreItem? {
+        let key = nameKey(row.name)
+        return index[key + "|" + (row.state ?? "")] ?? index[key]
+    }
+
+    /// Rows whose name or place contains the query, loosely.
+    static func filter(_ rows: [OfficialRankingRow], query: String) -> [OfficialRankingRow] {
+        let q = nameKey(query)
+        guard !q.isEmpty else { return rows }
+        return rows.filter { nameKey([$0.name, $0.city ?? "", $0.state ?? ""].joined(separator: " ")).contains(q) }
+    }
+}
+
 /// Opens one school from an official list.
 struct OfficialRankingRoute: Hashable {
     let row: OfficialRankingRow

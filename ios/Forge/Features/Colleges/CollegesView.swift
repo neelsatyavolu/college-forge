@@ -17,6 +17,8 @@ enum CollegesSegment: String, CaseIterable, Identifiable {
 /// Opens one school's detail page. `college` is the row that was tapped, shown while the full record loads.
 struct CollegesDetailRoute: Hashable {
     let college: College
+    /// Opened from the school's shortlist page, so it doesn't link back to it.
+    var fromShortlist = false
 }
 
 /// The Colleges tab: recommendations, the U.S. News list and search, career rankings, and the student's shortlist.
@@ -26,7 +28,6 @@ struct CollegesView: View {
     @State private var explore = CollegesExploreModel()
     @State private var picks = CollegesPicksModel()
     @State private var chances = CollegesChancesModel()
-    @State private var favorites = CollegesFavorites()
     @State private var rankings = RankingsModel()
 
     var body: some View {
@@ -41,7 +42,10 @@ struct CollegesView: View {
             .toolbarTitleDisplayMode(.inlineLarge)
             .forgeScreenBackground()
             .navigationDestination(for: CollegesDetailRoute.self) { route in
-                CollegeDetailView(college: route.college)
+                CollegeDetailView(college: route.college, fromShortlist: route.fromShortlist)
+            }
+            .navigationDestination(for: ShortlistSchoolRoute.self) { route in
+                ShortlistSchoolView(slug: route.slug)
             }
             .navigationDestination(for: RankingsDetailRoute.self) { route in
                 RankingsDetailView(row: route.row, path: route.path)
@@ -59,7 +63,6 @@ struct CollegesView: View {
         .environment(explore)
         .environment(picks)
         .environment(chances)
-        .environment(favorites)
         .environment(rankings)
     }
 

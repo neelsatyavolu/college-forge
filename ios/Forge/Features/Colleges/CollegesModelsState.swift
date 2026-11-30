@@ -46,9 +46,9 @@ final class CollegesExploreModel {
     var browseItems: [ExploreItem] { browse.value?.items ?? [] }
     var states: [String] { ExploreFilters.states(browseItems) }
 
-    func rows(favorites: Set<String>) -> [ExploreItem] {
+    func rows() -> [ExploreItem] {
         let source = isSearchMode ? (results ?? []) : browseItems
-        return ExploreFilters.apply(source, filters, ExploreFilterContext(favorites: favorites, searchMode: isSearchMode))
+        return ExploreFilters.apply(source, filters, ExploreFilterContext(searchMode: isSearchMode))
     }
 
     func loadBrowse(api: APIClient, force: Bool = false) async {
@@ -125,26 +125,5 @@ struct CollegesPicksKey: Hashable {
         intended = ws.profile.intended
         testing = ws.profile.testing
         prefs = ws.onboarding.listPrefs
-    }
-}
-
-/// Favorites are per device, like the web (which keeps them in the browser).
-@MainActor
-@Observable
-final class CollegesFavorites {
-    private static let key = "forge.colleges.favorites"
-    private let defaults: UserDefaults
-    private(set) var slugs: Set<String>
-
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        slugs = Set(defaults.stringArray(forKey: Self.key) ?? [])
-    }
-
-    func contains(_ slug: String) -> Bool { slugs.contains(slug) }
-
-    func toggle(_ slug: String) {
-        if slugs.contains(slug) { slugs.remove(slug) } else { slugs.insert(slug) }
-        defaults.set(slugs.sorted(), forKey: Self.key)
     }
 }

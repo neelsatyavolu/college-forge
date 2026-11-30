@@ -7,6 +7,9 @@ struct ShortlistBalanceSection: View {
     @State private var notice: String?
     @State private var error: APIError?
     @State private var lastResult: CollegesRebalanceResponse?
+    /// A previewed balance, saved only by "Rebalance list".
+    @State private var preview: CollegesRebalancePreview?
+    @State private var busyText = "Saving change…"
 
     private var ambition: CollegesAmbition {
         store.workspace.onboarding.listPrefs.flatMap { CollegesAmbition(rawValue: $0.ambition) } ?? .balanced
@@ -24,34 +27,67 @@ struct ShortlistBalanceSection: View {
 
     var body: some View {
         Section {
-            Text("Rebalancing swaps only the schools Forge picked for you. Schools you added and priority schools stay.")
+            Text("More ambitious and Safer preview a new mix; nothing changes until you rebalance. Rebalancing swaps only the schools Forge picked for you. Schools you added and priority schools stay.")
                 .font(.subheadline)
-            Button("More ambitious") { start(ambition.moreAmbitious) }
-                .disabled(isSaving || ambition.moreAmbitious == nil)
-            Button("Safer") { start(ambition.safer) }
-                .disabled(isSaving || ambition.safer == nil)
-            Button("Rebalance list") { start(nil) }
+            Button("More ambitious") { showPreview(up: true) }
+                .disabled(isSaving || shown.moreAmbitious == nil)
+            Button("Safer") { showPreview(up: false) }
+                .disabled(isSaving || shown.safer == nil)
+            Button("Rebalance list") { start(preview?.ambition) }
                 .disabled(isSaving)
+            if let preview {
+                Text(preview.summary).font(.footnote).foregroundStyle(Theme.body)
+                Button("Cancel preview", role: .cancel) { self.preview = nil }
+                    .disabled(isSaving)
+            }
             ForEach(warnings, id: \.self) { warning in
                 Label(warning, systemImage: "exclamationmark.triangle")
                     .font(.footnote)
                     .foregroundStyle(Theme.amber)
             }
             if isSaving {
-                ProgressView("Saving change…")
+                ProgressView(busyText)
             } else if let error {
                 Text(error.message).font(.footnote).foregroundStyle(Theme.danger)
             } else if let notice {
                 Text(notice).font(.footnote).foregroundStyle(Theme.body)
             }
         } header: {
-            Text("List balance: \(ambition.label)").textCase(nil)
+            Text("List balance: \(shown.label)\(preview == nil ? "" : " (preview)")").textCase(nil)
+        }
+    }
+
+    private var shown: CollegesAmbition { preview?.ambition ?? ambition }
+
+    /// Shows what a rebalance at the next balance would add and remove; nothing is saved.
+    private func showPreview(up: Bool) {
+        guard !isSaving else { return }
+        guard let next = CollegesAmbition.previewStep(saved: ambition, previewing: preview?.ambition, up: up) else {
+            preview = nil
+            return
+        }
+        isSaving = true
+        busyText = "Previewing…"
+        notice = nil
+        error = nil
+        let scope = store.workspace.draftStorageKey
+        Task {
+            defer { isSaving = false }
+            do {
+                let result = try await store.api.previewCollegeRebalance(next)
+                guard store.workspace.draftStorageKey == scope else { return }
+                preview = result
+            } catch {
+                guard store.workspace.draftStorageKey == scope else { return }
+                self.error = APIError.wrap(error)
+            }
         }
     }
 
     private func start(_ next: CollegesAmbition?) {
         guard !isSaving else { return }
         isSaving = true
+        busyText = "Saving change…"
         notice = nil
         error = nil
         let scope = store.workspace.draftStorageKey
@@ -65,6 +101,7 @@ struct ShortlistBalanceSection: View {
                 let result = try await store.api.rebalanceCollegeList()
                 guard result.data.draftStorageKey == scope, store.workspace.draftStorageKey == scope else { return }
                 lastResult = result
+                preview = nil
                 notice = result.summary(shiftedTo: next)
                 Haptics.success()
             } catch {
