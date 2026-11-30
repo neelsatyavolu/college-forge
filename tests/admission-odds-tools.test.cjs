@@ -31,11 +31,11 @@ test('read, estimate and share: the tools save held estimates and keep the read 
   assert.equal(await executeTool('set_application_read', JSON.stringify({ summary: 'Strong STEM applicant.', strengths: ['Rigor'], concerns: ['Few awards'] })), 'Saved the application read.');
 
   const saved = await executeTool('set_admission_odds', JSON.stringify({ key: 'tufts', percent: 45, low: 20, high: 60, summary: 'Above-average fit.', factors: [{ label: 'Rigor', effect: 'up', detail: 'Hardest schedule.' }], sources: ['https://tufts.edu/cds'] }));
-  assert.match(saved, /Saved Tufts: 30% \(20–60%\)\. Held to 30%/);
+  assert.match(saved, /Saved Tufts: 42% \(20–60%\)\. Held to 42%/);
   assert.match(await executeTool('set_admission_odds', JSON.stringify({ key: 'nope', percent: 10, summary: 'x' })), /No school with key/);
 
   const after = await getWorkspace(id);
-  assert.equal(after.admissionOdds.tufts.percent, 30);
+  assert.equal(after.admissionOdds.tufts.percent, 42);
   assert.equal(after.applicationRead.summary, 'Strong STEM applicant.');
   assert.equal('applicationRead' in publicShareView(after), false);
   assert.equal('admissionOdds' in publicShareView(after), false);

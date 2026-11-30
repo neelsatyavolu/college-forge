@@ -28,17 +28,18 @@ test('round keys read the usual labels', () => {
 });
 
 test('baseline uses the chosen round rate, else the overall rate', () => {
-  assert.deepEqual(odds.baselineFor(tufts, ws([tufts])), { percent: 30, rate: 30, source: 'ED admission rate 30%, SAT inside the middle 50%' });
+  assert.deepEqual(odds.baselineFor(tufts, ws([tufts])), { percent: 39, rate: 30, source: 'ED admission rate 30% → 39% for your position (SAT 1500 vs 1450–1550)' });
   const rd = { ...tufts, deadline: 'RD' };
-  assert.equal(odds.baselineFor(rd, ws([rd])).percent, 10);
+  assert.equal(odds.baselineFor(rd, ws([rd])).rate, 10);
+  assert.equal(odds.baselineFor(rd, ws([rd])).percent, 14, 'the middle of the admitted range is above an average applicant');
 });
 
 test('SAT above the band raises, below lowers, test-optional ignores it', () => {
   const rd = { ...tufts, deadline: 'RD' };
   const high = ws([rd]); high.applicant.sat = '1580';
-  assert.equal(odds.baselineFor(rd, high).percent, 13);
+  assert.equal(odds.baselineFor(rd, high).percent, 24);
   const low = ws([rd]); low.applicant.sat = '1300';
-  assert.equal(odds.baselineFor(rd, low).percent, 6);
+  assert.equal(odds.baselineFor(rd, low).percent, 4);
   const optional = ws([rd]); optional.applicant.sat = '1300'; optional.applicant.satNote = 'Applying test-optional';
   assert.equal(odds.baselineFor(rd, optional).percent, 10);
 });
@@ -56,12 +57,12 @@ test('an AI estimate is held within three times the starting point', () => {
   const rd = { ...tufts, deadline: 'RD' };
   const r = odds.oddsFromArgs(rd, ws([rd]), { percent: 60, low: 40, high: 80, summary: 'Strong fit.', sources: ['https://tufts.edu/cds'] }, TODAY);
   assert.equal(r.ok, true);
-  assert.equal(r.odds.percent, 30);
-  assert.equal(r.odds.low, 30);
+  assert.equal(r.odds.percent, 42);
+  assert.equal(r.odds.low, 40);
   assert.equal(r.odds.high, 80);
-  assert.match(r.note, /Held to 30% \(from 60%\)/);
+  assert.match(r.note, /Held to 42% \(from 60%\)/);
   const tiny = odds.oddsFromArgs(rd, ws([rd]), { percent: 0, summary: 'x' }, TODAY);
-  assert.equal(tiny.odds.percent, 4);
+  assert.equal(tiny.odds.percent, 5);
   assert.deepEqual(odds.boundsFor(4), { min: 2, max: 12 });
 });
 
@@ -77,8 +78,8 @@ test('a researched published rate needs a source and replaces the saved one', ()
   const w = ws([rd]);
   assert.equal(odds.oddsFromArgs({ slug: 'x', name: 'X' }, ws([]), { percent: 9, summary: 'x', published_rate: 9 }, TODAY).ok, false);
   const r = odds.oddsFromArgs(rd, w, { percent: 9, summary: 'x', published_rate: 9, published_rate_label: 'RD rate, Class of 2029', sources: ['https://tufts.edu/cds', 'http://insecure.example', 'nope'] }, TODAY);
-  assert.equal(r.odds.baseline, 9);
-  assert.equal(r.odds.baselineSource, 'RD rate, Class of 2029 9%, SAT inside the middle 50%');
+  assert.equal(r.odds.baseline, 13);
+  assert.equal(r.odds.baselineSource, 'RD rate, Class of 2029 9% → 13% for your position (SAT 1500 vs 1450–1550)');
   assert.deepEqual(r.odds.sources, ['https://tufts.edu/cds']);
 });
 
@@ -87,13 +88,13 @@ test('an echoed or unsourced rate keeps the saved starting point instead of fail
   const w = ws([rd]);
   const echoed = odds.oddsFromArgs(rd, w, { percent: 9, summary: 'x', published_rate: 10, published_rate_label: 'Rate supplied in request' }, TODAY);
   assert.equal(echoed.ok, true);
-  assert.equal(echoed.odds.baselineSource, 'Overall admission rate 10%, SAT inside the middle 50%');
+  assert.equal(echoed.odds.baselineSource, 'Overall admission rate 10% → 14% for your position (SAT 1500 vs 1450–1550)');
   const echoedWithSource = odds.oddsFromArgs(rd, w, { percent: 9, summary: 'x', published_rate: 10.2, published_rate_label: 'Made up', sources: ['https://tufts.edu/cds'] }, TODAY);
-  assert.equal(echoedWithSource.odds.baselineSource, 'Overall admission rate 10%, SAT inside the middle 50%');
+  assert.equal(echoedWithSource.odds.baselineSource, 'Overall admission rate 10% → 14% for your position (SAT 1500 vs 1450–1550)');
   assert.equal(odds.oddsFromArgs(rd, w, { percent: 9, summary: 'x', published_rate: 0, published_rate_label: '', sources: [] }, TODAY).ok, true, 'strict schemas send 0 for none');
   const unsourced = odds.oddsFromArgs(rd, w, { percent: 9, summary: 'x', published_rate: 8 }, TODAY);
   assert.equal(unsourced.ok, true);
-  assert.equal(unsourced.odds.baseline, 10);
+  assert.equal(unsourced.odds.baseline, 14);
 });
 
 test('a researched rate far from the saved one is refused', () => {
@@ -173,7 +174,7 @@ test('tracked schools not on the shortlist are estimated by tracker id with thei
   assert.deepEqual(odds.oddsTargets(w).map((t) => t.key), ['a', 'app:x2', 'app:x3']);
   const plan = oddsPlan(w);
   assert.deepEqual(plan.schools.flatMap((s) => s.keys), ['a', 'app:x2']);
-  assert.match(plan.schools[0].prompt, /B College \[app:x2\], RD: starting point 15% \(Overall admission rate 12%, SAT above the middle 50%\)/);
+  assert.match(plan.schools[0].prompt, /B College \[app:x2\], RD: starting point 24% \(Overall admission rate 12% → 24% for your position \(SAT 1500 vs 1400–1500\)\)/);
 });
 
 test('the profile fingerprint changes with the scores the estimate used, not with unrelated edits', () => {

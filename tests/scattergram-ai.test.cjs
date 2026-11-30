@@ -71,7 +71,7 @@ test('the copilot and onboarding prompts carry the digest; without one the copil
 test('chance estimates see each school\'s local results', () => {
   const step = oddsPlan(workspace(), doc).schools[0].prompt;
   assert.match(step, /Tufts University \[[^\]]+\][^\n]*Your high school's past applicants \(Maia scattergram\): 4 applicants/);
-  assert.match(step, /weigh how applicants near this student's GPA and SAT fared/);
+  assert.match(step, /name that record as a factor; it is already in the starting point/);
   assert.doesNotMatch(oddsPlan(workspace()).schools[0].prompt, /Maia scattergram\)/);
 });
 
