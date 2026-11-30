@@ -11,6 +11,8 @@ function ptOutcome(app) {
   if (PT_DECIDED.has(app.status)) return statusMeta(app.status);
   if (app.decision && app.decision.state === "hidden") return null;
   if (app.decision && app.decision.result) return statusMeta(app.decision.result);
+  // Opened before Forge could read the outcome (a "Decision released" update with no letter yet).
+  if (app.decision && app.decision.state === "revealed") return { label: "Decision opened", tone: statusMeta("complete").tone };
   return null;
 }
 
@@ -27,7 +29,7 @@ function ParentSummary({ apps }) {
   const submitted = apps.filter((a) => a.stage !== "working").length;
   const missing = active.reduce((n, a) => n + (a.missing ? a.missing.length : 0), 0);
   const decided = apps.filter(ptOutcome).length;
-  const next = apps.filter((a) => a.stage === "working" && a.deadline && a.deadline >= today).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
+  const next = apps.filter((a) => a.stage === "working" && !a.submittedAt && a.deadline && a.deadline >= today).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
   const stats = [
     ["Submitted", `${submitted} of ${apps.length}`],
     ["Missing items", String(missing)],
@@ -62,7 +64,7 @@ function ParentPortals({ apps, name }) {
                   <SchoolMark name={a.name} logo={a.logo} />
                   <div className="cf-pt-card__name">
                     <strong>{a.name}</strong>
-                    <small>{[a.portalName, a.portal ? `checked ${ago(a.portal.checkedAt)}` : "not checked yet", a.round].filter(Boolean).join(" · ")}</small>
+                    <small>{[a.portalName, a.portal ? `checked ${ago(a.portal.checkedAt)}` : "checklist not available yet", a.round].filter(Boolean).join(" · ")}</small>
                   </div>
                   <span className={"cf-pt-pill" + (missing.length ? " is-warn" : "")}>{missing.length ? `${missing.length} missing` : list.length ? "All received" : a.statusLabel}</span>
                 </div>
