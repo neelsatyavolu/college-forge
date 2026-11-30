@@ -1,0 +1,7742 @@
+[
+ {
+  "name": "order",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "alpha",
+     "name": "alpha",
+     "short": "alpha",
+     "deadline": "EA · Dec 15",
+     "deadlines": [
+      {
+       "plan": "EA",
+       "date": "2026-12-15"
+      },
+      {
+       "plan": "RD",
+       "date": "2027-01-05"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {
+     "alpha": [
+      {
+       "id": "a1",
+       "label": "Essay a1",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      }
+     ]
+    }
+   },
+   "essayDrafts": {},
+   "essayStatus": {},
+   "criticalDates": []
+  },
+  "apps": [],
+  "expected": {
+   "schedule": {
+    "pace": 394,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2026-12-08",
+      "deadline": null,
+      "essays": [
+       {
+        "id": "ca-ps-1",
+        "label": "Personal statement",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-28",
+        "draft": "2026-12-05",
+        "final": "2026-12-08"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "alpha",
+      "kind": "school",
+      "title": "alpha",
+      "slug": "alpha",
+      "finishBy": "2026-12-12",
+      "deadline": "EA@2026-12-15",
+      "essays": [
+       {
+        "id": "a1",
+        "label": "Essay a1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-09",
+        "draft": "2026-12-11",
+        "final": "2026-12-12"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "words": 169,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "outline@2026-11-28",
+         "draft@2026-12-05"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "words": 394,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "draft@2026-12-05",
+         "final@2026-12-08"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 2,
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "words": 338,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "final@2026-12-08"
+        ]
+       },
+       {
+        "id": "a1",
+        "school": "alpha",
+        "steps": [
+         "outline@2026-12-09",
+         "draft@2026-12-11",
+         "final@2026-12-12"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 169,
+     "items": [
+      {
+       "id": "ca-ps-1",
+       "school": "Common App personal statement",
+       "steps": [
+        "outline@2026-11-28",
+        "draft@2026-12-05"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-11-28 outline ca-ps-1",
+     "2026-12-05 draft ca-ps-1",
+     "2026-12-08 final ca-ps-1",
+     "2026-12-09 outline a1",
+     "2026-12-11 draft a1",
+     "2026-12-12 final a1"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": []
+     },
+     {
+      "key": "2026-12",
+      "label": "December 2026",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2026-12-15",
+        "kind": "deadline",
+        "title": "alpha",
+        "sub": "EA",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "alpha",
+        "tone": "EA"
+       }
+      ]
+     },
+     {
+      "key": "2027-01",
+      "label": "January 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-01-05",
+        "kind": "other-round",
+        "title": "alpha",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "alpha",
+        "tone": "RD"
+       }
+      ]
+     }
+    ],
+    "needsRound": [],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "drop-outs",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "alpha",
+     "name": "alpha",
+     "short": "alpha",
+     "deadline": "RD · Jan 5",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-05"
+      }
+     ]
+    },
+    {
+     "slug": "beta",
+     "name": "beta",
+     "short": "beta",
+     "deadline": "RD · Jan 5",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-05"
+      }
+     ]
+    },
+    {
+     "slug": "gamma",
+     "name": "gamma",
+     "short": "gamma",
+     "deadline": "RD · Jan 5",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-05"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {
+     "alpha": [
+      {
+       "id": "a1",
+       "label": "Essay a1",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "a2",
+       "label": "Essay a2",
+       "prompt": "Why us?",
+       "limit": 100,
+       "unit": "words",
+       "required": true
+      }
+     ],
+     "beta": [
+      {
+       "id": "b1",
+       "label": "Essay b1",
+       "prompt": "Why us?",
+       "limit": 300,
+       "unit": "words",
+       "required": true
+      }
+     ],
+     "gamma": [
+      {
+       "id": "g1",
+       "label": "Essay g1",
+       "prompt": "Why us?",
+       "limit": 300,
+       "unit": "words",
+       "required": true
+      }
+     ]
+    }
+   },
+   "essayDrafts": {},
+   "essayStatus": {
+    "a2": "final",
+    "ca-ps-1": "final"
+   },
+   "criticalDates": [],
+   "essaySchools": {
+    "beta": false
+   }
+  },
+  "apps": [
+   {
+    "id": "app-g",
+    "slug": "gamma",
+    "name": "gamma",
+    "stage": "waiting"
+   }
+  ],
+  "expected": {
+   "schedule": {
+    "pace": 350,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2026-12-29",
+      "deadline": null,
+      "essays": [],
+      "finished": [
+       "ca-ps-1"
+      ]
+     },
+     {
+      "key": "alpha",
+      "kind": "school",
+      "title": "alpha",
+      "slug": "alpha",
+      "finishBy": "2027-01-02",
+      "deadline": "RD@2027-01-05",
+      "essays": [
+       {
+        "id": "a1",
+        "label": "Essay a1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-27",
+        "draft": "2026-11-30",
+        "final": "2026-12-01"
+       }
+      ],
+      "finished": [
+       "a2"
+      ]
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "words": 150,
+      "items": [
+       {
+        "id": "a1",
+        "school": "alpha",
+        "steps": [
+         "outline@2026-11-27",
+         "draft@2026-11-30"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "words": 100,
+      "items": [
+       {
+        "id": "a1",
+        "school": "alpha",
+        "steps": [
+         "draft@2026-11-30",
+         "final@2026-12-01"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 150,
+     "items": [
+      {
+       "id": "a1",
+       "school": "alpha",
+       "steps": [
+        "outline@2026-11-27",
+        "draft@2026-11-30"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-11-27 outline a1",
+     "2026-11-30 draft a1",
+     "2026-12-01 final a1"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": []
+     },
+     {
+      "key": "2027-01",
+      "label": "January 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-01-05",
+        "kind": "deadline",
+        "title": "alpha",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "alpha",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-05",
+        "kind": "deadline",
+        "title": "beta",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "beta",
+        "tone": "RD"
+       }
+      ]
+     }
+    ],
+    "needsRound": [],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "steady-pace",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "a",
+     "name": "a",
+     "short": "a",
+     "deadline": "RD · Jan 15",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2026-12-20"
+      }
+     ]
+    },
+    {
+     "slug": "b",
+     "name": "b",
+     "short": "b",
+     "deadline": "RD · Jan 15",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2026-12-20"
+      }
+     ]
+    },
+    {
+     "slug": "c",
+     "name": "c",
+     "short": "c",
+     "deadline": "RD · Jan 15",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2026-12-20"
+      }
+     ]
+    },
+    {
+     "slug": "d",
+     "name": "d",
+     "short": "d",
+     "deadline": "RD · Jan 15",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-15"
+      }
+     ]
+    },
+    {
+     "slug": "e",
+     "name": "e",
+     "short": "e",
+     "deadline": "RD · Jan 15",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-15"
+      }
+     ]
+    },
+    {
+     "slug": "f",
+     "name": "f",
+     "short": "f",
+     "deadline": "RD · Jan 15",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-15"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {
+     "a": [
+      {
+       "id": "a1",
+       "label": "Essay a1",
+       "prompt": "Why us?",
+       "limit": 400,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "a2",
+       "label": "Essay a2",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      }
+     ],
+     "b": [
+      {
+       "id": "b1",
+       "label": "Essay b1",
+       "prompt": "Why us?",
+       "limit": 400,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "b2",
+       "label": "Essay b2",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      }
+     ],
+     "c": [
+      {
+       "id": "c1",
+       "label": "Essay c1",
+       "prompt": "Why us?",
+       "limit": 400,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "c2",
+       "label": "Essay c2",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      }
+     ],
+     "d": [
+      {
+       "id": "d1",
+       "label": "Essay d1",
+       "prompt": "Why us?",
+       "limit": 400,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "d2",
+       "label": "Essay d2",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      }
+     ],
+     "e": [
+      {
+       "id": "e1",
+       "label": "Essay e1",
+       "prompt": "Why us?",
+       "limit": 400,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "e2",
+       "label": "Essay e2",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      }
+     ],
+     "f": [
+      {
+       "id": "f1",
+       "label": "Essay f1",
+       "prompt": "Why us?",
+       "limit": 400,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "f2",
+       "label": "Essay f2",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      }
+     ]
+    }
+   },
+   "essayDrafts": {},
+   "essayStatus": {},
+   "criticalDates": []
+  },
+  "apps": [],
+  "expected": {
+   "schedule": {
+    "pace": 867,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2026-12-13",
+      "deadline": null,
+      "essays": [
+       {
+        "id": "ca-ps-1",
+        "label": "Personal statement",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-27",
+        "draft": "2026-11-30",
+        "final": "2026-12-02"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "a",
+      "kind": "school",
+      "title": "a",
+      "slug": "a",
+      "finishBy": "2026-12-17",
+      "deadline": "RD@2026-12-20",
+      "essays": [
+       {
+        "id": "a1",
+        "label": "Essay a1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-02",
+        "draft": "2026-12-04",
+        "final": "2026-12-05"
+       },
+       {
+        "id": "a2",
+        "label": "Essay a2",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-05",
+        "draft": "2026-12-06",
+        "final": "2026-12-07"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "b",
+      "kind": "school",
+      "title": "b",
+      "slug": "b",
+      "finishBy": "2026-12-17",
+      "deadline": "RD@2026-12-20",
+      "essays": [
+       {
+        "id": "b1",
+        "label": "Essay b1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-07",
+        "draft": "2026-12-09",
+        "final": "2026-12-10"
+       },
+       {
+        "id": "b2",
+        "label": "Essay b2",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-11",
+        "draft": "2026-12-12",
+        "final": "2026-12-12"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "c",
+      "kind": "school",
+      "title": "c",
+      "slug": "c",
+      "finishBy": "2026-12-17",
+      "deadline": "RD@2026-12-20",
+      "essays": [
+       {
+        "id": "c1",
+        "label": "Essay c1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-13",
+        "draft": "2026-12-15",
+        "final": "2026-12-15"
+       },
+       {
+        "id": "c2",
+        "label": "Essay c2",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-16",
+        "draft": "2026-12-17",
+        "final": "2026-12-17"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "d",
+      "kind": "school",
+      "title": "d",
+      "slug": "d",
+      "finishBy": "2027-01-12",
+      "deadline": "RD@2027-01-15",
+      "essays": [
+       {
+        "id": "d1",
+        "label": "Essay d1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-18",
+        "draft": "2026-12-21",
+        "final": "2026-12-23"
+       },
+       {
+        "id": "d2",
+        "label": "Essay d2",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-23",
+        "draft": "2026-12-25",
+        "final": "2026-12-26"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "e",
+      "kind": "school",
+      "title": "e",
+      "slug": "e",
+      "finishBy": "2027-01-12",
+      "deadline": "RD@2027-01-15",
+      "essays": [
+       {
+        "id": "e1",
+        "label": "Essay e1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-27",
+        "draft": "2026-12-30",
+        "final": "2026-12-31"
+       },
+       {
+        "id": "e2",
+        "label": "Essay e2",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2027-01-01",
+        "draft": "2027-01-03",
+        "final": "2027-01-04"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "f",
+      "kind": "school",
+      "title": "f",
+      "slug": "f",
+      "finishBy": "2027-01-12",
+      "deadline": "RD@2027-01-15",
+      "essays": [
+       {
+        "id": "f1",
+        "label": "Essay f1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2027-01-05",
+        "draft": "2027-01-08",
+        "final": "2027-01-09"
+       },
+       {
+        "id": "f2",
+        "label": "Essay f2",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2027-01-10",
+        "draft": "2027-01-11",
+        "final": "2027-01-12"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "words": 371,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "outline@2026-11-27",
+         "draft@2026-11-30"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "words": 867,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "draft@2026-11-30",
+         "final@2026-12-02"
+        ]
+       },
+       {
+        "id": "a1",
+        "school": "a",
+        "steps": [
+         "outline@2026-12-02",
+         "draft@2026-12-04",
+         "final@2026-12-05"
+        ]
+       },
+       {
+        "id": "a2",
+        "school": "a",
+        "steps": [
+         "outline@2026-12-05",
+         "draft@2026-12-06",
+         "final@2026-12-07"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 2,
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "words": 867,
+      "items": [
+       {
+        "id": "a2",
+        "school": "a",
+        "steps": [
+         "final@2026-12-07"
+        ]
+       },
+       {
+        "id": "b1",
+        "school": "b",
+        "steps": [
+         "outline@2026-12-07",
+         "draft@2026-12-09",
+         "final@2026-12-10"
+        ]
+       },
+       {
+        "id": "b2",
+        "school": "b",
+        "steps": [
+         "outline@2026-12-11",
+         "draft@2026-12-12",
+         "final@2026-12-12"
+        ]
+       },
+       {
+        "id": "c1",
+        "school": "c",
+        "steps": [
+         "outline@2026-12-13",
+         "draft@2026-12-15"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 3,
+      "start": "2026-12-14",
+      "end": "2026-12-20",
+      "words": 720,
+      "items": [
+       {
+        "id": "c1",
+        "school": "c",
+        "steps": [
+         "draft@2026-12-15",
+         "final@2026-12-15"
+        ]
+       },
+       {
+        "id": "c2",
+        "school": "c",
+        "steps": [
+         "outline@2026-12-16",
+         "draft@2026-12-17",
+         "final@2026-12-17"
+        ]
+       },
+       {
+        "id": "d1",
+        "school": "d",
+        "steps": [
+         "outline@2026-12-18",
+         "draft@2026-12-21"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 4,
+      "start": "2026-12-21",
+      "end": "2026-12-27",
+      "words": 525,
+      "items": [
+       {
+        "id": "d1",
+        "school": "d",
+        "steps": [
+         "draft@2026-12-21",
+         "final@2026-12-23"
+        ]
+       },
+       {
+        "id": "d2",
+        "school": "d",
+        "steps": [
+         "outline@2026-12-23",
+         "draft@2026-12-25",
+         "final@2026-12-26"
+        ]
+       },
+       {
+        "id": "e1",
+        "school": "e",
+        "steps": [
+         "outline@2026-12-27",
+         "draft@2026-12-30"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 5,
+      "start": "2026-12-28",
+      "end": "2027-01-03",
+      "words": 525,
+      "items": [
+       {
+        "id": "e1",
+        "school": "e",
+        "steps": [
+         "draft@2026-12-30",
+         "final@2026-12-31"
+        ]
+       },
+       {
+        "id": "e2",
+        "school": "e",
+        "steps": [
+         "outline@2027-01-01",
+         "draft@2027-01-03",
+         "final@2027-01-04"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 6,
+      "start": "2027-01-04",
+      "end": "2027-01-10",
+      "words": 525,
+      "items": [
+       {
+        "id": "e2",
+        "school": "e",
+        "steps": [
+         "final@2027-01-04"
+        ]
+       },
+       {
+        "id": "f1",
+        "school": "f",
+        "steps": [
+         "outline@2027-01-05",
+         "draft@2027-01-08",
+         "final@2027-01-09"
+        ]
+       },
+       {
+        "id": "f2",
+        "school": "f",
+        "steps": [
+         "outline@2027-01-10",
+         "draft@2027-01-11"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 7,
+      "start": "2027-01-11",
+      "end": "2027-01-17",
+      "words": 150,
+      "items": [
+       {
+        "id": "f2",
+        "school": "f",
+        "steps": [
+         "draft@2027-01-11",
+         "final@2027-01-12"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 371,
+     "items": [
+      {
+       "id": "ca-ps-1",
+       "school": "Common App personal statement",
+       "steps": [
+        "outline@2026-11-27",
+        "draft@2026-11-30"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-11-27 outline ca-ps-1",
+     "2026-11-30 draft ca-ps-1",
+     "2026-12-02 outline a1",
+     "2026-12-02 final ca-ps-1",
+     "2026-12-04 draft a1",
+     "2026-12-05 outline a2",
+     "2026-12-05 final a1",
+     "2026-12-06 draft a2",
+     "2026-12-07 outline b1",
+     "2026-12-07 final a2",
+     "2026-12-09 draft b1",
+     "2026-12-10 final b1",
+     "2026-12-11 outline b2",
+     "2026-12-12 draft b2",
+     "2026-12-12 final b2",
+     "2026-12-13 outline c1",
+     "2026-12-15 draft c1",
+     "2026-12-15 final c1",
+     "2026-12-16 outline c2",
+     "2026-12-17 draft c2",
+     "2026-12-17 final c2",
+     "2026-12-18 outline d1",
+     "2026-12-21 draft d1",
+     "2026-12-23 outline d2",
+     "2026-12-23 final d1",
+     "2026-12-25 draft d2",
+     "2026-12-26 final d2",
+     "2026-12-27 outline e1",
+     "2026-12-30 draft e1",
+     "2026-12-31 final e1",
+     "2027-01-01 outline e2",
+     "2027-01-03 draft e2",
+     "2027-01-04 final e2",
+     "2027-01-05 outline f1",
+     "2027-01-08 draft f1",
+     "2027-01-09 final f1",
+     "2027-01-10 outline f2",
+     "2027-01-11 draft f2",
+     "2027-01-12 final f2"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": []
+     },
+     {
+      "key": "2026-12",
+      "label": "December 2026",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2026-12-20",
+        "kind": "deadline",
+        "title": "a",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "a",
+        "tone": "RD"
+       },
+       {
+        "date": "2026-12-20",
+        "kind": "deadline",
+        "title": "b",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "b",
+        "tone": "RD"
+       },
+       {
+        "date": "2026-12-20",
+        "kind": "deadline",
+        "title": "c",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "c",
+        "tone": "RD"
+       }
+      ]
+     },
+     {
+      "key": "2027-01",
+      "label": "January 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-01-15",
+        "kind": "deadline",
+        "title": "d",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "d",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-15",
+        "kind": "deadline",
+        "title": "e",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "e",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-15",
+        "kind": "deadline",
+        "title": "f",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "f",
+        "tone": "RD"
+       }
+      ]
+     }
+    ],
+    "needsRound": [],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "crunch",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "early",
+     "name": "early",
+     "short": "early",
+     "deadline": "EA · Dec 1",
+     "deadlines": [
+      {
+       "plan": "EA",
+       "date": "2026-12-01"
+      }
+     ]
+    },
+    {
+     "slug": "late",
+     "name": "late",
+     "short": "late",
+     "deadline": "RD · Jan 15",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-15"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {
+     "early": [
+      {
+       "id": "e1",
+       "label": "Essay e1",
+       "prompt": "Why us?",
+       "limit": 650,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "e2",
+       "label": "Essay e2",
+       "prompt": "Why us?",
+       "limit": 650,
+       "unit": "words",
+       "required": true
+      }
+     ],
+     "late": [
+      {
+       "id": "l1",
+       "label": "Essay l1",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "l2",
+       "label": "Essay l2",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      }
+     ]
+    }
+   },
+   "essayDrafts": {},
+   "essayStatus": {
+    "ca-ps-1": "final"
+   },
+   "criticalDates": []
+  },
+  "apps": [],
+  "expected": {
+   "schedule": {
+    "pace": 4550,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2026-11-27",
+      "deadline": null,
+      "essays": [],
+      "finished": [
+       "ca-ps-1"
+      ]
+     },
+     {
+      "key": "early",
+      "kind": "school",
+      "title": "early",
+      "slug": "early",
+      "finishBy": "2026-11-28",
+      "deadline": "EA@2026-12-01",
+      "essays": [
+       {
+        "id": "e1",
+        "label": "Essay e1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-27",
+        "draft": "2026-11-27",
+        "final": "2026-11-27"
+       },
+       {
+        "id": "e2",
+        "label": "Essay e2",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-28",
+        "draft": "2026-11-28",
+        "final": "2026-11-28"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "late",
+      "kind": "school",
+      "title": "late",
+      "slug": "late",
+      "finishBy": "2027-01-12",
+      "deadline": "RD@2027-01-15",
+      "essays": [
+       {
+        "id": "l1",
+        "label": "Essay l1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-29",
+        "draft": "2026-12-02",
+        "final": "2026-12-03"
+       },
+       {
+        "id": "l2",
+        "label": "Essay l2",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-04",
+        "draft": "2026-12-07",
+        "final": "2026-12-08"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "words": 1350,
+      "items": [
+       {
+        "id": "e1",
+        "school": "early",
+        "steps": [
+         "outline@2026-11-27",
+         "draft@2026-11-27",
+         "final@2026-11-27"
+        ]
+       },
+       {
+        "id": "e2",
+        "school": "early",
+        "steps": [
+         "outline@2026-11-28",
+         "draft@2026-11-28",
+         "final@2026-11-28"
+        ]
+       },
+       {
+        "id": "l1",
+        "school": "late",
+        "steps": [
+         "outline@2026-11-29",
+         "draft@2026-12-02"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "words": 350,
+      "items": [
+       {
+        "id": "l1",
+        "school": "late",
+        "steps": [
+         "draft@2026-12-02",
+         "final@2026-12-03"
+        ]
+       },
+       {
+        "id": "l2",
+        "school": "late",
+        "steps": [
+         "outline@2026-12-04",
+         "draft@2026-12-07"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 2,
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "words": 100,
+      "items": [
+       {
+        "id": "l2",
+        "school": "late",
+        "steps": [
+         "draft@2026-12-07",
+         "final@2026-12-08"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 1350,
+     "items": [
+      {
+       "id": "e1",
+       "school": "early",
+       "steps": [
+        "outline@2026-11-27",
+        "draft@2026-11-27",
+        "final@2026-11-27"
+       ]
+      },
+      {
+       "id": "e2",
+       "school": "early",
+       "steps": [
+        "outline@2026-11-28",
+        "draft@2026-11-28",
+        "final@2026-11-28"
+       ]
+      },
+      {
+       "id": "l1",
+       "school": "late",
+       "steps": [
+        "outline@2026-11-29",
+        "draft@2026-12-02"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-11-27 outline e1",
+     "2026-11-27 draft e1",
+     "2026-11-27 final e1",
+     "2026-11-28 outline e2",
+     "2026-11-28 draft e2",
+     "2026-11-28 final e2",
+     "2026-11-29 outline l1",
+     "2026-12-02 draft l1",
+     "2026-12-03 final l1",
+     "2026-12-04 outline l2",
+     "2026-12-07 draft l2",
+     "2026-12-08 final l2"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": []
+     },
+     {
+      "key": "2026-12",
+      "label": "December 2026",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2026-12-01",
+        "kind": "deadline",
+        "title": "early",
+        "sub": "EA",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "early",
+        "tone": "EA"
+       }
+      ]
+     },
+     {
+      "key": "2027-01",
+      "label": "January 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-01-15",
+        "kind": "deadline",
+        "title": "late",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "late",
+        "tone": "RD"
+       }
+      ]
+     }
+    ],
+    "needsRound": [],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "started-and-characters",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "alpha",
+     "name": "alpha",
+     "short": "alpha",
+     "deadline": "RD · Jan 5",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-05"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {
+     "alpha": [
+      {
+       "id": "a1",
+       "label": "Essay a1",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "a2",
+       "label": "Essay a2",
+       "prompt": "Why us?",
+       "limit": 1200,
+       "unit": "characters",
+       "required": true
+      }
+     ]
+    }
+   },
+   "essayDrafts": {
+    "a1": "one two three",
+    "a2": "Ünïcode ✓ text"
+   },
+   "essayStatus": {
+    "ca-ps-1": "draft"
+   },
+   "criticalDates": []
+  },
+  "apps": [],
+  "expected": {
+   "schedule": {
+    "pace": 350,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2026-12-29",
+      "deadline": null,
+      "essays": [
+       {
+        "id": "ca-ps-1",
+        "label": "Personal statement",
+        "state": "draft",
+        "behind": false,
+        "outline": null,
+        "draft": "2026-12-04",
+        "final": "2026-12-08"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "alpha",
+      "kind": "school",
+      "title": "alpha",
+      "slug": "alpha",
+      "finishBy": "2027-01-02",
+      "deadline": "RD@2027-01-05",
+      "essays": [
+       {
+        "id": "a1",
+        "label": "Essay a1",
+        "state": "draft",
+        "behind": false,
+        "outline": null,
+        "draft": "2026-12-10",
+        "final": "2026-12-12"
+       },
+       {
+        "id": "a2",
+        "label": "Essay a2",
+        "state": "draft",
+        "behind": false,
+        "outline": null,
+        "draft": "2026-12-14",
+        "final": "2026-12-15"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "words": 150,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "draft@2026-12-04"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "words": 350,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "draft@2026-12-04",
+         "final@2026-12-08"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 2,
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "words": 350,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "final@2026-12-08"
+        ]
+       },
+       {
+        "id": "a1",
+        "school": "alpha",
+        "steps": [
+         "draft@2026-12-10",
+         "final@2026-12-12"
+        ]
+       },
+       {
+        "id": "a2",
+        "school": "alpha",
+        "steps": [
+         "draft@2026-12-14"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 3,
+      "start": "2026-12-14",
+      "end": "2026-12-20",
+      "words": 82,
+      "items": [
+       {
+        "id": "a2",
+        "school": "alpha",
+        "steps": [
+         "draft@2026-12-14",
+         "final@2026-12-15"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 150,
+     "items": [
+      {
+       "id": "ca-ps-1",
+       "school": "Common App personal statement",
+       "steps": [
+        "draft@2026-12-04"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-12-04 draft ca-ps-1",
+     "2026-12-08 final ca-ps-1",
+     "2026-12-10 draft a1",
+     "2026-12-12 final a1",
+     "2026-12-14 draft a2",
+     "2026-12-15 final a2"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": []
+     },
+     {
+      "key": "2027-01",
+      "label": "January 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-01-05",
+        "kind": "deadline",
+        "title": "alpha",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "alpha",
+        "tone": "RD"
+       }
+      ]
+     }
+    ],
+    "needsRound": [],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "behind",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "alpha",
+     "name": "alpha",
+     "short": "alpha",
+     "deadline": "EA · Nov 30",
+     "deadlines": [
+      {
+       "plan": "EA",
+       "date": "2026-11-30"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {
+     "alpha": [
+      {
+       "id": "a1",
+       "label": "Essay a1",
+       "prompt": "Why us?",
+       "limit": 650,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "a2",
+       "label": "Essay a2",
+       "prompt": "Why us?",
+       "limit": 650,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "a3",
+       "label": "Essay a3",
+       "prompt": "Why us?",
+       "limit": 650,
+       "unit": "words",
+       "required": true
+      }
+     ]
+    }
+   },
+   "essayDrafts": {},
+   "essayStatus": {},
+   "criticalDates": []
+  },
+  "apps": [],
+  "expected": {
+   "schedule": {
+    "pace": 5250,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2026-11-27",
+      "deadline": null,
+      "essays": [
+       {
+        "id": "ca-ps-1",
+        "label": "Personal statement",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-27",
+        "draft": "2026-11-27",
+        "final": "2026-11-27"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "alpha",
+      "kind": "school",
+      "title": "alpha",
+      "slug": "alpha",
+      "finishBy": "2026-11-27",
+      "deadline": "EA@2026-11-30",
+      "essays": [
+       {
+        "id": "a1",
+        "label": "Essay a1",
+        "state": "not_started",
+        "behind": true,
+        "outline": "2026-11-27",
+        "draft": "2026-11-28",
+        "final": "2026-11-28"
+       },
+       {
+        "id": "a2",
+        "label": "Essay a2",
+        "state": "not_started",
+        "behind": true,
+        "outline": "2026-11-28",
+        "draft": "2026-11-29",
+        "final": "2026-11-29"
+       },
+       {
+        "id": "a3",
+        "label": "Essay a3",
+        "state": "not_started",
+        "behind": true,
+        "outline": "2026-11-29",
+        "draft": "2026-11-30",
+        "final": "2026-11-30"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "words": 2250,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "outline@2026-11-27",
+         "draft@2026-11-27",
+         "final@2026-11-27"
+        ]
+       },
+       {
+        "id": "a1",
+        "school": "alpha",
+        "steps": [
+         "outline@2026-11-27",
+         "draft@2026-11-28",
+         "final@2026-11-28"
+        ]
+       },
+       {
+        "id": "a2",
+        "school": "alpha",
+        "steps": [
+         "outline@2026-11-28",
+         "draft@2026-11-29",
+         "final@2026-11-29"
+        ]
+       },
+       {
+        "id": "a3",
+        "school": "alpha",
+        "steps": [
+         "outline@2026-11-29",
+         "draft@2026-11-30"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "words": 350,
+      "items": [
+       {
+        "id": "a3",
+        "school": "alpha",
+        "steps": [
+         "draft@2026-11-30",
+         "final@2026-11-30"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 2250,
+     "items": [
+      {
+       "id": "ca-ps-1",
+       "school": "Common App personal statement",
+       "steps": [
+        "outline@2026-11-27",
+        "draft@2026-11-27",
+        "final@2026-11-27"
+       ]
+      },
+      {
+       "id": "a1",
+       "school": "alpha",
+       "steps": [
+        "outline@2026-11-27",
+        "draft@2026-11-28",
+        "final@2026-11-28"
+       ]
+      },
+      {
+       "id": "a2",
+       "school": "alpha",
+       "steps": [
+        "outline@2026-11-28",
+        "draft@2026-11-29",
+        "final@2026-11-29"
+       ]
+      },
+      {
+       "id": "a3",
+       "school": "alpha",
+       "steps": [
+        "outline@2026-11-29",
+        "draft@2026-11-30"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-11-27 outline a1",
+     "2026-11-27 outline ca-ps-1",
+     "2026-11-27 draft ca-ps-1",
+     "2026-11-27 final ca-ps-1",
+     "2026-11-28 outline a2",
+     "2026-11-28 draft a1",
+     "2026-11-28 final a1",
+     "2026-11-29 outline a3",
+     "2026-11-29 draft a2",
+     "2026-11-29 final a2",
+     "2026-11-30 draft a3",
+     "2026-11-30 final a3"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": [
+       {
+        "date": "2026-11-30",
+        "kind": "deadline",
+        "title": "alpha",
+        "sub": "EA",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "alpha",
+        "tone": "EA"
+       }
+      ]
+     }
+    ],
+    "needsRound": [],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "no-round",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "alpha",
+     "name": "alpha",
+     "short": "alpha",
+     "deadline": "",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-05"
+      },
+      {
+       "plan": "EA",
+       "date": "2026-12-01"
+      },
+      {
+       "plan": "Financial aid",
+       "date": "2026-11-30"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {
+     "alpha": [
+      {
+       "id": "a1",
+       "label": "Essay a1",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      }
+     ]
+    }
+   },
+   "essayDrafts": {},
+   "essayStatus": {},
+   "criticalDates": []
+  },
+  "apps": [],
+  "expected": {
+   "schedule": {
+    "pace": 4550,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2026-11-27",
+      "deadline": null,
+      "essays": [
+       {
+        "id": "ca-ps-1",
+        "label": "Personal statement",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-27",
+        "draft": "2026-11-27",
+        "final": "2026-11-27"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "alpha",
+      "kind": "school",
+      "title": "alpha",
+      "slug": "alpha",
+      "finishBy": "2026-11-28",
+      "deadline": "EA@2026-12-01?",
+      "essays": [
+       {
+        "id": "a1",
+        "label": "Essay a1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-28",
+        "draft": "2026-11-28",
+        "final": "2026-11-28"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "words": 900,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "outline@2026-11-27",
+         "draft@2026-11-27",
+         "final@2026-11-27"
+        ]
+       },
+       {
+        "id": "a1",
+        "school": "alpha",
+        "steps": [
+         "outline@2026-11-28",
+         "draft@2026-11-28",
+         "final@2026-11-28"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 900,
+     "items": [
+      {
+       "id": "ca-ps-1",
+       "school": "Common App personal statement",
+       "steps": [
+        "outline@2026-11-27",
+        "draft@2026-11-27",
+        "final@2026-11-27"
+       ]
+      },
+      {
+       "id": "a1",
+       "school": "alpha",
+       "steps": [
+        "outline@2026-11-28",
+        "draft@2026-11-28",
+        "final@2026-11-28"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-11-27 outline ca-ps-1",
+     "2026-11-27 draft ca-ps-1",
+     "2026-11-27 final ca-ps-1",
+     "2026-11-28 outline a1",
+     "2026-11-28 draft a1",
+     "2026-11-28 final a1"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": [
+       {
+        "date": "2026-11-30",
+        "kind": "aid",
+        "title": "alpha",
+        "sub": "Financial aid",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": "school",
+        "slug": "alpha",
+        "tone": "Aid"
+       }
+      ]
+     },
+     {
+      "key": "2026-12",
+      "label": "December 2026",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2026-12-01",
+        "kind": "other-round",
+        "title": "alpha",
+        "sub": "EA",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "alpha",
+        "tone": "EA"
+       }
+      ]
+     },
+     {
+      "key": "2027-01",
+      "label": "January 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-01-05",
+        "kind": "other-round",
+        "title": "alpha",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "alpha",
+        "tone": "RD"
+       }
+      ]
+     }
+    ],
+    "needsRound": [
+     {
+      "slug": "alpha",
+      "title": "alpha",
+      "options": [
+       "EA@2026-12-01",
+       "RD@2027-01-05"
+      ]
+     }
+    ],
+    "aid": [
+     {
+      "date": "2026-11-30",
+      "kind": "aid",
+      "title": "alpha",
+      "sub": "Financial aid",
+      "past": false,
+      "est": false,
+      "mine": false,
+      "label": null,
+      "form": "school",
+      "slug": "alpha",
+      "tone": "Aid"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "no-round-tracked",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "alpha",
+     "name": "alpha",
+     "short": "alpha",
+     "deadline": "",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-05"
+      },
+      {
+       "plan": "EA",
+       "date": "2026-12-01"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {
+     "alpha": [
+      {
+       "id": "a1",
+       "label": "Essay a1",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      }
+     ]
+    }
+   },
+   "essayDrafts": {},
+   "essayStatus": {},
+   "criticalDates": []
+  },
+  "apps": [
+   {
+    "id": "app-a",
+    "slug": "alpha",
+    "name": "alpha",
+    "stage": "working",
+    "deadline": "2027-01-05",
+    "round": "RD"
+   }
+  ],
+  "expected": {
+   "schedule": {
+    "pace": 350,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2026-12-29",
+      "deadline": null,
+      "essays": [
+       {
+        "id": "ca-ps-1",
+        "label": "Personal statement",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-28",
+        "draft": "2026-12-06",
+        "final": "2026-12-09"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "alpha",
+      "kind": "school",
+      "title": "alpha",
+      "slug": "alpha",
+      "finishBy": "2027-01-02",
+      "deadline": "RD@2027-01-05",
+      "essays": [
+       {
+        "id": "a1",
+        "label": "Essay a1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-10",
+        "draft": "2026-12-13",
+        "final": "2026-12-14"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "words": 150,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "outline@2026-11-28",
+         "draft@2026-12-06"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "words": 350,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "draft@2026-12-06",
+         "final@2026-12-09"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 2,
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "words": 350,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "final@2026-12-09"
+        ]
+       },
+       {
+        "id": "a1",
+        "school": "alpha",
+        "steps": [
+         "outline@2026-12-10",
+         "draft@2026-12-13",
+         "final@2026-12-14"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 3,
+      "start": "2026-12-14",
+      "end": "2026-12-20",
+      "words": 50,
+      "items": [
+       {
+        "id": "a1",
+        "school": "alpha",
+        "steps": [
+         "final@2026-12-14"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 150,
+     "items": [
+      {
+       "id": "ca-ps-1",
+       "school": "Common App personal statement",
+       "steps": [
+        "outline@2026-11-28",
+        "draft@2026-12-06"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-11-28 outline ca-ps-1",
+     "2026-12-06 draft ca-ps-1",
+     "2026-12-09 final ca-ps-1",
+     "2026-12-10 outline a1",
+     "2026-12-13 draft a1",
+     "2026-12-14 final a1"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": []
+     },
+     {
+      "key": "2026-12",
+      "label": "December 2026",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2026-12-01",
+        "kind": "other-round",
+        "title": "alpha",
+        "sub": "EA",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "alpha",
+        "tone": "EA"
+       }
+      ]
+     },
+     {
+      "key": "2027-01",
+      "label": "January 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-01-05",
+        "kind": "deadline",
+        "title": "alpha",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "alpha",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-05",
+        "kind": "other-round",
+        "title": "alpha",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "alpha",
+        "tone": "RD"
+       }
+      ]
+     }
+    ],
+    "needsRound": [],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "uc",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "university-of-california-davis",
+     "name": "University of California-Davis",
+     "short": "UC Davis",
+     "deadline": "RD · Nov 30",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2026-11-30"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {
+     "uc-application": [
+      {
+       "id": "uc-piq-1",
+       "label": "PIQ 1",
+       "prompt": "Leadership",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 1
+      }
+     ]
+    }
+   },
+   "essayDrafts": {},
+   "essayStatus": {},
+   "criticalDates": []
+  },
+  "apps": [],
+  "expected": {
+   "schedule": {
+    "pace": 2450,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "uc-application",
+      "kind": "uc",
+      "title": "UC Application",
+      "slug": null,
+      "finishBy": "2026-11-27",
+      "deadline": "RD@2026-11-30",
+      "essays": [
+       {
+        "id": "uc-piq-1",
+        "label": "PIQ 1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-27",
+        "draft": "2026-11-27",
+        "final": "2026-11-27"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "words": 350,
+      "items": [
+       {
+        "id": "uc-piq-1",
+        "school": "UC Application",
+        "steps": [
+         "outline@2026-11-27",
+         "draft@2026-11-27",
+         "final@2026-11-27"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 350,
+     "items": [
+      {
+       "id": "uc-piq-1",
+       "school": "UC Application",
+       "steps": [
+        "outline@2026-11-27",
+        "draft@2026-11-27",
+        "final@2026-11-27"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-11-27 outline uc-piq-1",
+     "2026-11-27 draft uc-piq-1",
+     "2026-11-27 final uc-piq-1"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": [
+       {
+        "date": "2026-11-30",
+        "kind": "deadline",
+        "title": "UC Davis",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "university-of-california-davis",
+        "tone": "RD"
+       }
+      ]
+     }
+    ],
+    "needsRound": [],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "timeline-rounds",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "alpha",
+     "name": "alpha",
+     "short": "alpha",
+     "deadline": "EA · Nov 1",
+     "deadlines": [
+      {
+       "plan": "EA",
+       "date": "2026-11-01"
+      },
+      {
+       "plan": "RD",
+       "date": "2027-01-05"
+      }
+     ]
+    },
+    {
+     "slug": "beta",
+     "name": "beta",
+     "short": "beta",
+     "deadline": "",
+     "deadlines": [
+      {
+       "plan": "ED",
+       "date": "2026-11-15"
+      },
+      {
+       "plan": "RD",
+       "date": "2027-01-02"
+      }
+     ]
+    },
+    {
+     "slug": "gamma",
+     "name": "gamma",
+     "short": "gamma",
+     "deadline": "",
+     "deadlines": []
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {}
+   },
+   "essayDrafts": {},
+   "essayStatus": {},
+   "criticalDates": [
+    {
+     "date": "2026-12-01",
+     "label": "Ask for recs",
+     "detail": "",
+     "source": "student"
+    },
+    {
+     "date": "2026-01-01",
+     "label": "Too old",
+     "detail": ""
+    }
+   ]
+  },
+  "apps": [
+   {
+    "id": "app-a",
+    "slug": "alpha",
+    "name": "alpha",
+    "stage": "waiting",
+    "decisionDate": {
+     "date": "2026-12-12",
+     "kind": "Decision",
+     "estimated": true
+    }
+   }
+  ],
+  "expected": {
+   "schedule": {
+    "pace": 350,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2026-12-26",
+      "deadline": null,
+      "essays": [
+       {
+        "id": "ca-ps-1",
+        "label": "Personal statement",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-28",
+        "draft": "2026-12-06",
+        "final": "2026-12-09"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "words": 150,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "outline@2026-11-28",
+         "draft@2026-12-06"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "words": 350,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "draft@2026-12-06",
+         "final@2026-12-09"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 2,
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "words": 150,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "final@2026-12-09"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 150,
+     "items": [
+      {
+       "id": "ca-ps-1",
+       "school": "Common App personal statement",
+       "steps": [
+        "outline@2026-11-28",
+        "draft@2026-12-06"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-11-28 outline ca-ps-1",
+     "2026-12-06 draft ca-ps-1",
+     "2026-12-09 final ca-ps-1"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 1,
+      "events": [
+       {
+        "date": "2026-11-15",
+        "kind": "other-round",
+        "title": "beta",
+        "sub": "ED",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "beta",
+        "tone": "ED"
+       }
+      ]
+     },
+     {
+      "key": "2026-12",
+      "label": "December 2026",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2026-12-01",
+        "kind": "milestone",
+        "title": "Ask for recs",
+        "sub": "",
+        "past": false,
+        "est": false,
+        "mine": true,
+        "label": null,
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-12-12",
+        "kind": "decision",
+        "title": "alpha",
+        "sub": "Decision (estimated from last year)",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "alpha",
+        "tone": null
+       }
+      ]
+     },
+     {
+      "key": "2027-01",
+      "label": "January 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-01-02",
+        "kind": "other-round",
+        "title": "beta",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "beta",
+        "tone": "RD"
+       }
+      ]
+     }
+    ],
+    "needsRound": [
+     {
+      "slug": "beta",
+      "title": "beta",
+      "options": [
+       "ED@2026-11-15",
+       "RD@2027-01-02"
+      ]
+     },
+     {
+      "slug": "gamma",
+      "title": "gamma",
+      "options": []
+     }
+    ],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "today-month",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {}
+   },
+   "essayDrafts": {},
+   "essayStatus": {},
+   "criticalDates": [
+    {
+     "date": "2027-02-01",
+     "label": "FAFSA",
+     "detail": ""
+    }
+   ]
+  },
+  "apps": [],
+  "expected": {
+   "schedule": {
+    "pace": 0,
+    "startsOn": null,
+    "groups": [],
+    "weeks": [],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 0,
+     "items": []
+    },
+    "steps": []
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": []
+     },
+     {
+      "key": "2027-02",
+      "label": "February 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-02-01",
+        "kind": "milestone",
+        "title": "FAFSA",
+        "sub": "",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": null,
+        "tone": null
+       }
+      ]
+     }
+    ],
+    "needsRound": [],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "ps-no-supp",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "early",
+     "name": "early",
+     "short": "early",
+     "deadline": "EA · Dec 10",
+     "deadlines": [
+      {
+       "plan": "EA",
+       "date": "2026-12-10"
+      }
+     ]
+    },
+    {
+     "slug": "late",
+     "name": "late",
+     "short": "late",
+     "deadline": "RD · Jan 5",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-05"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {
+     "late": [
+      {
+       "id": "l1",
+       "label": "Essay l1",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      }
+     ]
+    }
+   },
+   "essayDrafts": {},
+   "essayStatus": {},
+   "criticalDates": []
+  },
+  "apps": [],
+  "expected": {
+   "schedule": {
+    "pace": 650,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2026-12-03",
+      "deadline": null,
+      "essays": [
+       {
+        "id": "ca-ps-1",
+        "label": "Personal statement",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-28",
+        "draft": "2026-12-01",
+        "final": "2026-12-03"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "late",
+      "kind": "school",
+      "title": "late",
+      "slug": "late",
+      "finishBy": "2027-01-02",
+      "deadline": "RD@2027-01-05",
+      "essays": [
+       {
+        "id": "l1",
+        "label": "Essay l1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-04",
+        "draft": "2026-12-07",
+        "final": "2026-12-08"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "words": 279,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "outline@2026-11-28",
+         "draft@2026-12-01"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "words": 521,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "draft@2026-12-01",
+         "final@2026-12-03"
+        ]
+       },
+       {
+        "id": "l1",
+        "school": "late",
+        "steps": [
+         "outline@2026-12-04",
+         "draft@2026-12-07"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 2,
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "words": 100,
+      "items": [
+       {
+        "id": "l1",
+        "school": "late",
+        "steps": [
+         "draft@2026-12-07",
+         "final@2026-12-08"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 279,
+     "items": [
+      {
+       "id": "ca-ps-1",
+       "school": "Common App personal statement",
+       "steps": [
+        "outline@2026-11-28",
+        "draft@2026-12-01"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-11-28 outline ca-ps-1",
+     "2026-12-01 draft ca-ps-1",
+     "2026-12-03 final ca-ps-1",
+     "2026-12-04 outline l1",
+     "2026-12-07 draft l1",
+     "2026-12-08 final l1"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": []
+     },
+     {
+      "key": "2026-12",
+      "label": "December 2026",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2026-12-10",
+        "kind": "deadline",
+        "title": "early",
+        "sub": "EA",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "early",
+        "tone": "EA"
+       }
+      ]
+     },
+     {
+      "key": "2027-01",
+      "label": "January 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-01-05",
+        "kind": "deadline",
+        "title": "late",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "late",
+        "tone": "RD"
+       }
+      ]
+     }
+    ],
+    "needsRound": [],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "ps-only",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "solo",
+     "name": "solo",
+     "short": "solo",
+     "deadline": "EA · Jan 1",
+     "deadlines": [
+      {
+       "plan": "EA",
+       "date": "2027-01-01"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {}
+   },
+   "essayDrafts": {},
+   "essayStatus": {},
+   "criticalDates": []
+  },
+  "apps": [],
+  "expected": {
+   "schedule": {
+    "pace": 350,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2026-12-25",
+      "deadline": null,
+      "essays": [
+       {
+        "id": "ca-ps-1",
+        "label": "Personal statement",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-28",
+        "draft": "2026-12-06",
+        "final": "2026-12-09"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "words": 150,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "outline@2026-11-28",
+         "draft@2026-12-06"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "words": 350,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "draft@2026-12-06",
+         "final@2026-12-09"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 2,
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "words": 150,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "final@2026-12-09"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 150,
+     "items": [
+      {
+       "id": "ca-ps-1",
+       "school": "Common App personal statement",
+       "steps": [
+        "outline@2026-11-28",
+        "draft@2026-12-06"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-11-28 outline ca-ps-1",
+     "2026-12-06 draft ca-ps-1",
+     "2026-12-09 final ca-ps-1"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": []
+     },
+     {
+      "key": "2027-01",
+      "label": "January 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-01-01",
+        "kind": "deadline",
+        "title": "solo",
+        "sub": "EA",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "solo",
+        "tone": "EA"
+       }
+      ]
+     }
+    ],
+    "needsRound": [],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "sent-app",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "alpha",
+     "name": "alpha",
+     "short": "alpha",
+     "deadline": "EA · Dec 1",
+     "deadlines": [
+      {
+       "plan": "EA",
+       "date": "2026-12-01"
+      },
+      {
+       "plan": "EA supplement materials",
+       "date": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {}
+   },
+   "essayDrafts": {},
+   "essayStatus": {},
+   "criticalDates": []
+  },
+  "apps": [
+   {
+    "id": "app-a",
+    "slug": "alpha",
+    "name": "alpha",
+    "stage": "waiting"
+   }
+  ],
+  "expected": {
+   "schedule": {
+    "pace": 0,
+    "startsOn": null,
+    "groups": [],
+    "weeks": [],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 0,
+     "items": []
+    },
+    "steps": []
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": []
+     },
+     {
+      "key": "2026-12",
+      "label": "December 2026",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2026-12-05",
+        "kind": "related",
+        "title": "alpha",
+        "sub": "EA supplement materials",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "alpha",
+        "tone": "Docs"
+       }
+      ]
+     }
+    ],
+    "needsRound": [],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "own-events",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {}
+   },
+   "essayDrafts": {},
+   "essayStatus": {},
+   "criticalDates": [],
+   "scholarships": [
+    {
+     "id": "s1",
+     "name": "Rotary",
+     "amount": "$1,000",
+     "deadline": "2026-12-20",
+     "status": "researching"
+    },
+    {
+     "id": "s2",
+     "name": "Won one",
+     "deadline": "2026-12-21",
+     "status": "won"
+    }
+   ],
+   "recommendations": [
+    {
+     "id": "r1",
+     "name": "Ms. Teacher",
+     "type": "teacher",
+     "deadline": "2026-12-10",
+     "status": "asked"
+    },
+    {
+     "id": "r2",
+     "name": "Done",
+     "type": "counselor",
+     "deadline": "2026-12-11",
+     "status": "submitted"
+    }
+   ]
+  },
+  "apps": [
+   {
+    "id": "app-a",
+    "slug": "alpha",
+    "name": "Alpha",
+    "stage": "working",
+    "followUps": [
+     {
+      "id": "f1",
+      "text": "Send scores",
+      "due": "2026-12-12",
+      "done": false,
+      "createdAt": 1
+     },
+     {
+      "id": "f2",
+      "text": "Old",
+      "due": "2026-12-13",
+      "done": true,
+      "createdAt": 1
+     }
+    ]
+   },
+   {
+    "id": "app-z",
+    "slug": "zeta",
+    "name": "Zeta",
+    "stage": "denied",
+    "followUps": [
+     {
+      "id": "f3",
+      "text": "Gone",
+      "due": "2026-12-14",
+      "done": false,
+      "createdAt": 1
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "schedule": {
+    "pace": 0,
+    "startsOn": null,
+    "groups": [],
+    "weeks": [],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 0,
+     "items": []
+    },
+    "steps": []
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": []
+     },
+     {
+      "key": "2026-12",
+      "label": "December 2026",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2026-12-10",
+        "kind": "task",
+        "title": "Letter: Ms. Teacher",
+        "sub": "teacher recommendation",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": "Letter",
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-12-12",
+        "kind": "task",
+        "title": "Alpha",
+        "sub": "Send scores",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": "To-do",
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-12-20",
+        "kind": "task",
+        "title": "Scholarship: Rotary",
+        "sub": "$1,000",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": "Scholarship",
+        "form": null,
+        "slug": null,
+        "tone": null
+       }
+      ]
+     }
+    ],
+    "needsRound": [],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "class-2028",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "alpha",
+     "name": "alpha",
+     "short": "alpha",
+     "deadline": "EA · Nov 1",
+     "deadlines": [
+      {
+       "plan": "EA",
+       "date": "2027-11-01",
+       "projectedFrom": "2026-11-01"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {
+     "alpha": [
+      {
+       "id": "a1",
+       "label": "Essay a1",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      }
+     ]
+    }
+   },
+   "essayDrafts": {},
+   "essayStatus": {},
+   "criticalDates": []
+  },
+  "apps": [],
+  "expected": {
+   "schedule": {
+    "pace": 350,
+    "startsOn": "2027-08-01",
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2027-10-25",
+      "deadline": null,
+      "essays": [
+       {
+        "id": "ca-ps-1",
+        "label": "Personal statement",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2027-08-02",
+        "draft": "2027-08-10",
+        "final": "2027-08-13"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "alpha",
+      "kind": "school",
+      "title": "alpha",
+      "slug": "alpha",
+      "finishBy": "2027-10-29",
+      "deadline": "EA@2027-11-01",
+      "essays": [
+       {
+        "id": "a1",
+        "label": "Essay a1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2027-08-14",
+        "draft": "2027-08-17",
+        "final": "2027-08-18"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2027-07-26",
+      "end": "2027-08-01",
+      "words": 50,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "outline@2027-08-02"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "start": "2027-08-02",
+      "end": "2027-08-08",
+      "words": 350,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "outline@2027-08-02",
+         "draft@2027-08-10"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 2,
+      "start": "2027-08-09",
+      "end": "2027-08-15",
+      "words": 350,
+      "items": [
+       {
+        "id": "ca-ps-1",
+        "school": "Common App personal statement",
+        "steps": [
+         "draft@2027-08-10",
+         "final@2027-08-13"
+        ]
+       },
+       {
+        "id": "a1",
+        "school": "alpha",
+        "steps": [
+         "outline@2027-08-14",
+         "draft@2027-08-17"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 3,
+      "start": "2027-08-16",
+      "end": "2027-08-22",
+      "words": 150,
+      "items": [
+       {
+        "id": "a1",
+        "school": "alpha",
+        "steps": [
+         "draft@2027-08-17",
+         "final@2027-08-18"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 0,
+     "items": []
+    },
+    "steps": [
+     "2027-08-02 outline ca-ps-1",
+     "2027-08-10 draft ca-ps-1",
+     "2027-08-13 final ca-ps-1",
+     "2027-08-14 outline a1",
+     "2027-08-17 draft a1",
+     "2027-08-18 final a1"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 0,
+      "events": []
+     },
+     {
+      "key": "2027-11",
+      "label": "November 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-11-01",
+        "kind": "deadline",
+        "title": "alpha",
+        "sub": "EA",
+        "past": false,
+        "est": true,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "alpha",
+        "tone": "EA"
+       }
+      ]
+     }
+    ],
+    "needsRound": [],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "mixed-aid",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "north",
+     "name": "north",
+     "short": "north",
+     "deadline": "ED · Nov 1",
+     "deadlines": [
+      {
+       "plan": "ED",
+       "date": "2026-11-01"
+      },
+      {
+       "plan": "ED II",
+       "date": "2027-01-05"
+      },
+      {
+       "plan": "RD",
+       "date": "2027-01-05"
+      },
+      {
+       "plan": "CSS Profile (ED)",
+       "date": "2026-11-15"
+      },
+      {
+       "plan": "FAFSA",
+       "date": "2027-02-01"
+      },
+      {
+       "plan": "Merit scholarship",
+       "date": "2026-12-01"
+      },
+      {
+       "plan": "ED supplement materials",
+       "date": "2026-11-08"
+      }
+     ]
+    },
+    {
+     "slug": "south",
+     "name": "south",
+     "short": "south",
+     "deadline": "",
+     "deadlines": [
+      {
+       "plan": "EA",
+       "date": "2026-12-01",
+       "projectedFrom": "2025-12-01"
+      },
+      {
+       "plan": "RD",
+       "date": "2027-01-15"
+      },
+      {
+       "plan": "Financial aid priority",
+       "date": "2027-02-15"
+      },
+      {
+       "plan": "Honors program",
+       "date": "2026-12-15"
+      }
+     ]
+    },
+    {
+     "slug": "east",
+     "name": "east",
+     "short": "east",
+     "deadline": "Rolling",
+     "deadlines": [
+      {
+       "plan": "Rolling",
+       "date": "2027-03-01"
+      },
+      {
+       "plan": "Priority",
+       "date": "2026-12-20"
+      },
+      {
+       "plan": "CSS Profile",
+       "date": "2027-01-10"
+      }
+     ]
+    },
+    {
+     "slug": "west",
+     "name": "west",
+     "short": "west",
+     "deadline": "RD · Jan 2",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-02"
+      },
+      {
+       "plan": "Fellows scholarship",
+       "date": "2026-12-05"
+      },
+      {
+       "plan": "Institutional aid form",
+       "date": "2027-02-10"
+      }
+     ]
+    },
+    {
+     "slug": "university-of-california-los-angeles",
+     "name": "University of California-Los Angeles",
+     "short": "UCLA",
+     "deadline": "RD · Nov 30",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2026-11-30"
+      }
+     ]
+    },
+    {
+     "slug": "university-of-california-berkeley",
+     "name": "University of California-Berkeley",
+     "short": "UC Berkeley",
+     "deadline": "RD · Nov 30",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2026-11-30"
+      }
+     ]
+    },
+    {
+     "slug": "mid-word",
+     "name": "Midwordington College",
+     "short": "Midword",
+     "deadline": "",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-10"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     },
+     {
+      "id": "ca-ps-2",
+      "label": "Personal statement 2",
+      "prompt": "A challenge.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {
+     "north": [
+      {
+       "id": "n1",
+       "label": "Essay n1",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "n2",
+       "label": "Activity (optional)",
+       "prompt": "Why us?",
+       "limit": 150,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "n3",
+       "label": "Essay n3",
+       "prompt": "Why us?",
+       "limit": 300,
+       "unit": "words",
+       "required": false
+      },
+      {
+       "id": "n4",
+       "label": "Pick one",
+       "prompt": "Choose",
+       "limit": 400,
+       "unit": "words",
+       "options": [
+        "Option A (150 word limit)",
+        "Option B"
+       ]
+      }
+     ],
+     "south": [
+      {
+       "id": "s1",
+       "label": "Essay s1",
+       "prompt": "Why us?",
+       "limit": 500,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "s2",
+       "label": "Essay s2",
+       "prompt": "Optional: tell us more",
+       "limit": 100,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "s3",
+       "label": "Engineering: Why engineering?",
+       "prompt": "Why us?",
+       "limit": 200,
+       "unit": "words",
+       "required": true,
+       "audience": "Engineering"
+      }
+     ],
+     "east": [
+      {
+       "id": "e1",
+       "label": "Essay e1",
+       "prompt": "Why us?",
+       "limit": 2000,
+       "unit": "characters",
+       "required": true
+      }
+     ],
+     "west": [
+      {
+       "id": "w1",
+       "label": "Essay w1",
+       "prompt": "Why us?",
+       "limit": 300,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "w2",
+       "label": "Essay w2",
+       "prompt": "Why us?",
+       "limit": 300,
+       "unit": "words",
+       "required": true
+      }
+     ],
+     "mid-word": [
+      {
+       "id": "m1",
+       "label": "Essay m1",
+       "prompt": "Why us?",
+       "limit": 200,
+       "unit": "words",
+       "required": true
+      }
+     ],
+     "uc-application": [
+      {
+       "id": "uc-piq-1",
+       "label": "PIQ 1",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-2",
+       "label": "PIQ 2",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-3",
+       "label": "PIQ 3",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-4",
+       "label": "PIQ 4",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-5",
+       "label": "PIQ 5",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-6",
+       "label": "PIQ 6",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-7",
+       "label": "PIQ 7",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-8",
+       "label": "PIQ 8",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      }
+     ]
+    }
+   },
+   "essayDrafts": {
+    "uc-piq-3": "some words here",
+    "uc-piq-6": "more words in this one here",
+    "s1": "started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started ",
+    "w2": "x"
+   },
+   "essayStatus": {
+    "uc-piq-8": "final",
+    "w2": "final"
+   },
+   "criticalDates": [
+    {
+     "date": "2026-11-28",
+     "label": "Send scores",
+     "detail": "SAT to all",
+     "source": "ai"
+    },
+    {
+     "date": "2026-10-20",
+     "label": "Old milestone",
+     "detail": ""
+    }
+   ],
+   "onboarding": {
+    "listPrefs": {
+     "needAid": true
+    },
+    "interview": {
+     "meritInterest": "yes"
+    }
+   },
+   "essayHidden": {
+    "s3": true
+   },
+   "essayOption": {
+    "n4": 0
+   },
+   "commonAppPrompt": "ca-ps-2",
+   "scholarships": [
+    {
+     "id": "s1",
+     "name": "Local",
+     "deadline": "2026-11-29",
+     "status": "in_progress"
+    }
+   ],
+   "recommendations": [
+    {
+     "id": "r1",
+     "name": "Coach",
+     "type": "other",
+     "deadline": "2026-11-27",
+     "status": "not_asked"
+    }
+   ]
+  },
+  "apps": [
+   {
+    "id": "app-n",
+    "slug": "north",
+    "name": "North",
+    "stage": "working",
+    "decisionDate": {
+     "date": "2026-12-15",
+     "kind": "Decision",
+     "estimated": false
+    }
+   },
+   {
+    "id": "app-s",
+    "slug": "south",
+    "name": "South",
+    "stage": "working",
+    "ignoreAid": true,
+    "followUps": [
+     {
+      "id": "f1",
+      "text": "Interview",
+      "due": "2026-12-02",
+      "done": false,
+      "createdAt": 1
+     }
+    ]
+   },
+   {
+    "id": "app-e",
+    "slug": "east",
+    "name": "East",
+    "stage": "denied",
+    "decisionDate": {
+     "date": "2026-12-10",
+     "kind": "Decision",
+     "estimated": true
+    }
+   },
+   {
+    "id": "app-x",
+    "name": "Offlist U",
+    "stage": "working",
+    "deadline": "2027-01-20",
+    "round": "EA"
+   },
+   {
+    "id": "app-y",
+    "name": "Sent U",
+    "stage": "waiting",
+    "deadline": "2027-01-21",
+    "round": "RD",
+    "decisionDate": {
+     "date": "2027-03-20",
+     "kind": "Decision",
+     "estimated": true
+    }
+   }
+  ],
+  "expected": {
+   "schedule": {
+    "pace": 5250,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2026-11-27",
+      "deadline": null,
+      "essays": [
+       {
+        "id": "ca-ps-2",
+        "label": "Personal statement 2",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-27",
+        "draft": "2026-11-27",
+        "final": "2026-11-27"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "north",
+      "kind": "school",
+      "title": "north",
+      "slug": "north",
+      "finishBy": "2026-11-27",
+      "deadline": "ED@2026-11-01",
+      "essays": [
+       {
+        "id": "n1",
+        "label": "Essay n1",
+        "state": "not_started",
+        "behind": true,
+        "outline": "2026-11-27",
+        "draft": "2026-11-28",
+        "final": "2026-11-28"
+       },
+       {
+        "id": "n4",
+        "label": "Pick one",
+        "state": "not_started",
+        "behind": true,
+        "outline": "2026-11-28",
+        "draft": "2026-11-28",
+        "final": "2026-11-28"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "uc-application",
+      "kind": "uc",
+      "title": "UC Application",
+      "slug": null,
+      "finishBy": "2026-11-27",
+      "deadline": "RD@2026-11-30",
+      "essays": [
+       {
+        "id": "uc-piq-6",
+        "label": "PIQ 6",
+        "state": "draft",
+        "behind": true,
+        "outline": null,
+        "draft": "2026-11-28",
+        "final": "2026-11-28"
+       },
+       {
+        "id": "uc-piq-3",
+        "label": "PIQ 3",
+        "state": "draft",
+        "behind": true,
+        "outline": null,
+        "draft": "2026-11-29",
+        "final": "2026-11-29"
+       },
+       {
+        "id": "uc-piq-1",
+        "label": "PIQ 1",
+        "state": "not_started",
+        "behind": true,
+        "outline": "2026-11-29",
+        "draft": "2026-11-29",
+        "final": "2026-11-29"
+       }
+      ],
+      "finished": [
+       "uc-piq-8"
+      ]
+     },
+     {
+      "key": "south",
+      "kind": "school",
+      "title": "south",
+      "slug": "south",
+      "finishBy": "2026-11-28",
+      "deadline": "EA@2026-12-01?",
+      "essays": [
+       {
+        "id": "s1",
+        "label": "Essay s1",
+        "state": "draft",
+        "behind": true,
+        "outline": null,
+        "draft": "2026-11-30",
+        "final": "2026-11-30"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "west",
+      "kind": "school",
+      "title": "west",
+      "slug": "west",
+      "finishBy": "2026-12-30",
+      "deadline": "RD@2027-01-02",
+      "essays": [
+       {
+        "id": "w1",
+        "label": "Essay w1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-01",
+        "draft": "2026-12-04",
+        "final": "2026-12-06"
+       }
+      ],
+      "finished": [
+       "w2"
+      ]
+     },
+     {
+      "key": "mid-word",
+      "kind": "school",
+      "title": "Midwordington College",
+      "slug": "mid-word",
+      "finishBy": "2027-01-07",
+      "deadline": "RD@2027-01-10?",
+      "essays": [
+       {
+        "id": "m1",
+        "label": "Essay m1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-07",
+        "draft": "2026-12-09",
+        "final": "2026-12-10"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "words": 2130,
+      "items": [
+       {
+        "id": "ca-ps-2",
+        "school": "Common App personal statement",
+        "steps": [
+         "outline@2026-11-27",
+         "draft@2026-11-27",
+         "final@2026-11-27"
+        ]
+       },
+       {
+        "id": "n1",
+        "school": "north",
+        "steps": [
+         "outline@2026-11-27",
+         "draft@2026-11-28",
+         "final@2026-11-28"
+        ]
+       },
+       {
+        "id": "n4",
+        "school": "north",
+        "steps": [
+         "outline@2026-11-28",
+         "draft@2026-11-28",
+         "final@2026-11-28"
+        ]
+       },
+       {
+        "id": "uc-piq-6",
+        "school": "UC Application",
+        "steps": [
+         "draft@2026-11-28",
+         "final@2026-11-28"
+        ]
+       },
+       {
+        "id": "uc-piq-3",
+        "school": "UC Application",
+        "steps": [
+         "draft@2026-11-29",
+         "final@2026-11-29"
+        ]
+       },
+       {
+        "id": "uc-piq-1",
+        "school": "UC Application",
+        "steps": [
+         "outline@2026-11-29",
+         "draft@2026-11-29",
+         "final@2026-11-29"
+        ]
+       },
+       {
+        "id": "s1",
+        "school": "south",
+        "steps": [
+         "draft@2026-11-30"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "words": 581,
+      "items": [
+       {
+        "id": "s1",
+        "school": "south",
+        "steps": [
+         "draft@2026-11-30",
+         "final@2026-11-30"
+        ]
+       },
+       {
+        "id": "w1",
+        "school": "west",
+        "steps": [
+         "outline@2026-12-01",
+         "draft@2026-12-04",
+         "final@2026-12-06"
+        ]
+       },
+       {
+        "id": "m1",
+        "school": "Midwordington College",
+        "steps": [
+         "outline@2026-12-07"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 2,
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "words": 183,
+      "items": [
+       {
+        "id": "m1",
+        "school": "Midwordington College",
+        "steps": [
+         "outline@2026-12-07",
+         "draft@2026-12-09",
+         "final@2026-12-10"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 2130,
+     "items": [
+      {
+       "id": "ca-ps-2",
+       "school": "Common App personal statement",
+       "steps": [
+        "outline@2026-11-27",
+        "draft@2026-11-27",
+        "final@2026-11-27"
+       ]
+      },
+      {
+       "id": "n1",
+       "school": "north",
+       "steps": [
+        "outline@2026-11-27",
+        "draft@2026-11-28",
+        "final@2026-11-28"
+       ]
+      },
+      {
+       "id": "n4",
+       "school": "north",
+       "steps": [
+        "outline@2026-11-28",
+        "draft@2026-11-28",
+        "final@2026-11-28"
+       ]
+      },
+      {
+       "id": "uc-piq-6",
+       "school": "UC Application",
+       "steps": [
+        "draft@2026-11-28",
+        "final@2026-11-28"
+       ]
+      },
+      {
+       "id": "uc-piq-3",
+       "school": "UC Application",
+       "steps": [
+        "draft@2026-11-29",
+        "final@2026-11-29"
+       ]
+      },
+      {
+       "id": "uc-piq-1",
+       "school": "UC Application",
+       "steps": [
+        "outline@2026-11-29",
+        "draft@2026-11-29",
+        "final@2026-11-29"
+       ]
+      },
+      {
+       "id": "s1",
+       "school": "south",
+       "steps": [
+        "draft@2026-11-30"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-11-27 outline ca-ps-2",
+     "2026-11-27 outline n1",
+     "2026-11-27 draft ca-ps-2",
+     "2026-11-27 final ca-ps-2",
+     "2026-11-28 outline n4",
+     "2026-11-28 draft n1",
+     "2026-11-28 draft n4",
+     "2026-11-28 draft uc-piq-6",
+     "2026-11-28 final n1",
+     "2026-11-28 final n4",
+     "2026-11-28 final uc-piq-6",
+     "2026-11-29 outline uc-piq-1",
+     "2026-11-29 draft uc-piq-3",
+     "2026-11-29 draft uc-piq-1",
+     "2026-11-29 final uc-piq-3",
+     "2026-11-29 final uc-piq-1",
+     "2026-11-30 draft s1",
+     "2026-11-30 final s1",
+     "2026-12-01 outline w1",
+     "2026-12-04 draft w1",
+     "2026-12-06 final w1",
+     "2026-12-07 outline m1",
+     "2026-12-09 draft m1",
+     "2026-12-10 final m1"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-10",
+      "label": "October 2026",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2026-10-20",
+        "kind": "milestone",
+        "title": "Old milestone",
+        "sub": "",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": null,
+        "tone": null
+       }
+      ]
+     },
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 3,
+      "events": [
+       {
+        "date": "2026-11-01",
+        "kind": "deadline",
+        "title": "north",
+        "sub": "ED",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "north",
+        "tone": "ED"
+       },
+       {
+        "date": "2026-11-08",
+        "kind": "related",
+        "title": "north",
+        "sub": "ED supplement materials",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "north",
+        "tone": "Docs"
+       },
+       {
+        "date": "2026-11-15",
+        "kind": "aid",
+        "title": "north",
+        "sub": "CSS Profile (ED)",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": "css",
+        "slug": "north",
+        "tone": "Aid"
+       },
+       {
+        "date": "2026-11-27",
+        "kind": "task",
+        "title": "Letter: Coach",
+        "sub": "other recommendation",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": "Letter",
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-11-28",
+        "kind": "milestone",
+        "title": "Send scores",
+        "sub": "SAT to all",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-11-29",
+        "kind": "task",
+        "title": "Scholarship: Local",
+        "sub": "",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": "Scholarship",
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-11-30",
+        "kind": "deadline",
+        "title": "UC Berkeley",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "university-of-california-berkeley",
+        "tone": "RD"
+       },
+       {
+        "date": "2026-11-30",
+        "kind": "deadline",
+        "title": "UCLA",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "university-of-california-los-angeles",
+        "tone": "RD"
+       }
+      ]
+     },
+     {
+      "key": "2026-12",
+      "label": "December 2026",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2026-12-01",
+        "kind": "scholarship",
+        "title": "north",
+        "sub": "Merit scholarship",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": "scholarship",
+        "slug": "north",
+        "tone": "$"
+       },
+       {
+        "date": "2026-12-01",
+        "kind": "other-round",
+        "title": "south",
+        "sub": "EA",
+        "past": false,
+        "est": true,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "south",
+        "tone": "EA"
+       },
+       {
+        "date": "2026-12-02",
+        "kind": "task",
+        "title": "South",
+        "sub": "Interview",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": "To-do",
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-12-05",
+        "kind": "scholarship",
+        "title": "west",
+        "sub": "Fellows scholarship",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": "scholarship",
+        "slug": "west",
+        "tone": "$"
+       },
+       {
+        "date": "2026-12-15",
+        "kind": "other-round",
+        "title": "south",
+        "sub": "Honors program",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "south",
+        "tone": "Program"
+       },
+       {
+        "date": "2026-12-15",
+        "kind": "decision",
+        "title": "north",
+        "sub": "Decision released",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "north",
+        "tone": null
+       }
+      ]
+     },
+     {
+      "key": "2027-01",
+      "label": "January 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-01-02",
+        "kind": "deadline",
+        "title": "west",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "west",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-05",
+        "kind": "other-round",
+        "title": "north",
+        "sub": "ED II",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "north",
+        "tone": "ED"
+       },
+       {
+        "date": "2027-01-05",
+        "kind": "other-round",
+        "title": "north",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "north",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-10",
+        "kind": "other-round",
+        "title": "Midword",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "mid-word",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-15",
+        "kind": "other-round",
+        "title": "south",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "south",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-20",
+        "kind": "deadline",
+        "title": "Offlist U",
+        "sub": "EA",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": null,
+        "tone": "EA"
+       }
+      ]
+     },
+     {
+      "key": "2027-02",
+      "label": "February 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-02-01",
+        "kind": "aid",
+        "title": "north",
+        "sub": "FAFSA",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": "fafsa",
+        "slug": "north",
+        "tone": "Aid"
+       },
+       {
+        "date": "2027-02-10",
+        "kind": "aid",
+        "title": "west",
+        "sub": "Institutional aid form",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": "school",
+        "slug": "west",
+        "tone": "Aid"
+       }
+      ]
+     },
+     {
+      "key": "2027-03",
+      "label": "March 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-03-20",
+        "kind": "decision",
+        "title": "Sent U",
+        "sub": "Decision (estimated from last year)",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": null,
+        "tone": null
+       }
+      ]
+     }
+    ],
+    "needsRound": [
+     {
+      "slug": "south",
+      "title": "south",
+      "options": [
+       "EA@2026-12-01",
+       "RD@2027-01-15"
+      ]
+     },
+     {
+      "slug": "mid-word",
+      "title": "Midword",
+      "options": [
+       "RD@2027-01-10"
+      ]
+     }
+    ],
+    "aid": [
+     {
+      "date": "2026-11-15",
+      "kind": "aid",
+      "title": "north",
+      "sub": "CSS Profile (ED)",
+      "past": true,
+      "est": false,
+      "mine": false,
+      "label": null,
+      "form": "css",
+      "slug": "north",
+      "tone": "Aid"
+     },
+     {
+      "date": "2026-12-01",
+      "kind": "scholarship",
+      "title": "north",
+      "sub": "Merit scholarship",
+      "past": false,
+      "est": false,
+      "mine": false,
+      "label": null,
+      "form": "scholarship",
+      "slug": "north",
+      "tone": "$"
+     },
+     {
+      "date": "2026-12-05",
+      "kind": "scholarship",
+      "title": "west",
+      "sub": "Fellows scholarship",
+      "past": false,
+      "est": false,
+      "mine": false,
+      "label": null,
+      "form": "scholarship",
+      "slug": "west",
+      "tone": "$"
+     },
+     {
+      "date": "2027-02-01",
+      "kind": "aid",
+      "title": "north",
+      "sub": "FAFSA",
+      "past": false,
+      "est": false,
+      "mine": false,
+      "label": null,
+      "form": "fafsa",
+      "slug": "north",
+      "tone": "Aid"
+     },
+     {
+      "date": "2027-02-10",
+      "kind": "aid",
+      "title": "west",
+      "sub": "Institutional aid form",
+      "past": false,
+      "est": false,
+      "mine": false,
+      "label": null,
+      "form": "school",
+      "slug": "west",
+      "tone": "Aid"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "mixed-no-aid",
+  "today": "2026-11-27",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "north",
+     "name": "north",
+     "short": "north",
+     "deadline": "ED · Nov 1",
+     "deadlines": [
+      {
+       "plan": "ED",
+       "date": "2026-11-01"
+      },
+      {
+       "plan": "ED II",
+       "date": "2027-01-05"
+      },
+      {
+       "plan": "RD",
+       "date": "2027-01-05"
+      },
+      {
+       "plan": "CSS Profile (ED)",
+       "date": "2026-11-15"
+      },
+      {
+       "plan": "FAFSA",
+       "date": "2027-02-01"
+      },
+      {
+       "plan": "Merit scholarship",
+       "date": "2026-12-01"
+      },
+      {
+       "plan": "ED supplement materials",
+       "date": "2026-11-08"
+      }
+     ]
+    },
+    {
+     "slug": "south",
+     "name": "south",
+     "short": "south",
+     "deadline": "",
+     "deadlines": [
+      {
+       "plan": "EA",
+       "date": "2026-12-01",
+       "projectedFrom": "2025-12-01"
+      },
+      {
+       "plan": "RD",
+       "date": "2027-01-15"
+      },
+      {
+       "plan": "Financial aid priority",
+       "date": "2027-02-15"
+      },
+      {
+       "plan": "Honors program",
+       "date": "2026-12-15"
+      }
+     ]
+    },
+    {
+     "slug": "east",
+     "name": "east",
+     "short": "east",
+     "deadline": "Rolling",
+     "deadlines": [
+      {
+       "plan": "Rolling",
+       "date": "2027-03-01"
+      },
+      {
+       "plan": "Priority",
+       "date": "2026-12-20"
+      },
+      {
+       "plan": "CSS Profile",
+       "date": "2027-01-10"
+      }
+     ]
+    },
+    {
+     "slug": "west",
+     "name": "west",
+     "short": "west",
+     "deadline": "RD · Jan 2",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-02"
+      },
+      {
+       "plan": "Fellows scholarship",
+       "date": "2026-12-05"
+      },
+      {
+       "plan": "Institutional aid form",
+       "date": "2027-02-10"
+      }
+     ]
+    },
+    {
+     "slug": "university-of-california-los-angeles",
+     "name": "University of California-Los Angeles",
+     "short": "UCLA",
+     "deadline": "RD · Nov 30",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2026-11-30"
+      }
+     ]
+    },
+    {
+     "slug": "university-of-california-berkeley",
+     "name": "University of California-Berkeley",
+     "short": "UC Berkeley",
+     "deadline": "RD · Nov 30",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2026-11-30"
+      }
+     ]
+    },
+    {
+     "slug": "mid-word",
+     "name": "Midwordington College",
+     "short": "Midword",
+     "deadline": "",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-10"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     },
+     {
+      "id": "ca-ps-2",
+      "label": "Personal statement 2",
+      "prompt": "A challenge.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {
+     "north": [
+      {
+       "id": "n1",
+       "label": "Essay n1",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "n2",
+       "label": "Activity (optional)",
+       "prompt": "Why us?",
+       "limit": 150,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "n3",
+       "label": "Essay n3",
+       "prompt": "Why us?",
+       "limit": 300,
+       "unit": "words",
+       "required": false
+      },
+      {
+       "id": "n4",
+       "label": "Pick one",
+       "prompt": "Choose",
+       "limit": 400,
+       "unit": "words",
+       "options": [
+        "Option A (150 word limit)",
+        "Option B"
+       ]
+      }
+     ],
+     "south": [
+      {
+       "id": "s1",
+       "label": "Essay s1",
+       "prompt": "Why us?",
+       "limit": 500,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "s2",
+       "label": "Essay s2",
+       "prompt": "Optional: tell us more",
+       "limit": 100,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "s3",
+       "label": "Engineering: Why engineering?",
+       "prompt": "Why us?",
+       "limit": 200,
+       "unit": "words",
+       "required": true,
+       "audience": "Engineering"
+      }
+     ],
+     "east": [
+      {
+       "id": "e1",
+       "label": "Essay e1",
+       "prompt": "Why us?",
+       "limit": 2000,
+       "unit": "characters",
+       "required": true
+      }
+     ],
+     "west": [
+      {
+       "id": "w1",
+       "label": "Essay w1",
+       "prompt": "Why us?",
+       "limit": 300,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "w2",
+       "label": "Essay w2",
+       "prompt": "Why us?",
+       "limit": 300,
+       "unit": "words",
+       "required": true
+      }
+     ],
+     "mid-word": [
+      {
+       "id": "m1",
+       "label": "Essay m1",
+       "prompt": "Why us?",
+       "limit": 200,
+       "unit": "words",
+       "required": true
+      }
+     ],
+     "uc-application": [
+      {
+       "id": "uc-piq-1",
+       "label": "PIQ 1",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-2",
+       "label": "PIQ 2",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-3",
+       "label": "PIQ 3",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-4",
+       "label": "PIQ 4",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-5",
+       "label": "PIQ 5",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-6",
+       "label": "PIQ 6",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-7",
+       "label": "PIQ 7",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-8",
+       "label": "PIQ 8",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      }
+     ]
+    }
+   },
+   "essayDrafts": {
+    "uc-piq-3": "some words here",
+    "uc-piq-6": "more words in this one here",
+    "s1": "started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started ",
+    "w2": "x"
+   },
+   "essayStatus": {
+    "uc-piq-8": "final",
+    "w2": "final"
+   },
+   "criticalDates": [
+    {
+     "date": "2026-11-28",
+     "label": "Send scores",
+     "detail": "SAT to all",
+     "source": "ai"
+    },
+    {
+     "date": "2026-10-20",
+     "label": "Old milestone",
+     "detail": ""
+    }
+   ],
+   "onboarding": {
+    "listPrefs": {
+     "needAid": false
+    },
+    "interview": {
+     "meritInterest": "no"
+    }
+   },
+   "essayHidden": {
+    "s3": true
+   },
+   "essayOption": {
+    "n4": 0
+   },
+   "commonAppPrompt": "ca-ps-2",
+   "scholarships": [
+    {
+     "id": "s1",
+     "name": "Local",
+     "deadline": "2026-11-29",
+     "status": "in_progress"
+    }
+   ],
+   "recommendations": [
+    {
+     "id": "r1",
+     "name": "Coach",
+     "type": "other",
+     "deadline": "2026-11-27",
+     "status": "not_asked"
+    }
+   ]
+  },
+  "apps": [
+   {
+    "id": "app-n",
+    "slug": "north",
+    "name": "North",
+    "stage": "working",
+    "decisionDate": {
+     "date": "2026-12-15",
+     "kind": "Decision",
+     "estimated": false
+    }
+   },
+   {
+    "id": "app-s",
+    "slug": "south",
+    "name": "South",
+    "stage": "working",
+    "ignoreAid": true,
+    "followUps": [
+     {
+      "id": "f1",
+      "text": "Interview",
+      "due": "2026-12-02",
+      "done": false,
+      "createdAt": 1
+     }
+    ]
+   },
+   {
+    "id": "app-e",
+    "slug": "east",
+    "name": "East",
+    "stage": "denied",
+    "decisionDate": {
+     "date": "2026-12-10",
+     "kind": "Decision",
+     "estimated": true
+    }
+   },
+   {
+    "id": "app-x",
+    "name": "Offlist U",
+    "stage": "working",
+    "deadline": "2027-01-20",
+    "round": "EA"
+   },
+   {
+    "id": "app-y",
+    "name": "Sent U",
+    "stage": "waiting",
+    "deadline": "2027-01-21",
+    "round": "RD",
+    "decisionDate": {
+     "date": "2027-03-20",
+     "kind": "Decision",
+     "estimated": true
+    }
+   }
+  ],
+  "expected": {
+   "schedule": {
+    "pace": 5250,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2026-11-27",
+      "deadline": null,
+      "essays": [
+       {
+        "id": "ca-ps-2",
+        "label": "Personal statement 2",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-11-27",
+        "draft": "2026-11-27",
+        "final": "2026-11-27"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "north",
+      "kind": "school",
+      "title": "north",
+      "slug": "north",
+      "finishBy": "2026-11-27",
+      "deadline": "ED@2026-11-01",
+      "essays": [
+       {
+        "id": "n1",
+        "label": "Essay n1",
+        "state": "not_started",
+        "behind": true,
+        "outline": "2026-11-27",
+        "draft": "2026-11-28",
+        "final": "2026-11-28"
+       },
+       {
+        "id": "n4",
+        "label": "Pick one",
+        "state": "not_started",
+        "behind": true,
+        "outline": "2026-11-28",
+        "draft": "2026-11-28",
+        "final": "2026-11-28"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "uc-application",
+      "kind": "uc",
+      "title": "UC Application",
+      "slug": null,
+      "finishBy": "2026-11-27",
+      "deadline": "RD@2026-11-30",
+      "essays": [
+       {
+        "id": "uc-piq-6",
+        "label": "PIQ 6",
+        "state": "draft",
+        "behind": true,
+        "outline": null,
+        "draft": "2026-11-28",
+        "final": "2026-11-28"
+       },
+       {
+        "id": "uc-piq-3",
+        "label": "PIQ 3",
+        "state": "draft",
+        "behind": true,
+        "outline": null,
+        "draft": "2026-11-29",
+        "final": "2026-11-29"
+       },
+       {
+        "id": "uc-piq-1",
+        "label": "PIQ 1",
+        "state": "not_started",
+        "behind": true,
+        "outline": "2026-11-29",
+        "draft": "2026-11-29",
+        "final": "2026-11-29"
+       }
+      ],
+      "finished": [
+       "uc-piq-8"
+      ]
+     },
+     {
+      "key": "south",
+      "kind": "school",
+      "title": "south",
+      "slug": "south",
+      "finishBy": "2026-11-28",
+      "deadline": "EA@2026-12-01?",
+      "essays": [
+       {
+        "id": "s1",
+        "label": "Essay s1",
+        "state": "draft",
+        "behind": true,
+        "outline": null,
+        "draft": "2026-11-30",
+        "final": "2026-11-30"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "west",
+      "kind": "school",
+      "title": "west",
+      "slug": "west",
+      "finishBy": "2026-12-30",
+      "deadline": "RD@2027-01-02",
+      "essays": [
+       {
+        "id": "w1",
+        "label": "Essay w1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-01",
+        "draft": "2026-12-04",
+        "final": "2026-12-06"
+       }
+      ],
+      "finished": [
+       "w2"
+      ]
+     },
+     {
+      "key": "mid-word",
+      "kind": "school",
+      "title": "Midwordington College",
+      "slug": "mid-word",
+      "finishBy": "2027-01-07",
+      "deadline": "RD@2027-01-10?",
+      "essays": [
+       {
+        "id": "m1",
+        "label": "Essay m1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-07",
+        "draft": "2026-12-09",
+        "final": "2026-12-10"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "words": 2130,
+      "items": [
+       {
+        "id": "ca-ps-2",
+        "school": "Common App personal statement",
+        "steps": [
+         "outline@2026-11-27",
+         "draft@2026-11-27",
+         "final@2026-11-27"
+        ]
+       },
+       {
+        "id": "n1",
+        "school": "north",
+        "steps": [
+         "outline@2026-11-27",
+         "draft@2026-11-28",
+         "final@2026-11-28"
+        ]
+       },
+       {
+        "id": "n4",
+        "school": "north",
+        "steps": [
+         "outline@2026-11-28",
+         "draft@2026-11-28",
+         "final@2026-11-28"
+        ]
+       },
+       {
+        "id": "uc-piq-6",
+        "school": "UC Application",
+        "steps": [
+         "draft@2026-11-28",
+         "final@2026-11-28"
+        ]
+       },
+       {
+        "id": "uc-piq-3",
+        "school": "UC Application",
+        "steps": [
+         "draft@2026-11-29",
+         "final@2026-11-29"
+        ]
+       },
+       {
+        "id": "uc-piq-1",
+        "school": "UC Application",
+        "steps": [
+         "outline@2026-11-29",
+         "draft@2026-11-29",
+         "final@2026-11-29"
+        ]
+       },
+       {
+        "id": "s1",
+        "school": "south",
+        "steps": [
+         "draft@2026-11-30"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "words": 581,
+      "items": [
+       {
+        "id": "s1",
+        "school": "south",
+        "steps": [
+         "draft@2026-11-30",
+         "final@2026-11-30"
+        ]
+       },
+       {
+        "id": "w1",
+        "school": "west",
+        "steps": [
+         "outline@2026-12-01",
+         "draft@2026-12-04",
+         "final@2026-12-06"
+        ]
+       },
+       {
+        "id": "m1",
+        "school": "Midwordington College",
+        "steps": [
+         "outline@2026-12-07"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 2,
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "words": 183,
+      "items": [
+       {
+        "id": "m1",
+        "school": "Midwordington College",
+        "steps": [
+         "outline@2026-12-07",
+         "draft@2026-12-09",
+         "final@2026-12-10"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-11-23",
+     "end": "2026-11-29",
+     "words": 2130,
+     "items": [
+      {
+       "id": "ca-ps-2",
+       "school": "Common App personal statement",
+       "steps": [
+        "outline@2026-11-27",
+        "draft@2026-11-27",
+        "final@2026-11-27"
+       ]
+      },
+      {
+       "id": "n1",
+       "school": "north",
+       "steps": [
+        "outline@2026-11-27",
+        "draft@2026-11-28",
+        "final@2026-11-28"
+       ]
+      },
+      {
+       "id": "n4",
+       "school": "north",
+       "steps": [
+        "outline@2026-11-28",
+        "draft@2026-11-28",
+        "final@2026-11-28"
+       ]
+      },
+      {
+       "id": "uc-piq-6",
+       "school": "UC Application",
+       "steps": [
+        "draft@2026-11-28",
+        "final@2026-11-28"
+       ]
+      },
+      {
+       "id": "uc-piq-3",
+       "school": "UC Application",
+       "steps": [
+        "draft@2026-11-29",
+        "final@2026-11-29"
+       ]
+      },
+      {
+       "id": "uc-piq-1",
+       "school": "UC Application",
+       "steps": [
+        "outline@2026-11-29",
+        "draft@2026-11-29",
+        "final@2026-11-29"
+       ]
+      },
+      {
+       "id": "s1",
+       "school": "south",
+       "steps": [
+        "draft@2026-11-30"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-11-27 outline ca-ps-2",
+     "2026-11-27 outline n1",
+     "2026-11-27 draft ca-ps-2",
+     "2026-11-27 final ca-ps-2",
+     "2026-11-28 outline n4",
+     "2026-11-28 draft n1",
+     "2026-11-28 draft n4",
+     "2026-11-28 draft uc-piq-6",
+     "2026-11-28 final n1",
+     "2026-11-28 final n4",
+     "2026-11-28 final uc-piq-6",
+     "2026-11-29 outline uc-piq-1",
+     "2026-11-29 draft uc-piq-3",
+     "2026-11-29 draft uc-piq-1",
+     "2026-11-29 final uc-piq-3",
+     "2026-11-29 final uc-piq-1",
+     "2026-11-30 draft s1",
+     "2026-11-30 final s1",
+     "2026-12-01 outline w1",
+     "2026-12-04 draft w1",
+     "2026-12-06 final w1",
+     "2026-12-07 outline m1",
+     "2026-12-09 draft m1",
+     "2026-12-10 final m1"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-10",
+      "label": "October 2026",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2026-10-20",
+        "kind": "milestone",
+        "title": "Old milestone",
+        "sub": "",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": null,
+        "tone": null
+       }
+      ]
+     },
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": 2,
+      "events": [
+       {
+        "date": "2026-11-01",
+        "kind": "deadline",
+        "title": "north",
+        "sub": "ED",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "north",
+        "tone": "ED"
+       },
+       {
+        "date": "2026-11-08",
+        "kind": "related",
+        "title": "north",
+        "sub": "ED supplement materials",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "north",
+        "tone": "Docs"
+       },
+       {
+        "date": "2026-11-27",
+        "kind": "task",
+        "title": "Letter: Coach",
+        "sub": "other recommendation",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": "Letter",
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-11-28",
+        "kind": "milestone",
+        "title": "Send scores",
+        "sub": "SAT to all",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-11-29",
+        "kind": "task",
+        "title": "Scholarship: Local",
+        "sub": "",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": "Scholarship",
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-11-30",
+        "kind": "deadline",
+        "title": "UC Berkeley",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "university-of-california-berkeley",
+        "tone": "RD"
+       },
+       {
+        "date": "2026-11-30",
+        "kind": "deadline",
+        "title": "UCLA",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "university-of-california-los-angeles",
+        "tone": "RD"
+       }
+      ]
+     },
+     {
+      "key": "2026-12",
+      "label": "December 2026",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2026-12-01",
+        "kind": "other-round",
+        "title": "south",
+        "sub": "EA",
+        "past": false,
+        "est": true,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "south",
+        "tone": "EA"
+       },
+       {
+        "date": "2026-12-02",
+        "kind": "task",
+        "title": "South",
+        "sub": "Interview",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": "To-do",
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-12-15",
+        "kind": "other-round",
+        "title": "south",
+        "sub": "Honors program",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "south",
+        "tone": "Program"
+       },
+       {
+        "date": "2026-12-15",
+        "kind": "decision",
+        "title": "north",
+        "sub": "Decision released",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "north",
+        "tone": null
+       }
+      ]
+     },
+     {
+      "key": "2027-01",
+      "label": "January 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-01-02",
+        "kind": "deadline",
+        "title": "west",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "west",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-05",
+        "kind": "other-round",
+        "title": "north",
+        "sub": "ED II",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "north",
+        "tone": "ED"
+       },
+       {
+        "date": "2027-01-05",
+        "kind": "other-round",
+        "title": "north",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "north",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-10",
+        "kind": "other-round",
+        "title": "Midword",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "mid-word",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-15",
+        "kind": "other-round",
+        "title": "south",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "south",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-20",
+        "kind": "deadline",
+        "title": "Offlist U",
+        "sub": "EA",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": null,
+        "tone": "EA"
+       }
+      ]
+     },
+     {
+      "key": "2027-03",
+      "label": "March 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-03-20",
+        "kind": "decision",
+        "title": "Sent U",
+        "sub": "Decision (estimated from last year)",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": null,
+        "tone": null
+       }
+      ]
+     }
+    ],
+    "needsRound": [
+     {
+      "slug": "south",
+      "title": "south",
+      "options": [
+       "EA@2026-12-01",
+       "RD@2027-01-15"
+      ]
+     },
+     {
+      "slug": "mid-word",
+      "title": "Midword",
+      "options": [
+       "RD@2027-01-10"
+      ]
+     }
+    ],
+    "aid": []
+   }
+  }
+ },
+ {
+  "name": "mixed-later",
+  "today": "2026-12-18",
+  "workspace": {
+   "colleges": [
+    {
+     "slug": "north",
+     "name": "north",
+     "short": "north",
+     "deadline": "ED · Nov 1",
+     "deadlines": [
+      {
+       "plan": "ED",
+       "date": "2026-11-01"
+      },
+      {
+       "plan": "ED II",
+       "date": "2027-01-05"
+      },
+      {
+       "plan": "RD",
+       "date": "2027-01-05"
+      },
+      {
+       "plan": "CSS Profile (ED)",
+       "date": "2026-11-15"
+      },
+      {
+       "plan": "FAFSA",
+       "date": "2027-02-01"
+      },
+      {
+       "plan": "Merit scholarship",
+       "date": "2026-12-01"
+      },
+      {
+       "plan": "ED supplement materials",
+       "date": "2026-11-08"
+      }
+     ]
+    },
+    {
+     "slug": "south",
+     "name": "south",
+     "short": "south",
+     "deadline": "",
+     "deadlines": [
+      {
+       "plan": "EA",
+       "date": "2026-12-01",
+       "projectedFrom": "2025-12-01"
+      },
+      {
+       "plan": "RD",
+       "date": "2027-01-15"
+      },
+      {
+       "plan": "Financial aid priority",
+       "date": "2027-02-15"
+      },
+      {
+       "plan": "Honors program",
+       "date": "2026-12-15"
+      }
+     ]
+    },
+    {
+     "slug": "east",
+     "name": "east",
+     "short": "east",
+     "deadline": "Rolling",
+     "deadlines": [
+      {
+       "plan": "Rolling",
+       "date": "2027-03-01"
+      },
+      {
+       "plan": "Priority",
+       "date": "2026-12-20"
+      },
+      {
+       "plan": "CSS Profile",
+       "date": "2027-01-10"
+      }
+     ]
+    },
+    {
+     "slug": "west",
+     "name": "west",
+     "short": "west",
+     "deadline": "RD · Jan 2",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-02"
+      },
+      {
+       "plan": "Fellows scholarship",
+       "date": "2026-12-05"
+      },
+      {
+       "plan": "Institutional aid form",
+       "date": "2027-02-10"
+      }
+     ]
+    },
+    {
+     "slug": "university-of-california-los-angeles",
+     "name": "University of California-Los Angeles",
+     "short": "UCLA",
+     "deadline": "RD · Nov 30",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2026-11-30"
+      }
+     ]
+    },
+    {
+     "slug": "university-of-california-berkeley",
+     "name": "University of California-Berkeley",
+     "short": "UC Berkeley",
+     "deadline": "RD · Nov 30",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2026-11-30"
+      }
+     ]
+    },
+    {
+     "slug": "mid-word",
+     "name": "Midwordington College",
+     "short": "Midword",
+     "deadline": "",
+     "deadlines": [
+      {
+       "plan": "RD",
+       "date": "2027-01-10"
+      }
+     ]
+    }
+   ],
+   "essays": {
+    "commonApp": [
+     {
+      "id": "ca-ps-1",
+      "label": "Personal statement",
+      "prompt": "Share a story.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     },
+     {
+      "id": "ca-ps-2",
+      "label": "Personal statement 2",
+      "prompt": "A challenge.",
+      "limit": 650,
+      "unit": "words",
+      "chooseGroup": "common",
+      "choose": 1
+     }
+    ],
+    "supplements": {
+     "north": [
+      {
+       "id": "n1",
+       "label": "Essay n1",
+       "prompt": "Why us?",
+       "limit": 250,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "n2",
+       "label": "Activity (optional)",
+       "prompt": "Why us?",
+       "limit": 150,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "n3",
+       "label": "Essay n3",
+       "prompt": "Why us?",
+       "limit": 300,
+       "unit": "words",
+       "required": false
+      },
+      {
+       "id": "n4",
+       "label": "Pick one",
+       "prompt": "Choose",
+       "limit": 400,
+       "unit": "words",
+       "options": [
+        "Option A (150 word limit)",
+        "Option B"
+       ]
+      }
+     ],
+     "south": [
+      {
+       "id": "s1",
+       "label": "Essay s1",
+       "prompt": "Why us?",
+       "limit": 500,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "s2",
+       "label": "Essay s2",
+       "prompt": "Optional: tell us more",
+       "limit": 100,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "s3",
+       "label": "Engineering: Why engineering?",
+       "prompt": "Why us?",
+       "limit": 200,
+       "unit": "words",
+       "required": true,
+       "audience": "Engineering"
+      }
+     ],
+     "east": [
+      {
+       "id": "e1",
+       "label": "Essay e1",
+       "prompt": "Why us?",
+       "limit": 2000,
+       "unit": "characters",
+       "required": true
+      }
+     ],
+     "west": [
+      {
+       "id": "w1",
+       "label": "Essay w1",
+       "prompt": "Why us?",
+       "limit": 300,
+       "unit": "words",
+       "required": true
+      },
+      {
+       "id": "w2",
+       "label": "Essay w2",
+       "prompt": "Why us?",
+       "limit": 300,
+       "unit": "words",
+       "required": true
+      }
+     ],
+     "mid-word": [
+      {
+       "id": "m1",
+       "label": "Essay m1",
+       "prompt": "Why us?",
+       "limit": 200,
+       "unit": "words",
+       "required": true
+      }
+     ],
+     "uc-application": [
+      {
+       "id": "uc-piq-1",
+       "label": "PIQ 1",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-2",
+       "label": "PIQ 2",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-3",
+       "label": "PIQ 3",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-4",
+       "label": "PIQ 4",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-5",
+       "label": "PIQ 5",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-6",
+       "label": "PIQ 6",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-7",
+       "label": "PIQ 7",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      },
+      {
+       "id": "uc-piq-8",
+       "label": "PIQ 8",
+       "prompt": "UC",
+       "limit": 350,
+       "unit": "words",
+       "chooseGroup": "uc",
+       "choose": 4
+      }
+     ]
+    }
+   },
+   "essayDrafts": {
+    "uc-piq-3": "some words here",
+    "uc-piq-6": "more words in this one here",
+    "s1": "started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started started ",
+    "w2": "x"
+   },
+   "essayStatus": {
+    "uc-piq-8": "final",
+    "w2": "final"
+   },
+   "criticalDates": [
+    {
+     "date": "2026-11-28",
+     "label": "Send scores",
+     "detail": "SAT to all",
+     "source": "ai"
+    },
+    {
+     "date": "2026-10-20",
+     "label": "Old milestone",
+     "detail": ""
+    }
+   ],
+   "onboarding": {},
+   "essayHidden": {
+    "s3": true
+   },
+   "essayOption": {
+    "n4": 0
+   },
+   "commonAppPrompt": "ca-ps-2",
+   "scholarships": [
+    {
+     "id": "s1",
+     "name": "Local",
+     "deadline": "2026-11-29",
+     "status": "in_progress"
+    }
+   ],
+   "recommendations": [
+    {
+     "id": "r1",
+     "name": "Coach",
+     "type": "other",
+     "deadline": "2026-11-27",
+     "status": "not_asked"
+    }
+   ]
+  },
+  "apps": [
+   {
+    "id": "app-n",
+    "slug": "north",
+    "name": "North",
+    "stage": "working",
+    "decisionDate": {
+     "date": "2026-12-15",
+     "kind": "Decision",
+     "estimated": false
+    }
+   },
+   {
+    "id": "app-s",
+    "slug": "south",
+    "name": "South",
+    "stage": "working",
+    "ignoreAid": true,
+    "followUps": [
+     {
+      "id": "f1",
+      "text": "Interview",
+      "due": "2026-12-02",
+      "done": false,
+      "createdAt": 1
+     }
+    ]
+   },
+   {
+    "id": "app-e",
+    "slug": "east",
+    "name": "East",
+    "stage": "denied",
+    "decisionDate": {
+     "date": "2026-12-10",
+     "kind": "Decision",
+     "estimated": true
+    }
+   },
+   {
+    "id": "app-x",
+    "name": "Offlist U",
+    "stage": "working",
+    "deadline": "2027-01-20",
+    "round": "EA"
+   },
+   {
+    "id": "app-y",
+    "name": "Sent U",
+    "stage": "waiting",
+    "deadline": "2027-01-21",
+    "round": "RD",
+    "decisionDate": {
+     "date": "2027-03-20",
+     "kind": "Decision",
+     "estimated": true
+    }
+   }
+  ],
+  "expected": {
+   "schedule": {
+    "pace": 5250,
+    "startsOn": null,
+    "groups": [
+     {
+      "key": "common",
+      "kind": "common",
+      "title": "Common App personal statement",
+      "slug": null,
+      "finishBy": "2026-12-18",
+      "deadline": null,
+      "essays": [
+       {
+        "id": "ca-ps-2",
+        "label": "Personal statement 2",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-18",
+        "draft": "2026-12-18",
+        "final": "2026-12-18"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "north",
+      "kind": "school",
+      "title": "north",
+      "slug": "north",
+      "finishBy": "2026-12-18",
+      "deadline": "ED@2026-11-01",
+      "essays": [
+       {
+        "id": "n1",
+        "label": "Essay n1",
+        "state": "not_started",
+        "behind": true,
+        "outline": "2026-12-18",
+        "draft": "2026-12-19",
+        "final": "2026-12-19"
+       },
+       {
+        "id": "n4",
+        "label": "Pick one",
+        "state": "not_started",
+        "behind": true,
+        "outline": "2026-12-19",
+        "draft": "2026-12-19",
+        "final": "2026-12-19"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "uc-application",
+      "kind": "uc",
+      "title": "UC Application",
+      "slug": null,
+      "finishBy": "2026-12-18",
+      "deadline": "RD@2026-11-30",
+      "essays": [
+       {
+        "id": "uc-piq-6",
+        "label": "PIQ 6",
+        "state": "draft",
+        "behind": true,
+        "outline": null,
+        "draft": "2026-12-19",
+        "final": "2026-12-19"
+       },
+       {
+        "id": "uc-piq-3",
+        "label": "PIQ 3",
+        "state": "draft",
+        "behind": true,
+        "outline": null,
+        "draft": "2026-12-20",
+        "final": "2026-12-20"
+       },
+       {
+        "id": "uc-piq-1",
+        "label": "PIQ 1",
+        "state": "not_started",
+        "behind": true,
+        "outline": "2026-12-20",
+        "draft": "2026-12-20",
+        "final": "2026-12-20"
+       }
+      ],
+      "finished": [
+       "uc-piq-8"
+      ]
+     },
+     {
+      "key": "west",
+      "kind": "school",
+      "title": "west",
+      "slug": "west",
+      "finishBy": "2026-12-30",
+      "deadline": "RD@2027-01-02",
+      "essays": [
+       {
+        "id": "w1",
+        "label": "Essay w1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-21",
+        "draft": "2026-12-24",
+        "final": "2026-12-26"
+       }
+      ],
+      "finished": [
+       "w2"
+      ]
+     },
+     {
+      "key": "mid-word",
+      "kind": "school",
+      "title": "Midwordington College",
+      "slug": "mid-word",
+      "finishBy": "2027-01-07",
+      "deadline": "RD@2027-01-10?",
+      "essays": [
+       {
+        "id": "m1",
+        "label": "Essay m1",
+        "state": "not_started",
+        "behind": false,
+        "outline": "2026-12-27",
+        "draft": "2026-12-29",
+        "final": "2026-12-30"
+       }
+      ],
+      "finished": []
+     },
+     {
+      "key": "south",
+      "kind": "school",
+      "title": "south",
+      "slug": "south",
+      "finishBy": "2027-01-12",
+      "deadline": "RD@2027-01-15?",
+      "essays": [
+       {
+        "id": "s1",
+        "label": "Essay s1",
+        "state": "draft",
+        "behind": false,
+        "outline": null,
+        "draft": "2027-01-04",
+        "final": "2027-01-07"
+       }
+      ],
+      "finished": []
+     }
+    ],
+    "weeks": [
+     {
+      "index": 0,
+      "start": "2026-12-14",
+      "end": "2026-12-20",
+      "words": 2007,
+      "items": [
+       {
+        "id": "ca-ps-2",
+        "school": "Common App personal statement",
+        "steps": [
+         "outline@2026-12-18",
+         "draft@2026-12-18",
+         "final@2026-12-18"
+        ]
+       },
+       {
+        "id": "n1",
+        "school": "north",
+        "steps": [
+         "outline@2026-12-18",
+         "draft@2026-12-19",
+         "final@2026-12-19"
+        ]
+       },
+       {
+        "id": "n4",
+        "school": "north",
+        "steps": [
+         "outline@2026-12-19",
+         "draft@2026-12-19",
+         "final@2026-12-19"
+        ]
+       },
+       {
+        "id": "uc-piq-6",
+        "school": "UC Application",
+        "steps": [
+         "draft@2026-12-19",
+         "final@2026-12-19"
+        ]
+       },
+       {
+        "id": "uc-piq-3",
+        "school": "UC Application",
+        "steps": [
+         "draft@2026-12-20",
+         "final@2026-12-20"
+        ]
+       },
+       {
+        "id": "uc-piq-1",
+        "school": "UC Application",
+        "steps": [
+         "outline@2026-12-20",
+         "draft@2026-12-20",
+         "final@2026-12-20"
+        ]
+       },
+       {
+        "id": "w1",
+        "school": "west",
+        "steps": [
+         "outline@2026-12-21"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "start": "2026-12-21",
+      "end": "2026-12-27",
+      "words": 350,
+      "items": [
+       {
+        "id": "w1",
+        "school": "west",
+        "steps": [
+         "outline@2026-12-21",
+         "draft@2026-12-24",
+         "final@2026-12-26"
+        ]
+       },
+       {
+        "id": "m1",
+        "school": "Midwordington College",
+        "steps": [
+         "outline@2026-12-27",
+         "draft@2026-12-29"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 2,
+      "start": "2026-12-28",
+      "end": "2027-01-03",
+      "words": 350,
+      "items": [
+       {
+        "id": "m1",
+        "school": "Midwordington College",
+        "steps": [
+         "draft@2026-12-29",
+         "final@2026-12-30"
+        ]
+       },
+       {
+        "id": "s1",
+        "school": "south",
+        "steps": [
+         "draft@2027-01-04"
+        ]
+       }
+      ]
+     },
+     {
+      "index": 3,
+      "start": "2027-01-04",
+      "end": "2027-01-10",
+      "words": 186,
+      "items": [
+       {
+        "id": "s1",
+        "school": "south",
+        "steps": [
+         "draft@2027-01-04",
+         "final@2027-01-07"
+        ]
+       }
+      ]
+     }
+    ],
+    "thisWeek": {
+     "index": 0,
+     "start": "2026-12-14",
+     "end": "2026-12-20",
+     "words": 2007,
+     "items": [
+      {
+       "id": "ca-ps-2",
+       "school": "Common App personal statement",
+       "steps": [
+        "outline@2026-12-18",
+        "draft@2026-12-18",
+        "final@2026-12-18"
+       ]
+      },
+      {
+       "id": "n1",
+       "school": "north",
+       "steps": [
+        "outline@2026-12-18",
+        "draft@2026-12-19",
+        "final@2026-12-19"
+       ]
+      },
+      {
+       "id": "n4",
+       "school": "north",
+       "steps": [
+        "outline@2026-12-19",
+        "draft@2026-12-19",
+        "final@2026-12-19"
+       ]
+      },
+      {
+       "id": "uc-piq-6",
+       "school": "UC Application",
+       "steps": [
+        "draft@2026-12-19",
+        "final@2026-12-19"
+       ]
+      },
+      {
+       "id": "uc-piq-3",
+       "school": "UC Application",
+       "steps": [
+        "draft@2026-12-20",
+        "final@2026-12-20"
+       ]
+      },
+      {
+       "id": "uc-piq-1",
+       "school": "UC Application",
+       "steps": [
+        "outline@2026-12-20",
+        "draft@2026-12-20",
+        "final@2026-12-20"
+       ]
+      },
+      {
+       "id": "w1",
+       "school": "west",
+       "steps": [
+        "outline@2026-12-21"
+       ]
+      }
+     ]
+    },
+    "steps": [
+     "2026-12-18 outline ca-ps-2",
+     "2026-12-18 outline n1",
+     "2026-12-18 draft ca-ps-2",
+     "2026-12-18 final ca-ps-2",
+     "2026-12-19 outline n4",
+     "2026-12-19 draft n1",
+     "2026-12-19 draft n4",
+     "2026-12-19 draft uc-piq-6",
+     "2026-12-19 final n1",
+     "2026-12-19 final n4",
+     "2026-12-19 final uc-piq-6",
+     "2026-12-20 outline uc-piq-1",
+     "2026-12-20 draft uc-piq-3",
+     "2026-12-20 draft uc-piq-1",
+     "2026-12-20 final uc-piq-3",
+     "2026-12-20 final uc-piq-1",
+     "2026-12-21 outline w1",
+     "2026-12-24 draft w1",
+     "2026-12-26 final w1",
+     "2026-12-27 outline m1",
+     "2026-12-29 draft m1",
+     "2026-12-30 final m1",
+     "2027-01-04 draft s1",
+     "2027-01-07 final s1"
+    ]
+   },
+   "timeline": {
+    "months": [
+     {
+      "key": "2026-11",
+      "label": "November 2026",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2026-11-08",
+        "kind": "related",
+        "title": "north",
+        "sub": "ED supplement materials",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "north",
+        "tone": "Docs"
+       },
+       {
+        "date": "2026-11-15",
+        "kind": "aid",
+        "title": "north",
+        "sub": "CSS Profile (ED)",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": "css",
+        "slug": "north",
+        "tone": "Aid"
+       },
+       {
+        "date": "2026-11-27",
+        "kind": "task",
+        "title": "Letter: Coach",
+        "sub": "other recommendation",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": "Letter",
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-11-28",
+        "kind": "milestone",
+        "title": "Send scores",
+        "sub": "SAT to all",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-11-29",
+        "kind": "task",
+        "title": "Scholarship: Local",
+        "sub": "",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": "Scholarship",
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-11-30",
+        "kind": "deadline",
+        "title": "UC Berkeley",
+        "sub": "RD",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "university-of-california-berkeley",
+        "tone": "RD"
+       },
+       {
+        "date": "2026-11-30",
+        "kind": "deadline",
+        "title": "UCLA",
+        "sub": "RD",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "university-of-california-los-angeles",
+        "tone": "RD"
+       }
+      ]
+     },
+     {
+      "key": "2026-12",
+      "label": "December 2026",
+      "todayAt": 6,
+      "events": [
+       {
+        "date": "2026-12-01",
+        "kind": "scholarship",
+        "title": "north",
+        "sub": "Merit scholarship",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": "scholarship",
+        "slug": "north",
+        "tone": "$"
+       },
+       {
+        "date": "2026-12-01",
+        "kind": "other-round",
+        "title": "south",
+        "sub": "EA",
+        "past": true,
+        "est": true,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "south",
+        "tone": "EA"
+       },
+       {
+        "date": "2026-12-02",
+        "kind": "task",
+        "title": "South",
+        "sub": "Interview",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": "To-do",
+        "form": null,
+        "slug": null,
+        "tone": null
+       },
+       {
+        "date": "2026-12-05",
+        "kind": "scholarship",
+        "title": "west",
+        "sub": "Fellows scholarship",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": "scholarship",
+        "slug": "west",
+        "tone": "$"
+       },
+       {
+        "date": "2026-12-15",
+        "kind": "other-round",
+        "title": "south",
+        "sub": "Honors program",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "south",
+        "tone": "Program"
+       },
+       {
+        "date": "2026-12-15",
+        "kind": "decision",
+        "title": "north",
+        "sub": "Decision released",
+        "past": true,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "north",
+        "tone": null
+       }
+      ]
+     },
+     {
+      "key": "2027-01",
+      "label": "January 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-01-02",
+        "kind": "deadline",
+        "title": "west",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "west",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-05",
+        "kind": "other-round",
+        "title": "north",
+        "sub": "ED II",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "north",
+        "tone": "ED"
+       },
+       {
+        "date": "2027-01-05",
+        "kind": "other-round",
+        "title": "north",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "north",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-10",
+        "kind": "other-round",
+        "title": "Midword",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "mid-word",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-15",
+        "kind": "other-round",
+        "title": "south",
+        "sub": "RD",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": "south",
+        "tone": "RD"
+       },
+       {
+        "date": "2027-01-20",
+        "kind": "deadline",
+        "title": "Offlist U",
+        "sub": "EA",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": null,
+        "tone": "EA"
+       }
+      ]
+     },
+     {
+      "key": "2027-02",
+      "label": "February 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-02-01",
+        "kind": "aid",
+        "title": "north",
+        "sub": "FAFSA",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": "fafsa",
+        "slug": "north",
+        "tone": "Aid"
+       },
+       {
+        "date": "2027-02-10",
+        "kind": "aid",
+        "title": "west",
+        "sub": "Institutional aid form",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": "school",
+        "slug": "west",
+        "tone": "Aid"
+       }
+      ]
+     },
+     {
+      "key": "2027-03",
+      "label": "March 2027",
+      "todayAt": -1,
+      "events": [
+       {
+        "date": "2027-03-20",
+        "kind": "decision",
+        "title": "Sent U",
+        "sub": "Decision (estimated from last year)",
+        "past": false,
+        "est": false,
+        "mine": false,
+        "label": null,
+        "form": null,
+        "slug": null,
+        "tone": null
+       }
+      ]
+     }
+    ],
+    "needsRound": [
+     {
+      "slug": "south",
+      "title": "south",
+      "options": [
+       "EA@2026-12-01",
+       "RD@2027-01-15"
+      ]
+     },
+     {
+      "slug": "mid-word",
+      "title": "Midword",
+      "options": [
+       "RD@2027-01-10"
+      ]
+     }
+    ],
+    "aid": [
+     {
+      "date": "2026-11-15",
+      "kind": "aid",
+      "title": "north",
+      "sub": "CSS Profile (ED)",
+      "past": true,
+      "est": false,
+      "mine": false,
+      "label": null,
+      "form": "css",
+      "slug": "north",
+      "tone": "Aid"
+     },
+     {
+      "date": "2026-12-01",
+      "kind": "scholarship",
+      "title": "north",
+      "sub": "Merit scholarship",
+      "past": true,
+      "est": false,
+      "mine": false,
+      "label": null,
+      "form": "scholarship",
+      "slug": "north",
+      "tone": "$"
+     },
+     {
+      "date": "2026-12-05",
+      "kind": "scholarship",
+      "title": "west",
+      "sub": "Fellows scholarship",
+      "past": true,
+      "est": false,
+      "mine": false,
+      "label": null,
+      "form": "scholarship",
+      "slug": "west",
+      "tone": "$"
+     },
+     {
+      "date": "2027-02-01",
+      "kind": "aid",
+      "title": "north",
+      "sub": "FAFSA",
+      "past": false,
+      "est": false,
+      "mine": false,
+      "label": null,
+      "form": "fafsa",
+      "slug": "north",
+      "tone": "Aid"
+     },
+     {
+      "date": "2027-02-10",
+      "kind": "aid",
+      "title": "west",
+      "sub": "Institutional aid form",
+      "past": false,
+      "est": false,
+      "mine": false,
+      "label": null,
+      "form": "school",
+      "slug": "west",
+      "tone": "Aid"
+     }
+    ]
+   }
+  }
+ }
+]
