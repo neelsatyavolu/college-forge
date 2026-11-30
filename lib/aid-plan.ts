@@ -1,4 +1,5 @@
 import type { College, Workspace } from "./store";
+import { deadlineKind } from "./aid-deadlines";
 import { loadSchoolResearch, type ResearchFact } from "./school-research";
 import { effectiveRound, statusInfo, todayIso, type TrackedApp } from "./tracker";
 
@@ -36,14 +37,7 @@ export type AidPlan = {
   totals: { cssSchools: number; idocSchools: number; scholarshipsWon: number; wonAmount: number };
 };
 
-// Same order and words as public/hub/deadline-plan.js (tests/aid-plan.test.cjs keeps them in step).
-const AID_KIND = /financial aid|fafsa|css profile|\bcss\b|\baid\b/i;
-const SCHOLARSHIP_KIND = /scholarship|merit|fellow/i;
-export function deadlineKind(plan: string): "aid" | "scholarship" | null {
-  if (AID_KIND.test(plan)) return "aid";
-  if (SCHOLARSHIP_KIND.test(plan)) return "scholarship";
-  return null;
-}
+export { deadlineKind, showsDeadline } from "./aid-deadlines";
 
 const NOT_REQUIRED = /^(not required|not used|not applicable|n\/a)\b|css profile (is )?not (used|required|accepted)|css profile[^.;]*\(not required\)/i;
 const UNSURE = /^not (listed|mentioned)\b/i;
@@ -114,7 +108,8 @@ function rowFor(ws: Workspace, app: TrackedApp, today: string): AidRow {
   const cssFact = factOf(facts, "css_profile");
   const css = classifyCss(cssFact?.value ?? "");
   const idoc = mentionsIdoc(cssFact?.value ?? "");
-  const ignoreAid = !!app.ignoreAid;
+  // A student who said they won't apply for need-based aid sees every school's aid forms off, unless they turned one back on.
+  const ignoreAid = app.ignoreAid ?? ws.onboarding.listPrefs?.needAid === false;
   const deadlines = ignoreAid ? [] : aidDeadlines(college, research);
   const open = (app.followUps ?? []).filter((f) => !f.done && AID_FOLLOW_UP.test(f.text));
   const known = new Set((app.followUps ?? []).map((f) => f.text.trim().toLowerCase()));

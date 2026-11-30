@@ -15,7 +15,7 @@ function clockLabel(hhmm) {
 
 const listOf = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
 
-/** How often automatic checks run and from what hour, inline in the toolbar; the times they land on are the next label's tooltip. */
+/** How often automatic checks run and from what hour, inline in the toolbar; the next check and the times they land on are its tooltip, so the toolbar fits one line. */
 function CheckSchedule({ schedule, act, busy }) {
   if (!schedule) return null;
   const zone = browserZone();
@@ -30,7 +30,7 @@ function CheckSchedule({ schedule, act, busy }) {
   const otherZone = zone && zone !== schedule.timeZone;
   const times = `Checks around ${listOf(schedule.times.map(clockLabel))}${otherZone ? ` (${schedule.timeZone} time)` : ""}. Checking by hand doesn’t change these times.`;
   return (
-    <span className="cf-apps-schedule">
+    <span className="cf-apps-schedule" title={next ? `Next check ${next}. ${times}` : times}>
       <select aria-label="How often to check" value={schedule.everyHours} disabled={busy} onChange={(e) => save({ everyHours: Number(e.target.value) })}>
         {[8, 12, 24].map((h) => <option key={h} value={h}>{h === 24 ? "once a day" : `every ${h} hours`}</option>)}
       </select>
@@ -38,7 +38,7 @@ function CheckSchedule({ schedule, act, busy }) {
       <select aria-label="First check of the day" value={schedule.startHour} disabled={busy} onChange={(e) => save({ startHour: Number(e.target.value) })}>
         {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{clockLabel(`${h}:00`)}</option>)}
       </select>
-      {next ? <span className="cf-apps-schedule__next cf-nums" title={times}>· next {next}</span> : null}
+      {next ? <span className="cf-sr-only">Next check {next}.</span> : null}
       {otherZone ? <button type="button" className="cf-link-btn" disabled={busy} onClick={() => save({ timeZone: zone })}>Use my time zone</button> : null}
     </span>
   );

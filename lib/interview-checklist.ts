@@ -5,6 +5,7 @@
  */
 import type { InterviewSection, InterviewState, Workspace } from "./store";
 import { isNotYetTestedNote, isTestOptionalNote } from "./colleges";
+import { missingAidDetails, wantsAidDetails } from "./aid-profile";
 
 export const SECTIONS: InterviewSection[] = ["basics", "school", "testing", "activities", "campus", "money", "early", "deep"];
 export const DEEP_MIN = 3;
@@ -27,8 +28,28 @@ const has = (v: unknown): boolean => {
   return t !== "" && t !== "—" && t !== "-" && t !== "0";
 };
 
-export function startInterview(now: number): InterviewState {
-  return { phase: "interview", section: "basics", transcript: [], notes: {}, deep: [], startedAt: now };
+/** Activities kept to this many, in rank order, must have enough detail to recommend from. */
+export const TOP_ACTIVITIES = 3;
+/** A description shorter than this says what the activity is, not what the student did. */
+export const MIN_ACTIVITY_DESC = 40;
+
+/** Names of the top activities missing a role, weekly hours or a real description. */
+export function thinActivities(activities: { rank?: number; name: string; role?: string; hpw?: string; desc?: string }[]): string[] {
+  return [...activities]
+    .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))
+    .slice(0, TOP_ACTIVITIES)
+    .filter((a) => !has(a.role) || !has(a.hpw) || (a.desc ?? "").trim().length < MIN_ACTIVITY_DESC)
+    .map((a) => a.name);
+}
+
+/** "Undecided", "not sure", "no clue"… (and an empty major). */
+export function isUndecided(intended: string | undefined): boolean {
+  const t = (intended ?? "").trim().toLowerCase();
+  return !t || t === "—" || /\b(undecided|not sure|unsure|no idea|no clue|don'?t know|idk|exploring|open)\b/.test(t);
+}
+
+export function startInterview(now: number, mode?: "revisit"): InterviewState {
+  return { phase: "interview", section: "basics", transcript: [], notes: {}, deep: [], startedAt: now, ...(mode ? { mode } : {}) };
 }
 
 /** Human-readable required fields still missing in one section. */
@@ -49,6 +70,8 @@ export function missingFields(ws: Workspace, section: InterviewSection): string[
     case "school": {
       const readTranscript = ws.uploads.length > 0 && (p.coursework.aps.length + p.coursework.honors.length + p.coursework.senior.length) > 0;
       if (!has(ws.applicant.gpaUnweighted) && !readTranscript) out.push("unweighted GPA or a transcript");
+      // A GPA means little until Forge knows the school's scale (4.33, 100-point…) it was converted from.
+      if ((has(ws.applicant.gpaUnweighted) || has(ws.applicant.gpaWeighted)) && !has(ws.applicant.gpaScale)) out.push("the high school's grading scale (4.0, 4.33, 100-point…)");
       break;
     }
     case "testing": {
@@ -59,6 +82,11 @@ export function missingFields(ws: Workspace, section: InterviewSection): string[
     }
     case "activities":
       if (p.activities.length === 0 && !iv?.noActivities) out.push('at least one activity (or "none yet")');
+      // A list is only as good as what Forge knows: the top activities need a role, hours and what they did.
+      const thin = thinActivities(p.activities);
+      if (thin.length && !iv?.activityDetailsDeclined) out.push(`details (role, hours a week, what they did) for ${thin.join(", ")}`);
+      // An undecided student is offered the find-your-major quiz here, once activities show what they do.
+      if (isUndecided(p.intended) && !iv?.majorFinder) out.push("offer the find-your-major quiz (suggest_majors), or record that they declined it");
       break;
     case "campus":
       if (!prefs?.settings?.length) out.push("campus setting");
@@ -83,6 +111,16 @@ export function missingFields(ws: Workspace, section: InterviewSection): string[
     }
   }
   return out;
+}
+
+/**
+ * Optional questions for a section: never required, never blocking. Only the money section has them: the aid
+ * details (lib/aid-profile.ts), for a student applying for need-based aid or not sure.
+ */
+export function optionalFields(ws: Workspace, section: InterviewSection): string[] {
+  if (section !== "money" || !wantsAidDetails(ws.onboarding.listPrefs?.needAid)) return [];
+  const left = missingAidDetails(ws.aidProfile);
+  return left.length ? [`aid details (optional, set_aid_details): ${left.join(", ")}`] : [];
 }
 
 /** The first section with required fields missing, or null when the interview can move to the list. */

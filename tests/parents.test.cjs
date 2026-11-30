@@ -67,6 +67,7 @@ test('levels: basic hides to-dos and the profile; full adds profile and essays; 
   assert.equal(basic.profile, undefined);
   assert.equal(basic.essayDrafts, undefined);
   assert.ok(basic.progress.apps.every((a) => a.followUps.length === 0));
+  assert.equal(basic.progress.apps.find((a) => a.id === 'a1').portalLinked, true, 'basic shows that Forge reads the portal');
   const standard = parentView(ws, 'standard');
   assert.ok(Array.isArray(standard.colleges));
   assert.equal(standard.profile, undefined);
@@ -82,6 +83,26 @@ test('levels: basic hides to-dos and the profile; full adds profile and essays; 
     assert.ok(!text.includes('Congratulations') && !unopened.includes('Admitted') && !text.includes('Not CSU Eligible'), 'no unopened decision');
     assert.ok(!text.includes('recoveryCode') && !text.includes('admissionOdds') && !text.includes('uploads'));
   }
+});
+
+test('every level gets chances, decision dates, rounds and portal needs; the AI reasons only at full', () => {
+  const { emptyWorkspace } = require('../lib/store.ts');
+  const { normalizeTracker } = require('../lib/tracker.ts');
+  const seeded = seed(emptyWorkspace());
+  const apps = [...seeded.tracker.apps, { id: 'a4', name: 'Working University', status: 'in_progress', round: 'EA', deadline: '2026-11-01', followUps: [],
+    portal: { checkedAt: 2, ok: true, error: '', statusText: 'Application in progress', update: '', checklist: [{ item: 'Transcript', status: 'Received', date: '', done: true, optional: false }, { item: 'Counselor recommendation', status: 'Missing', date: '', done: false, optional: false }] } }];
+  const ws = { ...seeded, tracker: normalizeTracker({ ...seeded.tracker, apps }),
+    admissionOdds: { 'app:a4': { percent: 23, low: 15, high: 32, baseline: 20, baselineSource: 'Common Data Set', summary: 'Strong GPA of 3.9', factors: [{ label: 'GPA', effect: 'up', detail: '3.9' }], sources: [], estimatedAt: '2026-11-01T00:00:00Z' } } };
+  const basic = parentView(ws, 'basic', '2026-10-01');
+  const a4 = basic.progress.apps.find((a) => a.id === 'a4');
+  assert.equal(a4.round, 'EA');
+  assert.deepEqual([a4.odds.percent, a4.odds.low, a4.odds.high], [23, 15, 32]);
+  assert.equal(a4.odds.summary, undefined, 'the AI reasons quote the profile, so they stay at full');
+  assert.deepEqual(a4.missing, ['Counselor recommendation']);
+  assert.deepEqual(a4.portal.checklist.map((c) => c.item), ['Transcript', 'Counselor recommendation']);
+  assert.ok(!JSON.stringify(basic).includes('Strong GPA'));
+  assert.ok(!JSON.stringify(basic).includes('portalUrl'), 'no portal links');
+  assert.equal(parentView(ws, 'full', '2026-10-01').progress.apps.find((a) => a.id === 'a4').odds.summary, 'Strong GPA of 3.9');
 });
 
 test('invite → accept → parent sees the student at the chosen level; changes and removal apply right away', async () => {

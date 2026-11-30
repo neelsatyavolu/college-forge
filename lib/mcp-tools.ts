@@ -1,10 +1,12 @@
 import { z } from "zod";
+import { RANKING_LISTS, officialRankingsResult, rankedListResult } from "./ranking-tools";
+import { cycleShift } from "./cycle-dates";
 import { runChecks } from "./portal-check";
 import { allow } from "./rate-limit";
 import { activeShareLinks, createShareLink, revokeShareLink, shareUrl } from "./sharing";
 
 const ORIGIN = (process.env.FORGE_ORIGIN || "https://forge.xanom.co").replace(/\/$/, "");
-import { canCompleteOnboarding, getWorkspace, updateWorkspace, type Workspace } from "./store";
+import { canCompleteOnboarding, getWorkspace, readCopilotChatsText, updateWorkspace, type Workspace } from "./store";
 import { applyWorkspacePatch, checkWorkspacePatch, setTestScores, type WorkspacePatch } from "./workspace-patch";
 import { removeActivity, removeHonor, toolFlag, upsertActivity, upsertHonor, type Parsed } from "./profile-fields";
 import { seedRecommendedColleges } from "./college-recommendations";
@@ -12,9 +14,11 @@ import { syncEssaySupplements } from "./essay-supplements";
 import { essayList, essayPromptsSchema, essayView, withEssayPrompts, withEssayVisibility } from "./essay-tools";
 import { isTestOptionalNote } from "./colleges";
 import { ROUNDS, STATUSES, STATUS_IDS, findApp, todayIso } from "./tracker";
+import { MAJOR_MAX, setSchoolMajors } from "./school-majors";
 import { TEST_METHODS, TEST_PLANS, studentScores } from "./testing-plan";
 import { INTEREST_TOOLS } from "./interest-tools";
 import { loadScattergrams, scattergramToolResult } from "./scattergram-summary";
+import { decodeChatHistory, pastChatsResult } from "./copilot-history";
 import {
   TrackerError,
   addApp,
@@ -67,6 +71,10 @@ function brief(a: AppView) {
           says: a.portal.ok ? a.portal.statusText || null : null,
           error: a.portal.ok ? null : a.portal.error,
           missing_items: a.missing,
+          // Mid-year items the portal lists before Jan 5: not missing yet; the Portals tab shows them as "not due until Jan 5".
+          ...(a.notDueYet.length ? { not_due_until_jan_5: a.notDueYet } : {}),
+          // The whole checklist the Portals tab shows when the school is opened.
+          checklist: a.portal.ok ? a.portal.checklist.map((c) => ({ item: c.item, status: c.status || null, received: c.done, ...(c.date ? { date: c.date } : {}), ...(c.optional ? { optional: true } : {}) })) : [],
           last_check_failed: a.lastFailure ? `${new Date(a.lastFailure.at).toISOString()}: ${a.lastFailure.error}` : null,
         }
       : null,
@@ -247,7 +255,7 @@ export const TOOLS: Tool[] = [
       const w = await getWorkspace(ws);
       const app = findApp(w.tracker, school);
       if (!app) throw new TrackerError(`No single application matches "${school}". Use list_applications to see the schools.`);
-      return brief(viewApp(app, todayIso(), studentScores(w)));
+      return brief(viewApp(app, todayIso(), studentScores(w), undefined, cycleShift(w)));
     },
   }),
   tool({
@@ -417,10 +425,48 @@ export const TOOLS: Tool[] = [
       return {
         colleges: w.colleges.map((c) => ({
           name: c.name, slug: c.slug, category: c.tier ?? null, location: c.location ?? null,
-          admit_rate: c.admit ?? null, deadline: c.deadline ?? null, applying: tracked.has(c.slug),
+          admit_rate: c.admit ?? null, deadline: c.deadline ?? null, major: c.major ?? null, applying: tracked.has(c.slug),
         })),
       };
     },
+  }),
+  tool({
+    name: "set_school_majors",
+    title: "Set the major at each school",
+    description: "Saves the major the student applies to (or plans to) at each school on their shortlist, such as \"Journalism (College of Arts and Science)\". It shows on the Shortlist, the school's page and Progress. Pass one entry per school; `school` is its name, a unique part of it, or its slug. An empty major clears it. Use this, not notes, for majors.",
+    input: z.object({
+      majors: z.array(z.object({ school: z.string().min(1).max(160), major: z.string().max(MAJOR_MAX) })).min(1).max(60),
+    }),
+    readOnly: false,
+    run: async (ws, f) => {
+      let out: { saved: { school: string; major: string }[]; notFound: string[] } = { saved: [], notFound: [] };
+      await updateWorkspace(ws, (w) => {
+        const r = setSchoolMajors(w, f.majors);
+        out = r;
+        return r.ws;
+      });
+      return { saved: out.saved, not_on_shortlist: out.notFound };
+    },
+  }),
+  tool({
+    name: "get_ranked_list",
+    title: "Get the Ranked list",
+    description: "The Ranked list tab: the student's applications (not the shortlist) ordered best first by a weighted average of their U.S. News, Forbes, Niche, WSJ and Princeton Review ranks and the student's own career ranking (My path). It measures reputation and outcomes, not admission chances. Use it whenever the student mentions their ranked list or asks how their schools rank.",
+    input: z.object({}),
+    readOnly: true,
+    run: async (ws) => rankedListResult(await getWorkspace(ws)),
+  }),
+  tool({
+    name: "get_official_rankings",
+    title: "Get official college rankings",
+    description: "The Official rankings tab. Pass schools (names) for each one's rank on every list, or list (forge, usn, lac, forbes, niche, wsj, prPublic, prPrivate) and top (1-100, default 25) for that list's top schools as published.",
+    input: z.object({
+      schools: z.array(z.string().max(200)).max(20).optional(),
+      list: z.enum(RANKING_LISTS as [string, ...string[]]).optional(),
+      top: z.number().int().min(1).max(100).optional(),
+    }),
+    readOnly: true,
+    run: async (_ws, args) => officialRankingsResult(args),
   }),
   tool({
     name: "get_profile",
@@ -478,7 +524,7 @@ export const TOOLS: Tool[] = [
   tool({
     name: "update_list_preferences",
     title: "Update college-list preferences",
-    description: "Changes the preferences Forge uses to build the college list. Only the fields you pass change. ambition: ambitious, balanced or conservative. app_count: 8-15 applications. regions: northeast, mid-atlantic, south, midwest, west, any. settings: urban, suburban, rural, college-town. budget: lt15, 15-30, 30-50, 50plus or unsure (thousands of dollars a year). need_aid: yes or no. The saved list itself does not change.",
+    description: "Changes the preferences Forge uses to build the college list. Only the fields you pass change. ambition: ambitious, balanced or conservative. app_count: 1-30 applications. regions: northeast, mid-atlantic, south, midwest, west, any. settings: urban, suburban, rural, college-town. budget: lt15, 15-30, 30-50, 50plus or unsure (thousands of dollars a year). need_aid: yes or no. The saved list itself does not change.",
     input: z.object({
       ambition: z.enum(["ambitious", "balanced", "conservative"]).or(z.literal("")).optional(),
       app_count: z.number().optional(),
@@ -641,6 +687,15 @@ export const TOOLS: Tool[] = [
     input: z.object({ school: z.string().max(120).optional() }),
     readOnly: true,
     run: async (ws, { school }) => scattergramToolResult(await loadScattergrams(ws), await getWorkspace(ws), school),
+  }),
+  tool({
+    name: "get_past_chats",
+    title: "Get past Copilot chats",
+    description:
+      "The student's saved Forge Copilot conversations (newest first; the Copilot's History). Without arguments: each chat's id, title, date and message count. `search` keeps only chats mentioning that text. `id` returns that chat's latest messages. Use it when the student refers to something discussed in an earlier chat.",
+    input: z.object({ id: z.string().max(64).optional(), search: z.string().max(200).optional() }),
+    readOnly: true,
+    run: async (ws, { id, search }) => pastChatsResult(decodeChatHistory(await readCopilotChatsText(ws)), { id, search }),
   }),
   ...INTEREST_TOOLS.map((t) => t as unknown as Tool),
 ];

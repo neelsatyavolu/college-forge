@@ -17,6 +17,7 @@ process.env.PORTAL_LOGINS_KEY = crypto.randomBytes(32).toString('base64');
 
 const { NextRequest } = require('next/server');
 const tracker = require('../lib/tracker.ts');
+const catalog = require('../lib/catalog/index.ts');
 const session = require('../lib/session.ts');
 const service = require('../lib/tracker-service.ts');
 const oauth = require('../lib/oauth.ts');
@@ -66,6 +67,9 @@ test('mid-year reports are not missing until Jan 5', () => {
   assert.deepEqual(tracker.missingItems(app({ portal }), '2027-01-04'), ['School Report']);
   assert.deepEqual(tracker.missingItems(app({ portal }), '2027-01-05'), ['School Report', 'Mid-Year Report (Due Feb. 8)', 'Mid-Year/1st Trimester Grades', 'Midyear Transcript']);
   assert.deepEqual(service.viewApp(app({ portal }), '2026-12-01').missing, ['School Report']);
+  const other = result({ checklist: [item('Senior Grades'), item('First Semester Grades'), item('Midterm Grades'), item('Final Transcript')] });
+  assert.deepEqual(tracker.missingItems(app({ portal: other }), '2026-11-30'), ['Final Transcript']);
+  assert.equal(tracker.missingItems(app({ portal: other }), '2027-01-05').length, 4);
 });
 
 test('submitted_npy is a waiting status a portal check can move on', () => {
@@ -597,6 +601,29 @@ test('UC campuses match by their full names, and older saved schools relink to t
   assert.match(t.apps[0].portalUrl, /^https:/);
 });
 
+test('Cal States match however the name is written, and get their logo', () => {
+  for (const [name, id] of [
+    ['Cal State Northridge', 'csun'], ['CSU Northridge', 'csun'], ['California State University-Northridge', 'csun'],
+    ['San Jose State University', 'sjsu'], ['San José State University', 'sjsu'],
+    ['Cal State Long Beach', 'csulb'], ['CSU Long Beach', 'csulb'], ['California State University, Long Beach', 'csulb'],
+    ['Cal Poly Pomona', 'cpp'],
+  ]) {
+    const a = tracker.newApp({ name });
+    assert.equal(a.collegeId, id, name);
+    assert.equal(catalog.logoUrl(a.collegeId), `/logos/${id}.png`, name);
+  }
+});
+
+test('a school the name misses is found by its website', () => {
+  assert.equal(catalog.collegeByWebsite('https://www.csun.edu/')?.id, 'csun');
+  assert.equal(catalog.collegeByWebsite('www.cpp.edu/')?.id, 'cpp');
+  assert.equal(catalog.collegeByWebsite('example.com'), undefined);
+  assert.equal(tracker.newApp({ name: 'California State Polytechnic University-Pomona', website: 'www.cpp.edu/' }).collegeId, 'cpp');
+  assert.equal(tracker.newApp({ name: 'California State University--Fresno', website: 'www.fresnostate.edu/' }).collegeId, 'fresno');
+  const stale = { ...app(), collegeId: null, name: 'Tennessee Technological University', portalName: 'Applicant portal', portalUrl: '', platform: 'other' };
+  assert.equal(tracker.relink(stale, 'https://www.tntech.edu/').collegeId, 'tntech');
+});
+
 test('applications action emails toggles tracker.emails', () => isolated(async () => {
   const cookie = `forge_session=${session.signSession({ sub: 'xa_EM', workspaceId: 'emails-ws-1', email: 'a@b.co', name: 'A' })}`;
   const post = (body) => appsRoute.POST(new NextRequest('http://localhost/api/applications', { method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify(body) }));
@@ -664,4 +691,33 @@ test('each tracked app carries the key its chance estimate is saved under', () =
   const keys = Object.fromEntries(viewTracker(tracker, '2026-11-27', 0, undefined, colleges).apps.map((a) => [a.name, a.oddsKey]));
   assert.equal(keys['University of Michigan'], 'university-of-michigan');
   assert.equal(keys['Nowhere Test College'], 'app:a3', 'not on the shortlist: its own key');
+});
+
+test('a "no need-based aid" answer is every school\'s default; a school turned back on stays on', () => {
+  const { viewTracker } = require('../lib/tracker-service.ts');
+  const { emptyTracker } = require('../lib/tracker.ts');
+  const app = (id, extra = {}) => ({ id, name: id, slug: '', status: 'in_progress', round: 'RD', deadline: '', notes: '', followUps: [], createdAt: 1, updatedAt: 1, ...extra });
+  const tracker = { ...emptyTracker(), apps: [app('a1'), app('a2', { ignoreAid: false })] };
+  const view = (needAid) => Object.fromEntries(viewTracker(tracker, '2026-11-27', 0, undefined, [], needAid).apps.map((a) => [a.name, a.ignoreAid]));
+  assert.deepEqual(view(false), { a1: true, a2: false });
+  assert.deepEqual(view(true), { a1: false, a2: false });
+  assert.deepEqual(view(undefined), { a1: false, a2: false });
+});
+
+test('an app saved with a retired catalog portal link gets the current one', () => {
+  const saved = { ...app(), collegeId: 'bu', name: 'Boston University', portalUrl: 'https://applicant.bu.edu/myBU/s/login/' };
+  const t = tracker.normalizeTracker({ apps: [saved], autocheck: true, flags: [] });
+  assert.equal(t.apps[0].portalUrl, 'https://applicant.bu.edu/myBU/s/');
+  const other = { ...app(), portalUrl: 'https://example.edu/portal' };
+  assert.equal(tracker.updatePortalUrl(other), other);
+});
+
+test('mid-year items before Jan 5 are listed as not due yet, not missing', () => {
+  const item = (name, done = false) => ({ item: name, status: done ? 'Received' : 'Awaiting', date: '', done, optional: false });
+  const portal = { ok: true, checkedAt: 1, statusText: '', update: '', checklist: [item('Senior Grades'), item('School Report', true)], decisionDate: '', round: '', outcome: '' };
+  const a = { ...app(), portal };
+  assert.deepEqual(tracker.notDueYetItems(a, '2026-11-30'), ['Senior Grades']);
+  assert.deepEqual(tracker.missingItems(a, '2026-11-30'), []);
+  assert.deepEqual(tracker.notDueYetItems(a, '2027-01-05'), []);
+  assert.deepEqual(service.viewApp(a, '2026-12-01').notDueYet, ['Senior Grades']);
 });

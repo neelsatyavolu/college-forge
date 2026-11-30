@@ -1,4 +1,6 @@
+import { updateDoc } from "./doc-store";
 import { promises as fs } from "node:fs";
+import { withStudentCycleDates } from "./cycle-dates";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { COMMON_APP_PERSONAL_PROMPTS } from "./common-app-prompts";
@@ -12,6 +14,7 @@ import { emptyTracker, migrateOldStatuses, normalizeTracker, shownPortal, type T
 import type { AdmissionOdds, ApplicationRead } from "./admission-odds";
 import type { SchoolStats } from "./school-stats";
 import type { SchoolResearch } from "./school-research";
+import type { AidProfile } from "./aid-profile";
 import { sharedScholarship } from "./aid-validate";
 
 // ── Workspace data model ──────────────────────────────────────────────────
@@ -26,7 +29,8 @@ export type Activity = {
 };
 export type Honor = { title: string; level: string; year?: string; top?: boolean };
 export type Plan = { plan: string; rate: string };
-export type Deadline = { plan: string; date: string };
+/** projectedFrom: the published current-cycle date this was moved from, for a later-cycle student (lib/cycle-dates.ts). */
+export type Deadline = { plan: string; date: string; projectedFrom?: string };
 export type Tag = { label: string; tone: string };
 export type College = {
   slug: string; name: string; short: string; location?: string; setting?: string;
@@ -83,7 +87,7 @@ export type OnboardingListPrefs = {
   /**
    * Target number of *applications* (not campuses).
    * All UC campuses count as 1. Null/omitted → seeder default (~12).
-   * Typical range 8–15.
+   * Typical range 8–15; up to 30.
    */
   appCount?: number | null;
   /** Campus settings the student prefers (urban, suburban, rural, college-town). */
@@ -121,6 +125,21 @@ export type IncomeBracket = "lt30" | "30-48" | "48-75" | "75-110" | "gt110" | "u
 export type ListBudget = "lt15" | "15-30" | "30-50" | "50plus" | "unsure";
 
 export type InterviewSection = "basics" | "school" | "testing" | "activities" | "campus" | "money" | "early" | "deep";
+export type ResearchRun = {
+  runId: string;
+  startedAt: number;
+  workers: number;
+  /** slug → claim expiry (ms): a worker researching that school. */
+  claims: Record<string, number>;
+  /** slug → card stage: queued | searching | done | needs_review. */
+  live: Record<string, string>;
+  /** worker index → last time it claimed a school. */
+  heartbeats: Record<string, number>;
+  /** Set while one worker refreshes the stored AI sign-in. */
+  refreshLease?: number;
+  finishedAt?: number;
+  error?: string;
+};
 export type InterviewPhase = "interview" | "list" | "research" | "strategy" | "plan" | "done";
 /** One stored chat turn of the onboarding interview. `ui` is the tile/list/strategy the AI showed with it. */
 export type InterviewTurn = { role: "user" | "assistant"; content: string; ui?: unknown; at: number };
@@ -136,8 +155,14 @@ export type InterviewState = {
   noActivities?: boolean;
   /** Merit-aid interest from the money section. */
   meritInterest?: "yes" | "no" | "unsure";
+  /** The find-your-major quiz for an undecided student: "done" once suggest_majors ran, "declined" when they said no. */
+  majorFinder?: "done" | "declined";
+  /** The student was asked twice for their top activities' details and couldn't give more; the interview moves on. */
+  activityDetailsDeclined?: boolean;
+  /** Background research (lib/research-runner.ts): workers claim one school at a time; live is each card's stage. */
+  researchRun?: ResearchRun;
   /** The AI's ED/EA recommendation once the student confirmed it. */
-  strategy?: { ed?: string; ea: string[]; reasons: string; confirmed: boolean };
+  strategy?: { ed?: string; ea: string[]; reasons: string; confirmed: boolean; rounds?: { school: string; round: string; deadline?: string }[] };
   /** The last draft list the AI proposed (UiSchool[] from lib/chat-types.ts). */
   listDraft?: import("./chat-types").UiSchool[];
   /** Balance problems Forge pushed back on for the current draft; after two, the list is shown with a warning. */
@@ -145,6 +170,8 @@ export type InterviewState = {
   /** The early-round idea shown with the draft list. */
   edIdea?: import("./chat-types").UiEdIdea;
   transferPath?: import("./chat-types").UiTransferPath;
+  /** "revisit": a follow-up after setup, where the student asks for whatever they want changed (major, list, scores...). */
+  mode?: "revisit";
   startedAt: number;
 };
 
@@ -265,6 +292,8 @@ export type Workspace = {
   applicant: {
     name: string; cycle: string; year: string;
     gpaWeighted: string; gpaUnweighted: string; sat: string; satNote: string; awards: number;
+    /** The high school's own grading scale as the transcript or student gave it ("4.0", "4.33", "100-point", "5.0 weighted"); GPAs above are always converted to 4.0 unweighted. */
+    gpaScale?: string;
     /** Grades rising, steady or falling across high school (lib/college-recommendations.ts uses "up"). */
     gpaTrend?: "up" | "steady" | "down";
     /** Unweighted GPA for 10th-11th grade only (what the UCs use), when the transcript shows it. */
@@ -287,7 +316,7 @@ export type Workspace = {
   };
   ed: null | { school: string; deadline: string; daysLeft: number | string; reason: string };
   /** source "student": added or edited on the Timeline; AI rewrites keep these. */
-  criticalDates: { date: string; label: string; detail: string; source?: "student" }[];
+  criticalDates: { date: string; label: string; detail: string; source?: "student"; projectedFrom?: string }[];
   colleges: College[];
   /** List schools whose application the student removed while keeping the school on the list (lib/list-sync.ts). */
   noApplication?: string[];
@@ -320,6 +349,8 @@ export type Workspace = {
   recommendations: Recommendation[];
   scholarships: Scholarship[];
   financialAid: FinancialAid;
+  /** Optional family details for the aid estimate (lib/aid-profile.ts). Private: no share link or parent view includes it. */
+  aidProfile?: AidProfile;
   /** Read-only advisor comments (also writable via share page). */
   advisorNotes: AdvisorNote[];
   /** Active share link metadata (tokens themselves live in share-store). */
@@ -509,6 +540,10 @@ const uploadKey = (id: string, name: string) => `uploads/${safeId(id)}/${safeNam
 const scattergramKey = (id: string) => `scattergrams/${safeId(id)}.json`;
 // Same reason: a student's own judged ranking stays out of share links, exports and AI context.
 const careerAiKey = (id: string) => `career-ai/${safeId(id)}.json`;
+/** Saved Copilot conversations (lib/copilot-history.ts): private to the student, out of shares, exports and AI context. */
+const copilotChatsKey = (id: string) => `copilot-chats/${safeId(id)}.json`;
+/** The student's encrypted AI sign-in, held only while background research runs (lib/token-vault.ts). */
+const aiVaultKey = (id: string) => `ai-vault/${safeId(id)}.json`;
 
 export function newWorkspaceId(): string {
   return randomUUID();
@@ -519,7 +554,7 @@ export function newWorkspaceId(): string {
  * lib/supplements/prompts.json, and a valid Common App choice.
  */
 function withDerived(ws: Workspace): Workspace {
-  return withGpaFromYears(keepValidCommonAppPrompt(syncSuppStatus(syncEssaySupplements(refreshScrapedSupplements(ws)))));
+  return withStudentCycleDates(withGpaFromYears(keepValidCommonAppPrompt(syncSuppStatus(syncEssaySupplements(refreshScrapedSupplements(ws))))));
 }
 
 function normalizeWorkspace(parsed: Partial<Workspace>): { workspace: Workspace; linked: boolean } {
@@ -720,6 +755,8 @@ export async function copyWorkspace(anonymousId: string, newId: string): Promise
   if ((await readText(workspaceKey(newId))) === null) await writeText(workspaceKey(newId), raw, "application/json");
   const scatter = await readText(scattergramKey(anonymousId));
   if (scatter !== null && (await readText(scattergramKey(newId))) === null) await writeText(scattergramKey(newId), scatter, "application/json");
+  const chats = await readText(copilotChatsKey(anonymousId));
+  if (chats !== null && (await readText(copilotChatsKey(newId))) === null) await writeText(copilotChatsKey(newId), chats, "application/json");
   return true;
 }
 
@@ -729,6 +766,7 @@ export async function retireWorkspace(anonymousId: string): Promise<void> {
   for (const key of await listDocs(oldUploads)) await deleteText(key);
   await deleteText(workspaceKey(anonymousId));
   await deleteText(scattergramKey(anonymousId)).catch(() => undefined);
+  await deleteText(copilotChatsKey(anonymousId)).catch(() => undefined);
 }
 
 /** Read only: null when no workspace is stored under this id. Migrations apply in memory and are never written. */
@@ -750,8 +788,36 @@ export async function updateWorkspace(id: string, mutate: WorkspaceMutation): Pr
 
 export async function resetWorkspace(id: string): Promise<Workspace> {
   await deleteScattergramText(id);
+  await deleteAiVaultText(id).catch(() => undefined);
   await deleteCareerAiText(id).catch(() => undefined);
+  await deleteCopilotChatsText(id);
   return updateWorkspace(id, () => emptyWorkspace());
+}
+
+/** Encrypted AI sign-in for background research (lib/token-vault.ts); never part of the workspace document. */
+export async function readAiVaultText(id: string): Promise<string | null> {
+  return readText(aiVaultKey(id));
+}
+
+export async function writeAiVaultText(id: string, text: string): Promise<void> {
+  await writeText(aiVaultKey(id), text, "application/json");
+}
+
+export async function deleteAiVaultText(id: string): Promise<void> {
+  await deleteText(aiVaultKey(id));
+}
+
+export async function readCopilotChatsText(id: string): Promise<string | null> {
+  return readText(copilotChatsKey(id));
+}
+
+/** Read-modify-write of the saved conversations, safe against a save racing another tab's (doc-store updateDoc). */
+export async function updateCopilotChats<T>(id: string, mutate: (current: T | null) => T): Promise<T> {
+  return updateDoc<T>(copilotChatsKey(id), mutate);
+}
+
+export async function deleteCopilotChatsText(id: string): Promise<void> {
+  await deleteText(copilotChatsKey(id));
 }
 
 /** Maia scattergrams (lib/scattergrams.ts), kept apart from the workspace document. */

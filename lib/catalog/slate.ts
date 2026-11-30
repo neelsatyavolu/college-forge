@@ -75,7 +75,9 @@ const ROWS: Row[] = [
   { id: "njit", name: "New Jersey Institute of Technology", state: "NJ", website: "njit.edu", portal: "https://connect.njit.edu/apply/status", colors: ["#D22630", "#FFFFFF"], aliases: ["njit"] },
   { id: "nmsu", name: "New Mexico State University", state: "NM", website: "nmsu.edu", portal: "https://apply.nmsu.edu/apply/status", colors: ["#8C0B42", "#FFFFFF"] },
   { id: "notredame", name: "University of Notre Dame", state: "IN", website: "nd.edu", portal: "https://enrollment.nd.edu/apply/status", colors: ["#0C2340", "#C99700"], monogram: "ND", aliases: ["notre dame"] },
-  { id: "nyu", name: "New York University", state: "NY", website: "nyu.edu", portal: "https://connect.nyu.edu/apply/status", colors: ["#57068C", "#FFFFFF"], aliases: ["nyu"] },
+  // NYU applicants sign in with their NYU NetID through Microsoft: /account/login's email form doesn't take a NetID; the
+  // NetID link on that page goes through /manage/login to login.microsoftonline.com. The status page is /portal/undergraduate. Checked 2026-11-28.
+  { id: "nyu", name: "New York University", state: "NY", website: "nyu.edu", portal: "https://connect.nyu.edu/manage/login?realm=&r=/portal/undergraduate", platform: "slate", microsoft: true, howToLogIn: "Sign in with your NYU NetID and password (the Microsoft sign-in), not the email and password form.", colors: ["#57068C", "#FFFFFF"], aliases: ["nyu"] },
   { id: "ohio", name: "Ohio University", state: "OH", website: "ohio.edu", portal: "https://admissions.ohio.edu/apply/status", colors: ["#00694E", "#FFFFFF"] },
   { id: "okstate", name: "Oklahoma State University", state: "OK", website: "okstate.edu", portal: "https://slate.okstate.edu/apply/status", colors: ["#FF7300", "#000000"] },
   { id: "olemiss", name: "University of Mississippi", state: "MS", website: "olemiss.edu", portal: "https://connect.olemiss.edu/apply/status", colors: ["#CE1126", "#FFFFFF"], aliases: ["ole miss"] },

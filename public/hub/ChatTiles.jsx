@@ -3,6 +3,76 @@
 // because hub scripts share one global scope.
 const { Button: OcButton } = window.CollegeForgeDesignSystem_e95e63;
 
+/** **bold** and [text](https://… or /path) inside one line. Only http(s) and same-site links; everything else stays text. */
+function ocInline(text, key) {
+  const parts = String(text).split(/(\*\*[^*\n]+\*\*|\[[^\]\n]+\]\((?:https?:\/\/|\/(?!\/))[^)\s]+\)|https?:\/\/[^\s)<>"]+[^\s)<>".,;:!?])/g);
+  return parts.map((seg, i) => {
+    const k = `${key}-${i}`;
+    if (/^\*\*[^*]+\*\*$/.test(seg)) return <strong key={k}>{seg.slice(2, -2)}</strong>;
+    const link = /^\[([^\]]+)\]\(((?:https?:\/\/|\/(?!\/))[^)\s]+)\)$/.exec(seg);
+    if (link) return <a key={k} href={link[2]} target="_blank" rel="noopener noreferrer">{link[1]}</a>;
+    // A bare address shows as its site name ("apply.emory.edu"), not the whole URL.
+    if (/^https?:\/\//.test(seg)) {
+      let host = seg;
+      try { host = new URL(seg).hostname.replace(/^www\./, ""); } catch (e) { return seg; }
+      return <a key={k} href={seg} target="_blank" rel="noopener noreferrer">{host}</a>;
+    }
+    return seg;
+  });
+}
+
+const OC_ROW = /^\s*\|.*\|\s*$/;
+const OC_RULE = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+const ocCells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+
+/** A Markdown table (header row, rule row, body rows) as a scrollable table. */
+function OcTable({ lines, k }) {
+  const head = ocCells(lines[0]);
+  const right = ocCells(lines[1]).map((c) => /^-+:$/.test(c));
+  const rows = lines.slice(2).map(ocCells);
+  return (
+    <div className="oc-rich-table-wrap" key={k}>
+      <table className="oc-rich-table">
+        <thead><tr>{head.map((c, j) => <th key={j} style={right[j] ? { textAlign: "right" } : undefined}>{ocInline(c, `${k}-h${j}`)}</th>)}</tr></thead>
+        <tbody>{rows.map((r, ri) => <tr key={ri}>{head.map((_, j) => <td key={j} style={right[j] ? { textAlign: "right" } : undefined}>{ocInline(r[j] || "", `${k}-${ri}-${j}`)}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+
+/** One block of lines (no blank lines inside): a list, a numbered list or a paragraph. */
+function ocBlock(lines, k) {
+  if (lines.every((l) => /^\s*[-*•]\s+/.test(l))) {
+    return <ul key={k} className="oc-rich-list">{lines.map((l, j) => <li key={j}>{ocInline(l.replace(/^\s*[-*•]\s+/, ""), `${k}-${j}`)}</li>)}</ul>;
+  }
+  if (lines.every((l) => /^\s*\d+[.)]\s+/.test(l))) {
+    return <ol key={k} className="oc-rich-list">{lines.map((l, j) => <li key={j}>{ocInline(l.replace(/^\s*\d+[.)]\s+/, ""), `${k}-${j}`)}</li>)}</ol>;
+  }
+  return <p key={k} className="oc-rich-p">{lines.map((l, j) => <React.Fragment key={j}>{j > 0 && <br />}{ocInline(l, `${k}-${j}`)}</React.Fragment>)}</p>;
+}
+
+/** The AI's Markdown as React elements (no HTML): paragraphs, line breaks, lists, tables, bold, links. */
+function ocRich(md) {
+  const out = [];
+  String(md || "").split(/\n{2,}/).filter((b) => b.trim()).forEach((block, i) => {
+    // A table can sit right under a line of text with no blank line between them.
+    const lines = block.split("\n");
+    let text = [];
+    for (let j = 0; j < lines.length; j++) {
+      if (OC_ROW.test(lines[j]) && j + 1 < lines.length && OC_RULE.test(lines[j + 1])) {
+        if (text.length) out.push(ocBlock(text, `${i}-${j}t`));
+        text = [];
+        let end = j + 2;
+        while (end < lines.length && OC_ROW.test(lines[end])) end++;
+        out.push(<OcTable key={`${i}-${j}`} k={`${i}-${j}`} lines={lines.slice(j, end)} />);
+        j = end - 1;
+      } else text.push(lines[j]);
+    }
+    if (text.length) out.push(ocBlock(text, `${i}`));
+  });
+  return out;
+}
+
 function OcChoiceTiles({ q, disabled, onAnswer }) {
   const multi = q.kind === "multi";
   const [picked, setPicked] = React.useState([]);
@@ -14,7 +84,7 @@ function OcChoiceTiles({ q, disabled, onAnswer }) {
     if (picked.length) onAnswer(picked.join(", "));
   };
   return (
-    <div className="oc-tiles" role={multi ? "group" : "radiogroup"} aria-label={q.prompt}>
+    <div className="oc-tiles" role="group" aria-label={q.prompt}>
       <div className="oc-tile-grid">
         {(q.options || []).map((opt) => (
           <button key={opt.value} type="button" className="oc-tile" aria-pressed={picked.includes(opt.label)} disabled={disabled} onClick={() => toggle(opt)}>
@@ -56,7 +126,8 @@ function OcNumberTile({ q, disabled, onAnswer }) {
   );
 }
 
-function OcUploadTile({ disabled, onAnswer, compact }) {
+/** onUploaded, when given, receives the saved file names instead of sending a chat answer (the quick-start form sends them with the rest). */
+function OcUploadTile({ disabled, onAnswer, onUploaded, compact, title }) {
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState("");
   const [over, setOver] = React.useState(false);
@@ -72,7 +143,8 @@ function OcUploadTile({ disabled, onAnswer, compact }) {
       if (!res.ok) throw new Error(j.error || "Upload failed.");
       const names = (j.saved || []).map((s) => s.name);
       if (!names.length) throw new Error((j.errors || []).join(" · ") || "That file couldn't be read.");
-      onAnswer(`I uploaded ${names.join(", ")}.`);
+      if (onUploaded) onUploaded(names);
+      else onAnswer(`I uploaded ${names.join(", ")}.`);
     } catch (e) {
       setError(e.message);
     }
@@ -80,14 +152,18 @@ function OcUploadTile({ disabled, onAnswer, compact }) {
   };
   return (
     <div>
-      <label className={"oc-upload" + (compact ? " oc-upload--compact" : "") + (over ? " is-over" : "")}
+      {/* The whole box takes a drop or a click; the Choose file button is the keyboard and screen-reader way in. */}
+      <div className={"oc-upload" + (compact ? " oc-upload--compact" : "") + (over ? " is-over" : "")}
+        onClick={() => { if (!disabled && !busy && inputRef.current) inputRef.current.click(); }}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); if (!disabled && !busy) upload(e.dataTransfer.files); }}>
-        <input ref={inputRef} type="file" accept=".pdf,.docx,.txt,.csv" multiple hidden disabled={disabled || busy} onChange={(e) => upload(e.target.files)} />
+        <input ref={inputRef} type="file" accept=".pdf,.docx,.txt,.md,.markdown,.csv" multiple hidden tabIndex={-1} disabled={disabled || busy}
+          onClick={(e) => e.stopPropagation()} onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
         <span className="oc-upload-icon" aria-hidden="true">↑</span>
-        <span className="oc-upload-title">{busy ? "Reading your file…" : compact ? "Drop a resume or activities list, or choose a file" : "Drop your transcript here, or choose a file"}</span>
-        <span className="oc-upload-hint">PDF, Word or text · up to 15 MB</span>
-      </label>
+        <span className="oc-upload-title">{busy ? "Reading your file…" : title || (compact ? "Drop a resume or activities list here" : "Drop your transcript here")}</span>
+        <span className="oc-upload-hint">PDF, Word, Markdown or text · up to 15 MB</span>
+        <button type="button" className="oc-upload-choose" disabled={disabled || busy} onClick={(e) => { e.stopPropagation(); inputRef.current && inputRef.current.click(); }}>Choose file</button>
+      </div>
       {error && <p className="oc-error" role="alert">{error}</p>}
       {!compact && <button type="button" className="oc-link" disabled={disabled || busy} onClick={() => onAnswer("I don't have my transcript handy. Let's do it by hand.")}>I'll type my grades instead</button>}
     </div>
@@ -219,12 +295,10 @@ function OcQuestion({ q, lead, data, profile, revision, disabled, onAnswer }) {
 
 const OC_TIER_LABEL = { reach: "Reach", target: "Target", likely: "Likely" };
 const OC_TIER_ORDER = { reach: 0, target: 1, likely: 2 };
-const ocIsUc = (s) => /\buniversity of california\b|^uc[ -]/i.test(s.name);
 
 /** Counts applications the way schools are applied to: every UC campus together is one. */
 function ocAppCount(list) {
-  const uc = list.some(ocIsUc);
-  return list.filter((s) => !ocIsUc(s)).length + (uc ? 1 : 0);
+  return window.cfEssayArchetypes.applicationCount(list);
 }
 
 function OcSchoolTile({ s, off, disabled, onToggle }) {
@@ -237,9 +311,12 @@ function OcSchoolTile({ s, off, disabled, onToggle }) {
       <div className="oc-school-tags">
         <span className={"oc-tier oc-tier--" + s.tier}>{OC_TIER_LABEL[s.tier]}</span>
         {s.aiTier && s.aiTier !== s.tier && <span className="oc-tier-note" title="Forge sets tiers from published admissions data for your GPA and scores">Forge's data</span>}
+        {s.round && <span className="oc-round" title="Planned round; confirmed after research">{s.round}</span>}
+        {window.cfEssayArchetypes.isUcCampus(s) && <span className="oc-tier-note" title="Every UC campus uses one application and one set of essays (the PIQs)">UC Application · shared essays</span>}
+        {window.cfEssayArchetypes.isCsuCampus(s) && <span className="oc-tier-note" title="Every Cal State campus uses one Cal State Apply application, with no essays">Cal State Apply · no essays</span>}
         {s.current && <span className="oc-tier-note">On your list</span>}
       </div>
-      <p>{s.reason}</p>
+      <p>{ocInline(s.reason, "r")}</p>
       <div className="oc-school-meta">
         {s.estChance && <span>Chance {s.estChance}</span>}
         {s.netPrice && <span>Net {s.netPrice}{s.fitsBudget === "no" ? " · over budget" : ""}</span>}
@@ -265,7 +342,7 @@ function OcListTiles({ schools, edIdea, transferPath, warning, disabled, onAppro
         <div className="oc-ed-idea">
           <span className="oc-ed-label">Early Decision idea</span>
           <strong>{edIdea.school || "None for now"}</strong>
-          <p>{edIdea.reason}</p>
+          <p>{ocInline(edIdea.reason, "e")}</p>
         </div>
       )}
       {warning && <p className="oc-list-warn" role="note">{warning}</p>}
@@ -282,7 +359,7 @@ function OcListTiles({ schools, edIdea, transferPath, warning, disabled, onAppro
         <div className="oc-ed-idea oc-transfer">
           <span className="oc-ed-label">Backup path: start at community college</span>
           <strong>{transferPath.college} → {transferPath.transfersTo}</strong>
-          <p>{transferPath.reason}</p>
+          <p>{ocInline(transferPath.reason, "t")}</p>
         </div>
       )}
       <div className="oc-list-actions">
@@ -296,6 +373,28 @@ function OcListTiles({ schools, edIdea, transferPath, warning, disabled, onAppro
   );
 }
 
+const OC_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const ocShortDate = (iso) => { const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${OC_MONTHS[Number(m[1]) - 1]} ${Number(m[2])}` : ""; };
+
+/** Every school's recommended round, grouped by round and ordered by deadline. */
+function OcRoundList({ rounds }) {
+  const groups = new Map();
+  for (const r of [...rounds].sort((a, b) => (a.deadline || "9").localeCompare(b.deadline || "9"))) {
+    if (!groups.has(r.round)) groups.set(r.round, []);
+    groups.get(r.round).push(r);
+  }
+  return (
+    <div className="oc-rounds">
+      {[...groups].map(([round, list]) => (
+        <div key={round} className="oc-rounds-group">
+          <h5>{round} <span>{list.length}</span></h5>
+          <ul>{list.map((r) => <li key={r.school}><span>{r.school}</span>{r.deadline && <em>{ocShortDate(r.deadline)}</em>}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function OcStrategyTiles({ strategy, disabled, onConfirm, onAnswer }) {
   return (
     <div className="oc-strategy">
@@ -303,7 +402,8 @@ function OcStrategyTiles({ strategy, disabled, onConfirm, onAnswer }) {
         <div><dt>Early Decision</dt><dd>{strategy.ed || "None"}</dd></div>
         <div><dt>Early Action</dt><dd>{strategy.ea.length ? strategy.ea.join(", ") : "None"}</dd></div>
       </dl>
-      <p>{strategy.reasons}</p>
+      {strategy.rounds && strategy.rounds.length > 0 && <OcRoundList rounds={strategy.rounds} />}
+      <div>{ocRich(strategy.reasons)}</div>
       <div className="oc-tile-grid oc-tile-grid--two">
         <button type="button" className="oc-tile" disabled={disabled} onClick={onConfirm}><span className="oc-tile-label">Sounds right</span><span className="oc-tile-hint">Save these rounds and build my timeline</span></button>
         <button type="button" className="oc-tile" disabled={disabled} onClick={() => onAnswer("I'd like to change the early plan.")}><span className="oc-tile-label">Change something</span><span className="oc-tile-hint">Tell the AI what you'd do differently</span></button>
@@ -314,17 +414,29 @@ function OcStrategyTiles({ strategy, disabled, onConfirm, onAnswer }) {
 
 const OC_STAGE = { queued: "Waiting", searching: "Searching", reading: "Reading sources", saved: "Saving facts", done: "Verified", needs_review: "Needs a second look" };
 
-function OcResearchBoard({ cards }) {
-  return (
+/** Live per-school research cards; once research is done, a one-line summary that opens to the cards. */
+function OcResearchBoard({ cards, done }) {
+  const [open, setOpen] = React.useState(false);
+  const verified = cards.filter((c) => c.stage === "done").length;
+  const review = cards.filter((c) => c.stage === "needs_review").length;
+  const grid = (
     <div className="oc-research" aria-live="polite">
       {cards.map((c) => (
         <article key={c.slug} className={"oc-research-card is-" + c.stage}>
           <div className="oc-research-top"><h5>{c.name}</h5><span>{OC_STAGE[c.stage] || c.stage}</span></div>
-          <p>{c.facts ? `${c.facts} facts saved` : c.note || " "}</p>
+          <p>{[c.facts ? `${c.facts} facts saved` : c.note, c.round].filter(Boolean).join(" · ") || "\u00a0"}</p>
         </article>
       ))}
     </div>
   );
+  if (!done) return grid;
+  return (
+    <div className="oc-research-done">
+      <p><strong>Research done:</strong> {verified} {verified === 1 ? "school" : "schools"} verified{review ? `, ${review} to double-check later` : ""}.{" "}
+        <button type="button" className="oc-link" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? "Hide schools" : "Show schools"}</button></p>
+      {open && grid}
+    </div>
+  );
 }
 
-Object.assign(window, { OcUploadTile, OcQuestion, OcListTiles, OcStrategyTiles, OcResearchBoard });
+Object.assign(window, { ocRich, OcUploadTile, OcQuestion, OcListTiles, OcStrategyTiles, OcResearchBoard });

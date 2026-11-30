@@ -48,7 +48,8 @@ function ParentSection({ title, count, children }) {
 function deadlinesOf(d) {
   const rows = [
     ...(d.criticalDates || []).map((x) => ({ date: x.date, title: x.label, detail: x.detail })),
-    ...(d.progress.apps || []).filter((a) => a.deadline && !a.submittedAt).map((a) => ({ date: a.deadline, title: `${a.name}${a.round ? ` · ${a.round}` : ""}` })),
+    // Only applications still being written: a submitted one's deadline is past news, as on the student's Timeline.
+    ...(d.progress.apps || []).filter((a) => a.deadline && !a.submittedAt && a.stage === "working").map((a) => ({ date: a.deadline, title: `${a.name}${a.round ? ` ${a.round}` : ""} deadline` })),
     ...(d.scholarships || []).filter((s) => s.deadline).map((s) => ({ date: s.deadline, title: `Scholarship: ${s.name}` })),
     ...(d.recommendations || []).filter((r) => r.deadline).map((r) => ({ date: r.deadline, title: `Letter: ${r.name}` })),
   ];
@@ -203,6 +204,9 @@ function StudentView({ d, onChange }) {
   const name = firstOf(d.student.name);
   const counselor = d.role === "counselor";
   const deadlines = deadlinesOf(d);
+  const { ParentSummary, ParentPortals, ParentDecisions, ParentDates, ParentTabBar, ptOutcome } = window.cfParentTabs;
+  const apps = d.progress.apps;
+  const [tab, setTab] = React.useState("progress");
   const essays = d.essays ? [...(d.essays.commonApp || []), ...Object.entries(d.essays.supplements || {}).flatMap(([school, items]) => items.map((e) => ({ ...e, group: e.group || school })))] : [];
   return (
     <React.Fragment>
@@ -213,19 +217,24 @@ function StudentView({ d, onChange }) {
 
       {counselor ? <CounselorNotes d={d} essays={essays} onSaved={onChange} /> : null}
 
-      <ParentSection title="Applications" count={d.progress.apps.length}>
-        {d.progress.apps.length ? <ProgressView tracker={d.progress} editable={false} /> : <p className="cf-parent-empty">No applications yet.</p>}
-      </ParentSection>
+      {apps.length ? <ParentSummary apps={apps} /> : null}
 
-      <ParentSection title="Deadlines" count={deadlines.length || null}>
-        {deadlines.length ? (
-          <ul className="cf-parent-rows">
-            {deadlines.map((x, i) => <li key={i}><span className="cf-nums cf-parent-date">{x.date}</span><span>{x.title}{x.detail ? <small>{x.detail}</small> : null}</span></li>)}
-          </ul>
-        ) : <p className="cf-parent-empty">No deadlines yet.</p>}
-      </ParentSection>
+      <ParentTabBar current={tab} onPick={setTab} tabs={[
+        { id: "progress", label: "Progress", count: apps.length },
+        { id: "portals", label: "Portals", count: apps.filter((a) => a.stage === "working" || a.stage === "waiting").reduce((n, a) => n + (a.missing || []).length, 0) },
+        { id: "decisions", label: "Decisions", count: apps.filter(ptOutcome).length },
+        { id: "dates", label: "Dates" },
+        ...(d.colleges ? [{ id: "more", label: "List & aid" }] : []),
+        ...(d.profile || d.essays ? [{ id: "profile", label: "Profile & essays" }] : []),
+      ]} />
 
-      {d.colleges ? (
+      <div id="pt-panel" role="tabpanel" aria-labelledby={`pt-tab-${tab}`} className="cf-pt-panel">
+      {tab === "progress" ? (apps.length ? <ProgressView tracker={d.progress} editable={false} oddsFor={(a) => a.odds} /> : <p className="cf-parent-empty">No applications yet.</p>) : null}
+      {tab === "portals" ? <ParentPortals apps={apps} name={name} /> : null}
+      {tab === "decisions" ? <ParentDecisions apps={apps} name={name} /> : null}
+      {tab === "dates" ? <ParentDates d={d} deadlines={deadlines} /> : null}
+
+      {tab === "more" && d.colleges ? (
         <ParentSection title="College list" count={d.colleges.length}>
           {d.colleges.length ? (
             <ul className="cf-parent-rows">
@@ -235,7 +244,7 @@ function StudentView({ d, onChange }) {
         </ParentSection>
       ) : null}
 
-      {d.financialAid ? (
+      {tab === "more" && d.financialAid ? (
         <ParentSection title="Money and letters">
           <ul className="cf-parent-rows">
             <li><span>FAFSA</span><span className="cf-parent-meta">{word(d.financialAid.fafsaStatus)}</span></li>
@@ -247,7 +256,7 @@ function StudentView({ d, onChange }) {
         </ParentSection>
       ) : null}
 
-      {(d.aidBySchool || []).length ? (
+      {tab === "more" && (d.aidBySchool || []).length ? (
         <ParentSection title="Aid forms by school" count={d.aidBySchool.length}>
           <ul className="cf-parent-rows">
             {d.aidBySchool.map((r) => {
@@ -259,7 +268,7 @@ function StudentView({ d, onChange }) {
         </ParentSection>
       ) : null}
 
-      {d.profile ? (
+      {tab === "profile" && d.profile ? (
         <ParentSection title="Profile">
           <dl className="cf-parent-stats">
             {[["GPA (weighted)", d.applicant.gpaWeighted], ["GPA (unweighted)", d.applicant.gpaUnweighted], ["SAT", d.applicant.sat], ["ACT", d.profile.testing && d.profile.testing.act]].map(([k, v]) => (
@@ -275,7 +284,7 @@ function StudentView({ d, onChange }) {
         </ParentSection>
       ) : null}
 
-      {d.essays ? (
+      {tab === "profile" && d.essays ? (
         <ParentSection title="Essays" count={essays.length}>
           {essays.length ? essays.map((e) => {
             const draft = (d.essayDrafts && d.essayDrafts[e.id]) || "";
@@ -291,6 +300,7 @@ function StudentView({ d, onChange }) {
           }) : <p className="cf-parent-empty">No essays yet.</p>}
         </ParentSection>
       ) : null}
+      </div>
     </React.Fragment>
   );
 }

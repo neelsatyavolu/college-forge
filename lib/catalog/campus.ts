@@ -44,7 +44,7 @@ const ROWS: Row[] = [
     name: "Boston University",
     state: "MA",
     website: "bu.edu",
-    portal: "https://applicant.bu.edu/myBU/s/login/",
+    portal: "https://applicant.bu.edu/myBU/s/",
     platform: "salesforce",
     portalName: "MyBU Applicant Portal",
     colors: ["#CC0000", "#FFFFFF"],

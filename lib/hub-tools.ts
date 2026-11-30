@@ -24,9 +24,11 @@ import { applicationMaterial, schoolMaterial } from "./odds-plan";
 import { PROFILE_TOOL_SPECS, runProfileTool } from "./hub-profile-tools";
 import { checkAidAgainstWorkspace, checkFinancialAid, checkScholarshipList, mergeScholarshipList } from "./aid-validate";
 import { aidPlan } from "./aid-plan";
+import { AID_TOOL_SPECS, runAidTool } from "./aid-tools";
 
 class AidToolError extends Error {}
 import { DECISION_TOOL_SPECS, runDecisionTool } from "./decision-picks";
+import { RANKING_TOOL_SPECS, runRankingTool } from "./ranking-tools";
 
 type Args = Record<string, unknown>;
 
@@ -48,6 +50,18 @@ export function saidCount(userText: string, value: unknown): boolean {
   const word = NUMBER_WORDS[Number(n)];
   if (word && new RegExp(`\\b${word}\\b`, "i").test(userText)) return true;
   return Number(n) === 0 && /\b(none|zero|no quick|no schools?|not any)\b/i.test(userText);
+}
+
+/**
+ * While setup's early-plan card waits for the student to confirm it, an ED change made in chat updates that
+ * plan too, so the card the student confirms shows the school they chose.
+ */
+function withPendingStrategyEd(ws: Workspace): Workspace {
+  const iv = ws.onboarding?.interview;
+  if (!iv || iv.phase !== "strategy" || !iv.strategy || iv.strategy.confirmed) return ws;
+  const { ed: _old, ...rest } = iv.strategy;
+  const strategy = ws.ed?.school ? { ...rest, ed: ws.ed.school } : rest;
+  return { ...ws, onboarding: { ...ws.onboarding, interview: { ...iv, strategy } } };
 }
 
 export function makeHubTools(
@@ -431,9 +445,9 @@ export function makeHubTools(
   ];
 
   // The MCP server's tracker, sharing and read tools, for everything the list above doesn't cover.
-  const bridged = bridgeToolSpecs(new Set([...tools.map((t) => t.name), ...PROFILE_TOOL_SPECS.map((t) => t.name), ...EXTRA_TOOL_SPECS.map((t) => t.name), ...DECISION_TOOL_SPECS.map((t) => t.name)]));
+  const bridged = bridgeToolSpecs(new Set([...tools.map((t) => t.name), ...PROFILE_TOOL_SPECS.map((t) => t.name), ...EXTRA_TOOL_SPECS.map((t) => t.name), ...DECISION_TOOL_SPECS.map((t) => t.name), ...AID_TOOL_SPECS.map((t) => t.name), ...RANKING_TOOL_SPECS.map((t) => t.name)]));
   const bridgedNames = new Set(bridged.map((t) => t.name));
-  const allTools = [...tools, ...EXTRA_TOOL_SPECS, ...DECISION_TOOL_SPECS, ...bridged];
+  const allTools = [...tools, ...EXTRA_TOOL_SPECS, ...DECISION_TOOL_SPECS, ...AID_TOOL_SPECS, ...RANKING_TOOL_SPECS, ...bridged];
 
   const executeTool: ToolExecutor = async (name, argsJson) => {
     // Log the operation, not student details or URLs contained in arguments.
@@ -458,6 +472,16 @@ export function makeHubTools(
       // recommendation they accepted. A count the model inferred (say, 0 quick apps) is dropped.
       const droppedCounts: string[] = [];
       if (name === "set_list_preferences" && a.countsRecommended !== true) {
+        // Codex fills unused fields with "": that's no answer. A count resent unchanged (the model passing
+        // the 8 saved last turn along with this turn's 2) is no change, not an invented number.
+        const saved = (await getWorkspace(workspaceId)).onboarding.listPrefs;
+        for (const key of ["suppCount", "noSuppCount"] as const) {
+          const v = a[key];
+          if (v === "" || v === null || (v !== undefined && saved?.[key] !== undefined && String(saved[key]) === String(v).trim())) {
+            const { [key]: _same, ...rest } = a;
+            a = rest;
+          }
+        }
         for (const key of ["suppCount", "noSuppCount"] as const) {
           if (a[key] !== undefined && !saidCount(userText, a[key])) {
             droppedCounts.push(key);
@@ -475,6 +499,10 @@ export function makeHubTools(
       if (extraReply !== null) return extraReply;
       const decisionReply = await runDecisionTool(name, a, mutate);
       if (decisionReply !== null) return decisionReply;
+      const aidReply = await runAidTool(name, a, mutate, scopedWorkspace);
+      if (aidReply !== null) return aidReply;
+      const rankingReply = await runRankingTool(name, a, scopedWorkspace);
+      if (rankingReply !== null) return rankingReply;
       switch (name) {
         case "get_college_recommendations": {
           const ws = await scopedWorkspace();
@@ -529,7 +557,7 @@ export function makeHubTools(
           return `Removed ${a.slug}.`;
         }
         case "set_early_decision": {
-          await mutate((ws) => ({
+          await mutate((ws) => withPendingStrategyEd({
             ...ws,
             ed:
               a.school === null || a.school === ""

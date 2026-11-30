@@ -84,7 +84,7 @@ function ShareApp() {
   const p = d.profile || {};
   const essays = [...(d.essays?.commonApp || []), ...Object.entries(d.essays?.supplements || {}).flatMap(([school, items]) => items.map((essay) => ({ ...essay, group: essay.group || school })))];
   const timeline = [...(d.criticalDates || []).map((date) => ({ date: date.date, title: date.label, detail: date.detail })),
-    ...(d.colleges || []).flatMap((college) => (college.deadlines?.length ? window.cfDeadlinePlan.planDeadlines(college) : college.deadline ? [{ date: college.deadline, plan: "Application" }] : []).map((date) => ({ date: date.date, title: `${college.name} — ${date.plan}` }))),
+    ...(d.colleges || []).flatMap((college) => (college.deadlines?.length ? window.cfDeadlinePlan.visibleDeadlines(window.cfDeadlinePlan.planDeadlines(college), d) : college.deadline ? [{ date: college.deadline, plan: "Application" }] : []).map((date) => ({ date: date.date, title: `${college.name} — ${date.plan}` }))),
     ...(d.scholarships || []).filter((scholarship) => scholarship.deadline).map((scholarship) => ({ date: scholarship.deadline, title: `Scholarship: ${scholarship.name}` })),
     ...(d.recommendations || []).filter((letter) => letter.deadline).map((letter) => ({ date: letter.deadline, title: `Letter: ${letter.name}` }))];
 
@@ -209,7 +209,7 @@ function ShareApp() {
         <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
           {(d.colleges || []).map((c) => {
             const app = ((d.tracker && d.tracker.apps) || []).find((x) => x.slug === c.slug);
-            const st = app ? ({ planning: "Not started", in_progress: "Writing", final_checks: "Final checks", submitted: "Submitted", submitted_npy: "Submitted - NPY", complete: "Under review", deferred: "Deferred", waitlisted: "Waitlisted", admitted: "Admitted", committed: "Committed", denied: "Denied", withdrawn: "Withdrawn" })[app.status] || app.status : "Considering";
+            const st = app ? ({ planning: "Not started", in_progress: "Writing", final_checks: "Final checks", submitted: "Submitted", submitted_npy: "Submitted (no portal yet)", complete: "Under review", deferred: "Deferred", waitlisted: "Waitlisted", admitted: "Admitted", committed: "Committed", denied: "Denied", withdrawn: "Withdrawn" })[app.status] || app.status : "Considering";
             return (
               <li key={c.slug} style={{ padding: "10px 0", borderBottom: "1px solid var(--hairline-soft)", display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
                 <span style={{ color: "var(--ink)" }}><strong>{c.name || c.short}</strong> · {c.tier === "safety" ? "Likely" : c.tier || "Not assessed"} · {c.deadline || "TBD"}</span>

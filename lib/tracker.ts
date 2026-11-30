@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { COLLEGES, collegeById, expectedDecision, logoUrl, type College } from "./catalog";
+import { COLLEGES, collegeById, collegeByWebsite, expectedDecision, logoUrl, type College } from "./catalog";
 import { applyTestingEdit, type TestingChoice, type TestingEdit } from "./testing-plan";
 import { checkAidOffer, type AidOffer } from "./aid-validate";
 import type { InterestEvent } from "./interest-log";
@@ -16,7 +16,7 @@ export const STATUSES = [
   { id: "in_progress", label: "Writing", stage: "working" },
   { id: "final_checks", label: "Final checks", stage: "working" },
   { id: "submitted", label: "Submitted", stage: "waiting" },
-  { id: "submitted_npy", label: "Submitted - NPY", stage: "waiting" },
+  { id: "submitted_npy", label: "Submitted (no portal yet)", stage: "waiting" },
   { id: "complete", label: "Under review", stage: "waiting" },
   { id: "deferred", label: "Deferred", stage: "waiting" },
   { id: "waitlisted", label: "Waitlisted", stage: "waiting" },
@@ -90,6 +90,8 @@ export interface TrackedApp {
   round: RoundId;
   /** yyyy-mm-dd or "" */
   deadline: string;
+  /** The current-cycle date `deadline` was moved from for a later-cycle student (lib/cycle-dates.ts). */
+  deadlineProjectedFrom?: string;
   decisionDate: string;
   notes: string;
   /** A short note about the decision ("Honors college too"), shown with it on the Progress tab and progress links. */
@@ -227,7 +229,8 @@ export const isAidItem = (text: string): boolean => AID_WORDS.test(text);
 export const countedItems = (app: TrackedApp, checklist: PortalItem[]): PortalItem[] =>
   app.ignoreAid ? checklist.filter((c) => !isAidItem(c.item)) : checklist;
 
-const MID_YEAR = /\bmid[\s-]?year\b/i;
+/** Mid-year grades under the names portals give them ("Mid-Year Report", BU's "Senior Grades", "First Semester Grades"). */
+const MID_YEAR = /\bmid[\s-]?year\b|\bsenior[\s-]?(year )?grades\b|\b(1st|first)[\s-]semester( senior)? grades\b|\bmid[\s-]?term grades\b/i;
 /** Mid-year grades can't exist before first-semester grades close, so they aren't missing until Jan 5 (Aug–Jan 4). */
 const midYearNotDue = (today: string): boolean => {
   const md = today.slice(5);
@@ -243,6 +246,15 @@ export function missingItems(app: TrackedApp, today = todayIso()): string[] {
     .map((c) => c.item);
 }
 
+/** Mid-year items the portal still lists before Jan 5: not missing yet, but shown so the student knows they're coming. */
+export function notDueYetItems(app: TrackedApp, today = todayIso()): string[] {
+  const p = app.portal;
+  if (!p?.ok || !midYearNotDue(today)) return [];
+  return countedItems(app, p.checklist)
+    .filter((c) => !c.done && !c.optional && !revealsDecision(c.item) && MID_YEAR.test(c.item))
+    .map((c) => c.item);
+}
+
 // ── Dates ─────────────────────────────────────────────────────────────────
 
 export const effectiveRound = (app: TrackedApp): string => app.round || app.portal?.round || "";
@@ -254,20 +266,23 @@ export interface NextDate {
   estimated: boolean;
 }
 
-export function decisionDateOf(app: TrackedApp, today: string): NextDate | null {
+/** cycleShift: years the student's cycle is after the current one (lib/cycle-dates.ts); estimates move with it. */
+export function decisionDateOf(app: TrackedApp, today: string, cycleShift = 0): NextDate | null {
   const exact = app.decisionDate || app.portal?.decisionDate || "";
   if (exact) return { date: exact, kind: "Decision", estimated: false };
-  const estimate = expectedDecision(app.collegeId ? collegeById(app.collegeId) : undefined, effectiveRound(app), new Date(`${today}T12:00:00`));
+  const asOf = new Date(`${today}T12:00:00`);
+  asOf.setFullYear(asOf.getFullYear() + cycleShift);
+  const estimate = expectedDecision(app.collegeId ? collegeById(app.collegeId) : undefined, effectiveRound(app), asOf);
   return estimate ? { date: estimate, kind: "Decision", estimated: true } : null;
 }
 
 /** The next date worth knowing: the deadline while working on it, then the decision date. */
-export function nextDate(app: TrackedApp, today: string): NextDate | null {
+export function nextDate(app: TrackedApp, today: string, cycleShift = 0): NextDate | null {
   const stage = statusInfo(app.status).stage;
   const options: NextDate[] = [];
   if (app.deadline && stage === "working") options.push({ date: app.deadline, kind: "Deadline", estimated: false });
   if (stage === "working" || stage === "waiting") {
-    const d = decisionDateOf(app, today);
+    const d = decisionDateOf(app, today, cycleShift);
     if (d) options.push(d);
   }
   return options.filter((o) => o.date >= today).sort((x, y) => x.date.localeCompare(y.date))[0] ?? null;
@@ -334,8 +349,10 @@ export function withResult(app: TrackedApp, result: PortalResult): TrackedApp {
 
 // ── Catalog ───────────────────────────────────────────────────────────────
 
+// "San José" is "San Jose", and "Cal State Northridge", "CSU Northridge" and "California State University-Northridge" are one school.
 const norm = (s: string) =>
-  s.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]/g, " ").replace(/\b(the|at)\b/g, " ").replace(/\s+/g, " ").trim();
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\b(the|at)\b/g, " ").replace(/\s+/g, " ").trim().replace(/^(california state university|cal state|csu)\b/, "csu");
 const BY_NAME = new Map<string, College>();
 /** Full names the catalog writes short ("UC Davis" is also "University of California, Davis"). */
 const LONG_NAMES: Record<string, string[]> = {
@@ -375,6 +392,8 @@ export function catalogForClient() {
   return COLLEGES.map((c) => ({
     id: c.id,
     name: c.name,
+    // Other names the school goes by, so the picker can match a shortlist entry ("University of Southern California") to it.
+    aliases: [...c.aliases, ...(LONG_NAMES[c.id] ?? []), ...(/^UC /.test(c.name) ? [`University of California ${c.name.slice(3)}`] : [])],
     state: c.state,
     monogram: c.monogram,
     colors: c.colors,
@@ -385,8 +404,8 @@ export function catalogForClient() {
   }));
 }
 
-export function newApp(input: { name: string; collegeId?: string | null; slug?: string; portalUrl?: string }, now = Date.now()): TrackedApp {
-  const college = input.collegeId ? collegeById(input.collegeId) : matchCatalog(input.name);
+export function newApp(input: { name: string; collegeId?: string | null; slug?: string; portalUrl?: string; website?: string }, now = Date.now()): TrackedApp {
+  const college = input.collegeId ? collegeById(input.collegeId) : collegeByWebsite(input.website) ?? matchCatalog(input.name);
   return {
     id: randomUUID(),
     collegeId: college?.id ?? null,
@@ -537,10 +556,10 @@ export function migrateOldStatuses(
   return added.length ? { ...tracker, apps: [...tracker.apps, ...added] } : tracker;
 }
 
-/** A school saved without a catalog match (an older name form) picks up its catalog entry, logo and portal. */
-function relink(app: TrackedApp): TrackedApp {
+/** A school saved without a catalog match (an older name form) picks up its catalog entry, logo and portal, by name or its list row's website. */
+export function relink(app: TrackedApp, website?: string): TrackedApp {
   if (app.collegeId) return app;
-  const c = matchCatalog(app.name);
+  const c = collegeByWebsite(website) ?? matchCatalog(app.name);
   if (!c) return app;
   return {
     ...app,
@@ -551,12 +570,23 @@ function relink(app: TrackedApp): TrackedApp {
   };
 }
 
+/** Catalog portal links that stopped working, and the link that replaced each. Apps saved with one get the new link. */
+const RETIRED_PORTAL_URLS: Record<string, string> = {
+  // MyBU's login page shows only a leftover maintenance notice; /s/ signs in through BU's own login.
+  "https://applicant.bu.edu/myBU/s/login/": "https://applicant.bu.edu/myBU/s/",
+};
+
+export function updatePortalUrl(app: TrackedApp): TrackedApp {
+  const next = RETIRED_PORTAL_URLS[app.portalUrl];
+  return next ? { ...app, portalUrl: next } : app;
+}
+
 /** Normalizes whatever was stored (older or partial data) into a valid tracker. */
 export function normalizeTracker(raw: unknown): Tracker {
   if (!raw || typeof raw !== "object") return emptyTracker();
   const t = raw as Partial<Tracker>;
   const apps = Array.isArray(t.apps)
-    ? t.apps.filter((a): a is TrackedApp => !!a && typeof a.id === "string" && typeof a.name === "string" && isStatus(a.status)).map(relink)
+    ? t.apps.filter((a): a is TrackedApp => !!a && typeof a.id === "string" && typeof a.name === "string" && isStatus(a.status)).map((a) => updatePortalUrl(relink(a)))
     : [];
   const flags = Array.isArray(t.flags) ? t.flags.filter((f): f is Flag => !!f && typeof f.id === "string" && typeof f.text === "string") : [];
   return {

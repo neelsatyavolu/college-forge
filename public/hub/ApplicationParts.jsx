@@ -5,7 +5,7 @@ const APP_STATUSES = [
   { id: "in_progress", label: "Writing", stage: "working", tone: "var(--accent-amber)" },
   { id: "final_checks", label: "Final checks", stage: "working", tone: "var(--accent-teal)" },
   { id: "submitted", label: "Submitted", stage: "waiting", tone: "var(--coral)" },
-  { id: "submitted_npy", label: "Submitted - NPY", stage: "waiting", tone: "var(--coral)" },
+  { id: "submitted_npy", label: "Submitted (no portal yet)", stage: "waiting", tone: "var(--coral)" },
   { id: "complete", label: "Under review", stage: "waiting", tone: "var(--accent-teal)" },
   { id: "deferred", label: "Deferred", stage: "waiting", tone: "var(--accent-amber)" },
   { id: "waitlisted", label: "Waitlisted", stage: "waiting", tone: "var(--accent-amber)" },
@@ -121,4 +121,31 @@ function Chevron() {
   return <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m2 4 4 4 4-4" /></svg>;
 }
 
-window.cfApp = { APP_STATUSES, APP_STAGES, APP_ROUNDS, statusMeta, todayIso, fmtDate, daysUntil, relDays, ago, attentionOf, detailsHint, SchoolMark, StatusSelect, Chevron };
+/** Lowercase, accents and punctuation stripped, so "Université" and "universite" match. */
+function foldName(s) {
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/** True when a school's name contains the query, or its initials start with it ("ucla", "nyu", "usc"). */
+function matchesSchool(app, query) {
+  const q = foldName(query);
+  if (!q) return true;
+  const name = foldName(app.name);
+  if (name.includes(q)) return true;
+  const initials = name.split(" ").filter((w) => !["of", "the", "at", "and", "in"].includes(w)).map((w) => w[0]).join("");
+  return !q.includes(" ") && initials.startsWith(q);
+}
+
+/** A small search box that narrows a list of schools. Escape clears it. */
+function SchoolSearch({ value, onChange, className = "" }) {
+  return (
+    <label className={"cf-school-search " + className}>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="7" cy="7" r="5" /><path d="m11 11 3.5 3.5" /></svg>
+      <span className="cf-sr-only">Find a school</span>
+      <input type="search" value={value} placeholder="Find a school" autoComplete="off" spellCheck={false} maxLength={80}
+        onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape" && value) { e.preventDefault(); onChange(""); } }} />
+    </label>
+  );
+}
+
+window.cfApp = { APP_STATUSES, APP_STAGES, APP_ROUNDS, statusMeta, todayIso, fmtDate, daysUntil, relDays, ago, attentionOf, detailsHint, SchoolMark, StatusSelect, Chevron, matchesSchool, SchoolSearch };

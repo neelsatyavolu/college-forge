@@ -3,19 +3,24 @@
  * recommendation are drawn by the client from streamed events, and each one ends the AI's turn so
  * the student answers before the AI goes on. Profile answers are saved with the regular profile tools.
  */
+import { fillMissingMajors } from "./school-majors";
 import type { ChatEmitter, ToolSpec, UiEdIdea, UiQuestion, UiSchool, UiStrategy, UiTransferPath } from "./chat-types";
 import { dataTier, REGIONS, schoolPlace, studentAcademics, testRequired } from "./college-recommendations";
 import { BUDGET_CAP, studentFacts } from "./list-facts";
 import type { College, InterviewSection, InterviewState, InterviewTurn, Workspace } from "./store";
 import { RESEARCH_KEYS, type ResearchFact, type ResearchKey } from "./school-research";
-import { SECTIONS, firstIncomplete, missingFields, startInterview } from "./interview-checklist";
-import { isUcCampus } from "./seed-college-list";
+import { SECTIONS, firstIncomplete, missingFields, optionalFields, startInterview } from "./interview-checklist";
+import { isCsuCampus, isUcCampus } from "./seed-college-list";
 import { isHttpUrl, slugify } from "./colleges";
+import { ACTIVITIES, INTERESTS, readAnswers, suggestMajors } from "./major-finder";
+import { fillToRequested } from "./list-fill";
 
 type Args = Record<string, unknown>;
 type Mutate = (fn: (ws: Workspace) => Workspace) => Promise<Workspace>;
 
 export const TRANSCRIPT_CAP = 120;
+/** A deeper answer shorter than this is asked about once more before it's saved. */
+export const DEEP_MIN_WORDS = 20;
 const KINDS: UiQuestion["kind"][] = ["single", "multi", "upload", "number", "school_search", "confirm", "activities", "intake"];
 const TIERS: UiSchool["tier"][] = ["reach", "target", "likely"];
 const NO_PRICE_CAP = new Set(["50plus", "unsure"]);
@@ -101,11 +106,14 @@ export function parseSchools(raw: unknown): UiSchool[] {
     const tier = TIERS.find((t) => t === r.tier);
     if (!name || !tier) return [];
     const fits = ["yes", "no", "unknown"].find((f) => f === r.fitsBudget) as UiSchool["fitsBudget"];
-    const supp = isUcCampus({ name, slug: text(r.slug, 120) }) ? "yes" : (["yes", "no", "unknown"].find((f) => f === r.supplements) as UiSchool["supplements"]);
+    const who = { name, slug: text(r.slug, 120) };
+    // UC campuses share the PIQs (supplements); Cal State Apply has no essays.
+    const supp = isUcCampus(who) ? "yes" : isCsuCampus(who) ? "no" : (["yes", "no", "unknown"].find((f) => f === r.supplements) as UiSchool["supplements"]);
     return [{
       ...(supp ? { supplements: supp } : {}),
       name, tier, reason: text(r.reason, 280) ?? "",
       ...(text(r.slug, 120) ? { slug: text(r.slug, 120) } : {}),
+      ...(text(r.round, 20) ? { round: text(r.round, 20) } : {}),
       ...(text(r.estChance, 40) ? { estChance: text(r.estChance, 40) } : {}),
       ...(text(r.netPrice, 40) ? { netPrice: text(r.netPrice, 40) } : {}),
       ...(fits ? { fitsBudget: fits } : {}),
@@ -113,10 +121,11 @@ export function parseSchools(raw: unknown): UiSchool[] {
   });
 }
 
-/** Counts applications: every UC campus together is one. */
+/** Counts applications: every UC campus together is one, and so is every Cal State campus (Cal State Apply). */
 export function applicationCount(schools: { name: string; slug?: string }[]): number {
   const uc = schools.some((s) => isUcCampus(s));
-  return schools.filter((s) => !isUcCampus(s)).length + (uc ? 1 : 0);
+  const csu = schools.some((s) => isCsuCampus(s));
+  return schools.filter((s) => !isUcCampus(s) && !isCsuCampus(s)).length + (uc ? 1 : 0) + (csu ? 1 : 0);
 }
 
 /**
@@ -170,11 +179,12 @@ export function farLikelySchools(ws: Workspace, schools: UiSchool[]): string | n
 }
 
 /** Why a list is too short to show at all: more than two applications short of what the student asked for (never under five). */
-/** When `hurried` (the turn is out of time), half the request is enough: a short list with a warning beats no list. */
+/** A list short of the request is refused; `hurried` no longer relaxes this, since Forge fills short lists itself. */
 export function tooShort(ws: Workspace, schools: UiSchool[], hurried = false): string | null {
   const prefs = ws.onboarding.listPrefs;
   const wanted = typeof prefs?.suppCount === "number" && typeof prefs?.noSuppCount === "number" ? prefs.suppCount + prefs.noSuppCount : null;
-  const floor = wanted ? Math.max(5, hurried ? Math.ceil(wanted / 2) : wanted - 2) : 5;
+  // Forge tops short lists up itself (lib/list-fill.ts), so a list still short is short of candidates, not time.
+  const floor = wanted ? Math.max(5, wanted - 2) : 5;
   const apps = applicationCount(schools);
   if (apps >= floor) return null;
   return `this list has ${apps} applications${wanted ? ` and the student asked for ${wanted}` : ""}; Forge won't show fewer than ${floor}. Add schools from get_college_recommendations (its "more" and "inState" candidates) or your research, then call propose_list again.`;
@@ -209,7 +219,7 @@ export function applyStudentFacts(ws: Workspace, schools: UiSchool[]): UiSchool[
       ...s,
       ...(f.netPrice ? { netPrice: f.netPrice.label } : f.outOfState ? { netPrice: "Out-of-state: check the nonresident cost", fitsBudget: "unknown" as const } : f.international ? { netPrice: "International: check this college's aid for international students", fitsBudget: "unknown" as const } : {}),
       ...(f.fitsBudget ? { fitsBudget: f.fitsBudget } : {}),
-      ...(f.supplements && !isUcCampus(s) ? { supplements: f.supplements } : {}),
+      ...(f.supplements && !isUcCampus(s) && !isCsuCampus(s) ? { supplements: f.supplements } : {}),
     };
   });
 }
@@ -249,14 +259,14 @@ export function checkListProposal(ws: Workspace, schools: UiSchool[]): string | 
   if (typeof prefs?.suppCount === "number" && typeof prefs?.noSuppCount === "number") {
     // Schools whose supplement need is unknown can count either way: the list passes when some split works.
     const yes = applicationCount(schools.filter((s) => s.supplements === "yes" || isUcCampus(s)));
-    const no = applicationCount(schools.filter((s) => s.supplements === "no" && !isUcCampus(s)));
-    const unknown = applicationCount(schools.filter((s) => s.supplements !== "yes" && s.supplements !== "no" && !isUcCampus(s)));
+    const no = applicationCount(schools.filter((s) => (s.supplements === "no" || isCsuCampus(s)) && !isUcCampus(s)));
+    const unknown = applicationCount(schools.filter((s) => s.supplements !== "yes" && s.supplements !== "no" && !isUcCampus(s) && !isCsuCampus(s)));
     const fits = (target: number, sure: number) => sure <= target + 1 && sure + unknown >= target - 1;
     const total = yes + no + unknown;
     if (!fits(prefs.suppCount, yes) || !fits(prefs.noSuppCount, no) || Math.abs(total - (prefs.suppCount + prefs.noSuppCount)) > 2) {
-      return `The student asked for ${prefs.suppCount} applications with supplements and ${prefs.noSuppCount} without; this list has ${yes} with, ${no} without and ${unknown} unknown (all UC campuses count as one supplement application). Check the unknown ones' requirements, then adjust.`;
+      return `The student asked for ${prefs.suppCount} applications with supplements and ${prefs.noSuppCount} without; this list has ${yes} with, ${no} without and ${unknown} unknown (all UC campuses count as one supplement application; all Cal State campuses count as one no-supplement application (Cal State Apply)). Check the unknown ones' requirements, then adjust.`;
     }
-  } else if (apps < 8 || apps > 15) return `The list has ${apps} applications; propose 8 to 15 (all UC campuses count as one).`;
+  } else if (apps < 5 || apps > 30) return `The list has ${apps} applications; propose 5 to 30 (all UC campuses count as one, and all Cal States as one).`;
   const nonresident = tooManyNonresidentPublics(ws, schools, apps);
   if (nonresident) return nonresident;
   const far = farLikelySchools(ws, schools);
@@ -321,6 +331,12 @@ export function mergeResearch(ws: Workspace, a: Args): { ws: Workspace; saved: n
 const str = { type: "string" } as const;
 export const INTERVIEW_TOOL_SPECS: ToolSpec[] = [
   {
+    name: "finish_update",
+    description:
+      "Only in a follow-up update (not first-time setup): call once the student has nothing else to change and the list wasn't reworked. It closes the update and the student goes back to their hub. Reply with one short line saying what changed.",
+    parameters: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
     name: "ask_question",
     description:
       "Show the student one question as tiles and END YOUR TURN. Use it for anything with fixed answers (single/multi choice, confirm), the transcript upload (kind 'upload'), a number (GPA, scores: kind 'number' with min/max) or schools they already like (kind 'school_search'), the quick-start form (kind 'intake': name, school, state, citizenship, GPAs and trend, tests, majors, family income, budget, aid, first-gen, list mix, counts and ED in one place, with options to paste an AI-written summary or upload files), or the editable activities-and-honors list (kind 'activities': the student fills in rows or uploads a resume; saving writes the list to their profile). Write any lead-in sentence before calling it. The student may type instead of tapping.",
@@ -339,6 +355,21 @@ export const INTERVIEW_TOOL_SPECS: ToolSpec[] = [
     },
   },
   {
+    name: "suggest_majors",
+    description:
+      `For an undecided student: ranks broad majors (offered at most colleges) against what they enjoy and would rather avoid, and the courses, AP scores and activities on their profile. Pass tile picks as interest keys and anything they typed, however vague ("i like reading and stuff", "idk, art maybe, not math"), word for word as said: Forge reads it. Each result has the major's label (save that exact label as intended), the interests it matches, readiness (strong | some | none) with the evidence, how many colleges offer it, and a caution where admission to the major is competitive; heard lists the interests Forge took from their answers. Interest keys, each with the activity to show on its tile: ${Object.keys(INTERESTS).map((k) => `${k} ("${ACTIVITIES[k]}"; ${INTERESTS[k]})`).join("; ")}.`,
+    parameters: {
+      type: "object",
+      properties: {
+        interests: { type: "array", items: { type: "string", enum: Object.keys(INTERESTS) }, description: "Tiles they picked as enjoyable" },
+        dislikes: { type: "array", items: { type: "string", enum: Object.keys(INTERESTS) }, description: "Tiles they picked to avoid" },
+        said: { type: "string", description: "Everything they typed about what they like, dislike and their favorite classes, word for word" },
+      },
+      required: ["interests", "dislikes", "said"],
+      additionalProperties: false,
+    },
+  },
+  {
     name: "interview_status",
     description: "Current section, every section's missing required fields, the deeper-answer count and your saved section notes. Call it at the start of each turn you're unsure about.",
     parameters: { type: "object", properties: {}, additionalProperties: false },
@@ -350,13 +381,13 @@ export const INTERVIEW_TOOL_SPECS: ToolSpec[] = [
   },
   {
     name: "save_deep_answer",
-    description: "Save the student's answer to one deeper question (what drives them, what they'd study and why, what they want from college, a story). Paraphrase faithfully; keep their specifics. Also feeds essay brainstorming.",
-    parameters: { type: "object", properties: { prompt: str, answer: str }, required: ["prompt", "answer"], additionalProperties: false },
+    description: `Save the student's answer to one deeper question (what drives them, what they'd study and why, what they want from college, a story). Paraphrase faithfully; keep their specifics. Also feeds essay brainstorming. Answers under ${DEEP_MIN_WORDS} words are refused: ask one specific follow-up first and save both parts together; pass followedUp true only if they still couldn't say more after that follow-up.`,
+    parameters: { type: "object", properties: { prompt: str, answer: str, followedUp: { type: "boolean" } }, required: ["prompt", "answer"], additionalProperties: false },
   },
   {
     name: "set_interview_facts",
-    description: "Record answers the profile tools don't hold: noActivities ('yes' when they truly have none yet), meritInterest ('yes' | 'no' | 'unsure').",
-    parameters: { type: "object", properties: { noActivities: { type: "string", enum: ["yes", "no"] }, meritInterest: { type: "string", enum: ["yes", "no", "unsure"] } }, additionalProperties: false },
+    description: "Record answers the profile tools don't hold: noActivities ('yes' when they truly have none yet), meritInterest ('yes' | 'no' | 'unsure'), majorFinder ('declined' when an undecided student doesn't want help finding a major), activityDetails ('declined' only after you asked twice for an activity's role, hours and what they did and they couldn't say more).",
+    parameters: { type: "object", properties: { noActivities: { type: "string", enum: ["yes", "no"] }, meritInterest: { type: "string", enum: ["yes", "no", "unsure"] }, majorFinder: { type: "string", enum: ["declined"] }, activityDetails: { type: "string", enum: ["declined"] } }, additionalProperties: false },
   },
   {
     name: "advance_section",
@@ -366,7 +397,7 @@ export const INTERVIEW_TOOL_SPECS: ToolSpec[] = [
   {
     name: "propose_list",
     description:
-      "Show the draft college list as school tiles and END YOUR TURN. Match the student's counts: suppCount applications with supplemental essays and noSuppCount without (all UC campuses = one supplement application). Mix tiers by their ambition, at least 2 likely schools whose net price fits the budget (fitsBudget 'yes' only when you know it does). Each school: name, tier, supplements (yes/no), a one-line reason specific to this student, estChance and netPrice when known. Forge replaces your tier with its data-based tier where it has admissions numbers. Include every school already on their list, and an edIdea.",
+      "Show the draft college list as school tiles and END YOUR TURN. Match the student's counts: suppCount applications with supplemental essays and noSuppCount without (all UC campuses = one supplement application; all Cal States = one application without supplements). Mix tiers by their ambition, at least 2 likely schools whose net price fits the budget (fitsBudget 'yes' only when you know it does). Each school: name, tier, round (the round you'd plan, from deadlines still open today), supplements (yes/no), a one-line reason specific to this student, estChance and netPrice when known. Forge replaces your tier with its data-based tier where it has admissions numbers. Include every school already on their list, and an edIdea.",
     parameters: {
       type: "object",
       properties: {
@@ -374,7 +405,7 @@ export const INTERVIEW_TOOL_SPECS: ToolSpec[] = [
           type: "array",
           items: {
             type: "object",
-            properties: { slug: str, name: str, tier: { type: "string", enum: TIERS }, reason: str, estChance: str, netPrice: str, fitsBudget: { type: "string", enum: ["yes", "no", "unknown"] }, supplements: { type: "string", enum: ["yes", "no", "unknown"], description: "Does this application need supplemental essays this cycle? UC = yes (PIQs)." } },
+            properties: { slug: str, name: str, tier: { type: "string", enum: TIERS }, reason: str, round: { type: "string", description: "The round you'd plan here from deadlines still open today: ED I, ED II, EA, REA, RD or Rolling" }, estChance: str, netPrice: str, fitsBudget: { type: "string", enum: ["yes", "no", "unknown"] }, supplements: { type: "string", enum: ["yes", "no", "unknown"], description: "Does this application need supplemental essays this cycle? UC = yes (PIQs)." } },
             required: ["name", "tier", "reason"],
             additionalProperties: false,
           },
@@ -388,8 +419,16 @@ export const INTERVIEW_TOOL_SPECS: ToolSpec[] = [
   },
   {
     name: "recommend_strategy",
-    description: "After research, recommend an Early Decision school (or none) and Early Action schools, with the trade-offs (ED is binding; compare aid first). Shown with confirm tiles; END YOUR TURN.",
-    parameters: { type: "object", properties: { ed: str, ea: { type: "array", items: str }, reasons: str }, required: ["ea", "reasons"], additionalProperties: false },
+    description: "After research, recommend an Early Decision school (or none) and Early Action schools, with the trade-offs (ED is binding; compare aid first), and the round for EVERY school on the list (rounds: one entry per school with its round and that round's deadline, using only deadlines still open today). Shown with confirm tiles; END YOUR TURN.",
+    parameters: {
+      type: "object",
+      properties: {
+        ed: str, ea: { type: "array", items: str }, reasons: str,
+        rounds: { type: "array", items: { type: "object", properties: { school: str, round: str, deadline: { type: "string", description: "yyyy-mm-dd" } }, required: ["school", "round", "deadline"], additionalProperties: false } },
+      },
+      required: ["ea", "reasons", "rounds"],
+      additionalProperties: false,
+    },
   },
   {
     name: "set_school_research",
@@ -419,7 +458,9 @@ export const INTERVIEW_TOOL_SPECS: ToolSpec[] = [
 function statusOf(ws: Workspace) {
   const iv = interviewOf(ws);
   const missing = Object.fromEntries(SECTIONS.map((s) => [s, missingFields(ws, s)]).filter(([, m]) => (m as string[]).length));
-  return { phase: iv.phase, section: iv.section, firstIncomplete: firstIncomplete(ws), missing, deepAnswers: iv.deep.length, notes: iv.notes };
+  // Optional and never blocking: aid details still blank, only for a student applying for aid or unsure.
+  const optional = optionalFields(ws, "money");
+  return { phase: iv.phase, section: iv.section, firstIncomplete: firstIncomplete(ws), missing, ...(optional.length ? { optional: { money: optional } } : {}), deepAnswers: iv.deep.length, notes: iv.notes };
 }
 
 /** `execute` returns null for tools it doesn't own, so the caller can fall through to the hub tools. */
@@ -453,6 +494,15 @@ export function makeInterviewTools(
         stop({ question: q });
         return "Shown to the student. Stop now and wait for their answer.";
       }
+      case "suggest_majors": {
+        const answers = { interests: a.interests, dislikes: a.dislikes, said: a.said };
+        const heard = readAnswers(answers);
+        const ws = await mutate((w) => withInterview(w, { ...interviewOf(w), majorFinder: "done" }));
+        const majors = suggestMajors(ws, answers);
+        return majors.length
+          ? JSON.stringify({ heard: { likes: heard.likes.map((k) => INTERESTS[k]), dislikes: heard.dislikes.map((k) => INTERESTS[k]) }, majors })
+          : "No broad major matches those answers yet. Ask one easy follow-up with examples (what do they do when they have a free day, which class felt least like work), or let them stay Undecided.";
+      }
       case "interview_status":
         return JSON.stringify(statusOf(await read()));
       case "save_section_note": {
@@ -466,6 +516,9 @@ export function makeInterviewTools(
         const prompt = text(a.prompt, 300);
         const answer = text(a.answer, 2000);
         if (!prompt || !answer) return "save_deep_answer needs a prompt and an answer.";
+        if (a.followedUp !== true && answer.split(/\s+/).length < DEEP_MIN_WORDS) {
+          return `Not saved: that answer is too thin to build a list or an essay from. Ask one specific follow-up (a moment, a detail, a "why"), then save their full answer. If they still can't say more after that, save it with followedUp true.`;
+        }
         const ws = await mutate((w) => {
           const iv = interviewOf(w);
           const story = w.onboarding.storyNotes ?? { activities: "", awards: "", other: "" };
@@ -480,9 +533,15 @@ export function makeInterviewTools(
         const merit = ["yes", "no", "unsure"].find((m) => m === a.meritInterest) as InterviewState["meritInterest"];
         await mutate((ws) => {
           const iv = interviewOf(ws);
-          return withInterview(ws, { ...iv, ...(noActivities !== undefined ? { noActivities } : {}), ...(merit ? { meritInterest: merit } : {}) });
+          return withInterview(ws, { ...iv, ...(noActivities !== undefined ? { noActivities } : {}), ...(merit ? { meritInterest: merit } : {}), ...(a.majorFinder === "declined" ? { majorFinder: "declined" as const } : {}), ...(a.activityDetails === "declined" ? { activityDetailsDeclined: true } : {}) });
         });
         return "Saved.";
+      }
+      case "finish_update": {
+        const ws = await read();
+        if (interviewOf(ws).mode !== "revisit") return "finish_update is only for a follow-up update; first-time setup finishes after the plan.";
+        await mutate((w) => withInterview(fillMissingMajors(w), { ...interviewOf(w), phase: "done" }));
+        return "Update closed. End with one short line on what changed.";
       }
       case "advance_section": {
         let error = "";
@@ -498,7 +557,9 @@ export function makeInterviewTools(
         const ws = await read();
         const gap = firstIncomplete(ws);
         if (gap) return `Not shown: finish the interview first (${gap} still needs ${missingFields(ws, gap).join(", ")}).`;
-        const { schools: tiered, changed } = applyDataTiers(ws, markCurrent(ws, parseSchools(a.schools)));
+        // A list short of the student's counts is topped up from Forge's own recommendations.
+        const { schools: filled, added } = fillToRequested(ws, parseSchools(a.schools));
+        const { schools: tiered, changed } = applyDataTiers(ws, markCurrent(ws, filled));
         const schools = applyStudentFacts(ws, tiered);
         // A list far short of what the student asked for is never shown, however many tries it takes.
         const short = tooShort(ws, schools, hurry());
@@ -521,12 +582,19 @@ export function makeInterviewTools(
         await mutate((w) => withInterview(w, { ...interviewOf(w), phase: "list", listDraft: schools, listRefusals: 0, ...extras }));
         emit({ type: "list", schools, ...extras, ...(warning ? { warning } : {}) });
         stop({ list: schools, ...extras, ...(warning ? { warning } : {}) });
-        return `Shown to the student${changed.length ? `. Forge set these tiers from its admissions data: ${changed.join(", ")}` : ""}. Stop now; they will approve, drop or ask for changes.`;
+        return `Shown to the student${added.length ? `. Forge added ${added.length} schools from its recommendations to reach their count: ${added.join(", ")}` : ""}${changed.length ? `. Forge set these tiers from its admissions data: ${changed.join(", ")}` : ""}. Stop now; they will approve, drop or ask for changes.`;
       }
       case "recommend_strategy": {
         const reasons = text(a.reasons, 1500);
         if (!reasons) return "recommend_strategy needs reasons.";
-        const strategy: UiStrategy = { ...(text(a.ed, 120) ? { ed: text(a.ed, 120) } : {}), ea: (Array.isArray(a.ea) ? a.ea : []).flatMap((s) => (text(s, 120) ? [text(s, 120)!] : [])).slice(0, 10), reasons };
+        const rounds = (Array.isArray(a.rounds) ? a.rounds : []).flatMap((x) => {
+          const r = (x ?? {}) as Args;
+          const school = text(r.school, 120);
+          const round = text(r.round, 20);
+          const deadline = typeof r.deadline === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.deadline) ? r.deadline : undefined;
+          return school && round ? [{ school, round, ...(deadline ? { deadline } : {}) }] : [];
+        }).slice(0, 40);
+        const strategy: UiStrategy = { ...(text(a.ed, 120) ? { ed: text(a.ed, 120) } : {}), ea: (Array.isArray(a.ea) ? a.ea : []).flatMap((s) => (text(s, 120) ? [text(s, 120)!] : [])).slice(0, 10), reasons, ...(rounds.length ? { rounds } : {}) };
         await mutate((w) => withInterview(w, { ...interviewOf(w), phase: "strategy", strategy: { ...strategy, confirmed: false } }));
         emit({ type: "strategy", strategy });
         stop({ strategy });

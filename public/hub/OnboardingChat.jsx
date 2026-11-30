@@ -8,9 +8,11 @@ const OC_KICKOFF = "Hi! I'm ready to set up Forge.";
 const OC_RESEARCH_DONE = "Research is done. Recommend my early application plan.";
 const OC_CONFIRM = "Yes, that plan sounds right. Save my Early Decision and Early Action choices.";
 const OC_SHOW_LIST = "Show me my draft college list.";
+const OC_REVISIT_KICKOFF = "I'd like to update my plan.";
 /** Messages Forge sends on the student's behalf: kept in the AI's history, not shown as theirs. */
-const OC_HIDDEN = new Set([OC_KICKOFF, OC_RESEARCH_DONE, OC_CONFIRM, OC_SHOW_LIST]);
-const OC_RESEARCH_CONCURRENCY = 3;
+const OC_HIDDEN = new Set([OC_KICKOFF, OC_RESEARCH_DONE, OC_CONFIRM, OC_SHOW_LIST, OC_REVISIT_KICKOFF]);
+const OC_RESEARCH_CONCURRENCY = 6;
+const OC_POLL_MS = 4000;
 const OC_HISTORY = 16;
 
 function ocProviderBody() {
@@ -94,9 +96,10 @@ function OcConnectGate({ onConnected, onCancel }) {
         </div>
       ) : (
         <div className="oc-connect-step">
-          <p>Sign in on the tab that opened. When it lands on a page that won't load, copy that page's whole address and paste it here.</p>
+          <p>Sign in to {flow === "grok" ? "Grok" : "ChatGPT"} on the tab that opened:</p>
+          <window.CfConnectSteps provider={flow} />
           <div className="oc-tile-row">
-            <input className="oc-input" placeholder="http://localhost:1455/auth/callback?code=…" value={callback} onChange={(e) => setCallback(e.target.value)} />
+            <input className="oc-input" aria-label={(flow === "grok" ? "Grok" : "ChatGPT") + " sign-in response"} autoComplete="off" spellCheck={false} placeholder={window.cfConnectPlaceholder(flow)} value={callback} onChange={(e) => setCallback(e.target.value)} />
             <OcBtn size="sm" disabled={busy || !callback.trim()} onClick={complete}>Connect</OcBtn>
           </div>
           <button type="button" className="oc-link" onClick={() => { setFlow(null); setCallback(""); }}>Use a different AI</button>
@@ -125,7 +128,7 @@ function OcMessage({ m, live, busy, data, profile, revision, onAnswer, onApprove
   const content = m.role === "assistant" ? ocDedupe(m.content) : m.content;
   return (
     <div className={"oc-msg oc-msg--" + m.role}>
-      {content && <div className="oc-bubble">{content}</div>}
+      {content && <div className="oc-bubble">{m.role === "assistant" ? window.ocRich(content) : content}</div>}
       {live && ui.question && <window.OcQuestion q={ui.question} lead={content} data={data} profile={profile} revision={revision} disabled={busy} onAnswer={onAnswer} />}
       {live && ui.list && <window.OcListTiles schools={ui.list} edIdea={ui.edIdea} transferPath={ui.transferPath} warning={ui.warning} disabled={busy} onApprove={onApprove} onRevise={onRevise} />}
       {live && ui.strategy && <window.OcStrategyTiles strategy={ui.strategy} disabled={busy} onConfirm={onConfirm} onAnswer={onAnswer} />}
@@ -133,7 +136,12 @@ function OcMessage({ m, live, busy, data, profile, revision, onAnswer, onApprove
   );
 }
 
-function OnboardingChat({ data, onComplete, onCancel }) {
+/**
+ * The setup interview, or with `revisit` the open-ended follow-up after setup: the student says what to change
+ * (major, list, scores, activities, early plans) in the same chat, and a list change runs the same list,
+ * research, early-plan and timeline steps.
+ */
+function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
   const [ai, setAi] = React.useState(null); // null loading, false not connected, true connected
   const [ws, setWs] = React.useState(data);
   const [turns, setTurnsState] = React.useState(() => ocTurnsFrom(data?.onboarding?.interview?.transcript));
@@ -147,6 +155,9 @@ function OnboardingChat({ data, onComplete, onCancel }) {
   const [error, setError] = React.useState("");
   const [cards, setCards] = React.useState([]);
   const [draft, setDraft] = React.useState("");
+  /** The answer whose turn failed: { text, run? }. "Try again" resends it; "Edit answer" moves it into the answer box. */
+  const [retry, setRetry] = React.useState(null);
+  const [chatOpen, setChatOpen] = React.useState(false);
   // The answer box grows with what the student types (2 lines up to about 8), then scrolls.
   const boxRef = React.useRef(null);
   React.useLayoutEffect(() => {
@@ -200,8 +211,9 @@ function OnboardingChat({ data, onComplete, onCancel }) {
   /** Sends one student message to the interviewer and streams the reply. Resolves true when the reply arrived. */
   const send = async (text) => {
     if (busyRef.current || !text.trim()) return false;
-    setError(""); setBusy(true); setStatus("Thinking…");
-    const history = [...turnsRef.current, { role: "user", content: text }];
+    setError(""); setRetry(null); setBusy(true); setStatus("Thinking…");
+    const before = turnsRef.current;
+    const history = [...before, { role: "user", content: text }];
     setTurns([...history, { role: "assistant", content: "" }]);
     let reply = "", ui = null;
     try {
@@ -222,8 +234,13 @@ function OnboardingChat({ data, onComplete, onCancel }) {
       if (nextIv?.phase === "list" && !(nextIv.listDraft || []).length && !(ui && ui.list) && text !== OC_SHOW_LIST) return send(OC_SHOW_LIST);
       return true;
     } catch (e) {
+      // Put the thread back as it was before this answer, so the last question keeps its tiles,
+      // and keep the answer itself so "Try again" resends exactly it (or the student edits it first).
       setError(e.message || "Something went wrong. Try again.");
-      setTurns(history);
+      setTurns(before);
+      setRetry({ text });
+      // A tile may have saved to the profile before the AI failed; fresh data keeps its next save from conflicting.
+      reload().catch(() => {});
     }
     setBusy(false); setStatus("");
     return false;
@@ -235,14 +252,17 @@ function OnboardingChat({ data, onComplete, onCancel }) {
     started.current = true;
     (async () => {
       let current = ws;
-      if (!current?.onboarding?.interview || current.onboarding.interview.phase === "done") {
-        current = (await window.cfApi.postAction("start-interview", {})).data;
+      const saved = current?.onboarding?.interview;
+      // A follow-up resumes an unfinished follow-up; anything else (no interview, a finished one, or setup) starts fresh.
+      const fresh = revisit ? !saved || saved.phase === "done" || saved.mode !== "revisit" : !saved || saved.phase === "done" || saved.mode === "revisit";
+      if (fresh) {
+        current = (await window.cfApi.postAction("start-interview", revisit ? { mode: "revisit" } : {})).data;
         setWs(current); setTurns([]);
       }
       const p = current.onboarding.interview.phase;
       if (p === "research") return runResearch();
       if (p === "plan") return runPlan();
-      if (!current.onboarding.interview.transcript.length) send(OC_KICKOFF);
+      if (!current.onboarding.interview.transcript.length) send(revisit ? OC_REVISIT_KICKOFF : OC_KICKOFF);
     })().catch((e) => setError(e.message));
   }, [ai]);
 
@@ -258,8 +278,50 @@ function OnboardingChat({ data, onComplete, onCancel }) {
   };
   const revise = (note, dropped) => send(dropped.length ? `${note} (I'd drop: ${dropped.join(", ")})` : note);
 
-  /** Researches each school while the student watches, three at a time; resumes where it stopped. */
+  /** Finishes research: the AI recommends rounds, unless some schools failed. */
+  const afterResearch = async (failedCount) => {
+    await reload();
+    setBusy(false); setStatus("");
+    if (failedCount) {
+      setError(`Research didn't finish for ${failedCount} ${failedCount === 1 ? "school" : "schools"} because the AI didn't answer.`);
+      return;
+    }
+    const ok = await send(OC_RESEARCH_DONE);
+    // The AI must answer with a recommendation; without one the phase can't move, so offer a retry.
+    if (ok && (await reload())?.onboarding?.interview?.phase === "research") setError("The AI didn't suggest an early plan yet.");
+  };
+
+  /**
+   * Research runs on Forge's server (app/api/ai/research-run), six schools at a time, and keeps going
+   * if this tab closes; the page only shows progress. Without the server set up, it runs here instead.
+   */
   const runResearch = async () => {
+    setBusy(true); setError(""); setStatus("Researching your schools… You can close this tab; it keeps going.");
+    try {
+      const res = await fetch("/api/ai/research-run", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "start", ...ocProviderBody() }) });
+      const j = await res.json().catch(() => ({}));
+      if (res.status === 503 && j.fallback) return runResearchHere();
+      if (!res.ok) throw new Error(j.error || "Research couldn't start. Try again.");
+      let view = j;
+      for (;;) {
+        setCards(view.cards || []);
+        if (view.finished) break;
+        setStatus(view.error ? `Retrying a few schools (${view.error})` : "Researching your schools… You can close this tab; it keeps going.");
+        if (view.error && !view.active) throw new Error(view.error);
+        await new Promise((r) => setTimeout(r, OC_POLL_MS));
+        view = await fetch("/api/ai/research-run", { credentials: "same-origin" }).then((r) => r.json()).catch(() => view);
+      }
+      // One more check hands this browser the newest sign-in and lets Forge delete its stored copy.
+      await fetch("/api/ai/research-run", { credentials: "same-origin" }).catch(() => {});
+      const stuck = (view.cards || []).filter((c) => c.stage === "queued").length;
+      await afterResearch(stuck);
+    } catch (e) {
+      setError(e.message || "Research stopped. Try again."); setBusy(false); setStatus("");
+    }
+  };
+
+  /** The in-browser fallback: researches each school while the student watches; resumes where it stopped. */
+  const runResearchHere = async () => {
     setBusy(true); setError(""); setStatus("Researching your schools…");
     try {
       const startRes = await fetch("/api/ai/research-plan", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "start" }) }).then((r) => r.json());
@@ -301,15 +363,7 @@ function OnboardingChat({ data, onComplete, onCancel }) {
         }
       };
       await Promise.all(Array.from({ length: OC_RESEARCH_CONCURRENCY }, worker));
-      await reload();
-      setBusy(false); setStatus("");
-      if (failed.size) {
-        setError(`Research didn't finish for ${failed.size} ${failed.size === 1 ? "school" : "schools"} because the AI didn't answer.`);
-        return;
-      }
-      const ok = await send(OC_RESEARCH_DONE);
-      // The AI must answer with a recommendation; without one the phase can't move, so offer a retry.
-      if (ok && (await reload())?.onboarding?.interview?.phase === "research") setError("The AI didn't suggest an early plan yet.");
+      await afterResearch(failed.size);
     } catch (e) {
       setError(e.message || "Research stopped. Try again."); setBusy(false); setStatus("");
     }
@@ -317,11 +371,12 @@ function OnboardingChat({ data, onComplete, onCancel }) {
 
   /** After the student confirms the strategy: save it, then build rounds and the timeline. */
   const confirmStrategy = async () => {
-    if (!(await send(OC_CONFIRM))) return;
+    if (!(await send(OC_CONFIRM))) { setRetry({ text: OC_CONFIRM, run: confirmStrategy }); return; }
     try {
       await window.cfApi.postAction("set-interview-phase", { phase: "plan", strategyConfirmed: true });
     } catch (e) {
       setError(e.message || "Couldn't save that. Try again.");
+      setRetry({ text: OC_CONFIRM, run: confirmStrategy });
       return;
     }
     await runPlan();
@@ -329,9 +384,24 @@ function OnboardingChat({ data, onComplete, onCancel }) {
   const runPlan = async () => {
     setBusy(true); setError("");
     try {
-      const plan = await fetch("/api/ai/build-plan", { credentials: "same-origin", cache: "no-store" }).then((r) => r.json());
+      const res = await fetch("/api/ai/build-plan", { credentials: "same-origin", cache: "no-store" });
+      const plan = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(plan.error || "Couldn't plan the last steps. Try again.");
+      // Schools still missing deadlines or essay prompts get them looked up first (three at a time), so the
+      // rounds and the timeline below are built from real dates. One school failing doesn't stop the rest.
+      const schools = plan.schools || [];
+      let looked = 0;
+      const queue = [...schools];
+      const worker = async () => {
+        for (let step = queue.shift(); step; step = queue.shift()) {
+          setStatus(`Adding deadlines and essay prompts: ${looked} of ${schools.length} done · ${step.label}`);
+          try { await ocStream([{ role: "user", content: step.prompt }], null, () => {}); } catch (e) { /* the hub's Rebuild retries it */ }
+          looked++;
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(3, schools.length) }, worker));
       for (const step of [plan.rounds, plan.milestones].filter(Boolean)) {
-        setStatus(`${step.label}…`);
+        setStatus(step === plan.rounds ? "Setting your application rounds…" : "Building your timeline…");
         await ocStream([{ role: "user", content: step.prompt }], null, () => {});
       }
       const done = await window.cfApi.postAction("finish-onboarding", {});
@@ -346,12 +416,28 @@ function OnboardingChat({ data, onComplete, onCancel }) {
   const sectionIndex = Math.max(0, OC_SECTIONS.findIndex(([id]) => id === iv?.section));
   const lastAssistant = turns.map((t, i) => (t.role === "assistant" ? i : -1)).filter((i) => i >= 0).pop();
   const lastLive = !!(turns[lastAssistant] && turns[lastAssistant].ui && phase !== "research");
-  const stepLabel = phase === "interview" ? OC_SECTIONS[sectionIndex][1] : { list: "Your list", research: "Research", strategy: "Early plan", plan: "Timeline", done: "Done" }[phase];
+  // While the quick-start form is the live question, the answer box steps aside: a message typed
+  // there would end the form's turn and take the form away. The student can still choose to chat.
+  const formLive = lastLive && turns[lastAssistant].ui.question?.kind === "intake";
+  const tryAgain = () => {
+    if (phase === "research") return runResearch();
+    if (phase === "plan") return runPlan();
+    if (retry) return retry.run ? retry.run() : send(retry.text);
+    setError("");
+  };
+  const editRetry = () => {
+    setDraft(retry.text); setRetry(null); setError(""); setChatOpen(true);
+    requestAnimationFrame(() => boxRef.current && boxRef.current.focus());
+  };
+  const isRevisit = iv?.mode === "revisit";
+  const stepLabel = phase === "interview" ? (isRevisit ? "Update your plan" : OC_SECTIONS[sectionIndex][1]) : { list: "Your list", research: "Research", strategy: "Early plan", plan: "Timeline", done: "Done" }[phase];
+  // A follow-up that ended without a list change (finish_update) waits here for the student to go back.
+  const revisitDone = isRevisit && phase === "done" && !busy;
   return (
     <div className="oc-shell oc-shell--chat">
       <header className="oc-head">
         <div className="oc-progress" aria-label={`Setup: ${stepLabel}`}>
-          {OC_SECTIONS.map(([id, label], i) => (
+          {isRevisit ? null : OC_SECTIONS.map(([id, label], i) => (
             <span key={id} className={"oc-dot" + (phase !== "interview" || i < sectionIndex ? " is-done" : i === sectionIndex ? " is-on" : "")} title={label} />
           ))}
           <span className="oc-progress-label">{stepLabel}</span>
@@ -364,23 +450,62 @@ function OnboardingChat({ data, onComplete, onCancel }) {
         // Keys typed into a field inside the thread (the intake form) aren't scrolling either.
         onKeyDown={(e) => { if (!e.target.closest("input, textarea, select, [contenteditable]") && ["PageUp", "PageDown", "ArrowUp", "ArrowDown", "Home", "End", " "].includes(e.key)) markUserScroll(); }}>
       <main className="oc-thread">
-        {turns.filter((t) => !(t.role === "user" && OC_HIDDEN.has(t.content))).map((m, i, shown) => (
-          m.board
-            ? (cards.length > 0 && <window.OcResearchBoard key={i} cards={cards} />)
-            : <OcMessage key={i} m={m} live={m === turns[lastAssistant] && i === shown.length - 1 && phase !== "research"} busy={busy} data={ws} profile={ws?.profile} revision={ws?.revision}
-                onAnswer={send} onApprove={approve} onRevise={revise} onConfirm={confirmStrategy} />
-        ))}
-        {!turns.some((t) => t.board) && cards.length > 0 && <window.OcResearchBoard cards={cards} />}
+        {(() => {
+          const shown = turns.filter((t) => !(t.role === "user" && OC_HIDDEN.has(t.content)));
+          // A resumed chat has no board marker: draw the board where research happened, just before the
+          // early-plan recommendation that follows it, never below newer messages.
+          const strategyAt = turns.some((t) => t.board) ? -1 : shown.findIndex((t) => t.ui && t.ui.strategy);
+          const researchDone = phase !== "research";
+          const board = (key) => cards.length > 0 && <window.OcResearchBoard key={key} cards={cards} done={researchDone} />;
+          return shown.map((m, i) => (
+            <React.Fragment key={i}>
+              {i === strategyAt && board("board")}
+              {m.board ? board(i) : <OcMessage m={m} live={m === turns[lastAssistant] && i === shown.length - 1 && phase !== "research"} busy={busy} data={ws} profile={ws?.profile} revision={ws?.revision}
+                onAnswer={send} onApprove={approve} onRevise={revise} onConfirm={confirmStrategy} />}
+            </React.Fragment>
+          )).concat(!turns.some((t) => t.board) && strategyAt < 0 ? [<React.Fragment key="board-end">{board("board-end")}</React.Fragment>] : []);
+        })()}
+        {/* The AI answered a list question in words: keep the saved draft on screen so it can still be approved or changed. */}
+        {phase === "list" && !busy && !(turns[lastAssistant] && turns[lastAssistant].ui && (turns[lastAssistant].ui.list || turns[lastAssistant].ui.question)) && ws?.onboarding?.interview?.listDraft?.length > 0 && (
+          <div className="oc-msg oc-msg--assistant">
+            <p className="oc-status">Your draft list, as it stands:</p>
+            <window.OcListTiles schools={ws.onboarding.interview.listDraft} edIdea={ws.onboarding.interview.edIdea} transferPath={ws.onboarding.interview.transferPath} disabled={busy} onApprove={approve} onRevise={revise} />
+          </div>
+        )}
+        {revisitDone && (
+          <div className="oc-msg oc-msg--assistant">
+            <OcBtn size="sm" onClick={() => onComplete(ws, { buildPlan: false })}>Back to your hub</OcBtn>
+          </div>
+        )}
+        {/* The AI answered about the early plan in words: keep the saved plan on screen so it can still be confirmed. */}
+        {phase === "strategy" && !busy && ws?.onboarding?.interview?.strategy && !(turns[lastAssistant] && turns[lastAssistant].ui && (turns[lastAssistant].ui.strategy || turns[lastAssistant].ui.question)) && (
+          <div className="oc-msg oc-msg--assistant">
+            <p className="oc-status">Your early plan, as it stands:</p>
+            <window.OcStrategyTiles strategy={ws.onboarding.interview.strategy} disabled={busy} onConfirm={confirmStrategy} onAnswer={send} />
+          </div>
+        )}
         {status && <p className="oc-status" role="status">{status}</p>}
-        {error && <div className="oc-error" role="alert">{error} <button type="button" className="oc-link" onClick={() => (phase === "research" ? runResearch() : phase === "plan" ? runPlan() : setError(""))}>Try again</button></div>}
+        {error && (
+          <div className="oc-error" role="alert">{error}{" "}
+            <button type="button" className="oc-link" disabled={busy} onClick={tryAgain}>Try again</button>
+            {retry && !retry.run && !OC_HIDDEN.has(retry.text) && <>{" "}<button type="button" className="oc-link" disabled={busy} onClick={editRetry}>Edit answer first</button></>}
+          </div>
+        )}
         <div ref={endRef} />
       </main>
       </div>
+      {formLive && !chatOpen && !draft ? (
+        <div className="oc-composer oc-composer--form">
+          <span className="oc-tile-note">Fill in the form above and press Save and continue.</span>
+          <button type="button" className="oc-link" disabled={busy} onClick={() => { setChatOpen(true); requestAnimationFrame(() => boxRef.current && boxRef.current.focus()); }}>Skip the form and just chat</button>
+        </div>
+      ) : (
       <form className="oc-composer" onSubmit={(e) => { e.preventDefault(); const t = draft; setDraft(""); send(t); }}>
-        <textarea ref={boxRef} className="oc-input oc-composer-box" rows={2} aria-label="Your answer" placeholder={lastLive ? "Or type your answer…" : "Type your answer…"} value={draft} disabled={busy || phase === "research" || phase === "plan"}
+        <textarea ref={boxRef} className="oc-input oc-composer-box" rows={2} aria-label="Your answer" placeholder={lastLive ? "Or type your answer…" : "Type your answer…"} value={draft} disabled={busy || phase === "research" || phase === "plan" || revisitDone}
           onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); const t = draft; setDraft(""); send(t); } }} />
         <OcBtn size="sm" type="submit" disabled={busy || !draft.trim()}>Send</OcBtn>
       </form>
+      )}
     </div>
   );
 }

@@ -25,6 +25,15 @@ test('rejects rounds the school does not have and unknown schools', () => {
   assert.match(out.problems[1], /zzz is not on the list/);
 });
 
+test('a submitted school keeps the round it was sent in; one still being written can change', () => {
+  const input = { ...ws([college('a', both, { deadline: 'EA · Nov 1' }), college('b', both, { deadline: 'EA · Nov 1' })]),
+    tracker: { apps: [{ slug: 'a', status: 'submitted' }, { slug: 'b', status: 'in_progress' }] } };
+  const out = applyRounds(input, [{ slug: 'a', plan: 'RD' }, { slug: 'b', plan: 'RD' }]);
+  assert.deepEqual(out.ws.colleges.map((c) => c.deadline), ['EA · Nov 1', 'RD · Jan 5']);
+  assert.deepEqual(out.saved, ['b']);
+  assert.match(out.problems[0], /a is already submitted, so its round stays EA · Nov 1/);
+});
+
 test('workload summary groups chosen deadlines by half month and counts essay-heavy schools', () => {
   const colleges = [
     college('a', both, { deadline: 'EA · Nov 1', supp: 'Supps required' }),

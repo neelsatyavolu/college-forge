@@ -28,7 +28,9 @@ function cfChatAdaptiveSuggestions(ws, view) {
   const scholarships = ((ws && ws.scholarships) || []).length;
   const dates = ((ws && ws.criticalDates) || []).length;
   const fa = (ws && ws.financialAid) || {};
-  const faIdle =
+  // No FAFSA/CSS nudges for a student who said they aren't applying for need-based aid.
+  const noAid = Boolean(ws && ws.onboarding && ws.onboarding.listPrefs && ws.onboarding.listPrefs.needAid === false);
+  const faIdle = !noAid &&
     (!fa.fafsaStatus || fa.fafsaStatus === "not_started") &&
     (!fa.cssStatus || fa.cssStatus === "not_started" || fa.cssStatus === "n_a");
   const hasEd = Boolean(ws && ws.ed && cfChatHasValue(ws.ed.school));
@@ -203,15 +205,9 @@ function AttachIcon({ size = 18 }) {
   );
 }
 
-// Minimal markdown: **bold** + paragraphs.
+// The copilot's Markdown: the same renderer as onboarding (ChatTiles.jsx ocRich): lists, tables, links.
 function renderRich(md) {
-  return String(md).split("\n\n").map((para, i) => (
-    <p key={i} style={{ margin: "0 0 8px" }}>
-      {para.split(/(\*\*[^*]+\*\*)/g).map((seg, j) =>
-        seg.startsWith("**") ? <strong key={j} style={{ fontWeight: 600, color: "inherit" }}>{seg.slice(2, -2)}</strong> : <React.Fragment key={j}>{seg}</React.Fragment>
-      )}
-    </p>
-  ));
+  return <div className="oc-rich">{window.ocRich(md)}</div>;
 }
 
 function TypingDots() {
@@ -225,6 +221,22 @@ function TypingDots() {
 }
 
 // ── Provider connect (Grok / ChatGPT-Codex OAuth) ────────────────────────
+/** The sign-in steps after the provider's tab opens. ChatGPT lands on a localhost page; Grok shows a code. Shared by Settings, the copilot and onboarding. */
+function CfConnectSteps({ provider }) {
+  const grok = provider === "grok";
+  return (
+    <ol className="cf-connect-steps" style={{ margin: "6px 0 0", paddingLeft: 18, display: "flex", flexDirection: "column", gap: 3 }}>
+      <li>Approve the request.</li>
+      <li>{grok ? "Copy the authorization code it shows, or the full callback URL." : <>You’ll land on a <strong style={{ color: "var(--ink)" }}>page that fails to load</strong> (localhost). That’s expected.</>}</li>
+      <li>{grok ? "Paste the code or URL below." : "Copy that page’s full URL from the address bar and paste it below."}</li>
+    </ol>
+  );
+}
+
+function cfConnectPlaceholder(provider) {
+  return provider === "grok" ? "Paste the authorization code or callback URL…" : "Paste the localhost URL from the address bar…";
+}
+
 function ConnectPanel({ status, onConnected }) {
   const [flow, setFlow] = React.useState(null); // "grok" | "codex"
   const [authUrl, setAuthUrl] = React.useState("");
@@ -279,16 +291,10 @@ function ConnectPanel({ status, onConnected }) {
           <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.55 }}>
             Authorizing <strong style={{ color: "var(--ink)" }}>{flow === "grok" ? "Grok" : "ChatGPT"}</strong> in a new tab
             {authUrl ? <> (<a href={authUrl} target="_blank" rel="noopener noreferrer">reopen</a>)</> : null}:
-            <ol style={{ margin: "6px 0 0", paddingLeft: 18, display: "flex", flexDirection: "column", gap: 3 }}>
-              <li>Approve the request.</li>
-              <li>
-                {flow === "grok" ? "Copy the displayed authorization code or full callback URL." : <>You’ll land on a <strong style={{ color: "var(--ink)" }}>page that fails to load</strong> (localhost). That’s expected.</>}
-              </li>
-              <li>{flow === "grok" ? "Paste the code or URL below." : "Copy that page’s full URL from the address bar and paste it below."}</li>
-            </ol>
+            <CfConnectSteps provider={flow} />
           </div>
-          <input aria-label="AI sign-in response" autoComplete="off" spellCheck={false} value={callback} onChange={(e) => setCallback(e.target.value)} placeholder={flow === "grok" ? "Paste the authorization code or callback URL…" : "Paste the localhost URL from the address bar…"}
-            style={{ width: "100%", boxSizing: "border-box", borderRadius: "var(--radius-sm)", border: "1px solid var(--hairline)", background: "var(--canvas)", padding: "8px 10px", fontSize: 12.5, color: "var(--ink)", outline: "none", fontFamily: "var(--font-body)" }} />
+          <input aria-label="AI sign-in response" autoComplete="off" spellCheck={false} value={callback} onChange={(e) => setCallback(e.target.value)} placeholder={cfConnectPlaceholder(flow)}
+            style={{ width: "100%", boxSizing: "border-box", borderRadius: "var(--radius-sm)", border: "1px solid var(--hairline)", background: "var(--canvas)", padding: "8px 10px", fontSize: 12.5, color: "var(--ink)", fontFamily: "var(--font-body)" }} />
           <div style={{ display: "flex", gap: 8 }}>
             <Button size="sm" onClick={complete} disabled={busy || !callback.trim()}>Finish sign-in</Button>
             <Button size="sm" variant="secondary" onClick={() => { setFlow(null); setErr(""); }} disabled={busy}>Cancel</Button>
@@ -314,6 +320,17 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
   const inputRef = React.useRef(null);
   const sendingRef = React.useRef(false);
   const [connectionError, setConnectionError] = React.useState("");
+  // Saved conversations (app/api/workspace/copilot-chats): this chat's id once it's saved, and the History list.
+  const [chatId, setChatId] = React.useState(null);
+  const [showHistory, setShowHistory] = React.useState(false);
+  const [history, setHistory] = React.useState(null);
+  const [historyError, setHistoryError] = React.useState("");
+  const [saveNote, setSaveNote] = React.useState("");
+  // Bumped by every send, New chat and chat open, so a slow chat load can't replace a conversation started since.
+  const viewSeq = React.useRef(0);
+  // A reply that finishes after a reset or workspace switch (which remount this panel) must not be saved there.
+  const mounted = React.useRef(true);
+  React.useEffect(() => () => { mounted.current = false; }, []);
   React.useEffect(() => {
     if (!open) return;
     const previous = returnFocusRef?.current || document.activeElement;
@@ -356,6 +373,64 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
   const available = (state, name) => name === "codex" ? state?.codexConnected : name === "grok" ? state?.grokConnected : name === "opencode" ? state?.opencodeAvailable : false;
   const connected = available(provider, choice);
 
+  // The next reply saves the whole chat again, so a missed save only needs a note, not a retry.
+  const saveChat = async (id, msgs) => {
+    if (!mounted.current) return;
+    try {
+      const res = await fetch("/api/workspace/copilot-chats", {
+        method: "POST", credentials: "same-origin",
+        headers: { "content-type": "application/json" }, body: JSON.stringify({ id, messages: msgs }),
+      });
+      if (!res.ok) throw new Error();
+      if (mounted.current) setSaveNote("");
+    } catch {
+      if (mounted.current) setSaveNote("This reply isn’t saved to History yet. It will be after your next message.");
+    }
+  };
+
+  const openHistory = async () => {
+    setShowHistory(true); setHistoryError("");
+    try {
+      const res = await fetch("/api/workspace/copilot-chats", { credentials: "same-origin", cache: "no-store" });
+      const j = await res.json();
+      if (!res.ok || !j.success) throw new Error(j.error || "Couldn’t load your past chats.");
+      setHistory(j.data);
+    } catch (e) { setHistoryError(e.message || "Couldn’t load your past chats."); }
+  };
+
+  const openChat = async (id) => {
+    setHistoryError("");
+    const seq = ++viewSeq.current;
+    try {
+      const res = await fetch("/api/workspace/copilot-chats?id=" + encodeURIComponent(id), { credentials: "same-origin", cache: "no-store" });
+      const j = await res.json();
+      if (!res.ok || !j.success) throw new Error(j.error || "Couldn’t open that chat.");
+      if (seq !== viewSeq.current || sendingRef.current) return;
+      setSaveNote("");
+      setMessages(j.data.messages); setChatId(j.data.id); setShowHistory(false); setError("");
+      inputRef.current?.focus();
+    } catch (e) { setHistoryError(e.message || "Couldn’t open that chat."); }
+  };
+
+  const removeChat = async (id) => {
+    setHistoryError("");
+    try {
+      const res = await fetch("/api/workspace/copilot-chats?id=" + encodeURIComponent(id), { method: "DELETE", credentials: "same-origin" });
+      const j = await res.json();
+      if (!res.ok || !j.success) throw new Error(j.error || "Couldn’t delete that chat.");
+      setHistory(j.data);
+      if (id === chatId) { setChatId(null); setMessages([]); }
+    } catch (e) { setHistoryError(e.message || "Couldn’t delete that chat."); }
+  };
+
+  const newChat = () => {
+    if (busy) return;
+    viewSeq.current++;
+    setSaveNote("");
+    setMessages([]); setChatId(null); setShowHistory(false); setError(""); setInput("");
+    inputRef.current?.focus();
+  };
+
   const appendToLastAssistant = (text) => {
     setMessages((m) => {
       const copy = m.slice();
@@ -384,9 +459,10 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
   const send = async (textArg) => {
     const text = (textArg != null ? textArg : input).trim();
     if ((!text && attachments.length === 0) || sendingRef.current || uploading) return;
-    sendingRef.current = true; setBusy(true); setStatus("Checking connection…"); setError("");
+    sendingRef.current = true; viewSeq.current++; setBusy(true); setStatus("Checking connection…"); setError("");
     const sentAttachments = attachments;
-    let submitted = false;
+    let submitted = false, reply = "", outgoing = null;
+    const id = chatId || (crypto.randomUUID ? crypto.randomUUID() : "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
     try {
       const fresh = await loadStatus();
       if (!fresh) throw new Error("Couldn’t check AI connections. Retry connections, then send again.");
@@ -396,7 +472,8 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
       if (onUserMessage) onUserMessage();
       const userContent = text || `I uploaded ${sentAttachments.map(a => a.name).join(", ")}. Please read them and populate my hub.`;
       const attachNote = sentAttachments.length && text ? `${text}\n\n(Attached files: ${sentAttachments.map(a => a.name).join(", ")} — read them and update my hub.)` : userContent;
-      const outgoing = [...messages, { role: "user", content: attachNote }];
+      outgoing = [...messages, { role: "user", content: attachNote }];
+      if (!chatId) setChatId(id);
       setMessages([...outgoing, { role: "assistant", content: "" }]);
       setInput(""); setAttachments([]); setStatus("Thinking…"); submitted = true;
       const body = { messages: outgoing };
@@ -418,7 +495,7 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
       const event = line => {
         if (!line.trim()) return;
         const ev = JSON.parse(line);
-        if (ev.type === "delta") appendToLastAssistant(ev.text);
+        if (ev.type === "delta") { reply += ev.text; appendToLastAssistant(ev.text); }
         else if (ev.type === "status") setStatus(window.cfChatStatus?.softenStatusMessage?.(ev.message) || ev.message || "Working…");
         else if (ev.type === "tool") setStatus(window.cfChatStatus?.friendlyToolMessage?.(ev.name, ev.path) || "Updating your hub…");
         else if (ev.type === "error") throw new Error(ev.message || "The provider could not finish the response.");
@@ -441,6 +518,8 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
       setInput(current => current || text);
       setAttachments(current => current.length ? current : sentAttachments);
     } finally {
+      // Saved before the guard lifts, so a later send or a delete can't race this save.
+      if (submitted && reply.trim()) await saveChat(id, [...outgoing, { role: "assistant", content: reply }]);
       sendingRef.current = false; setBusy(false); setStatus("");
       if (submitted && onWorkspaceChange) onWorkspaceChange();
       inputRef.current?.focus();
@@ -456,15 +535,23 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
   return (
     <div role="dialog" aria-label="College advisor" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }} className="cf-chat-panel" style={{ position: "absolute", pointerEvents: "auto", bottom: 16, right: 16, zIndex: 50, display: "flex", flexDirection: "column", borderRadius: "var(--radius-xl)", border: "1px solid var(--hairline)", background: "var(--canvas)", boxShadow: "var(--shadow-lg)", overflow: "hidden" }}>
       {/* Header */}
-      <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 14px", borderBottom: "1px solid var(--hairline)", background: "var(--surface-card)" }}>
+      <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "10px 14px", borderBottom: "1px solid var(--hairline)", background: "var(--surface-card)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
           <span aria-hidden style={{ color: "var(--coral)", fontSize: 18, lineHeight: 1 }}>✱</span>
           <span style={{ fontSize: 14, fontWeight: 500, color: "var(--ink)" }}>Copilot</span>
-          <span style={{ fontSize: 10.5, fontWeight: 500, color: connected ? "var(--ink)" : "var(--muted)", background: "var(--canvas)", border: "1px solid var(--hairline)", borderRadius: "var(--radius-pill)", padding: "2px 8px" }}>{activeLabel}</span>
+          <span style={{ fontSize: 10.5, fontWeight: 500, color: connected ? "var(--ink)" : "var(--muted)", background: "var(--canvas)", border: "1px solid var(--hairline)", borderRadius: "var(--radius-pill)", padding: "2px 8px", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={activeLabel}>{activeLabel}</span>
         </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
+        <button type="button" className="cf-link-btn cf-chat-head-btn" onClick={() => (showHistory ? setShowHistory(false) : openHistory())} aria-pressed={showHistory}>{showHistory ? "Back to chat" : "History"}</button>
+        {messages.length && !showHistory ? <button type="button" className="cf-link-btn cf-chat-head-btn" onClick={newChat} disabled={busy}>New chat</button> : null}
         <button type="button" onClick={onClose} aria-label="Close" className="cf-press"
           style={{ border: "none", background: "none", cursor: "pointer", color: "var(--muted)", height: 40, width: 40, borderRadius: "var(--radius-sm)", fontSize: 14 }}>✕</button>
+        </div>
       </header>
+
+      {showHistory ? (
+        <ChatHistoryList history={history} error={historyError} current={chatId} onOpen={openChat} onDelete={removeChat} onNew={newChat} busy={busy} />
+      ) : <>
 
       {/* Messages */}
       <div ref={scrollRef} style={{ flex: 1, overflowY: "auto", padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -523,6 +610,7 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
           {error ? <div role="alert" style={{ fontSize: 12, color: "var(--error)" }}>{error}</div> : null}
         </div>
       ) : null}
+      {saveNote && !error ? <div role="status" style={{ padding: "6px 12px", borderTop: "1px solid var(--hairline)", fontSize: 12, color: "var(--muted)" }}>{saveNote}</div> : null}
 
       {/* Composer */}
       <form onSubmit={(e) => { e.preventDefault(); send(); }} style={{ borderTop: "1px solid var(--hairline)", padding: 10, background: "var(--canvas)" }}>
@@ -539,11 +627,50 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
             )}
           </button>
           <input ref={inputRef} aria-label="Message to college advisor" value={input} onChange={(e) => setInput(e.target.value)} placeholder={connected ? "Ask, or upload files to populate your hub…" : "Connect an AI above to begin…"}
-            style={{ flex: 1, borderRadius: "var(--radius-md)", border: "1px solid var(--hairline)", background: "var(--canvas)", padding: "8px 12px", fontSize: 13.5, color: "var(--ink)", outline: "none", fontFamily: "var(--font-body)" }} />
+            style={{ flex: 1, borderRadius: "var(--radius-md)", border: "1px solid var(--hairline)", background: "var(--canvas)", padding: "8px 12px", fontSize: 13.5, color: "var(--ink)", fontFamily: "var(--font-body)" }} />
           <Button type="submit" size="md" disabled={busy || uploading || !connected || (!input.trim() && attachments.length === 0)}>{busy ? "…" : "Send"}</Button>
         </div>
       </form>
+      </>}
+    </div>
+  );
+}
+
+const chatWhen = (iso) => {
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
+  if (days === 0) return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  if (days === 1) return "Yesterday";
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) });
+};
+
+/** Past Copilot conversations, newest first. Opening one carries on from where it stopped. */
+function ChatHistoryList({ history, error, current, onOpen, onDelete, onNew, busy }) {
+  return (
+    <div className="cf-chat-history">
+      <div className="cf-chat-history__head">
+        <h3>Past chats</h3>
+        <button type="button" className="cf-link-btn" onClick={onNew} disabled={busy}>New chat</button>
+      </div>
+      {error ? <p role="alert" className="cf-chat-history__error">{error}</p> : null}
+      {history == null && !error ? <p className="cf-help">Loading…</p> : null}
+      {history && !history.length ? <p className="cf-help">No saved chats yet. Each conversation is saved here after the Copilot replies.</p> : null}
+      {history && history.length ? (
+        <ul>
+          {history.map((c) => (
+            <li key={c.id} className={c.id === current ? "is-current" : ""}>
+              <button type="button" className="cf-chat-history__open" onClick={() => onOpen(c.id)} disabled={busy}>
+                <span className="cf-chat-history__title">{c.title}</span>
+                <span className="cf-chat-history__meta cf-nums">{[chatWhen(c.updatedAt), `${c.count} message${c.count === 1 ? "" : "s"}`, c.id === current ? "open now" : ""].filter(Boolean).join(" · ")}</span>
+              </button>
+              <button type="button" className="cf-chat-history__del" onClick={() => { if (confirm(`Delete “${c.title}”?`)) onDelete(c.id); }} aria-label={`Delete chat: ${c.title}`} disabled={busy}>✕</button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
 window.AiChat = AiChat;
+Object.assign(window, { CfConnectSteps, cfConnectPlaceholder });

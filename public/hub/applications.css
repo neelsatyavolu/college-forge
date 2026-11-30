@@ -1,8 +1,8 @@
 /* Applications, Decisions and sign-in — built on the hub tokens in /styles.css and workspace.css. */
 
-.cf-apps-summary { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: -6px 0 18px; font-size: 13px; color: var(--muted); }
+.cf-apps-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-right: 18px; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .cf-apps-summary strong { font: 500 24px/1 var(--font-display); color: var(--ink); margin-right: 6px; font-variant-numeric: lining-nums tabular-nums; }
-.cf-apps-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+.cf-apps-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-bottom: 22px; }
 .cf-apps-toolbar__views { display: flex; gap: 4px; }
 .cf-apps-toolbar__auto { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
 .cf-apps-auto { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--body); cursor: pointer; min-height: 36px; }
@@ -26,6 +26,16 @@
 .cf-app-row__portal .is-decision { color: var(--coral); font-weight: 500; }
 .cf-app-row__missing { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .cf-app-row__missing span { font-size: 12px; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--surface-soft); color: var(--body); }
+.cf-app-row__missing span.is-later { background: none; border: 1px dashed var(--hairline); color: var(--muted); }
+.cf-app-checklist h3 { margin: 0 0 8px; font: 500 14px/1.3 var(--font-sans); color: var(--ink); }
+.cf-app-checklist h3 span { margin-left: 8px; font-weight: 400; color: var(--muted); }
+.cf-app-checklist ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 24px; }
+.cf-app-checklist li { display: flex; gap: 8px; align-items: baseline; font-size: 13.5px; color: var(--ink); }
+.cf-app-checklist li > span { width: 14px; flex: none; color: var(--muted); }
+.cf-app-checklist li.is-done > span { color: var(--success); }
+.cf-app-checklist li.is-missing > span, .cf-app-checklist small.is-missing { color: var(--error); }
+.cf-app-checklist li > div { display: grid; gap: 1px; min-width: 0; }
+.cf-app-checklist small { font-size: 12px; color: var(--muted); }
 .cf-app-row__side { display: flex; align-items: center; gap: 6px; }
 .cf-app-row__more { grid-column: 2 / -1; }
 .cf-app-row__head { min-width: 0; }
@@ -38,6 +48,7 @@
 .cf-app-row--compact .cf-status select { min-height: 32px; }
 .cf-app-row--compact .cf-app-row__portal { margin-top: 6px; }
 .cf-app-row__said { color: var(--muted); }
+.cf-app-row__said.is-error { color: var(--coral); }
 .cf-app-row__hint { color: var(--muted-soft); }
 
 .cf-school-mark { width: 36px; height: 36px; border-radius: var(--radius-sm); display: grid; place-items: center; overflow: hidden; background: var(--surface-soft); font: 600 11px/1 var(--font-sans); letter-spacing: 0.02em; flex-shrink: 0; }
@@ -81,10 +92,6 @@
 .cf-picker__results small { display: block; color: var(--muted); font-size: 12px; }
 .cf-picker__results .cf-school-mark { width: 30px; height: 30px; }
 
-.cf-dates { display: grid; gap: 0; border: 1px solid var(--hairline); border-radius: var(--radius-lg); }
-.cf-dates .cf-agenda-row h3 { font-size: 15px; }
-.cf-dates .cf-agenda-row p { font-size: 12px; }
-.cf-dates__month { padding: 18px 18px 6px; font: 500 20px/1.2 var(--font-display); color: var(--ink); border-bottom: 1px solid var(--hairline); }
 
 /* Progress page (Progress tab and progress share links) */
 .cf-ptabs { display: flex; gap: 0 22px; flex-wrap: wrap; border-bottom: 1px solid var(--hairline); margin: 4px 0 22px; }
@@ -101,7 +108,7 @@
 
 .cf-plist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
 .cf-prow { border-bottom: 1px solid var(--hairline); padding: 6px 2px; }
-.cf-prow__main { display: grid; grid-template-columns: 24px minmax(0, 1fr) 44px minmax(112px, 160px) minmax(112px, 184px) 140px; gap: 12px; align-items: center; }
+.cf-prow__main { display: grid; grid-template-columns: 24px minmax(0, 1fr) 44px minmax(112px, 160px) minmax(112px, 184px) 176px; gap: 12px; align-items: center; }
 .cf-prow__main .cf-school-mark { width: 24px; height: 24px; }
 .cf-prow__name { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0; border: 0; background: none; text-align: left; font: 500 16px/1.3 var(--font-display); color: var(--ink); cursor: default; min-width: 0; overflow-wrap: anywhere; }
 button.cf-prow__name { cursor: pointer; }
@@ -116,7 +123,10 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 .cf-prow__when.is-soon { color: var(--coral); font-weight: 500; }
 .cf-prow__when.is-late { color: var(--error); }
 .cf-prow__status { justify-self: end; }
-.cf-prow__status .cf-badge--select select { min-height: 30px; }
+/* A select is as wide as its longest option ("Submitted (no portal yet)"); keep it inside its column. */
+.cf-prow__status { min-width: 0; max-width: 176px; }
+.cf-prow__status .cf-badge--select { max-width: 100%; }
+.cf-prow__status .cf-badge--select select { min-height: 30px; max-width: 176px; text-overflow: ellipsis; }
 .cf-prow__signal { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cf-prow__signal.is-alert { color: var(--coral); font-weight: 500; }
 .cf-prow__signal .is-alert { color: var(--coral); font-weight: 500; }
@@ -260,6 +270,7 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
   .cf-prow__main { grid-template-columns: 24px minmax(0, 1fr) auto; row-gap: 0; align-items: center; }
   .cf-prow__meta { display: flex; flex-wrap: wrap; gap: 0 10px; grid-column: 2; grid-row: 2; }
   .cf-prow__status { grid-column: 3; grid-row: 1 / span 2; }
+  .cf-prow__status, .cf-prow__status .cf-badge--select select { max-width: 128px; }
   button.cf-prow__name { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
   button.cf-prow__name > span:first-child { max-width: calc(100% - 20px); }
   .cf-prow__hint { flex-basis: 100%; }
@@ -275,7 +286,9 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
   .cf-app-row__side, .cf-decision > .cf-row-actions { grid-column: 2 / -1; }
   .cf-app-row.cf-app-row--compact { grid-template-columns: 26px minmax(0, 1fr) auto; padding: 8px 12px; }
   .cf-app-row--compact .cf-app-row__side { grid-column: 3; }
-  .cf-app-row--compact .cf-app-row__said { display: none; }
+  /* What the portal said wraps to its own line instead of disappearing. */
+  .cf-app-row--compact .cf-app-row__said { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; }
+  .cf-decision > .cf-link-btn { grid-column: 2 / -1; justify-self: start; }
   .cf-app-row--compact .cf-app-row__name { font-size: 15px; }
   .cf-app-row--compact .cf-status select { padding: 0 26px 0 22px; font-size: 12px; }
   .cf-school-mark { width: 30px; height: 30px; }
@@ -301,14 +314,75 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
   .cf-rank-row__essay { grid-column: 5; grid-row: 1 / span 2; }
 }
 @media (max-width: 600px) {
+  /* Sources and the Admitted badge wrap under the name rather than hiding. */
   .cf-rank-row { grid-template-columns: 2em 22px minmax(0, 1fr) 3.2em auto; padding: 6px 12px; }
-  .cf-rank-row__src { display: none; }
-  .cf-rank-row__tag { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cf-rank-row__name { flex-wrap: wrap; row-gap: 4px; }
+  .cf-rank-row__label { white-space: normal; }
+  .cf-rank-row__src { line-height: 1.35; }
+}
+
+/* Shortlist: balance and chances in one row above the schools; warnings and a preview open under it. */
+.cf-workspace .cf-grid-short-stats.cf-short-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cf-short-tools { margin-bottom: 24px; padding: 10px 14px; border: 1px solid var(--hairline); border-radius: var(--radius-md, 6px); }
+.cf-short-tools__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.cf-short-tools__label { font-size: 13px; color: var(--muted); }
+.cf-short-tools__label b { font-weight: 500; color: var(--ink); }
+.cf-short-tools__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cf-short-tools__chances { margin-left: auto; }
+.cf-short-tools__preview, .cf-short-tools__warnings, .cf-short-tools__error { margin: 10px 0 0; font-size: 13px; line-height: 1.45; }
+.cf-short-tools__preview { color: var(--body); }
+.cf-short-tools__warnings { padding: 0; list-style: none; display: grid; gap: 4px; color: var(--warning); }
+.cf-short-tools__error { color: var(--error); }
+.cf-short-research { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--workspace-accent); }
+/* Estimate my chances: the button, with its status line under it in the page's flow. */
+.cf-odds-compact { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 320px; }
+.cf-odds-compact--start { align-items: flex-start; }
+.cf-odds-compact__line { font-size: 12px; line-height: 1.35; text-align: right; }
+/* In a row of header buttons, the note sits on the button's left, on the same line. */
+.cf-odds-compact:not(.cf-odds-compact--start) { flex-direction: row-reverse; align-items: center; gap: 10px; max-width: none; }
+.cf-odds-compact:not(.cf-odds-compact--start) .cf-odds-compact__line { max-width: 260px; }
+.cf-odds-compact--start .cf-odds-compact__line { text-align: left; }
+@media (max-width: 850px) {
+  .cf-workspace .cf-grid-short-stats.cf-short-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .cf-short-tools__chances { margin-left: 0; }
 }
 
 /* Official rankings tab: one line per school, opening to its facts. */
 .cf-orank__source { margin: 0 0 12px; font: 400 12px/1.4 var(--font-mono); color: var(--muted); }
 .cf-orank__about { margin: -4px 0 14px; max-width: 68ch; }
+.cf-orank__lists { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 18px; }
+.cf-orank__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+.cf-orank__bar .cf-orank__source { margin: 0; }
+.cf-orank__search input { width: min(280px, 100%); min-height: 36px; padding: 6px 12px; border: 1px solid var(--hairline); border-radius: var(--radius-sm, 6px); background: var(--canvas); color: var(--ink); font: inherit; font-size: 14px; }
+.cf-orank__line { display: flex; align-items: center; }
+.cf-orank__line .cf-orank__row { flex: 1 1 auto; min-width: 0; }
+.cf-orank__actions { display: flex; flex: none; align-items: center; gap: 14px; padding-right: 14px; font-size: 13px; white-space: nowrap; }
+/* A link and a button side by side: both 36px tall with their text centered, so the two line up. */
+.cf-orank__actions .cf-link-btn { display: inline-flex; align-items: center; }
+@media (max-width: 760px) {
+  .cf-orank__line { flex-wrap: wrap; }
+  .cf-orank__actions { flex-basis: 100%; padding: 0 12px 8px calc(2.4em + 22px + 34px); }
+}
+/* Tab strip with the school search at its right end, sharing one rule underneath. */
+.cf-ptabs-bar { display: flex; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--hairline); margin: 4px 0 22px; }
+.cf-ptabs-bar .cf-ptabs { flex: 1 1 auto; min-width: 0; border-bottom: 0; margin: 0 0 -1px; }
+.cf-ptabs-bar .cf-ptabs.is-searching .cf-ptab.is-active::after { display: none; }
+.cf-ptabs-bar .cf-ptabs.is-searching .cf-ptab.is-active { color: var(--muted); }
+.cf-ptabs-bar .cf-school-search { flex: 0 0 200px; margin-bottom: 6px; }
+@media (max-width: 720px) {
+  .cf-ptabs-bar { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+  .cf-ptabs-bar .cf-school-search { flex-basis: auto; margin: 0; }
+}
+.cf-school-search { position: relative; display: inline-flex; align-items: center; color: var(--muted); }
+.cf-school-search svg { position: absolute; left: 10px; pointer-events: none; }
+.cf-school-search input { width: 100%; min-width: 0; height: 32px; padding: 0 10px 0 30px; border: 1px solid var(--hairline); border-radius: 6px; background: transparent; color: var(--ink); font: 400 13px/1 var(--font-sans); }
+.cf-school-search input::placeholder { color: var(--muted-soft); }
+.cf-school-search input:focus { outline: none; border-color: var(--ink); }
+.cf-apps-toolbar__views .cf-school-search { width: 200px; margin-right: 14px; }
+.cf-apps-toolbar__views { align-items: center; flex-wrap: wrap; row-gap: 8px; }
+.cf-apps-toolbar__views > .cf-link-btn { display: inline-flex; align-items: center; }
 .cf-ptabs--scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .cf-ptabs--scroll::-webkit-scrollbar { display: none; }
 .cf-ptabs--scroll .cf-ptab { flex: none; white-space: nowrap; }
@@ -333,6 +407,8 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
   .cf-orank__row { grid-template-columns: 2em 22px minmax(0, 1fr) 16px; padding: 6px 12px; }
   .cf-orank__place { display: none; }
   .cf-orank__details { padding: 4px 12px 14px; }
+  .cf-orank__actions { padding-left: calc(2em + 22px + 32px); }
+  .cf-orank__search, .cf-orank__search input { width: 100%; }
   .cf-orank__facts { grid-template-columns: 1fr 1fr; }
 }
 
@@ -547,3 +623,55 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 .cf-odds-pill::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--fill); background: color-mix(in srgb, var(--coral) 22%, transparent); transition: width 400ms ease; }
 .cf-odds-pill > span { position: relative; }
 @media (prefers-reduced-motion: reduce) { .cf-odds-pill::before { transition: none; } }
+
+/* Recs & aid: aid estimate (public/hub/AidEstimate.jsx). */
+.cf-aid-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding-bottom: 16px; margin-bottom: 4px; border-bottom: 1px solid var(--hairline); }
+.cf-aid-schools { list-style: none; margin: 0; padding: 0; }
+.cf-aid-schools > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
+.cf-aid-schools__nums { display: grid; grid-template-columns: 96px 140px 116px; gap: 16px; align-items: center; }
+.cf-aid-schools__nums > div { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--ink); }
+.cf-aid-schools__nums > :last-child:not(div) { justify-self: start; }
+.cf-aid-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px 20px; }
+.cf-aid-steps { list-style: none; margin: 0; padding: 0; }
+.cf-aid-steps > li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--hairline); }
+.cf-aid-steps > li:first-child { border-top: 0; padding-top: 0; }
+.cf-aid-steps__n { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--hairline); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: var(--muted); }
+.cf-aid-off { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 14px 18px; margin-bottom: 20px; border: 1px solid var(--hairline); border-radius: var(--radius-lg); font-size: 13px; color: var(--body); }
+@media (max-width: 720px) {
+  .cf-aid-stats { grid-template-columns: 1fr; gap: 14px; }
+  .cf-aid-schools > li { grid-template-columns: 1fr; gap: 8px; }
+  .cf-aid-schools__nums { grid-template-columns: auto auto auto; justify-content: start; gap: 8px 20px; }
+}
+.cf-aid-off .cf-link-btn { display: inline-flex; align-items: center; min-height: 32px; }
+
+/* Parent dashboard tabs (ParentTabs.jsx) */
+.cf-pt-summary { margin: 0 0 24px; padding: 18px 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+.cf-pt-summary small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-pt-tabs { margin-bottom: 20px; }
+.cf-pt-panel { min-height: 120px; }
+.cf-pt-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.cf-pt-card { padding: 14px 16px; border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--surface-card, var(--canvas)); }
+.cf-pt-card__head { display: flex; align-items: center; gap: 12px; }
+.cf-pt-card__name { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cf-pt-card__name strong { font-size: 15px; font-weight: 600; color: var(--ink); }
+.cf-pt-card__name small { font-size: 12.5px; color: var(--muted); }
+.cf-pt-pill { flex-shrink: 0; font-size: 12px; padding: 3px 10px; border-radius: var(--radius-pill); border: 1px solid var(--hairline); color: var(--body); white-space: nowrap; }
+.cf-pt-pill.is-warn { border-color: var(--error); color: var(--error); }
+.cf-pt-note { margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--body); }
+.cf-pt-missing { margin: 10px 0 0; padding: 0 0 0 18px; font-size: 13.5px; color: var(--error); }
+.cf-pt-missing li { margin: 2px 0; }
+.cf-pt-checklist { margin-top: 10px; font-size: 13px; }
+.cf-pt-checklist summary { cursor: pointer; color: var(--muted); }
+.cf-pt-checklist ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.cf-pt-checklist li { display: flex; gap: 8px; color: var(--ink); }
+.cf-pt-checklist li > span { width: 14px; color: var(--error); }
+.cf-pt-checklist li.is-done > span { color: var(--success); }
+.cf-pt-checklist small { color: var(--muted); }
+.cf-pt-sub { margin-top: 28px; }
+.cf-pt-sub h3 { margin: 0 0 6px; font: 500 18px/1.3 var(--font-display); color: var(--ink); }
+.cf-pt-sub h3 .cf-nums { font: 400 13px/1 var(--font-mono); color: var(--muted); }
+.cf-pt-sub > .cf-parent-empty { margin-bottom: 8px; }
+@media (max-width: 560px) {
+  .cf-pt-card__head { flex-wrap: wrap; }
+  .cf-pt-pill { margin-left: 52px; }
+}

@@ -32,7 +32,7 @@ function StatusBadgeSelect({ app, disabled, onChange }) {
   const { APP_STATUSES, statusMeta } = window.cfApp;
   return (
     <span className="cf-badge cf-badge--select" style={{ "--tone": statusMeta(app.status).tone }}>
-      <select aria-label={`Status for ${app.name}`} value={app.status} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+      <select aria-label={`Status for ${app.name}`} title={statusMeta(app.status).label} value={app.status} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
         {APP_STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
       </select>
     </span>
@@ -137,7 +137,8 @@ function ProgressRow({ app, editable, act, busy, open, onToggle, renderDetails, 
       </div>
       <div className="cf-prow__sub" id={`app-${app.id}`}>
         {app.decision.state === "hidden" && showMore ? <div className="cf-prow__note is-decision">{editable ? <a href="#decisions">A decision is posted. Open it on Decisions →</a> : "A decision is posted in the portal."}</div> : null}
-        {missing && showMore ? <div className="cf-prow__note">Portal still needs: {missing.join(", ")}</div> : null}
+        {/* Portal details live on the Portals tab; a share link has no Portals tab, so it keeps this line. */}
+        {missing && showMore && !editable ? <div className="cf-prow__note">Portal still needs: {missing.join(", ")}</div> : null}
         {showMore && editable && ((app.portal && !app.portal.ok) || app.lastFailure) ? <div className="cf-prow__note">Latest portal check didn’t finish: {String(app.lastFailure ? app.lastFailure.error : app.portal.error).replace(/\.\s*$/, "")}. <a href="#applications">Fix it on Portals →</a></div> : null}
         {odds && OddsLine && open ? <OddsLine odds={odds} /> : null}
         <FollowUpLines app={app} editable={editable} act={act} busy={busy} />
@@ -157,7 +158,7 @@ const STAGE_ORDER = { working: 0, waiting: 1, admitted: 2, denied: 3, closed: 4 
 const byProgress = (a, b) => STAGE_ORDER[a.stage] - STAGE_ORDER[b.stage] || byDeadline(a, b);
 
 function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDetails, checking, initialTab, oddsFor }) {
-  const { fmtDate, statusMeta, SchoolMark } = window.cfApp;
+  const { fmtDate, statusMeta, SchoolMark, SchoolSearch, matchesSchool } = window.cfApp;
   const apps = tracker.apps;
   const flags = tracker.flags || [];
   const groups = { early: [], rd: [], rolling: [], uc: [], other: [] };
@@ -176,9 +177,14 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
   ].filter((t) => t.id === "overview" || t.count > 0);
   const [tab, setTab] = React.useState(initialTab && tabs.some((t) => t.id === initialTab) ? initialTab : "overview");
   const current = tabs.some((t) => t.id === tab) ? tab : "overview";
+  const tabIdBase = "cf-ptab" + React.useId().replace(/:/g, "");
   // Share links don't pass open state, so rows open here: parents can still read what a school is missing.
   const [ownOpen, setOwnOpen] = React.useState(null);
   const [showWaiting, setShowWaiting] = React.useState(false);
+  // A search replaces whichever tab is open with just the schools that match.
+  const [query, setQuery] = React.useState("");
+  const searching = query.trim() !== "";
+  const found = searching ? apps.filter((a) => matchesSchool(a, query)).sort(byProgress) : [];
 
   const submitted = apps.filter((a) => a.stage !== "working" && a.status !== "withdrawn").length;
   const working = apps.filter((a) => a.stage === "working").sort(byDeadline);
@@ -195,18 +201,42 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
     ? { editable, act, busy, openId, onToggle, renderDetails, checking, oddsFor }
     : { editable, act, busy, openId: ownOpen, onToggle: (id) => setOwnOpen(ownOpen === id ? null : id), renderDetails, checking, oddsFor };
 
+  // Tabs follow the ARIA pattern: one tab stop, arrow keys (and Home/End) move between tabs and open them.
+  const onTabKey = (e) => {
+    const i = tabs.findIndex((t) => t.id === current);
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const t = tabs[(next + tabs.length) % tabs.length];
+    setTab(t.id);
+    setQuery("");
+    const el = document.getElementById(`${tabIdBase}-${t.id}`);
+    if (el) { el.focus(); el.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+  };
+  const panelProps = { role: "tabpanel", id: `${tabIdBase}-panel`, "aria-labelledby": `${tabIdBase}-${current}` };
+
   return (
     <div className="cf-progress">
-      <div className="cf-ptabs" role="tablist" aria-label="Applications">
-        {tabs.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={current === t.id} className={"cf-ptab" + (current === t.id ? " is-active" : "")} onClick={() => setTab(t.id)}>
-            {t.label}<span className="cf-ptab__n">{t.count}</span>
-          </button>
-        ))}
+      <div className="cf-ptabs-bar">
+        <div className={"cf-ptabs cf-ptabs--scroll" + (searching ? " is-searching" : "")} role="tablist" aria-label="Applications" onKeyDown={onTabKey}>
+          {tabs.map((t) => (
+            <button key={t.id} type="button" role="tab" id={`${tabIdBase}-${t.id}`} aria-controls={`${tabIdBase}-panel`} aria-selected={current === t.id} tabIndex={current === t.id ? 0 : -1}
+              className={"cf-ptab" + (current === t.id ? " is-active" : "")} onClick={() => { setTab(t.id); setQuery(""); }}>
+              {t.label}<span className="cf-ptab__n">{t.count}</span>
+            </button>
+          ))}
+        </div>
+        <SchoolSearch value={query} onChange={setQuery} />
       </div>
 
-      {current === "overview" ? (
-        <div role="tabpanel">
+      {searching ? (
+        <div {...panelProps}>
+          {found.length ? <Rows apps={found} {...rowProps} /> : <div className="cf-empty">No school matches “{query.trim()}”.</div>}
+        </div>
+      ) : null}
+
+      {!searching && current === "overview" ? (
+        <div {...panelProps}>
           <p className="cf-psummary">
             <strong>{submitted}/{apps.length}</strong> submitted
             {nextDue ? <React.Fragment><span aria-hidden="true"> · </span><strong>{dueThatDay}</strong> due {fmtDate(nextDue.deadline)}</React.Fragment> : null}
@@ -265,8 +295,8 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
         </div>
       ) : null}
 
-      {current === "decisions" ? (
-        <div role="tabpanel">
+      {!searching && current === "decisions" ? (
+        <div {...panelProps}>
           <ul className="cf-plist">
             {decided.map((a) => {
               const meta = statusMeta(a.status);
@@ -293,12 +323,12 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
         </div>
       ) : null}
 
-      {["early", "rd", "rolling", "uc", "other"].includes(current) ? (
-        <div role="tabpanel"><Rows apps={groups[current].slice().sort(byProgress)} {...rowProps} /></div>
+      {!searching && ["early", "rd", "rolling", "uc", "other"].includes(current) ? (
+        <div {...panelProps}><Rows apps={groups[current].slice().sort(byProgress)} {...rowProps} /></div>
       ) : null}
 
-      {current === "followups" ? (
-        <div role="tabpanel">
+      {!searching && current === "followups" ? (
+        <div {...panelProps}>
           <ul className="cf-plist">
             {followUps.map((f) => (
               <li key={f.id} className="cf-prow">

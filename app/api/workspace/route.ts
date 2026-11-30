@@ -62,6 +62,10 @@ export async function GET(req: NextRequest) {
 
 type Body = {
   action?: string;
+  /** start-interview: "revisit" for the follow-up update after setup. */
+  mode?: unknown;
+  /** rebalance-preview: the balance to preview. */
+  ambition?: unknown;
   /** apply-list: draft schools the student kept, and current schools they dropped. */
   keep?: unknown;
   drop?: unknown;
@@ -173,6 +177,21 @@ export async function POST(req: NextRequest) {
     return withCookie({ success: true, data: next, ...result }, setCookie);
   }
 
+  if (action === "rebalance-preview") {
+    // What a rebalance at this ambition would add and remove, without saving anything.
+    if (!AMBITIONS.has(body.ambition as ListAmbition)) {
+      return withCookie({ success: false, error: "Pick ambitious, balanced or conservative." }, setCookie, 400);
+    }
+    const ws = await getWorkspace(id);
+    const listPrefs: OnboardingListPrefs = {
+      settings: [], size: "any", regions: [], notes: "",
+      ...ws.onboarding.listPrefs,
+      ambition: body.ambition as ListAmbition,
+    };
+    const { added, removed, gaps } = rebalanceWorkspace({ ...ws, onboarding: { ...ws.onboarding, listPrefs } });
+    return withCookie({ success: true, added, removed, gaps }, setCookie);
+  }
+
   if (action === "assess-tiers") {
     // Reach / target / likely from Forge's admissions data for list schools that have no tier yet.
     let result: { assessed: string[]; unknown: string[] } = { assessed: [], unknown: [] };
@@ -231,9 +250,11 @@ export async function POST(req: NextRequest) {
 
   if (action === "start-interview") {
     // A redo keeps `completed`, so the hub stays usable; answers already in the profile count as given.
+    // mode "revisit" is the open-ended follow-up after setup (change a major, rework the list, ...).
+    const mode = body.mode === "revisit" ? "revisit" : undefined;
     const saved = await updateWorkspace(id, (ws) => ({
       ...ws,
-      onboarding: { ...ws.onboarding, interview: startInterview(Date.now()) },
+      onboarding: { ...ws.onboarding, interview: startInterview(Date.now(), mode) },
     }));
     return withCookie({ success: true, data: saved }, setCookie);
   }

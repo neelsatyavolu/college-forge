@@ -296,7 +296,12 @@ function Scattergrams({ data }) {
   };
 
   const student = studentMarker(doc, data.applicant || {});
-  const imported = doc ? data.colleges.map((c) => doc.colleges[c.slug]).filter(Boolean) : [];
+  // Charts follow the Ranked list's order (its weighted average rank, best first) once the rankings load.
+  const ranking = window.cfUseRankingSchools();
+  const order = ranking.schools
+    ? window.cfRankList.rankList(data.colleges.map((c) => ({ name: c.name, slug: c.slug })), ranking.schools, ranking.official, ranking.extra, ranking.career).map((r) => r.app.slug)
+    : data.colleges.map((c) => c.slug);
+  const imported = doc ? order.map((slug) => doc.colleges[slug]).filter(Boolean) : [];
   const notImported = doc ? data.colleges.filter((c) => !doc.colleges[c.slug]) : [];
   const onList = new Set(data.colleges.map((c) => c.slug));
   const others = doc ? Object.values(doc.colleges).filter((c) => !onList.has(c.slug)).sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.name.localeCompare(b.name)) : [];
@@ -328,3 +333,5 @@ function Scattergrams({ data }) {
   );
 }
 window.Scattergrams = Scattergrams;
+// A school's detail page (SchoolDetail.jsx) draws its scattergram with the same chart.
+window.cfScatter = { CollegeScatter, studentMarker };
