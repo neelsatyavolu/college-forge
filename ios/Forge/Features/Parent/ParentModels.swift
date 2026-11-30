@@ -168,6 +168,8 @@ struct ParentDashboardData: Decodable, Sendable {
     var essayDrafts: [String: String]
     var role: FollowerRole
     var notes: [CounselorNote]?
+    /// Each application's chance estimate and whether its portal is linked, by application id.
+    var extras: [String: ParentAppExtra]
 
     private enum CodingKeys: String, CodingKey {
         case level, levelLabel, levelSummary, student, progress, criticalDates, colleges, recommendations, scholarships
@@ -181,6 +183,7 @@ struct ParentDashboardData: Decodable, Sendable {
         levelSummary = c.string(.levelSummary)
         student = try c.decode(Student.self, forKey: .student)
         progress = try c.decode(TrackerView.self, forKey: .progress)
+        extras = (try? c.decode(ParentProgressExtras.self, forKey: .progress))?.byID ?? [:]
         criticalDates = c.array(.criticalDates)
         colleges = c.contains(.colleges) ? c.array(.colleges) : nil
         recommendations = c.contains(.recommendations) ? c.array(.recommendations) : nil
@@ -201,8 +204,9 @@ struct ParentDashboardData: Decodable, Sendable {
     /// Dated items across the dashboard, soonest first.
     var deadlines: [(date: String, title: String, detail: String)] {
         var rows = criticalDates.map { (date: $0.date, title: $0.label, detail: $0.detail) }
-        rows += progress.apps.filter { !$0.deadline.isEmpty && $0.submittedAt.isEmpty }
-            .map { (date: $0.deadline, title: $0.round == .none ? $0.name : "\($0.name) · \($0.round.rawValue)", detail: "") }
+        // Only applications still being written: a submitted one's deadline is past news.
+        rows += progress.apps.filter { !$0.deadline.isEmpty && $0.submittedAt.isEmpty && $0.stage == .working }
+            .map { (date: $0.deadline, title: $0.round == .none ? "\($0.name) deadline" : "\($0.name) \($0.round.rawValue) deadline", detail: "") }
         rows += (scholarships ?? []).compactMap { s in s.deadline.map { (date: $0, title: "Scholarship: \(s.name)", detail: "") } }
         rows += (recommendations ?? []).compactMap { r in r.deadline.map { (date: $0, title: "Letter: \(r.name)", detail: "") } }
         return rows.filter { !$0.date.isEmpty }.sorted { $0.date < $1.date }
@@ -269,7 +273,7 @@ enum ParentLevel: String, CaseIterable, Identifiable, Sendable {
     var label: String { rawValue.capitalized }
     var summary: String {
         switch self {
-        case .basic: "Applications, statuses, deadlines and decisions you've opened."
+        case .basic: "Your applications: status, round, deadlines, chances, expected decision dates, what each portal still needs, and decisions you've opened."
         case .standard: "Basic, plus to-dos, your college list, letters, scholarships and financial aid."
         case .full: "Standard, plus your profile (GPA, scores, activities) and essay drafts. Read-only."
         }
