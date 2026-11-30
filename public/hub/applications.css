@@ -615,3 +615,35 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
   .cf-aid-schools__nums { grid-template-columns: auto auto auto; justify-content: start; gap: 8px 20px; }
 }
 .cf-aid-off .cf-link-btn { display: inline-flex; align-items: center; min-height: 32px; }
+
+/* Parent dashboard tabs (ParentTabs.jsx) */
+.cf-pt-summary { margin: 0 0 24px; padding: 18px 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+.cf-pt-summary small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-pt-tabs { margin-bottom: 20px; }
+.cf-pt-panel { min-height: 120px; }
+.cf-pt-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.cf-pt-card { padding: 14px 16px; border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--surface-card, var(--canvas)); }
+.cf-pt-card__head { display: flex; align-items: center; gap: 12px; }
+.cf-pt-card__name { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cf-pt-card__name strong { font-size: 15px; font-weight: 600; color: var(--ink); }
+.cf-pt-card__name small { font-size: 12.5px; color: var(--muted); }
+.cf-pt-pill { flex-shrink: 0; font-size: 12px; padding: 3px 10px; border-radius: var(--radius-pill); border: 1px solid var(--hairline); color: var(--body); white-space: nowrap; }
+.cf-pt-pill.is-warn { border-color: var(--warning); color: var(--warning); }
+.cf-pt-note { margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--body); }
+.cf-pt-missing { margin: 10px 0 0; padding: 0 0 0 18px; font-size: 13.5px; color: var(--warning); }
+.cf-pt-missing li { margin: 2px 0; }
+.cf-pt-checklist { margin-top: 10px; font-size: 13px; }
+.cf-pt-checklist summary { cursor: pointer; color: var(--muted); }
+.cf-pt-checklist ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.cf-pt-checklist li { display: flex; gap: 8px; color: var(--ink); }
+.cf-pt-checklist li > span { width: 14px; color: var(--warning); }
+.cf-pt-checklist li.is-done > span { color: var(--success); }
+.cf-pt-checklist small { color: var(--muted); }
+.cf-pt-sub { margin-top: 28px; }
+.cf-pt-sub h3 { margin: 0 0 6px; font: 500 18px/1.3 var(--font-display); color: var(--ink); }
+.cf-pt-sub h3 .cf-nums { font: 400 13px/1 var(--font-mono); color: var(--muted); }
+.cf-pt-sub > .cf-parent-empty { margin-bottom: 8px; }
+@media (max-width: 560px) {
+  .cf-pt-card__head { flex-wrap: wrap; }
+  .cf-pt-pill { margin-left: 52px; }
+}

@@ -1,17 +1,20 @@
 import type { FollowerLevel, FollowerRole, ParentLevel } from "./parents";
 import type { Essay, Workspace } from "./store";
 import { isEssayHidden, visibleEssays } from "./essay-tools";
-import { shareTracker } from "./tracker-service";
+import { viewTracker } from "./tracker-service";
+import { cycleShift } from "./cycle-dates";
 import { sharedAidPlan } from "./aid-plan";
 import { sharedScholarship } from "./aid-validate";
 import { UC_APPLICATION_SLUG } from "./essay-supplements";
 
 /**
- * What a parent or counselor sees of a student, by level. Never: portal logins, uploads, AI chance estimates,
+ * What a parent or counselor sees of a student, by level. Never: portal logins or links, check errors, uploads,
  * share tokens, recovery codes, or a decision the student hasn't opened. Advisor notes only for a counselor,
  * and then only the notes counselors left (`counselorNotes`).
  *
- *  basic     applications, statuses, deadlines and opened decisions
+ *  basic     the student's Progress, Portals and Decisions: status, round, deadline, expected decision date,
+ *            chance estimate (the percent and range; the AI's reasons only at full, since they quote the
+ *            profile), what each portal received and still needs, and opened decisions
  *  standard  basic + to-dos and flags, the college list, recommendation letters, scholarships (no amounts for a
  *            school's own awards), financial aid and the per-school aid form checklist
  *  full      standard + profile (GPA, scores, activities, honors) and essays with drafts
@@ -24,8 +27,8 @@ import { UC_APPLICATION_SLUG } from "./essay-supplements";
 export const PARENT_LEVEL_INFO: Record<FollowerLevel, { label: string; summary: string; forParent: string }> = {
   basic: {
     label: "Basic",
-    summary: "Applications, statuses, deadlines and decisions you've opened.",
-    forParent: "applications, statuses, deadlines and decisions once they've opened them",
+    summary: "Your applications: status, round, deadlines, chances, expected decision dates, what each portal still needs, and decisions you've opened.",
+    forParent: "their applications: status, round, deadlines, chances, expected decision dates, what each portal still needs, and decisions once they've opened them",
   },
   standard: {
     label: "Standard",
@@ -110,8 +113,38 @@ export function followerView(ws: Workspace, access: { level: FollowerLevel; role
   return access.role === "counselor" ? { ...view, role: access.role, notes: counselorNotes(ws, level, access.linkId) } : { ...view, role: access.role };
 }
 
+/**
+ * The student's applications as a parent or counselor sees them, picked field by field so anything added to
+ * the tracker later stays out. To-dos and flags from standard up.
+ */
+export function parentTracker(ws: Workspace, level: ParentLevel, today?: string) {
+  const v = viewTracker(ws.tracker, today, 0, undefined, ws.colleges, ws.onboarding?.listPrefs?.needAid, cycleShift(ws));
+  const odds = ws.admissionOdds || {};
+  const withTodos = level !== "basic";
+  return {
+    flags: withTodos ? v.flags.map(({ id, text, scope }) => ({ id, text, scope })) : [],
+    apps: v.apps.map((a) => {
+      const hidden = a.decision.state === "hidden";
+      const o = odds[a.oddsKey] || odds[`app:${a.id}`];
+      return {
+        id: a.id, name: a.name, logo: a.logo, status: a.status, statusLabel: a.statusLabel, stage: a.stage,
+        round: a.round, deadline: a.deadline, submittedAt: a.submittedAt, decisionDate: a.decisionDate, nextDate: a.nextDate,
+        decision: hidden ? { state: "hidden" as const, portalText: "" } : { state: a.decision.state, portalText: a.decision.portalText, ...("result" in a.decision ? { result: a.decision.result } : {}) },
+        decisionNote: hidden ? "" : a.decisionNote,
+        portalName: a.portalName || "",
+        // Whether Forge reads this school's portal, never the login itself.
+        portalLinked: !!(a.login?.hasPassword || a.portal),
+        portal: a.portal && a.portal.ok ? { checkedAt: a.portal.checkedAt, statusText: a.portal.statusText, update: a.portal.update, checklist: a.portal.checklist.map(({ item, status, done, optional }) => ({ item, status, done, optional })) } : null,
+        missing: a.missing,
+        odds: o ? { percent: o.percent, low: o.low, high: o.high, baselineSource: o.baselineSource, estimatedAt: o.estimatedAt, ...(level === "full" ? { summary: o.summary, factors: o.factors } : {}) } : null,
+        followUps: withTodos ? a.followUps.map(({ id, text, due }) => ({ id, text, due })) : [],
+      };
+    }),
+  };
+}
+
 export function parentView(ws: Workspace, level: ParentLevel, today?: string) {
-  const progress = shareTracker(ws.tracker, today);
+  const progress = parentTracker(ws, level, today);
   const student = { name: (ws.applicant.name || "").trim(), cycle: ws.applicant.cycle || "" };
   const criticalDates = ws.criticalDates.map(({ date, label, detail }) => ({ date, label, detail }));
 
@@ -119,7 +152,7 @@ export function parentView(ws: Workspace, level: ParentLevel, today?: string) {
     return {
       level,
       student,
-      progress: { flags: [], apps: progress.apps.map(({ followUps: _f, missing: _m, ...app }) => ({ ...app, followUps: [], missing: [] })) },
+      progress,
       criticalDates,
     };
   }
