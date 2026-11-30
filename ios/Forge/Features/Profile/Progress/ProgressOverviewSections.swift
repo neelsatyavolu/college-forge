@@ -58,6 +58,18 @@ private struct UpcomingDeadlinesSection: View {
             } else {
                 ForEach(deadlines.prefix(4)) { DeadlineRow(item: $0) }
             }
+            NavigationLink(value: TimelineRoute()) {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Timeline").foregroundStyle(Theme.ink)
+                        Text("Every date, and a week-by-week essay plan")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                    }
+                } icon: {
+                    Image(systemName: "calendar.day.timeline.left").foregroundStyle(Theme.accent)
+                }
+            }
         } header: {
             HStack {
                 Text("Coming up")

@@ -11,6 +11,7 @@ struct ProfileView: View {
                 .navigationTitle("Profile")
                 .forgeScreenBackground()
                 .navigationDestination(for: ProfileRoute.self) { ProfileDestination(route: $0) }
+                .navigationDestination(for: TimelineRoute.self) { TimelineView(route: $0) }
         }
     }
 }
