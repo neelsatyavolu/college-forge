@@ -560,12 +560,23 @@ export function relink(app: TrackedApp, website?: string): TrackedApp {
   };
 }
 
+/** Catalog portal links that stopped working, and the link that replaced each. Apps saved with one get the new link. */
+const RETIRED_PORTAL_URLS: Record<string, string> = {
+  // MyBU's login page shows only a leftover maintenance notice; /s/ signs in through BU's own login.
+  "https://applicant.bu.edu/myBU/s/login/": "https://applicant.bu.edu/myBU/s/",
+};
+
+export function updatePortalUrl(app: TrackedApp): TrackedApp {
+  const next = RETIRED_PORTAL_URLS[app.portalUrl];
+  return next ? { ...app, portalUrl: next } : app;
+}
+
 /** Normalizes whatever was stored (older or partial data) into a valid tracker. */
 export function normalizeTracker(raw: unknown): Tracker {
   if (!raw || typeof raw !== "object") return emptyTracker();
   const t = raw as Partial<Tracker>;
   const apps = Array.isArray(t.apps)
-    ? t.apps.filter((a): a is TrackedApp => !!a && typeof a.id === "string" && typeof a.name === "string" && isStatus(a.status)).map((a) => relink(a))
+    ? t.apps.filter((a): a is TrackedApp => !!a && typeof a.id === "string" && typeof a.name === "string" && isStatus(a.status)).map((a) => updatePortalUrl(relink(a)))
     : [];
   const flags = Array.isArray(t.flags) ? t.flags.filter((f): f is Flag => !!f && typeof f.id === "string" && typeof f.text === "string") : [];
   return {
