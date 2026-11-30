@@ -209,6 +209,7 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
     e.preventDefault();
     const t = tabs[(next + tabs.length) % tabs.length];
     setTab(t.id);
+    setQuery("");
     const el = document.getElementById(`${tabIdBase}-${t.id}`);
     if (el) { el.focus(); el.scrollIntoView({ block: "nearest", inline: "nearest" }); }
   };

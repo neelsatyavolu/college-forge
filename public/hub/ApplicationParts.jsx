@@ -123,7 +123,7 @@ function Chevron() {
 
 /** Lowercase, accents and punctuation stripped, so "Université" and "universite" match. */
 function foldName(s) {
-  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 /** True when a school's name contains the query, or its initials start with it ("ucla", "nyu", "usc"). */

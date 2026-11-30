@@ -8,12 +8,12 @@
 export const HUB_TABS: Record<string, { label: string; what: string; tools: string[] }> = {
   applications: {
     label: "Portals",
-    what: "Every applicant portal: what each school's portal says, missing items, the expected decision date and each application's status. Opening a school shows only its portal link, saved login and checks. Schools with no portal login yet are listed under \"No portal yet\". Forge signs in on the student's check schedule. A posted decision only shows as \"posted\" here.",
+    what: "Every applicant portal: what each school's portal says, missing items, the expected decision date and each application's status. Opening a school shows only its portal link, saved login and checks. Schools with no portal login yet are listed under \"No portal yet\". Forge signs in on the student's check schedule. A posted decision only shows as \"posted\" here. A \"Find a school\" box narrows every section to the schools whose name or initials match.",
     tools: ["list_applications", "get_application", "check_portals", "set_portal_settings"],
   },
   progress: {
     label: "Progress",
-    what: "Where every application stands (status and round), with per-school follow-ups and cross-school flags. Opening a school shows its round, dates, major, aid, supplements, notes, testing plan, follow-ups and interest (no portal fields). It is the page parents and counselors see through a share link.",
+    what: "Where every application stands (status and round), with per-school follow-ups and cross-school flags. Opening a school shows its round, dates, major, aid, supplements, notes, testing plan, follow-ups and interest (no portal fields). A \"Find a school\" box beside the tabs shows only the schools whose name or initials match (UCLA, NYU). It is the page parents and counselors see through a share link.",
     tools: ["list_applications", "update_application", "add_application", "remove_application", "add_follow_up", "complete_follow_up", "add_flag", "resolve_flag"],
   },
   timeline: {

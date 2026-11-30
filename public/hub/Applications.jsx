@@ -344,8 +344,8 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
   // Schools with something to act on lead the page in full; the rest are one line each, by stage.
   // The open school stays in the section it was opened in, so a check that changes it can't remount the editor mid-edit.
   const inAttention = (a) => (open && open.id === a.id ? open.attention : window.cfApp.attentionOf(a).length > 0);
-  // A search narrows every section below to the schools that match.
-  const shown = (list) => (searching ? list.filter((a) => matchesSchool(a, query)) : list);
+  // A search narrows every section below to the schools that match. The open school stays, so its unsaved edits survive typing.
+  const shown = (list) => (searching ? list.filter((a) => (open && open.id === a.id) || matchesSchool(a, query)) : list);
   const attention = shown(apps.filter(inAttention));
   const quiet = shown(apps.filter((a) => !inAttention(a)));
   const noPortalShown = shown(noPortal);
@@ -359,6 +359,7 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
     // A portal exists once you've applied, so a school added here starts as submitted.
     const j = await window.cfApi.applications({ action: "add", status: "submitted", ...input });
     onTrackerChange(j.data);
+    setQuery("");
     // Already tracked on Progress and not submitted: the add keeps its status, so open its login form here.
     const stillWriting = j.app.stage === "working" && !(j.app.login && j.app.login.hasPassword);
     if (stillWriting) setPanel(null);
