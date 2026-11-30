@@ -121,7 +121,7 @@ enum EssayChoiceRules {
     }
 
     // Same pattern as withChosenOption in public/hub/essay-archetypes.js; a literal, so it always compiles.
-    private nonisolated(unsafe) static let optionLimit = try! NSRegularExpression(
+    private static let optionLimit = try! NSRegularExpression(
         pattern: #"(\d{2,5})[-\s]*(word|character)s?\b(?:\s*(?:limit|max(?:imum)?))?(?!\s*per\b)([^)]*)"#,
         options: [.caseInsensitive]
     )

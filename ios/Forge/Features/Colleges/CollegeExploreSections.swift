@@ -122,7 +122,7 @@ struct CollegeSpecialNotesSection: View {
     let intlAid: ExploreIntlAid?
     let nursing: ExploreNursing?
 
-    static func nursingLine(_ entry: String) -> String? {
+    nonisolated static func nursingLine(_ entry: String) -> String? {
         switch entry {
         case "direct": "First-years are admitted straight into the BSN."
         case "both": "Some first-years get a direct nursing seat; the rest apply later."
