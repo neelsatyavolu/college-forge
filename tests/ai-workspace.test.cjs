@@ -60,7 +60,14 @@ test('grounded tool read and explicit save preserve evidence and existing choice
   const saved=after.colleges.find(c=>c.scorecardId===chosen.college.scorecardId);
   assert.equal(saved.tier,chosen.fit.tier);assert.equal(saved.netPrice,chosen.college.netPrice);
 }));
-test('parallel AI edits merge into the latest workspace without dropping fields', async()=>workspace(async(id,before)=>{
+test('a copilot reply the student stopped ends its turn after the current tool round', async()=>workspace(async(id)=>{
+  const ctrl=new AbortController();let seen;
+  providerRun=async ({shouldEndTurn})=>{seen=[shouldEndTurn()];ctrl.abort();seen.push(shouldEndTurn());return reply;};
+  const response=await POST({...request(id,{messages:[{role:'user',content:'Review my college list'}]}),signal:ctrl.signal});
+  await events(response);
+  assert.deepEqual(seen,[false,true]);
+}));
+test('parallel AI edits merge into the latest workspace without dropping fields',async()=>workspace(async(id,before)=>{
   const {executeTool}=makeHubTools(id);
   await Promise.all([
     executeTool('set_profile_identity',JSON.stringify({intended:'Journalism'})),

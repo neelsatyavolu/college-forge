@@ -319,6 +319,13 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
   const fileRef = React.useRef(null);
   const inputRef = React.useRef(null);
   const sendingRef = React.useRef(false);
+  // Messages typed while a reply runs wait here and go out one at a time when it ends.
+  // "Send now" on one stops the running reply (steering): the server ends the turn after its current tool round.
+  const [queue, setQueue] = React.useState([]);
+  const queueSeq = React.useRef(0);
+  const abortRef = React.useRef(null);
+  // False after a failed or stopped reply, so the queue waits for the student instead of sending into the same failure.
+  const autoNext = React.useRef(true);
   const [connectionError, setConnectionError] = React.useState("");
   // Saved conversations (app/api/workspace/copilot-chats): this chat's id once it's saved, and the History list.
   const [chatId, setChatId] = React.useState(null);
@@ -406,7 +413,7 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
       const j = await res.json();
       if (!res.ok || !j.success) throw new Error(j.error || "Couldn’t open that chat.");
       if (seq !== viewSeq.current || sendingRef.current) return;
-      setSaveNote("");
+      setSaveNote(""); setQueue([]);
       setMessages(j.data.messages); setChatId(j.data.id); setShowHistory(false); setError("");
       inputRef.current?.focus();
     } catch (e) { setHistoryError(e.message || "Couldn’t open that chat."); }
@@ -426,7 +433,7 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
   const newChat = () => {
     if (busy) return;
     viewSeq.current++;
-    setSaveNote("");
+    setSaveNote(""); setQueue([]);
     setMessages([]); setChatId(null); setShowHistory(false); setError(""); setInput("");
     inputRef.current?.focus();
   };
@@ -456,11 +463,38 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
     if (fileRef.current) fileRef.current.value = "";
   };
 
-  const send = async (textArg) => {
+  // A reply is running: hold the composer's text until it ends.
+  const enqueue = () => {
+    const text = input.trim();
+    if (!text) return;
+    setQueue((q) => [...q, { id: ++queueSeq.current, text }]);
+    setInput("");
+    inputRef.current?.focus();
+  };
+
+  // Stop also pauses the queue; Send now on a queued message resumes it.
+  const stop = () => {
+    autoNext.current = false;
+    if (!abortRef.current || abortRef.current.signal.aborted) return;
+    abortRef.current.abort();
+    setStatus("Stopping…");
+  };
+
+  // Steering: move this message to the front and stop the running reply, so it goes out next.
+  const sendNow = (item) => {
+    setQueue((q) => [item, ...q.filter((x) => x.id !== item.id)]);
+    if (busy) stop();
+    autoNext.current = true;
+  };
+
+  const send = async (textArg, queued) => {
     const text = (textArg != null ? textArg : input).trim();
     if ((!text && attachments.length === 0) || sendingRef.current || uploading) return;
     sendingRef.current = true; viewSeq.current++; setBusy(true); setStatus("Checking connection…"); setError("");
-    const sentAttachments = attachments;
+    autoNext.current = true;
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    const sentAttachments = queued ? [] : attachments;
     let submitted = false, reply = "", outgoing = null;
     const id = chatId || (crypto.randomUUID ? crypto.randomUUID() : "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
     try {
@@ -469,13 +503,16 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
       const prefs = loadAiPrefs();
       const chosen = prefs.preferred && prefs.preferred !== "auto" ? prefs.preferred : fresh.active;
       if (!available(fresh, chosen)) throw new Error(`${chosen === "codex" ? "ChatGPT" : chosen === "grok" ? "Grok" : "AI"} is not available. Connect it in Settings or select Auto. Your message has not been sent.`);
+      if (ctrl.signal.aborted) throw new DOMException("Stopped", "AbortError");
       if (onUserMessage) onUserMessage();
       const userContent = text || `I uploaded ${sentAttachments.map(a => a.name).join(", ")}. Please read them and populate my hub.`;
       const attachNote = sentAttachments.length && text ? `${text}\n\n(Attached files: ${sentAttachments.map(a => a.name).join(", ")} — read them and update my hub.)` : userContent;
       outgoing = [...messages, { role: "user", content: attachNote }];
       if (!chatId) setChatId(id);
       setMessages([...outgoing, { role: "assistant", content: "" }]);
-      setInput(""); setAttachments([]); setStatus("Thinking…"); submitted = true;
+      // A queued message leaves the composer alone: the student may be typing the next one.
+      if (!queued) { setInput(""); setAttachments([]); }
+      setStatus("Thinking…"); submitted = true;
       const body = { messages: outgoing };
       if (prefs.preferred && prefs.preferred !== "auto") body.provider = prefs.preferred;
       if (prefs.grokModel) body.grokModel = prefs.grokModel;
@@ -483,7 +520,7 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
       if (prefs.opencodeModel) body.opencodeModel = prefs.opencodeModel;
       const res = await fetch("/api/ai/chat", {
         method: "POST", credentials: "same-origin",
-        headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+        headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: ctrl.signal,
       });
       if (!res.ok || !res.body) {
         const j = await res.json().catch(() => ({}));
@@ -514,17 +551,38 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
         if (!completed) throw new Error("The connection ended before the response finished.");
       } finally { await reader.cancel().catch(() => {}); }
     } catch (e) {
-      setError(`${e.message || "Couldn’t send your message."}${submitted ? " Your prompt is ready to edit or resend. Review any saved hub changes before retrying." : ""}`);
-      setInput(current => current || text);
-      setAttachments(current => current.length ? current : sentAttachments);
+      const stoppedByStudent = ctrl.signal.aborted;
+      // Stopped with nothing written yet: drop the empty reply bubble. A partial reply stays.
+      if (stoppedByStudent && !reply) setMessages((m) => (m.length && m[m.length - 1].role === "assistant" && !m[m.length - 1].content ? m.slice(0, -1) : m));
+      if (!stoppedByStudent) {
+        autoNext.current = false;
+        setError(`${e.message || "Couldn’t send your message."}${submitted ? " Your prompt is ready to edit or resend. Review any saved hub changes before retrying." : ""}`);
+      }
+      // Give back what didn't reach the copilot (or failed): queued text returns to the queue, typed text to the composer.
+      if (!stoppedByStudent || !submitted) {
+        if (queued) setQueue((q) => (q.some((x) => x.id === queued.id) ? q : [queued, ...q]));
+        else {
+          setInput(current => current || text);
+          setAttachments(current => current.length ? current : sentAttachments);
+        }
+      }
     } finally {
       // Saved before the guard lifts, so a later send or a delete can't race this save.
       if (submitted && reply.trim()) await saveChat(id, [...outgoing, { role: "assistant", content: reply }]);
+      if (abortRef.current === ctrl) abortRef.current = null;
       sendingRef.current = false; setBusy(false); setStatus("");
       if (submitted && onWorkspaceChange) onWorkspaceChange();
       inputRef.current?.focus();
     }
   };
+
+  // Runs after the reply's last render, so send() sees the finished conversation.
+  React.useEffect(() => {
+    if (busy || uploading || !autoNext.current || queue.length === 0) return;
+    const [next, ...rest] = queue;
+    setQueue(rest);
+    send(next.text, next);
+  }, [busy, uploading, queue]);
 
   if (!open) return null;
 
@@ -588,6 +646,7 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
         {busy ? (
           <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--muted)" }}>
             <TypingDots /> <span>{status || "Working…"}</span>
+            <button type="button" className="cf-link-btn" onClick={stop} style={{ marginLeft: "auto", fontSize: 12 }}>Stop</button>
           </div>
         ) : null}
       </div>
@@ -610,10 +669,24 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
           {error ? <div role="alert" style={{ fontSize: 12, color: "var(--error)" }}>{error}</div> : null}
         </div>
       ) : null}
+      {queue.length > 0 ? (
+        <div aria-label="Queued messages" style={{ padding: "8px 12px", borderTop: "1px solid var(--hairline)", background: "var(--surface-soft)", display: "flex", flexDirection: "column", gap: 6 }}>
+          <span style={{ fontSize: 11, color: "var(--muted)" }}>{busy ? "Queued · sends after this reply" : "Queued · paused"}</span>
+          {queue.map((q) => (
+            <div key={q.id} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12.5, color: "var(--ink)" }}>
+              <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={q.text}>{q.text}</span>
+              <button type="button" className="cf-link-btn" onClick={() => sendNow(q)} disabled={uploading || !connected}
+                title={busy ? "Stop the current reply and send this now" : "Send this now"} style={{ fontSize: 12, flexShrink: 0 }}>Send now</button>
+              <button type="button" onClick={() => setQueue((x) => x.filter((y) => y.id !== q.id))} aria-label={"Remove queued message: " + q.text}
+                style={{ border: "none", background: "none", cursor: "pointer", color: "var(--muted)", fontSize: 12, padding: 0, lineHeight: 1, flexShrink: 0 }}>✕</button>
+            </div>
+          ))}
+        </div>
+      ) : null}
       {saveNote && !error ? <div role="status" style={{ padding: "6px 12px", borderTop: "1px solid var(--hairline)", fontSize: 12, color: "var(--muted)" }}>{saveNote}</div> : null}
 
       {/* Composer */}
-      <form onSubmit={(e) => { e.preventDefault(); send(); }} style={{ borderTop: "1px solid var(--hairline)", padding: 10, background: "var(--canvas)" }}>
+      <form onSubmit={(e) => { e.preventDefault(); if (busy) enqueue(); else send(); }} style={{ borderTop: "1px solid var(--hairline)", padding: 10, background: "var(--canvas)" }}>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
           <input ref={fileRef} type="file" multiple onChange={(e) => uploadFiles(e.target.files)}
             accept=".pdf,.docx,.txt,.md,.csv,.tsv,.json,.rtf,.html,text/*" style={{ display: "none" }} />
@@ -628,7 +701,7 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
           </button>
           <input ref={inputRef} aria-label="Message to college advisor" value={input} onChange={(e) => setInput(e.target.value)} placeholder={connected ? "Ask, or upload files to populate your hub…" : "Connect an AI above to begin…"}
             style={{ flex: 1, borderRadius: "var(--radius-md)", border: "1px solid var(--hairline)", background: "var(--canvas)", padding: "8px 12px", fontSize: 13.5, color: "var(--ink)", fontFamily: "var(--font-body)" }} />
-          <Button type="submit" size="md" disabled={busy || uploading || !connected || (!input.trim() && attachments.length === 0)}>{busy ? "…" : "Send"}</Button>
+          <Button type="submit" size="md" disabled={busy ? !input.trim() : uploading || !connected || (!input.trim() && attachments.length === 0)}>{busy ? "Queue" : "Send"}</Button>
         </div>
       </form>
       </>}
