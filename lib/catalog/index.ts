@@ -4,7 +4,7 @@ import { CAMPUS } from "./campus";
 import { LAC } from "./lac";
 import { SLATE } from "./slate";
 import type { College } from "./types";
-import extraLogos from "../../scripts/rankings/extra-logos.json";
+import extraLogos from "./extra-logos.json";
 
 export { PLATFORM_LABEL, type College, type Platform } from "./types";
 
