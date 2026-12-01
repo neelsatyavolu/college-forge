@@ -1,6 +1,6 @@
 import type { Workspace } from "./store";
 import type { TrackedApp } from "./tracker";
-import { logoUrl } from "./catalog";
+import { schoolLogo } from "./catalog";
 import { buildRankListView } from "./rank-list-view";
 import { createRanker, majorKeysOf, matchSchoolId, PILLAR_LABELS, PILLARS, SWITCH_LABELS, DEFAULT_WEIGHTS, type CareerData, type CareerSchool, type RankedRow } from "./career-ranking";
 import { CAREER_DEFAULT_FLAGS, pathRanks, readCareerSettings, resolveTargets } from "./career-settings";
@@ -194,7 +194,7 @@ export function decisionBoard(ws: Workspace, careerData: CareerData, officialDat
     return {
       id: app.id,
       name: app.name,
-      logo: app.collegeId ? (logoUrl(app.collegeId) ?? null) : null,
+      logo: schoolLogo(app.collegeId, app.name) ?? null,
       standing,
       pickable: ORDER[standing] < 2,
       position: lr?.position ?? null,
