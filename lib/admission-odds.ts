@@ -230,6 +230,37 @@ function factors(v: unknown): OddsFactor[] {
 
 export type OddsResult = { ok: true; odds: AdmissionOdds; note: string } | { ok: false; error: string };
 
+/** How far the range reaches each side of an estimate that has no published rate to hold it to. */
+export const NO_RATE_SPREAD = 15;
+
+/**
+ * A school that publishes no admission rate (University of Toronto) and has none saved: the AI's estimate is
+ * kept as given, with a range at least NO_RATE_SPREAD points wide each way, since nothing anchors it.
+ */
+function unanchoredOdds(ws: Workspace, a: Record<string, unknown>, proposed: number, sources: string[], now: string): OddsResult {
+  const summary = text(a.summary, 500);
+  if (!summary) return { ok: false, error: "summary is required: one or two sentences on why." };
+  const percent = clamp(whole(proposed), MIN_PERCENT, MAX_PERCENT);
+  const lowIn = typeof a.low === "number" ? a.low : percent;
+  const highIn = typeof a.high === "number" ? a.high : percent;
+  return {
+    ok: true,
+    note: " No published admission rate, so the range is kept wide.",
+    odds: {
+      percent,
+      low: clamp(whole(Math.min(lowIn, percent - NO_RATE_SPREAD)), MIN_PERCENT, percent),
+      high: clamp(whole(Math.max(highIn, percent + NO_RATE_SPREAD)), percent, MAX_PERCENT),
+      baseline: percent,
+      baselineSource: "No published admission rate; the AI's estimate",
+      summary,
+      factors: factors(a.factors),
+      sources,
+      estimatedAt: now,
+      profileFingerprint: profileFingerprint(ws),
+    },
+  };
+}
+
 /** Turns the AI's set_admission_odds arguments into a saved estimate held to the published rate. */
 export function oddsFromArgs(college: College, ws: Workspace, a: Record<string, unknown>, now: string, app?: TrackedApp, local?: LocalRecord): OddsResult {
   const sources = httpsUrls(a.sources);
@@ -242,17 +273,14 @@ export function oddsFromArgs(college: College, ws: Workspace, a: Record<string, 
     // Without web search the AI tends to echo the saved rate back, or pass one it can't source: keep the saved rate then.
     const echoed = saved != null && Math.abs(publishedRate - saved.rate) < 0.6;
     if (!echoed && sources.length) published = { rate: publishedRate, label: text(a.published_rate_label, 80) || "Published admission rate" };
-    else if (!echoed && !saved) return { ok: false, error: "published_rate needs the https page it came from in sources." };
   }
   const base = published ? baselineFor(college, ws, published, app, local) : saved;
-  if (!base && published) {
+  if (!base && published && saved) {
     return { ok: false, error: `published_rate ${published.rate}% is too far from the saved rate for ${college.name}; check that it is an admission rate for this round.` };
-  }
-  if (!base) {
-    return { ok: false, error: `No admission rate is saved for ${college.name}. Look up its published rate and pass published_rate with its source.` };
   }
   const proposed = typeof a.percent === "number" && Number.isFinite(a.percent) ? a.percent : NaN;
   if (Number.isNaN(proposed)) return { ok: false, error: "percent must be a number." };
+  if (!base) return unanchoredOdds(ws, a, proposed, sources, now);
   const { min, max } = boundsFor(base.percent);
   const percent = clamp(whole(proposed), min, max);
   const lowIn = typeof a.low === "number" ? a.low : percent;

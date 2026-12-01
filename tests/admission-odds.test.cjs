@@ -76,7 +76,8 @@ test('the cap never passes 95% and ranges bracket the estimate', () => {
 test('a researched published rate needs a source and replaces the saved one', () => {
   const rd = { ...tufts, deadline: 'RD' };
   const w = ws([rd]);
-  assert.equal(odds.oddsFromArgs({ slug: 'x', name: 'X' }, ws([]), { percent: 9, summary: 'x', published_rate: 9 }, TODAY).ok, false);
+  // Without a source the rate isn't used: the estimate saves unanchored.
+  assert.match(odds.oddsFromArgs({ slug: 'x', name: 'X' }, ws([]), { percent: 9, summary: 'x', published_rate: 9 }, TODAY).odds.baselineSource, /No published admission rate/);
   const r = odds.oddsFromArgs(rd, w, { percent: 9, summary: 'x', published_rate: 9, published_rate_label: 'RD rate, Class of 2029', sources: ['https://tufts.edu/cds', 'http://insecure.example', 'nope'] }, TODAY);
   assert.equal(r.odds.baseline, 13);
   assert.equal(r.odds.baselineSource, 'RD rate, Class of 2029 9% → 13% for your position (SAT 1500 vs 1450–1550)');
@@ -112,10 +113,16 @@ test('the round comes from the tracker, matched by name, including the portal ro
   assert.equal(odds.baselineFor(school, w).rate, 20);
 });
 
-test('a school with no rate is refused until one is researched', () => {
-  const r = odds.oddsFromArgs({ slug: 'x', name: 'X College' }, ws([]), { percent: 20, summary: 'x' }, TODAY);
-  assert.equal(r.ok, false);
-  assert.match(r.error, /published_rate/);
+test('a school with no published rate anywhere saves the estimate with a wide range', () => {
+  const r = odds.oddsFromArgs({ slug: 'x', name: 'University of Toronto' }, ws([]), { percent: 40, low: 35, high: 45, summary: 'No published rate.' }, TODAY);
+  assert.equal(r.ok, true);
+  assert.equal(r.odds.percent, 40);
+  assert.ok(r.odds.low <= 40 - odds.NO_RATE_SPREAD && r.odds.high >= 40 + odds.NO_RATE_SPREAD);
+  assert.match(r.odds.baselineSource, /No published admission rate/);
+  // An unsourced rate doesn't anchor it either.
+  const unsourced = odds.oddsFromArgs({ slug: 'x', name: 'X College' }, ws([]), { percent: 97, published_rate: 30, summary: 'x' }, TODAY);
+  assert.equal(unsourced.ok, true);
+  assert.equal(unsourced.odds.percent, odds.MAX_PERCENT);
 });
 
 test('only recorded or opened decisions count', () => {

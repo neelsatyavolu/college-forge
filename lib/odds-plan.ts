@@ -197,7 +197,7 @@ export function oddsPlan(ws: Workspace, scattergrams: ScattergramDoc | null = nu
       const { key, college: c, app } = target;
       const base = baselineFor(c, ws, undefined, app, localRecord(scattergrams, ws, target));
       const round = chosenRound(c, ws, app) || "round not chosen";
-      if (!base) return `- ${c.name} [${key}], ${round}: no admission rate saved; find its published rate and pass it as published_rate.${local(c.slug)}`;
+      if (!base) return `- ${c.name} [${key}], ${round}: no admission rate saved; find its published rate and pass it as published_rate with its source. If the school publishes none (many schools outside the U.S.), estimate from what you found and save anyway; the range is kept wide.${local(c.slug)}`;
       const { min, max } = boundsFor(base.percent);
       return `- ${c.name} [${key}], ${round}: starting point ${base.percent}% (${base.source}); estimates are held between ${min}% and ${max}%.${residencyHint(ws, c, base.source)}${local(c.slug)}`;
     });
