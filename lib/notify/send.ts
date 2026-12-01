@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { logoUrl } from "../catalog";
+import { schoolLogo } from "../catalog";
 import { readDoc, updateDoc } from "../doc-store";
 import { sendEmail } from "../email";
 import { openJson, sealJson, type Sealed } from "../portal-logins";
@@ -148,7 +148,7 @@ function emailFor(workspaceId: string, news: Pending[]) {
   const origin = ORIGIN();
   return composeDigest(
     news.map((p) => {
-      const logo = p.app.collegeId ? logoUrl(p.app.collegeId) : undefined;
+      const logo = schoolLogo(p.app.collegeId, p.app.name);
       return {
         school: p.app.name,
         changes: p.changes,

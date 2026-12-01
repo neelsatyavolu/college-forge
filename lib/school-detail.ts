@@ -9,7 +9,7 @@ import { US_NEWS_BY_SCORECARD_ID, US_NEWS_BY_SLUG, type UsNewsCollege } from "./
 import { assessAcademicFit, studentAcademics, type AcademicFit } from "./college-recommendations";
 import careerData from "../public/data/career-ranking.json";
 import { majorKeysOf, SWITCH_LABELS, type CareerData } from "./career-ranking";
-import { logoUrl } from "./catalog";
+import { schoolLogo } from "./catalog";
 import { matchCatalog } from "./tracker";
 import { catalogRow } from "./explore-catalog";
 
@@ -104,7 +104,7 @@ export function schoolInsights(ws: Workspace, slug: string): SchoolInsights | nu
   const row = catalogRow(college.slug) ?? (typeof unitid === "number" ? catalogRow(unitid) : undefined);
   return {
     slug,
-    logo: (catalog && logoUrl(catalog.id)) || null,
+    logo: schoolLogo(catalog?.id, college.name) ?? null,
     setting: school?.settingDetail || null,
     fit: school ? assessAcademicFit(school, ws) : null,
     comparisons: compareAcademics(ws, school),

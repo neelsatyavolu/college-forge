@@ -4,6 +4,7 @@ import { CAMPUS } from "./campus";
 import { LAC } from "./lac";
 import { SLATE } from "./slate";
 import type { College } from "./types";
+import extraLogos from "../../scripts/rankings/extra-logos.json";
 
 export { PLATFORM_LABEL, type College, type Platform } from "./types";
 
@@ -57,6 +58,18 @@ export const FEATURED: College[] = FAMOUS.map((id) => COLLEGES.find((c) => c.id 
 export function logoUrl(id: string): string | undefined {
   const file = LOGO_FILES[id];
   return file ? `/logos/${file}` : undefined;
+}
+
+/** Logos for schools outside the catalog (added by link), by lowercased name or alias. */
+const EXTRA_LOGOS = new Map(
+  extraLogos.schools.flatMap((s: { name: string; aliases?: string[]; logo: string }) =>
+    [s.name, ...(s.aliases ?? [])].map((n) => [n.trim().toLowerCase(), s.logo] as const),
+  ),
+);
+
+/** A school's logo: the catalog's for a catalog school, otherwise one matched by name (Elon, University of Toronto). */
+export function schoolLogo(collegeId: string | null | undefined, name: string | null | undefined): string | undefined {
+  return (collegeId ? logoUrl(collegeId) : undefined) ?? (name ? EXTRA_LOGOS.get(name.trim().toLowerCase()) : undefined);
 }
 
 const BY_ID = new Map(COLLEGES.map((c) => [c.id, c]));
