@@ -64,7 +64,7 @@ async function catalogLogos() {
     const { COLLEGES, logoUrl } = await import(pathToFileURL(out).href);
     // A logo file named for the school's id counts too, mapped in lib/catalog or not.
     const logoOf = (id) => logoUrl(id) || (existsSync(root(`public/logos/${id}.png`)) ? `/logos/${id}.png` : null);
-    const extra = JSON.parse(await readFile(root("scripts/rankings/extra-logos.json"), "utf8")).schools;
+    const extra = JSON.parse(await readFile(root("lib/catalog/extra-logos.json"), "utf8")).schools;
     return [
       ...COLLEGES.map((c) => ({ name: c.name, aliases: c.aliases || [], domains: [c.website, ...(c.domains || [])].filter(Boolean), logo: logoOf(c.id) })),
       ...extra.map((e) => ({ name: e.name, aliases: e.aliases || [], domains: e.domains || [], logo: e.logo })),
