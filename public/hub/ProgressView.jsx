@@ -110,7 +110,7 @@ function Signal({ app, odds }) {
   return <span className="cf-prow__signal">{chance}</span>;
 }
 
-function ProgressRow({ app, editable, act, busy, open, onToggle, renderDetails, checking, oddsFor, full }) {
+function ProgressRow({ app, editable, act, busy, open, onToggle, renderDetails, checking, oddsFor, full, onOddsChange }) {
   const odds = oddsFor ? oddsFor(app) : null;
   const OddsLine = window.cfOdds && window.cfOdds.OddsLine;
   const { SchoolMark, Chevron, detailsHint } = window.cfApp;
@@ -140,7 +140,7 @@ function ProgressRow({ app, editable, act, busy, open, onToggle, renderDetails, 
         {/* Portal details live on the Portals tab; a share link has no Portals tab, so it keeps this line. */}
         {missing && showMore && !editable ? <div className="cf-prow__note">Portal still needs: {missing.join(", ")}</div> : null}
         {showMore && editable && ((app.portal && !app.portal.ok) || app.lastFailure) ? <div className="cf-prow__note">Latest portal check didn’t finish: {String(app.lastFailure ? app.lastFailure.error : app.portal.error).replace(/\.\s*$/, "")}. <a href="#applications">Fix it on Portals →</a></div> : null}
-        {odds && OddsLine && open ? <OddsLine odds={odds} /> : null}
+        {OddsLine && open && (odds || (onOddsChange && app.oddsKey)) ? <OddsLine odds={odds} oddsKey={onOddsChange ? app.oddsKey : undefined} onWorkspaceChange={onOddsChange} /> : null}
         <FollowUpLines app={app} editable={editable} act={act} busy={busy} />
         {open && editable && renderDetails ? renderDetails(app) : null}
       </div>
@@ -157,7 +157,8 @@ const byDeadline = (a, b) => (a.deadline || "9999").localeCompare(b.deadline || 
 const STAGE_ORDER = { working: 0, waiting: 1, admitted: 2, denied: 3, closed: 4 };
 const byProgress = (a, b) => STAGE_ORDER[a.stage] - STAGE_ORDER[b.stage] || byDeadline(a, b);
 
-function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDetails, checking, initialTab, oddsFor }) {
+// onOddsChange: the student's own page passes it so an open row can re-estimate that school; shared views don't.
+function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDetails, checking, initialTab, oddsFor, onOddsChange }) {
   const { fmtDate, statusMeta, SchoolMark, SchoolSearch, matchesSchool } = window.cfApp;
   const apps = tracker.apps;
   const flags = tracker.flags || [];
@@ -198,8 +199,8 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
   // Official score reports planned but not yet ordered (share links carry no testing plan, so this stays empty there).
   const scoreSends = apps.filter((a) => a.testingPlan && a.testingPlan.needsScoreSend && a.status !== "withdrawn").sort(byDeadline);
   const rowProps = onToggle
-    ? { editable, act, busy, openId, onToggle, renderDetails, checking, oddsFor }
-    : { editable, act, busy, openId: ownOpen, onToggle: (id) => setOwnOpen(ownOpen === id ? null : id), renderDetails, checking, oddsFor };
+    ? { editable, act, busy, openId, onToggle, renderDetails, checking, oddsFor, onOddsChange }
+    : { editable, act, busy, openId: ownOpen, onToggle: (id) => setOwnOpen(ownOpen === id ? null : id), renderDetails, checking, oddsFor, onOddsChange };
 
   // Tabs follow the ARIA pattern: one tab stop, arrow keys (and Home/End) move between tabs and open them.
   const onTabKey = (e) => {
