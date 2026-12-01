@@ -317,3 +317,12 @@ test('activity details can be declined after two tries', async () => {
   await h.tools.execute('set_interview_facts', JSON.stringify({ activityDetails: 'declined' }));
   assert.equal(h.ws.onboarding.interview.activityDetailsDeclined, true);
 });
+
+test('recordTurn: a message resent after a failed reply replaces its unanswered copy', () => {
+  let ws = emptyWorkspace();
+  ws = T.recordTurn(ws, { role: 'user', content: "Hi! I'm ready to set up Forge.", at: 1 });
+  ws = T.recordTurn(ws, { role: 'user', content: "Hi! I'm ready to set up Forge.", at: 2 });
+  assert.deepEqual(ws.onboarding.interview.transcript.map((t) => t.at), [2]);
+  ws = T.recordTurn(ws, { role: 'user', content: 'something else', at: 3 });
+  assert.equal(ws.onboarding.interview.transcript.length, 2);
+});
