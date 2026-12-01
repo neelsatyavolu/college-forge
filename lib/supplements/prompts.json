@@ -5930,6 +5930,15 @@
           "label": "Academic interests",
           "prompt": "Please tell us what you are interested in studying at college and why.",
           "limit": 250
+        },
+        {
+          "unit": "words",
+          "required": false,
+          "options": [],
+          "label": "Beyond Boundaries Program",
+          "prompt": "The Beyond Boundaries Program equips students with a set of tools to critically understand and make a difference in a complicated world where challenges require varied perspectives and skill sets. What is the big societal issue you would like to tackle? Who would you need on your team? How would the Beyond Boundaries Program support you to work with collaborative teams to address this issue?",
+          "limit": 250,
+          "audience": "Beyond Boundaries Program applicants"
         }
       ],
       "note": "Copied by hand from the school's page"
