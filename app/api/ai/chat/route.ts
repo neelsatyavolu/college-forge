@@ -96,8 +96,14 @@ export async function POST(req: NextRequest) {
 
   const encoder = new TextEncoder();
   const startedAt = Date.now();
+  // The student stopped or steered the reply: the browser dropped the stream, so end the turn after the current tool round.
+  let cancelled = false;
+  const stopped = () => cancelled || Boolean(req.signal?.aborted);
 
   const stream = new ReadableStream<Uint8Array>({
+    cancel() {
+      cancelled = true;
+    },
     async start(controller) {
       let closed = false;
       const emit = (event: ChatEvent) => {
@@ -166,7 +172,7 @@ export async function POST(req: NextRequest) {
           emit,
           tools,
           executeTool: countingExecuteTool,
-          ...(setup ? { requireTools: true, shouldEndTurn: interview.endTurn } : {}),
+          ...(setup ? { requireTools: true, shouldEndTurn: interview.endTurn } : { shouldEndTurn: stopped }),
           // Setup turns can move into the list step mid-turn, and research needs many reads; interview questions end early anyway.
           // The copilot gets 10: importing several uploads into the profile takes many reads and writes.
           ...(setup ? { maxRounds: 14 } : { maxRounds: 10 }),
@@ -189,7 +195,7 @@ export async function POST(req: NextRequest) {
           `[ai-chat] done ws=${wsTag} provider=${result.provider} model=${result.model ?? "?"} ` +
             `rounds=${result.rounds} toolCalls=${toolCalls} ` +
             `colleges(after)=${after.colleges.length} activities(after)=${after.profile.activities.length} ` +
-            `finish=${result.finishReason ?? "?"} ms=${Date.now() - startedAt}` +
+            `finish=${stopped() ? "stopped" : result.finishReason ?? "?"} ms=${Date.now() - startedAt}` +
             (toolCalls === 0 ? "  ⚠️ model made NO tool calls — nothing was written" : "")
         );
 

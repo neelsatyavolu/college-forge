@@ -105,6 +105,6 @@ export function hubGuide(): string {
     "When the student names a tab or something on it, answer about that tab using its tools, not a different measure. If two tabs disagree (the Ranked list vs. a scattergram), say what each one measures.",
     ...Object.values(HUB_TABS).map(line),
     ...Object.values(HUB_PAGES).map(line),
-    "- **Copilot** (this chat): each conversation is saved after you reply. History in the chat's header lists past chats (newest first, up to 50) to reopen and carry on, or delete; New chat starts a fresh one. When the student refers to an earlier conversation, read it with get_past_chats (list, search, or one chat by id).",
+    "- **Copilot** (this chat): each conversation is saved after you reply. History in the chat's header lists past chats (newest first, up to 50) to reopen and carry on, or delete; New chat starts a fresh one. While a reply is running the student can type more: those messages queue and send one by one when it ends, Stop ends the reply after its current step (saved hub changes stay), and Send now on a queued message stops the reply and sends that message next. When the student refers to an earlier conversation, read it with get_past_chats (list, search, or one chat by id).",
   ].join("\n");
 }
