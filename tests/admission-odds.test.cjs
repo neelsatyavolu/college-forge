@@ -235,6 +235,7 @@ test('each school step reads that school’s own supplements and interest, and t
   const m = schoolMaterial(w, 'a');
   assert.match(m, /Why A U \(required, final, \d+ words of 250\)[\s\S]*the lab I want to join/);
   assert.match(m, /Community \(required\): not written yet/);
+  assert.match(m, /not written yet \(judge the application without it; never count it against the student\)/, 'an unwritten supplement is neutral');
   assert.doesNotMatch(m, /Hidden one/, 'hidden prompts are not part of the application');
   assert.match(m, /visit 2026-10-01: Toured the engineering school/);
   assert.match(schoolMaterial(w, 'nope'), /No school with key/);

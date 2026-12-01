@@ -99,7 +99,7 @@ export function schoolMaterial(ws: Workspace, key: string): string {
     const draft = (ws.essayDrafts?.[e.id] || "").trim();
     const need = e.required === false ? "optional" : "required";
     const option = e.options?.length && ws.essayOption?.[e.id] !== undefined ? `\nAnswering: ${e.options[ws.essayOption[e.id]] || ""}` : "";
-    if (!draft) return `### ${e.label} (${need}): not written yet${option}`;
+    if (!draft) return `### ${e.label} (${need}): not written yet (judge the application without it; never count it against the student)${option}`;
     const status = ws.essayStatus?.[e.id] === "final" ? "final" : "draft";
     return `### ${e.label} (${need}, ${status}, ${wordsIn(draft)} ${e.unit} of ${e.limit})${option}\nPrompt: ${(e.prompt || "").split(/\n\n/)[0].slice(0, 400)}\n${draft.slice(0, DRAFT_CHARS)}`;
   });
@@ -124,7 +124,7 @@ function readStep(): BuildStep {
 - summary: two or three sentences a reader would say about this applicant.
 - academics, activities, essays: a short honest assessment of each (rigor and trend; depth, leadership and impact; voice, specificity and what the essays show). Judge essays as an admissions reader deciding on the applicant, not as an editor improving a draft: a clear, specific essay that shows who the student is counts as a strength even if it could go further.
 - context: circumstances a reader weighs, such as first-generation status, family responsibilities, school context, in-state residency, or a recruited, legacy or donor connection when stated.
-- strengths and concerns: up to six short items each. Be candid both ways: name real strengths as specifically as weak spots, and don't invent concerns to sound careful. A concern is something a reader would hold against the applicant (an essay that is generic, unfocused, cliché, careless or raises a red flag; a missing piece; a weak spot in the record), never an editing suggestion such as an angle the essay could explore more.
+- strengths and concerns: up to six short items each. Be candid both ways: name real strengths as specifically as weak spots, and don't invent concerns to sound careful. A concern is something a reader would hold against the applicant (an essay that is generic, unfocused, cliché, careless or raises a red flag; a weak spot in the record), never an editing suggestion such as an angle the essay could explore more. An essay or supplement not written yet is not a concern: judge the essays that exist.
 ${PRIVACY}
 Reply in one sentence.`,
   };
@@ -132,7 +132,7 @@ Reply in one sentence.`,
 
 const SCHOOL_INSTRUCTIONS = `Estimate the student's chance of admission at each school. The applicant read ("Application read") and decisions the student already has are in the workspace snapshot; use them, do not reread uploads.
 
-First call read_application with school set to each school's key (both together): it returns the supplements the student is writing for that school, with their drafts and status, and the demonstrated interest they logged. Weigh them as this school's reader would: how specific and convincing the why-this-school and major essays are, required supplements still unwritten, and logged visits or interviews where the school considers interest. An essay counts against the student only for what would cost them with a reader (generic, unfocused, careless, a red flag, or unwritten), not for ways a good draft could be developed further; don't list those as "down" factors.
+First call read_application with school set to each school's key (both together): it returns the supplements the student is writing for that school, with their drafts and status, and the demonstrated interest they logged. Weigh them as this school's reader would: how specific and convincing the why-this-school and major essays are, and logged visits or interviews where the school considers interest. An essay counts against the student only for what would cost them with a reader (generic, unfocused, careless, or a red flag), not for ways a good draft could be developed further; don't list those as "down" factors. A supplement not written yet is neutral: the student may still be writing it or wrote it outside Forge, so estimate as if it will be typical for this school's admits, and never list it as a factor.
 
 For each school, run at most two web_search calls and at most two web_fetch calls (issue both schools' calls together), looking for:
 - the latest published admission rate for the student's round and residency (Common Data Set section C, the school's class profile), and how the intended major is admitted (some schools admit to competitive or capped majors separately);
