@@ -100,13 +100,14 @@ function MajorValue({ data, college, insights }) {
   );
 }
 
-function ChanceValue({ odds, oddsStale, insights }) {
+function ChanceValue({ odds, oddsStale, insights, oddsKey, onWorkspaceChange }) {
   const fit = insights && insights.fit;
   const OddsLine = window.cfOdds && window.cfOdds.OddsLine;
-  if (!odds && !fit) return <span>— <span className="cf-sd-muted">Estimate your chances from Your shortlist.</span></span>;
+  const canRun = !!(OddsLine && oddsKey && onWorkspaceChange);
+  if (!odds && !fit && !canRun) return <span>— <span className="cf-sd-muted">Estimate your chances from Your shortlist.</span></span>;
   return (
     <div className="cf-sd-stack">
-      {odds && OddsLine ? <div className="cf-sd-odds"><OddsLine odds={odds} stale={oddsStale} /></div> : null}
+      {OddsLine && (odds || canRun) ? <div className="cf-sd-odds"><OddsLine odds={odds} stale={oddsStale} oddsKey={oddsKey} onWorkspaceChange={onWorkspaceChange} /></div> : null}
       {fit ? (
         <span>
           Forge’s planning category: <strong>{fit.label}</strong>
@@ -330,7 +331,7 @@ function ResearchSection({ research, prefs }) {
   );
 }
 
-function SchoolDetail({ college, data, tracked, odds, oddsStale, onTrack, busy, notice }) {
+function SchoolDetail({ college, data, tracked, odds, oddsStale, onTrack, busy, notice, onWorkspaceChange }) {
   const insights = useSchoolInsights(college.slug);
   const scatter = useScattergram(college.slug);
   const headingRef = React.useRef(null);
@@ -387,7 +388,7 @@ function SchoolDetail({ college, data, tracked, odds, oddsStale, onTrack, busy, 
       <Section id="sd-for-you" title="For you" note={insights.loading ? "Loading your fit…" : insights.error ? insights.error : null}>
         <Rows rows={[
           ["Your major", <MajorValue data={data} college={college} insights={info} />],
-          ["Your chances", <ChanceValue odds={odds} oddsStale={oddsStale} insights={info} />],
+          ["Your chances", <ChanceValue odds={odds} oddsStale={oddsStale} insights={info} oddsKey={college.slug} onWorkspaceChange={onWorkspaceChange} />],
           ["Your scores", ScoresValue({ college, insights: info })],
           ["Your likely cost", CostValue({ college, prefs, place })],
           ["Aid", AidValue({ college })],

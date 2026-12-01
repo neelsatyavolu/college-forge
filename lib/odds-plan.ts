@@ -7,7 +7,7 @@
 
 import type { Workspace } from "./store";
 import type { BuildStep } from "./build-plan";
-import { baselineFor, boundsFor, chosenRound, knownDecisions, oddsTargets, type OddsTarget } from "./admission-odds";
+import { baselineFor, boundsFor, chosenRound, knownDecisions, oddsTargets, profileFingerprint, type OddsTarget } from "./admission-odds";
 import { decisionOf, statusInfo } from "./tracker";
 import { isEssayHidden, skippedEssayIds } from "./essay-tools";
 import { essayGroupKey } from "./essay-supplements";
@@ -23,7 +23,8 @@ const MAX_UPLOADS_TO_READ = 3;
 const MAX_DECISIONS_LISTED = 20;
 
 export type OddsStep = BuildStep & { keys: string[] };
-export type OddsPlan = { read: BuildStep; schools: OddsStep[] };
+/** `read` is null for a one-school run when the saved application read still matches the profile. */
+export type OddsPlan = { read: BuildStep | null; schools: OddsStep[] };
 
 const PRIVACY = "Write nothing that identifies the student: no names, addresses, phone numbers, emails or ID numbers. Race and ethnicity are not admission factors (US colleges may not consider them since 2023), so leave them out; what the student wrote about their own experiences in essays may count.";
 
@@ -121,9 +122,9 @@ function readStep(): BuildStep {
 2. Call read_upload on up to ${MAX_UPLOADS_TO_READ} uploads that hold the application itself (essays, a profile or application package, a resume or activity list). Skip transcripts and score reports when the profile already has the numbers.
 3. Call set_application_read with:
 - summary: two or three sentences a reader would say about this applicant.
-- academics, activities, essays: a short honest assessment of each (rigor and trend; depth, leadership and impact; voice, specificity and what the essays show).
+- academics, activities, essays: a short honest assessment of each (rigor and trend; depth, leadership and impact; voice, specificity and what the essays show). Judge essays as an admissions reader deciding on the applicant, not as an editor improving a draft: a clear, specific essay that shows who the student is counts as a strength even if it could go further.
 - context: circumstances a reader weighs, such as first-generation status, family responsibilities, school context, in-state residency, or a recruited, legacy or donor connection when stated.
-- strengths and concerns: up to six short items each. Be candid both ways: name real strengths as specifically as weak spots, and don't invent concerns to sound careful.
+- strengths and concerns: up to six short items each. Be candid both ways: name real strengths as specifically as weak spots, and don't invent concerns to sound careful. A concern is something a reader would hold against the applicant (an essay that is generic, unfocused, cliché, careless or raises a red flag; a missing piece; a weak spot in the record), never an editing suggestion such as an angle the essay could explore more.
 ${PRIVACY}
 Reply in one sentence.`,
   };
@@ -131,7 +132,7 @@ Reply in one sentence.`,
 
 const SCHOOL_INSTRUCTIONS = `Estimate the student's chance of admission at each school. The applicant read ("Application read") and decisions the student already has are in the workspace snapshot; use them, do not reread uploads.
 
-First call read_application with school set to each school's key (both together): it returns the supplements the student is writing for that school, with their drafts and status, and the demonstrated interest they logged. Weigh them as this school's reader would: how specific and convincing the why-this-school and major essays are, required supplements still unwritten, and logged visits or interviews where the school considers interest.
+First call read_application with school set to each school's key (both together): it returns the supplements the student is writing for that school, with their drafts and status, and the demonstrated interest they logged. Weigh them as this school's reader would: how specific and convincing the why-this-school and major essays are, required supplements still unwritten, and logged visits or interviews where the school considers interest. An essay counts against the student only for what would cost them with a reader (generic, unfocused, careless, a red flag, or unwritten), not for ways a good draft could be developed further; don't list those as "down" factors.
 
 For each school, run at most two web_search calls and at most two web_fetch calls (issue both schools' calls together), looking for:
 - the latest published admission rate for the student's round and residency (Common Data Set section C, the school's class profile), and how the intended major is admitted (some schools admit to competitive or capped majors separately);
@@ -176,9 +177,13 @@ export function localRecord(scattergrams: ScattergramDoc | null, ws: Workspace, 
   return near && decided ? { applicants: decided, accepted: near.accepted } : undefined;
 }
 
-/** `scattergrams`: the student's imported Maia data, so each estimate sees how their own school's applicants fared. */
-export function oddsPlan(ws: Workspace, scattergrams: ScattergramDoc | null = null): OddsPlan {
-  const open = openTargets(ws);
+/**
+ * `scattergrams`: the student's imported Maia data, so each estimate sees how their own school's applicants fared.
+ * `only`: one school's key, to re-estimate just that school; the application is reread only when the saved
+ * read is missing or older than the profile.
+ */
+export function oddsPlan(ws: Workspace, scattergrams: ScattergramDoc | null = null, only?: string): OddsPlan {
+  const open = openTargets(ws).filter((t) => !only || t.key === only);
   const student = scattergrams ? studentPoint(scattergrams, ws) : null;
   const local = (slug: string) => {
     const c = scattergrams?.colleges[slug];
@@ -207,5 +212,6 @@ export function oddsPlan(ws: Workspace, scattergrams: ScattergramDoc | null = nu
         SCHOOL_INSTRUCTIONS,
     });
   }
-  return { read: readStep(), schools };
+  const readFresh = !!only && !!ws.applicationRead && ws.applicationRead.profileFingerprint === profileFingerprint(ws);
+  return { read: readFresh ? null : readStep(), schools };
 }

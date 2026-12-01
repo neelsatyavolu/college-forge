@@ -8,7 +8,7 @@
 
 import type { College, Workspace } from "./store";
 import { decisionOf, effectiveRound, findApp, statusInfo, type TrackedApp } from "./tracker";
-import { academicPosition, adjustForPosition, blendLocal, residencyRate, type LocalRecord } from "./odds-model";
+import { academicPosition, adjustForEarlyDecision, adjustForPosition, blendLocal, researchEarlyRate, residencyRate, ED_ODDS_RATIO, type LocalRecord } from "./odds-model";
 
 export type OddsFactor = { label: string; effect: "up" | "down" | "neutral"; detail: string };
 
@@ -141,10 +141,34 @@ export function chosenRound(college: College, ws: Workspace, tracked?: TrackedAp
  * their own high school fared (`local`). `published` is a rate the AI found and cited this run (a newer
  * Common Data Set, say); it replaces the saved one.
  */
+const ED_ROUNDS = new Set(["ED", "ED2"]);
+const EA_ROUNDS = new Set(["EA", "EA2", "REA"]);
+
+/**
+ * The published rate for the student's round: the shortlist's plan for that round, else (ED II) its ED
+ * plan, since schools report ED I and II together, else the research file's early rate.
+ */
+export function roundRate(college: College, round: string): { rate: number; label: string } | null {
+  const plans = college.plans || [];
+  const find = (key: string) => {
+    const plan = plans.find((p) => roundKey(p.plan) === key);
+    return plan ? parsePercent(plan.rate) : null;
+  };
+  const exact = find(round);
+  if (exact !== null) return { rate: exact, label: `${round} admission rate` };
+  if (round === "ED2") {
+    const ed = find("ED");
+    if (ed !== null) return { rate: ed, label: "ED admission rate (ED I and II combined)" };
+  }
+  if (ED_ROUNDS.has(round)) return researchEarlyRate(college, "ED");
+  if (EA_ROUNDS.has(round)) return researchEarlyRate(college, "EA");
+  return null;
+}
+
 export function baselineFor(college: College, ws: Workspace, published?: { rate: number; label: string }, app?: TrackedApp, local?: LocalRecord): Baseline | null {
   const round = chosenRound(college, ws, app);
-  const planRate = round ? (college.plans || []).find((p) => roundKey(p.plan) === round) : undefined;
-  const planPct = planRate ? parsePercent(planRate.rate) : null;
+  const early = round ? roundRate(college, round) : null;
+  const planPct = early ? early.rate : null;
   const residency = planPct === null ? residencyRate(college, ws) : null;
   const overall = parsePercent(college.admit);
   const saved = planPct ?? residency?.rate ?? overall;
@@ -152,12 +176,17 @@ export function baselineFor(college: College, ws: Workspace, published?: { rate:
   if (published && saved !== null && (published.rate > saved * EST_FACTOR || published.rate < saved / EST_FACTOR)) return null;
   const rate = published ? published.rate : saved;
   if (rate === null || !(rate > 0 && rate <= 100)) return null;
-  const label = published ? published.label : planPct !== null ? `${round} admission rate` : residency ? residency.label : "Overall admission rate";
+  const label = published ? published.label : early ? early.label : residency ? residency.label : "Overall admission rate";
   const steps = [`${label} ${rate}%`];
   const position = academicPosition(college, ws);
   let estimate = rate;
+  // Applying ED where no ED rate is published: the general early-application advantage.
+  if (!published && !early && ED_ROUNDS.has(round)) {
+    estimate = adjustForEarlyDecision(rate);
+    steps.push(`${whole(estimate)}% for applying ${round === "ED2" ? "ED II" : "ED"} (×${ED_ODDS_RATIO} odds; no published ED rate)`);
+  }
   if (position) {
-    estimate = adjustForPosition(rate, position.z);
+    estimate = adjustForPosition(estimate, position.z);
     steps.push(`${whole(estimate)}% for your position (${position.notes.join("; ")})`);
   }
   if (local && local.applicants > 0) {
