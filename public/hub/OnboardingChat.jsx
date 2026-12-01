@@ -262,7 +262,12 @@ function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
       const p = current.onboarding.interview.phase;
       if (p === "research") return runResearch();
       if (p === "plan") return runPlan();
-      if (!current.onboarding.interview.transcript.length) send(revisit ? OC_REVISIT_KICKOFF : OC_KICKOFF);
+      const told = current.onboarding.interview.transcript;
+      const last = told[told.length - 1];
+      if (!last) send(revisit ? OC_REVISIT_KICKOFF : OC_KICKOFF);
+      // The AI failed before answering the last message (it's saved, the reply isn't): send it again
+      // instead of showing an empty page with nothing to answer.
+      else if (last.role === "user") { setTurns(ocTurnsFrom(told.slice(0, -1))); send(last.content); }
     })().catch((e) => setError(e.message));
   }, [ai]);
 

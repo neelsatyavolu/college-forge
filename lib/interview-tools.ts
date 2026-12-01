@@ -57,7 +57,10 @@ export function dedupeParagraphs(text: string): string {
 /** Appends one chat turn (typed or tapped) to the stored transcript, keeping the newest TRANSCRIPT_CAP. */
 export function recordTurn(ws: Workspace, turn: InterviewTurn): Workspace {
   const iv = interviewOf(ws);
-  return withInterview(ws, { ...iv, transcript: [...iv.transcript, turn].slice(-TRANSCRIPT_CAP) });
+  const last = iv.transcript[iv.transcript.length - 1];
+  // A message resent after the AI failed replaces its unanswered copy instead of appearing twice.
+  const kept = turn.role === "user" && last?.role === "user" && last.content === turn.content ? iv.transcript.slice(0, -1) : iv.transcript;
+  return withInterview(ws, { ...iv, transcript: [...kept, turn].slice(-TRANSCRIPT_CAP) });
 }
 
 export function parseQuestion(a: Args): UiQuestion | string {

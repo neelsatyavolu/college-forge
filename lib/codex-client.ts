@@ -20,6 +20,43 @@ const MAX_ROUNDS = 6;
 // instead of leaving the request (and the user's spinner) hanging forever.
 const UPSTREAM_TIMEOUT_MS = 90_000;
 
+/** The student's ChatGPT plan can't use this model through Codex (free plans get a smaller catalog). */
+export class CodexModelUnavailableError extends Error {}
+
+export const NO_CODEX_MODEL_MESSAGE =
+  "Your ChatGPT plan can't use any of the models Forge offers. Connect Grok in Settings, or sign in with a paid ChatGPT plan.";
+
+function isModelUnavailable(status: number, detail: string): boolean {
+  return status >= 400 && status < 500 && /model_not_found|model_not_in_accessible_catalog|not supported when using Codex/.test(detail);
+}
+
+// Models each ChatGPT account was refused, so later requests on this server start with one that works.
+const refusedModels = new Map<string, Set<string>>();
+const REFUSED_CAP = 2000;
+
+function refusedFor(tokens: CodexTokens): Set<string> {
+  return (tokens.accountId && refusedModels.get(tokens.accountId)) || new Set();
+}
+
+function markRefused(tokens: CodexTokens, model: string): void {
+  if (!tokens.accountId) return;
+  if (refusedModels.size >= REFUSED_CAP) refusedModels.clear();
+  refusedModels.set(tokens.accountId, new Set([...refusedFor(tokens), model]));
+}
+
+/**
+ * The model to use: the wanted one unless the account was refused it. Then the fast model, which free
+ * ChatGPT plans get (GPT-6 Luna), then the rest of the catalog after the wanted one, wrapping round.
+ * Null when every model was refused.
+ */
+export function pickCodexModel(catalog: { id: string; tier?: string }[], wanted: string, refused: Set<string>): string | null {
+  if (!refused.has(wanted)) return wanted;
+  const ids = catalog.map((m) => m.id);
+  const start = Math.max(0, ids.indexOf(wanted));
+  const fast = catalog.filter((m) => m.tier === "fast").map((m) => m.id);
+  return [...fast, ...ids.slice(start), ...ids.slice(0, start)].find((id) => !refused.has(id)) ?? null;
+}
+
 /** GPT-5.5+ reasoning models need a low effort setting on the Codex backend. */
 function isReasoningCodexModel(model: string): boolean {
   return model.startsWith("gpt-5.5") || model.startsWith("gpt-5.6") || model.startsWith("gpt-6");
@@ -117,6 +154,7 @@ async function callCodex(
   if (!res.ok || !res.body) {
     clearTimeout(timer);
     const detail = await res.text().catch(() => "");
+    if (isModelUnavailable(res.status, detail)) throw new CodexModelUnavailableError(model);
     throw new Error(`Codex backend failed (${res.status}): ${detail.slice(0, 400)}`);
   }
 
@@ -406,9 +444,10 @@ export async function runCodexChat(params: {
   const tools = params.tools ?? DEFAULT_TOOLS;
   const exec = params.executeTool ?? defaultExecuteTool;
   const models = await providerModels("codex");
-  const model = params.model && models.some((m) => m.id === params.model)
+  const wanted = params.model && models.some((m) => m.id === params.model)
     ? params.model
     : models.find((m) => m.id === DEFAULT_CODEX_MODEL)?.id ?? models[0]?.id ?? DEFAULT_CODEX_MODEL;
+  let model = pickCodexModel(models, wanted, refusedFor(params.tokens)) ?? wanted;
   const input: InputItem[] = turnsToInput(params.turns);
   let accumulated = "";
   let lastFinishReason: string | null = null;
@@ -426,17 +465,25 @@ export async function runCodexChat(params: {
       round: round + 1,
     });
 
-    const { text, toolCalls, finishReason } = await callCodex(
-      params.tokens,
-      model,
-      params.instructions,
-      final ? input.map((item) => ("type" in item && item.type === "function_call_output" ? { ...item, output: trimForFinal(item.output) } : item)) : input,
-      emit,
-      round + 1,
-      accumulated.length > 0,
-      final ? finalTools(tools, params.wrapUp!) : tools,
-      params.effort
-    );
+    const roundInput = final ? input.map((item) => ("type" in item && item.type === "function_call_output" ? { ...item, output: trimForFinal(item.output) } : item)) : input;
+    const roundTools = final ? finalTools(tools, params.wrapUp!) : tools;
+    const tried = new Set<string>();
+    let reply: Awaited<ReturnType<typeof callCodex>> | null = null;
+    while (!reply) {
+      try {
+        reply = await callCodex(params.tokens, model, params.instructions, roundInput, emit, round + 1, accumulated.length > 0, roundTools, params.effort);
+      } catch (err) {
+        if (!(err instanceof CodexModelUnavailableError)) throw err;
+        // A free ChatGPT plan can't use the bigger models: fall back to the next one it can.
+        tried.add(model);
+        markRefused(params.tokens, model);
+        const next = pickCodexModel(models, model, new Set([...refusedFor(params.tokens), ...tried]));
+        if (!next) throw new Error(NO_CODEX_MODEL_MESSAGE);
+        console.warn(`[codex] ${model} unavailable for this ChatGPT plan; trying ${next}`);
+        model = next;
+      }
+    }
+    const { text, toolCalls, finishReason } = reply;
     lastFinishReason = finishReason;
     if (text) accumulated += (accumulated ? "\n\n" : "") + text;
     if (finishReason === "max_output_tokens" || finishReason === "incomplete") truncated = true;
