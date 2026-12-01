@@ -147,3 +147,51 @@ test('the school step limits fetches and asks for a save as soon as each school 
   assert.match(prompt, /at most two web_search calls and at most two web_fetch calls/);
   assert.match(prompt, /Save each school with set_admission_odds as soon as its research is done/);
 });
+
+test('essays are judged as a reader would, not marked down for editing suggestions', () => {
+  const plan = oddsPlan(student({ sat: '1500' }, [college()]));
+  assert.match(plan.read.prompt, /as an admissions reader deciding on the applicant, not as an editor/);
+  assert.match(plan.read.prompt, /never an editing suggestion/);
+  assert.match(plan.schools[0].prompt, /not for ways a good draft could be developed further/);
+});
+
+test('ED II uses the combined ED rate, and ED without a published rate gets the early-decision bump', () => {
+  const withEd = college({ admit: '10%', plans: [{ plan: 'ED', rate: '30%' }], deadline: 'ED II' });
+  assert.equal(odds.baselineFor(withEd, student({ sat: '1500' })).rate, 30);
+  assert.match(odds.baselineFor(withEd, student({ sat: '1500' })).source, /^ED admission rate \(ED I and II combined\) 30%/);
+  const noEd = college({ admit: '10%', deadline: 'ED' });
+  const rd = college({ admit: '10%', deadline: 'RD' });
+  const ed = odds.baselineFor(noEd, student({ sat: '1500' }));
+  assert.match(ed.source, /for applying ED \(×1\.6 odds; no published ED rate\)/);
+  assert.ok(ed.percent > odds.baselineFor(rd, student({ sat: '1500' })).percent);
+  assert.equal(ed.rate, 10, 'the published rate stays the overall one');
+  const ed2 = college({ admit: '10%', deadline: 'ED II' });
+  assert.match(odds.baselineFor(ed2, student()).source, /for applying ED II/);
+  assert.doesNotMatch(odds.baselineFor(college({ admit: '10%', deadline: 'EA' }), student()).source, /for applying/, 'no bump for nonbinding EA');
+});
+
+test('the research file\'s ED rate is used when the shortlist has no ED plan', () => {
+  // Tufts' research file: "32% ED (1,071 admitted of 3,344 ED applications; CDS 2025-26 ...)".
+  const tufts = { slug: 'tufts-university', name: 'Tufts University', short: 'Tufts', admit: '10%', deadline: 'ED II' };
+  const b = odds.baselineFor(tufts, student());
+  assert.equal(b.rate, 32);
+  assert.match(b.source, /^ED admission rate \(ED I and II combined\) 32%/);
+  assert.equal(odds.baselineFor({ ...tufts, deadline: 'EA' }, student()).rate, 10, 'an ED rate is not used for EA');
+});
+
+test('one school can be re-estimated without rereading an up-to-date application', () => {
+  const a = college({ slug: 'a', name: 'A U' });
+  const b = college({ slug: 'b', name: 'B U' });
+  const w = student({ sat: '1500' }, [a, b]);
+  const all = oddsPlan(w);
+  assert.ok(all.read, 'a full run always reads');
+  assert.deepEqual(all.schools.flatMap((s) => s.keys), ['a', 'b']);
+  const one = oddsPlan(w, null, 'b');
+  assert.deepEqual(one.schools.flatMap((s) => s.keys), ['b']);
+  assert.ok(one.read, 'no saved read yet: read first');
+  const fresh = { ...w, applicationRead: { summary: 'x', readAt: 'now', profileFingerprint: odds.profileFingerprint(w) } };
+  assert.equal(oddsPlan(fresh, null, 'b').read, null, 'the saved read matches the profile');
+  const changed = { ...fresh, applicant: { ...fresh.applicant, sat: '1550' } };
+  assert.ok(oddsPlan(changed, null, 'b').read, 'the profile changed since the read');
+  assert.deepEqual(oddsPlan(w, null, 'nope').schools, []);
+});

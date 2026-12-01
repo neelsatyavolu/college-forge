@@ -46,17 +46,53 @@ function isStaleOdds(odds, fingerprint) {
   return !!(odds && odds.profileFingerprint && odds.profileFingerprint !== fingerprint);
 }
 
-// The saved chance estimate for one school, with its reasons behind a toggle.
-function OddsLine({ odds, stale }) {
+const LINK_BUTTON = { fontSize: 12, color: "var(--workspace-accent)", background: "none", border: 0, padding: 0, cursor: "pointer" };
+
+/** Re-estimates one school (rereading the application only if the profile changed since the last read). */
+function ReestimateButton({ oddsKey, onWorkspaceChange, label }) {
+  const [running, setRunning] = React.useState(false);
+  const [status, setStatus] = React.useState(null);
+  const run = async () => {
+    setRunning(true); setStatus(null);
+    try {
+      const { ws, total, missed } = await runOddsSteps(() => {}, oddsKey);
+      if (onWorkspaceChange) onWorkspaceChange(ws);
+      setStatus(!total ? { tone: "ok", text: "This school already has a decision." } : missed.length ? { tone: "error", text: "Not saved. Try again." } : null);
+    } catch (e) {
+      setStatus({ tone: "error", text: (e && e.message) || "Could not re-estimate." });
+    }
+    setRunning(false);
+  };
+  return (
+    <>
+      <button type="button" onClick={run} disabled={running} style={{ ...LINK_BUTTON, opacity: running ? 0.6 : 1, cursor: running ? "default" : "pointer" }}>
+        {running ? "Estimating…" : label || "Re-estimate"}
+      </button>
+      {status ? <span role="status" style={{ fontSize: 12, color: status.tone === "error" ? "var(--error)" : "var(--muted)" }}>{status.text}</span> : null}
+    </>
+  );
+}
+
+// The saved chance estimate for one school, with its reasons behind a toggle. With oddsKey and
+// onWorkspaceChange it can re-estimate that school, or estimate it for the first time.
+function OddsLine({ odds, stale, oddsKey, onWorkspaceChange }) {
   const [open, setOpen] = React.useState(false);
-  if (!odds) return null;
+  const canRun = !!(oddsKey && onWorkspaceChange);
+  if (!odds) {
+    return canRun ? (
+      <div style={{ marginTop: 10, display: "flex", gap: 10, alignItems: "baseline", flexWrap: "wrap" }}>
+        <ReestimateButton oddsKey={oddsKey} onWorkspaceChange={onWorkspaceChange} label="Estimate my chances here" />
+      </div>
+    ) : null;
+  }
   return (
     <div style={{ marginTop: 10 }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
         <span className="cf-nums" style={{ fontSize: 15, fontWeight: 600, color: "var(--ink)" }}>{odds.percent}% chance</span>
         <span className="cf-nums" style={{ fontSize: 12, color: "var(--muted)" }}>likely range {odds.low}–{odds.high}% · from {odds.baselineSource}</span>
         {odds.summary || (odds.factors && odds.factors.length) ? <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}
-          style={{ fontSize: 12, color: "var(--workspace-accent)", background: "none", border: 0, padding: 0, cursor: "pointer" }}>{open ? "Hide why" : "Why"}</button> : null}
+          style={LINK_BUTTON}>{open ? "Hide why" : "Why"}</button> : null}
+        {canRun ? <ReestimateButton oddsKey={oddsKey} onWorkspaceChange={onWorkspaceChange} /> : null}
       </div>
       {stale ? <div style={{ fontSize: 12, color: "var(--warning)", marginTop: 4 }}>Estimated before your profile changed</div> : null}
       {open && (odds.summary || (odds.factors && odds.factors.length)) ? (
@@ -99,25 +135,29 @@ async function loadWorkspace() {
 // Counts only what this run saved, so a provider without hub tools (or a refused write) never reads as success.
 // onProgress(text, done, total): done and total count the read step plus one per school, for a progress bar.
 // Schools whose estimate didn't save get one automatic retry, so a run covers every school it can.
-async function runOddsSteps(onProgress) {
+// key: one school's key, to re-estimate just that school.
+async function runOddsSteps(onProgress, key) {
   const before = await loadWorkspace();
   const scope = before.draftStorageKey;
   const readBefore = before.applicationRead ? before.applicationRead.readAt : "";
   const stamp = (ws, key) => (ws.admissionOdds && ws.admissionOdds[key] ? ws.admissionOdds[key].estimatedAt : "");
   const sameWorkspace = () => !window.CF_DATA || !window.CF_DATA.draftStorageKey || window.CF_DATA.draftStorageKey === scope;
   onProgress("Looking up admission rates…", 0, 1);
-  const res = await fetch("/api/ai/odds-plan", { credentials: "same-origin", cache: "no-store" });
+  const res = await fetch("/api/ai/odds-plan" + (key ? "?key=" + encodeURIComponent(key) : ""), { credentials: "same-origin", cache: "no-store" });
   const plan = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(plan.error || "Could not start the estimate.");
   if (!(plan.schools || []).length) return { ws: before, total: 0, missed: [] };
   const steps = plan.schools || [];
   const schoolCount = steps.reduce((n, s) => n + (s.keys || []).length, 0);
   const total = 1 + schoolCount;
-  await window.cfStreamBuildChat(plan.read.prompt, (m) => onProgress(`Reading your application: ${m}`, 0, total));
-  const afterRead = await loadWorkspace();
-  if (!sameWorkspace() || afterRead.draftStorageKey !== scope) throw new Error("Your workspace changed, so the estimate stopped.");
-  if (!afterRead.applicationRead || afterRead.applicationRead.readAt === readBefore) {
-    throw new Error("The AI didn't save its read of your application. Estimates need ChatGPT or Grok connected in Settings.");
+  // A one-school run skips the read when the saved one still matches the profile (plan.read is null).
+  if (plan.read) {
+    await window.cfStreamBuildChat(plan.read.prompt, (m) => onProgress(`Reading your application: ${m}`, 0, total));
+    const afterRead = await loadWorkspace();
+    if (!sameWorkspace() || afterRead.draftStorageKey !== scope) throw new Error("Your workspace changed, so the estimate stopped.");
+    if (!afterRead.applicationRead || afterRead.applicationRead.readAt === readBefore) {
+      throw new Error("The AI didn't save its read of your application. Estimates need ChatGPT or Grok connected in Settings.");
+    }
   }
   let schoolsDone = 0;
   const runAll = async (list, retry) => {
@@ -245,7 +285,7 @@ function openFromCard(e, slug) {
   window.location.hash = window.cfSchoolDetail.hashFor(slug).slice(1);
 }
 
-function SchoolRow({ s, odds, oddsStale, last, tracked, onTier, onTrack, onRemove, busy, error }) {
+function SchoolRow({ s, odds, oddsStale, last, tracked, onTier, onTrack, onRemove, busy, error, onWorkspaceChange }) {
   const [confirmRemove, setConfirmRemove] = React.useState(false);
   const round = window.cfSchoolDetail.chosenRound(s);
   return (
@@ -269,7 +309,7 @@ function SchoolRow({ s, odds, oddsStale, last, tracked, onTier, onTrack, onRemov
             {s.admit ? <span className="cf-nums" style={{ fontSize: 12, color: "var(--muted)" }}>Overall admission rate: {s.admit}</span> : null}
             {s.netPriceForYou ? <span className="cf-nums" style={{ fontSize: 12, color: "var(--muted)" }}>Your likely cost: {s.netPriceForYou}</span> : null}
           </div>
-          <OddsLine odds={odds} stale={oddsStale} />
+          <OddsLine odds={odds} stale={oddsStale} oddsKey={s.slug} onWorkspaceChange={onWorkspaceChange} />
           {s.research && (s.research.facts || []).length ? <a className="cf-short-research cf-nums" href={window.cfSchoolDetail.hashFor(s.slug)}>Research: {s.research.facts.length} sourced facts on its page →</a> : null}
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
             <label style={{ fontSize: 11, color: "var(--muted)", display: "flex", alignItems: "center", gap: 6 }}>
@@ -533,7 +573,7 @@ function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorksp
       );
     }
     const openOdds = (data.admissionOdds || {})[open.slug];
-    return <window.SchoolDetail college={open} data={data} tracked={trackedFor(open)} odds={openOdds} oddsStale={isStaleOdds(openOdds, fingerprint)}
+    return <window.SchoolDetail college={open} data={data} tracked={trackedFor(open)} odds={openOdds} oddsStale={isStaleOdds(openOdds, fingerprint)} onWorkspaceChange={onWorkspaceChange}
       onTrack={onTrack} busy={busy} notice={error && error.slug === open.slug ? error.message : notice} />;
   }
 
@@ -605,7 +645,7 @@ function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorksp
                 </div>
                 <div style={{ background: "var(--canvas)", border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", overflow: "hidden" }}>
                   {list.map((s, i) => (
-                    <SchoolRow key={s.slug} s={s} odds={(data.admissionOdds || {})[s.slug]} oddsStale={isStaleOdds((data.admissionOdds || {})[s.slug], fingerprint)} last={i === list.length - 1}
+                    <SchoolRow key={s.slug} s={s} onWorkspaceChange={onWorkspaceChange} odds={(data.admissionOdds || {})[s.slug]} oddsStale={isStaleOdds((data.admissionOdds || {})[s.slug], fingerprint)} last={i === list.length - 1}
                       tracked={trackedFor(s)}
                       onTier={onTier} onTrack={onTrack} onRemove={onRemove} busy={busy} error={error?.slug === s.slug ? error.message : ""} />
                   ))}
@@ -628,7 +668,7 @@ function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorksp
               {error && error.slug === "__assess" ? <p role="alert" style={{ margin: "0 0 12px", fontSize: 13, color: "var(--error)" }}>{error.message}</p> : null}
               <div style={{ background: "var(--canvas)", border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", overflow: "hidden" }}>
                 {untiered.map((s, i) => (
-                  <SchoolRow key={s.slug} s={s} odds={(data.admissionOdds || {})[s.slug]} oddsStale={isStaleOdds((data.admissionOdds || {})[s.slug], fingerprint)} last={i === untiered.length - 1}
+                  <SchoolRow key={s.slug} s={s} onWorkspaceChange={onWorkspaceChange} odds={(data.admissionOdds || {})[s.slug]} oddsStale={isStaleOdds((data.admissionOdds || {})[s.slug], fingerprint)} last={i === untiered.length - 1}
                     tracked={trackedFor(s)}
                     onTier={onTier} onTrack={onTrack} onRemove={onRemove} busy={busy} error={error?.slug === s.slug ? error.message : ""} />
                 ))}

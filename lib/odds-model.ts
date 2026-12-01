@@ -123,3 +123,34 @@ export function residencyRate(college: College, ws: Workspace): { rate: number; 
     : pct(fact, /out[- ]of[- ]state\D{0,12}?(\d+(?:\.\d+)?)\s*%/i) ?? pct(fact, /non[- ]?resident\D{0,12}?(\d+(?:\.\d+)?)\s*%/i);
   return rate === null ? null : { rate, label: inState ? "In-state admission rate" : "Out-of-state admission rate" };
 }
+
+/**
+ * Odds ratio for applying binding Early Decision where the school publishes no ED rate, fixed a priori:
+ * Avery, Fairbanks & Zeckhauser (The Early Admissions Game, 2003) found applying early worth about as
+ * much as 100 more SAT points. Published ED rates are higher still, but they include recruited athletes
+ * and legacies, so only the published rate itself is used when there is one.
+ */
+export const ED_ODDS_RATIO = 1.6;
+
+/** The rate (a percent) with the odds multiplied for an ED application. */
+export function adjustForEarlyDecision(ratePercent: number): number {
+  const r = clamp(ratePercent / 100, 0.001, 0.999);
+  return 100 * sigmoid(logit(r) + Math.log(ED_ODDS_RATIO));
+}
+
+/**
+ * The early-round rate from the research file's ed_admit_rate fact, for "ED" (ED I and II: the Common
+ * Data Set reports them combined) or "EA" (EA, REA, SCEA). Null when the fact is about the other kind,
+ * names both, or isn't there.
+ */
+export function researchEarlyRate(college: College, kind: "ED" | "EA"): { rate: number; label: string } | null {
+  const facts = (college.research ?? loadSchoolResearch(college.slug) ?? loadSchoolResearch(college.name || ""))?.facts || [];
+  const value = facts.find((f) => f.key === "ed_admit_rate")?.value;
+  if (!value) return null;
+  const isEd = /\bED\b|early decision/i.test(value);
+  const isEa = /\b(R?EA|SCEA)\b|early action|restrictive/i.test(value);
+  if (isEd === isEa || (kind === "ED" ? !isEd : !isEa)) return null;
+  const rate = pct(value, /(\d+(?:\.\d+)?)\s*%/);
+  if (rate === null) return null;
+  return { rate, label: kind === "ED" ? "ED admission rate (ED I and II combined)" : "Early action admission rate" };
+}
