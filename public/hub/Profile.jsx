@@ -564,7 +564,7 @@ function CollegeCourses({ list, action }) {
                 <div style={{ fontSize: 12, color: "var(--muted)" }}>{[c.college, c.term].filter(Boolean).join(" · ")}</div>
               </div>
               <div className="cf-nums" style={{ fontFamily: "var(--font-mono)", fontSize: 12.5, color: c.grade ? "var(--ink)" : "var(--muted)", flexShrink: 0 }}>
-                {c.grade || "in progress"}{c.units ? ` · ${c.units}u` : ""}
+                {c.grade || "in progress"}{c.units ? ` · ${c.units} units` : ""}
               </div>
             </div>
           ))}
