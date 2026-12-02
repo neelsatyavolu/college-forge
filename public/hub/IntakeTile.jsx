@@ -23,6 +23,7 @@ const IK_CHOICES = {
   citizenship: [["us", "US citizen"], ["permanent", "Permanent resident"], ["international", "International"], ["unsure", "Not sure"]],
   gpaScale: [["4.0", "4.0"], ["4.33", "4.33 (A+ above 4.0)"], ["100-point", "100-point"], ["other", "Something else"], ["", "Not sure"]],
   gpaTrend: [["up", "Going up"], ["steady", "Steady"], ["down", "Going down"], ["", "Not sure"]],
+  dualEnroll: [["yes", "Yes"], ["planning", "Planning to"], ["no", "No"]],
   incomeBracket: [["lt30", "Under $30k"], ["30-48", "$30–48k"], ["48-75", "$48–75k"], ["75-110", "$75–110k"], ["gt110", "Over $110k"], ["unsure", "Not sure"]],
   budget: [["lt15", "Under $15k"], ["15-30", "$15–30k"], ["30-50", "$30–50k"], ["50plus", "$50k+"], ["unsure", "Not sure"]],
   needAid: [["yes", "Yes"], ["no", "No"], ["", "Not sure"]],
@@ -85,6 +86,8 @@ function ikInitial(data) {
     gpa9: ikStr((a.gpaByYear || {})["9"]), gpa10: ikStr((a.gpaByYear || {})["10"]), gpa11: ikStr((a.gpaByYear || {})["11"]),
     sat: ikStr(t.sat || a.sat), act: ikStr(t.act), testOptional: /optional|not submit/i.test(t.satNote || a.satNote || ""),
     intended: ikStr(p.intended),
+    dualEnroll: ((p.coursework || {}).dualEnrollment || []).length ? "yes" : undefined,
+    dualCourses: ((p.coursework || {}).dualEnrollment || []).map((c) => [c.course, c.college, c.term, c.grade, c.units && `${c.units} units`].filter(Boolean).join(", ")).join("\n"),
     incomeBracket: lp.incomeBracket, budget: lp.budget, needAid: lp.needAid === true ? "yes" : lp.needAid === false ? "no" : undefined, firstGen: lp.firstGen,
     ambition: lp.ambitionChosen ? lp.ambition : undefined,
     suppCount: lp.suppCount === undefined ? "" : String(lp.suppCount), noSuppCount: lp.noSuppCount === undefined ? "" : String(lp.noSuppCount),
@@ -152,6 +155,9 @@ function ikBuild(f) {
     applicant.gpaUnweighted && `Unweighted GPA ${applicant.gpaUnweighted}`, applicant.gpaWeighted && `weighted ${applicant.gpaWeighted}`, rawGpa,
     applicant.gpaRecent && `10th–11th GPA ${applicant.gpaRecent}`, applicant.gpaTrend && `Grades ${label("gpaTrend", applicant.gpaTrend).toLowerCase()}`,
     f.testOptional ? "Applying test-optional" : [testing.sat && `SAT ${testing.sat}`, testing.act && `ACT ${testing.act}`].filter(Boolean).join(", "),
+    f.dualEnroll === "yes" && `I take or took college classes during high school (dual enrollment)${f.dualCourses.trim() ? `; please save each with set_coursework dualEnrollment:\n${f.dualCourses.trim().split("\n").map((l) => `  · ${l.trim()}`).filter((l) => l.length > 4).join("\n")}` : ". Ask me which ones, or read my college transcript."}`,
+    f.dualEnroll === "planning" && `I plan to take college classes (dual enrollment)${f.dualCourses.trim() ? `: ${f.dualCourses.trim().replace(/\n+/g, "; ")}` : ""}`,
+    f.dualEnroll === "no" && "No college classes (dual enrollment)",
     profile.intended && `Interested in: ${profile.intended}`,
     listPrefs.incomeBracket && `Family income: ${label("incomeBracket", listPrefs.incomeBracket)}`, listPrefs.budget && (listPrefs.budget === "unsure" ? "Budget: not sure" : `Budget: ${label("budget", listPrefs.budget)} a year`),
     listPrefs.needAid !== undefined && `Need-based aid: ${listPrefs.needAid ? "yes" : "no"}`, listPrefs.firstGen && `First-gen: ${label("firstGen", listPrefs.firstGen)}`,
@@ -167,7 +173,7 @@ function ikBuild(f) {
   ].filter(Boolean);
   const blanks = [
     !applicant.gpaUnweighted && !applicant.gpaWeighted && !rawGpa && "GPA", !f.testOptional && !testing.sat && !testing.act && "test scores",
-    !profile.intended && "intended major", !listPrefs.incomeBracket && "family income", !listPrefs.budget && "budget",
+    !f.dualEnroll && "college classes (dual enrollment)", !profile.intended && "intended major", !listPrefs.incomeBracket && "family income", !listPrefs.budget && "budget",
     listPrefs.needAid === undefined && "need-based aid", !listPrefs.ambition && "list mix", supp === undefined && "how many schools", !listPrefs.ed && "Early Decision",
     !listPrefs.settings && !listPrefs.regions && "campus preferences", !f.activities.trim() && "activities",
   ].filter(Boolean);
@@ -306,8 +312,14 @@ function OcIntakeTile({ data, disabled, onAnswer }) {
           <IkField label="ACT"><input className="oc-input" inputMode="numeric" value={f.act} disabled={off || f.testOptional} onChange={set("act")} maxLength={2} /></IkField>
           <label className="ik-check"><input type="checkbox" checked={f.testOptional} disabled={off} onChange={set("testOptional")} /> Not sending scores</label>
           <IkField label="My grades are" wide group><IkChips name="gpaTrend" value={f.gpaTrend} disabled={off} onChange={set("gpaTrend")} /></IkField>
+          <IkField label="College classes during high school?" hint="dual enrollment, e.g. at Foothill or another community college" wide group><IkChips name="dualEnroll" value={f.dualEnroll} disabled={off} onChange={set("dualEnroll")} /></IkField>
+          {(f.dualEnroll === "yes" || f.dualEnroll === "planning") && (
+            <IkField label="Which ones? One per line: course, college, term, grade, units" hint="or upload your college transcript below" wide>
+              <textarea className="oc-input" rows={3} placeholder={"MATH 1A Calculus, Foothill College, Fall 2025, A, 5 units\nCS 1A, Foothill College, Winter 2026, in progress"} value={f.dualCourses} disabled={off} onChange={set("dualCourses")} maxLength={2000} />
+            </IkField>
+          )}
         </div>
-        <window.OcUploadTile compact title={attachedTitle("grades", "Or just upload your transcripts")} disabled={off} onAnswer={onAnswer} onUploaded={addFiles("grades")} />
+        <window.OcUploadTile compact title={attachedTitle("grades", f.dualEnroll === "yes" ? "Or just upload your transcripts (high school and college)" : "Or just upload your transcripts")} disabled={off} onAnswer={onAnswer} onUploaded={addFiles("grades")} />
       </fieldset>
 
       <fieldset className="ik-group"><legend>What you want to study</legend>

@@ -1,5 +1,6 @@
 import { submittedSlugs } from "./application-rounds";
 import type { Workspace } from "./store";
+import { DUAL_ENROLLMENT_RULES, dualEnrollmentLine } from "./dual-enrollment";
 import { recommendColleges } from "./college-recommendations";
 import { planReadiness } from "./plan-readiness";
 import { oddsTargets } from "./admission-odds";
@@ -33,6 +34,7 @@ export function snapshot(ws: Workspace): string {
   );
   if (p.switchTo) lines.push(`Plans to switch to: ${p.switchTo}`);
   lines.push(`Testing APs: ${p.testing.aps.length}; Activities: ${p.activities.length}; Honors: ${p.honors.length}`);
+  lines.push(`Dual enrollment: ${dualEnrollmentLine(p.coursework.dualEnrollment) || "none saved"}`);
   lines.push(
     `Colleges (${ws.colleges.length}): ${ws.colleges.map((c) => {
       const dates = (c.deadlines || []).map((d) => `${d.plan} ${d.date}`).join(", ") || "none saved";
@@ -155,6 +157,7 @@ ${hubGuide()}
 - You have **web_search** (Exa + TinyFish) and **web_fetch** (full page via TinyFish). Use web_search first for admit rates, deadlines, testing, rankings; use web_fetch on official URLs when you need the full page. Do not invent stats when a search can verify them.
 - If uploads are listed below, call read_upload on each relevant one, then extract structured data and write it with tools. From a transcript, save each school year's unweighted GPA as gpaByYear (set_applicant_snapshot): Forge works out the grade trend and the 10th-11th GPA from it.
 - ${GPA_SCALE_RULES.replace(/\n/g, "\n  ")}
+- ${DUAL_ENROLLMENT_RULES.replace(/\n/g, "\n  ")}
 - When a saved GPA has no gpaScale (snapshot shows scale=—), confirm the scale with the student the next time grades come up, and fix the GPA if it wasn't on 4.0 unweighted.
 - For chances, tiers or "will I get in" questions, check the student's high school scattergrams (section below, or get_scattergrams) alongside published rates.
 - When the user asks to add/remove/re-tier schools, use upsert_college / remove_college. Prefer web_search first, then upsert_college with real numbers.
@@ -178,7 +181,7 @@ ${hubGuide()}
 - Never suggest storing Common App cookies or reverse-engineering Common App APIs.
 
 ## When the student's profile changes
-- Save each new value with the one tool that owns it: GPA and name with set_applicant_snapshot; SAT, SAT note (including "Test optional"), ACT and AP scores with set_testing; major, high school, graduation year, location and state of residence (2-letter code) with set_profile_identity; list balance, app count, regions, settings, budget, aid and Early Decision with set_list_preferences.
+- Save each new value with the one tool that owns it: GPA and name with set_applicant_snapshot; SAT, SAT note (including "Test optional"), ACT and AP scores with set_testing; courses, including dual-enrollment college courses, with set_coursework; major, high school, graduation year, location and state of residence (2-letter code) with set_profile_identity; list balance, app count, regions, settings, budget, aid and Early Decision with set_list_preferences.
 - Change one activity or honor with upsert_activity, remove_activity, upsert_honor or remove_honor. Use set_activities or set_honors only to replace the whole list on purpose.
 - Pass only the fields that changed. A tool reply that starts with "Not saved" means nothing was written; tell the student why.
 - After a GPA, test score, major, residency or preference change, call get_college_recommendations again and tell the student which saved schools' categories changed. Offer rebalance_list; do not run it or re-tier saved schools without a yes.
@@ -190,6 +193,7 @@ ${JSON.stringify(recommendColleges(ws))}
 ## College list strategy
 - Use the fair-ranking evidence as a starting point. Personal interests, curriculum, affordability, location and support matter alongside outcomes. These rankings do not establish teaching quality or a universally best school.
 - Student context: ambition=${ambition}, GPA weighted/unweighted=${gpaW}/${gpaUw}, SAT=${sat}, intended=${ws.profile?.intended || "—"}.
+- The categories above compare GPA and scores only. College courses taken in high school (Dual enrollment in the workspace below) are strong rigor evidence they leave out: when the student has them, say how they strengthen the application, especially at schools that weigh rigor, without relabeling a category on that alone.
 - Their cycle: ${cycleGuide(ws)}
 - Preserve the tool's provisional Reach / Target / Likely categories when discussing its suggestions. Research means insufficient evidence, not a target. Highly selective colleges remain reaches even for strong students. Ambition changes list composition, not admission chances.
 - Never convert weighted GPA into unweighted GPA. Do not use SAT/ACT in UC admissions comparisons. Overall admission rates cannot resolve major-specific, residency or international admission differences; verify those policies before upgrading a category.

@@ -13,6 +13,7 @@ import { seedRecommendedColleges } from "./college-recommendations";
 import { syncEssaySupplements } from "./essay-supplements";
 import { essayList, essayPromptsSchema, essayView, withEssayPrompts, withEssayVisibility } from "./essay-tools";
 import { isTestOptionalNote } from "./colleges";
+import { MAX_DUAL_COURSES, collegeGpa } from "./dual-enrollment";
 import { ROUNDS, STATUSES, STATUS_IDS, findApp, todayIso } from "./tracker";
 import { MAJOR_MAX, setSchoolMajors } from "./school-majors";
 import { TEST_METHODS, TEST_PLANS, studentScores } from "./testing-plan";
@@ -179,6 +180,7 @@ function profileView(w: Workspace) {
     act: present(p.testing.act),
     ap_scores: p.testing.aps,
     coursework: p.coursework,
+    college_gpa_from_dual_enrollment: collegeGpa(p.coursework.dualEnrollment || []),
     activities: p.activities.map((a) => ({
       rank: a.rank, name: a.name, type: a.type || null, organization: a.org || null, role: a.role || null,
       grades: a.years || null, hours_per_week: a.hpw || null, weeks_per_year: a.wpy || null, description: a.desc || null,
@@ -471,7 +473,7 @@ export const TOOLS: Tool[] = [
   tool({
     name: "get_profile",
     title: "Get the student's profile",
-    description: "Everything the student can edit on their Forge profile: name, class year, high school, intended major, location, state of residence, counselor, GPA, SAT and its note (test optional or not), ACT, AP scores, coursework, activities with details, honors with levels, and college-list preferences.",
+    description: "Everything the student can edit on their Forge profile: name, class year, high school, intended major, location, state of residence, counselor, GPA, SAT and its note (test optional or not), ACT, AP scores, coursework (including dual-enrollment college courses and their college GPA), activities with details, honors with levels, and college-list preferences.",
     input: z.object({}),
     readOnly: true,
     run: async (ws) => profileView(await getWorkspace(ws)),
@@ -519,6 +521,26 @@ export const TOOLS: Tool[] = [
         return satNote === undefined ? next : setTestScores(next, { satNote });
       });
       return profileView(saved);
+    },
+  }),
+  tool({
+    name: "set_dual_enrollment",
+    title: "Save the student's dual-enrollment college courses",
+    description: "Replaces the list of college courses the student took during high school (dual enrollment, e.g. at Foothill or De Anza College), shown on their Forge profile and used for rigor, major suggestions and chance estimates. Pass every course, including ones already saved (get_profile shows them under coursework.dualEnrollment); an empty list clears it. Grade and units as the college transcript prints them; leave grade out while a course is in progress. These grades stay out of the high school GPA, and the student still applies as a first-year applicant.",
+    input: z.object({
+      courses: z.array(z.object({
+        course: z.string().max(200),
+        college: z.string().max(160),
+        term: z.string().max(40).optional(),
+        grade: z.string().max(10).optional(),
+        units: z.string().max(10).optional(),
+      })).max(MAX_DUAL_COURSES),
+    }),
+    readOnly: false,
+    run: async (ws, f) => {
+      const checked = checkWorkspacePatch({ profile: { coursework: { dualEnrollment: f.courses } } }, "tool");
+      if (!checked.ok) throw new ProfileInputError(checked.error);
+      return profileView(await updateWorkspace(ws, (w) => applyWorkspacePatch(w, checked.value)));
     },
   }),
   tool({

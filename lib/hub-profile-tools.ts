@@ -24,6 +24,19 @@ const activityFields = {
 };
 /** For one-row edits, flags are "yes" | "no": models fill unused optional booleans with false. */
 const yesNo = (description: string) => ({ type: "string", enum: ["yes", "no"], description } as const);
+/** One dual-enrollment course, shared with the MCP server's set_coursework. */
+export const DUAL_COURSE_ITEM = {
+  type: "object",
+  properties: {
+    course: { type: "string", description: "Course code and title as printed, e.g. 'MATH 1A Calculus'" },
+    college: { type: "string", description: "e.g. 'Foothill College'" },
+    term: { type: "string", description: "e.g. 'Fall 2025'" },
+    grade: { type: "string", description: "Letter grade as printed ('A', 'B+', 'P'); leave out while in progress" },
+    units: { type: "string", description: "Units as printed (quarter or semester), e.g. '5' or '4.5'" },
+  },
+  required: ["course", "college"],
+  additionalProperties: false,
+} as const;
 const honorFields = {
   title: str, level: { type: "string", description: "National | International | State | Regional | School" },
   year: str, top: { type: "boolean", description: "one of the strongest honors" },
@@ -88,13 +101,14 @@ export const PROFILE_TOOL_SPECS: ToolSpec[] = [
   },
   {
     name: "set_coursework",
-    description: "Replace coursework lists shown on the Profile page. Each list you pass replaces that list.",
+    description: "Replace coursework lists shown on the Profile page. Each list you pass replaces that list; leave a list out to keep it. dualEnrollment is the student's college courses taken during high school (dual enrollment, e.g. Foothill College): pass every course, including ones already saved.",
     parameters: {
       type: "object",
       properties: {
         honors: { type: "array", items: str },
         aps: { type: "array", items: str },
         senior: { type: "array", items: str, description: "Senior-year / planned courses" },
+        dualEnrollment: { type: "array", items: DUAL_COURSE_ITEM, description: "College courses taken during high school, from the college transcript or the student. Not part of the high school GPA." },
       },
       additionalProperties: false,
     },
@@ -245,7 +259,7 @@ export async function runProfileTool(name: string, a: Args, mutate: Mutate): Pro
       return savePatch(mutate, { profile: { testing } }, "Updated testing.");
     }
     case "set_coursework": {
-      const coursework = pick(a, ["honors", "aps", "senior"].filter((k) => Array.isArray(a[k])));
+      const coursework = pick(a, ["honors", "aps", "senior", "dualEnrollment"].filter((k) => Array.isArray(a[k])));
       return savePatch(mutate, { profile: { coursework } as WorkspacePatch["profile"] }, "Updated coursework.");
     }
     case "set_activities": {

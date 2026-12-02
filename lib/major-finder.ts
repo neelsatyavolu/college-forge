@@ -161,9 +161,13 @@ function caution(key: string, label: string, readiness: MajorSuggestion["readine
 function profileEvidence(ws: Workspace): { label: string; search: string; strong: boolean }[] {
   const p = ws.profile;
   const courses = [...p.coursework.aps, ...p.coursework.honors, ...p.coursework.senior].map((c) => ({ label: c, search: c, strong: false }));
+  // A college course passed with a B or better is college-level proof, worth as much as an AP 4-5.
+  const college = (p.coursework.dualEnrollment || []).map((c) => ({
+    label: `${c.course} (${c.college})`, search: c.course, strong: /^(A|B)/i.test((c.grade || "").trim()),
+  }));
   const aps = p.testing.aps.filter((a) => Number(a.score) >= 4).map((a) => ({ label: `AP ${a.course} (${a.score})`, search: a.course, strong: true }));
   const acts = p.activities.map((a) => ({ label: a.name, search: [a.name, a.type, a.role, a.desc].filter(Boolean).join(" "), strong: false }));
-  return [...courses, ...aps, ...acts].map((e) => ({ ...e, search: e.search.toLowerCase() }));
+  return [...courses, ...college, ...aps, ...acts].map((e) => ({ ...e, search: e.search.toLowerCase() }));
 }
 
 const clean = (keys: unknown): string[] =>
