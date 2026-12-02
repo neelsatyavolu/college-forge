@@ -271,6 +271,20 @@ function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
     })().catch((e) => setError(e.message));
   }, [ai]);
 
+  /**
+   * Restarts setup from the quick-start form. Only the interview resets: everything saved to the
+   * profile stays, and the form opens with it filled in so the student can change or finish it.
+   */
+  const startOver = async () => {
+    if (!window.confirm("Start setup over from the quick-start form?\n\nEverything you've saved stays filled in, so you can change any answer or fill in what you skipped.")) return;
+    setError(""); setRetry(null);
+    try {
+      const current = (await window.cfApi.postAction("start-interview", {})).data;
+      setWs(current); setTurns([]);
+      await send(OC_KICKOFF);
+    } catch (e) { setError(e.message || "Couldn't start over. Try again."); }
+  };
+
   const approve = async (keep, drop) => {
     setBusy(true); setError("");
     try {
@@ -447,7 +461,10 @@ function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
           ))}
           <span className="oc-progress-label">{stepLabel}</span>
         </div>
-        {onCancel && <button type="button" className="oc-link" onClick={onCancel}>Save and exit</button>}
+        <div className="oc-head-actions">
+          {!isRevisit && (phase === "interview" || phase === "list") && <button type="button" className="oc-link" disabled={busy} onClick={startOver}>Start over</button>}
+          {onCancel && <button type="button" className="oc-link" onClick={onCancel}>Save and exit</button>}
+        </div>
       </header>
       <div className="oc-scroll" ref={scrollRef} onScroll={onThreadScroll} onWheel={markUserScroll} onTouchMove={markUserScroll}
         // Only a press on the scrollbar itself is scrolling; a click on a tile's button (which may collapse the tile) is not.
