@@ -74,3 +74,15 @@ test('the rounds step follows the early plan the student confirmed', () => {
   ws.onboarding.interview.strategy.confirmed = false;
   assert.doesNotMatch(buildPlan(ws).rounds.prompt, /confirmed this early plan/);
 });
+
+test('setup reopens the quick-start form when the student asks to restart, and the revisit follow-up does not', () => {
+  const setup = buildInterviewPrompt(done());
+  assert.match(setup, /asks to restart, start over, go back to the form[^\n]*ask_question kind "intake" again/);
+  assert.doesNotMatch(buildInterviewPrompt(done('revisit')), /asks to restart, start over/);
+});
+
+test('the setup chat has a Start over button that resets only the interview and opens the form again', () => {
+  const src = fs.readFileSync(require.resolve('../public/hub/OnboardingChat.jsx'), 'utf8');
+  assert.match(src, />Start over</);
+  assert.match(src, /const startOver = async[\s\S]*?postAction\("start-interview", \{\}\)[\s\S]*?send\(OC_KICKOFF\)/);
+});
