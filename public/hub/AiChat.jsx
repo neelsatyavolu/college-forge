@@ -92,7 +92,7 @@ function cfChatAdaptiveSuggestions(ws, view) {
   if (profileThin && uploads.length === 0) {
     push("Here's my transcript and resume — build my profile.");
   } else if (profileThin && uploads.length > 0) {
-    push("Read my uploads and fill GPA, coursework, testing, and activities.");
+    push("Read my uploads and fill GPA, coursework (including any college classes from dual enrollment), testing, and activities.");
   } else if (!hasGpa) {
     push("Set my GPA and high school from what I tell you.");
   } else if (activities === 0) {

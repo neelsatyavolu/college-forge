@@ -7,6 +7,7 @@
  */
 
 import type { College, Workspace } from "./store";
+import { collegeGpa } from "./dual-enrollment";
 import { decisionOf, effectiveRound, findApp, statusInfo, type TrackedApp } from "./tracker";
 import { academicPosition, adjustForEarlyDecision, adjustForPosition, blendLocal, researchEarlyRate, residencyRate, ED_ODDS_RATIO, type LocalRecord } from "./odds-model";
 
@@ -60,11 +61,14 @@ export function profileFingerprint(ws: Workspace): string {
   const a = ws.applicant || ({} as Workspace["applicant"]);
   const p = ws.profile || ({} as Workspace["profile"]);
   const t = p.testing || ({} as Workspace["profile"]["testing"]);
+  const dual = p.coursework?.dualEnrollment || [];
   const parts = [
     field(a.gpaUnweighted), field(a.gpaWeighted), field(a.sat) || field(t.sat), field(t.act),
     field(a.satNote) || field(t.satNote), field(p.intended).toLowerCase(), field(p.residency).toUpperCase(),
     // The UCs read the 10th-11th grade GPA. Only when set, so profiles without it keep their old hash.
     ...(field(a.gpaRecent) ? [field(a.gpaRecent)] : []),
+    // College courses taken in high school, likewise only when there are some.
+    ...(dual.length ? [`dual:${dual.length}:${collegeGpa(dual) ?? ""}`] : []),
   ];
   // FNV-1a, 32 bits.
   let h = 0x811c9dc5;

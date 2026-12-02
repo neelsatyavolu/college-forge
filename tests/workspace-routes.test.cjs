@@ -123,6 +123,15 @@ test('MCP tools ignore Codex-style filled arguments for yes/no flags',()=>isolat
  const unstar=await callTool('route-test-workspace','upsert_honor',{match:'AIME',top:'no'});assert.ok(!unstar.isError);
  assert.equal((await store.getWorkspace('route-test-workspace')).profile.honors[0].top,false);
 }));
+test('MCP set_dual_enrollment saves college courses and reports the college GPA',()=>isolated(async()=>{
+ const {callTool}=require('../lib/mcp-tools.ts');
+ const r=await callTool('route-test-workspace','set_dual_enrollment',{courses:[{course:'MATH 1A Calculus',college:'Foothill College',term:'Fall 2025',grade:'A',units:'5'},{course:'ENGL 1A',college:'Foothill College',term:'Winter 2026',grade:'B',units:'5'}]});
+ assert.ok(!r.isError,r.content[0].text);
+ assert.equal(r.structuredContent.college_gpa_from_dual_enrollment,'3.50');
+ assert.equal((await store.getWorkspace('route-test-workspace')).profile.coursework.dualEnrollment.length,2);
+ const bad=await callTool('route-test-workspace','set_dual_enrollment',{courses:[{course:'MATH 1B',college:'',units:'5'}]});
+ assert.equal(bad.isError,true);
+}));
 test('MCP update_profile changes only the fields it is given',()=>isolated(async()=>{
  const {callTool}=require('../lib/mcp-tools.ts');
  await workspace.PATCH(req({applicant:{name:'Sample Student',gpaUnweighted:'3.8',sat:'1400'},profile:{hs:'Sample High',intended:'Physics'}}));

@@ -1025,7 +1025,7 @@ function buildAiPrompt({ draft, story, prefs, mustHave, uploads, transcript = nu
   const transcriptSection = transcript
     ? `## Transcript (read it first with read_upload)
 - ${transcript.name}
-Save the courses with set_coursework: honors courses, AP/IB courses, and senior-year courses. The GPA and test fields above are what the student entered, so keep them. If the transcript disagrees, point that out in your summary.
+Save the courses with set_coursework: honors courses, AP/IB courses, and senior-year courses. College courses taken during high school (dual enrollment, e.g. Foothill College, shown on a college transcript or marked on the high school one) go in dualEnrollment with college, term, grade and units, and stay out of the high school GPA. The GPA and test fields above are what the student entered, so keep them. If the transcript disagrees, point that out in your summary.
 
 `
     : "";

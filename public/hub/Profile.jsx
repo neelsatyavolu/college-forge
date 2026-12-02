@@ -107,18 +107,33 @@ function hsLabel(p) {
 }
 
 const SECTION_GROUPS = {
-  all: ["gpa", "scores", "applicant", "aps", "activities", "honors", "coursework"],
+  all: ["gpa", "scores", "applicant", "aps", "activities", "honors", "coursework", "college"],
   academics: ["gpa", "scores"],
   applicant: ["applicant"],
   testing: ["scores", "aps"],
   activities: ["activities"],
   honors: ["honors"],
   coursework: ["coursework"],
+  college: ["college"],
 };
 const SECTION_SAVED = {
   all: "Saved your profile.", academics: "Saved your grades and scores.", applicant: "Saved your applicant details.",
   testing: "Saved your testing.", activities: "Saved your activities.", honors: "Saved your honors.", coursework: "Saved your coursework.",
+  college: "Saved your college courses.",
 };
+
+/** Grade points for the college GPA, as lib/dual-enrollment.ts counts them (A+ = 4.0; P and in-progress left out). */
+const COLLEGE_POINTS = { "A+": 4, A: 4, "A-": 3.7, "B+": 3.3, B: 3, "B-": 2.7, "C+": 2.3, C: 2, "C-": 1.7, "D+": 1.3, D: 1, "D-": 0.7, F: 0 };
+function collegeGpa(list) {
+  let points = 0, units = 0;
+  for (const c of list) {
+    const p = COLLEGE_POINTS[String(c.grade || "").trim().toUpperCase()];
+    const u = parseFloat(c.units || "");
+    if (p === undefined || !(u > 0)) continue;
+    points += p * u; units += u;
+  }
+  return units > 0 ? (points / units).toFixed(2) : null;
+}
 const TEST_OPTIONAL = /test[- ]optional|not (?:submitting|reporting)/i;
 const TEST_OPTIONAL_NOTE = "Test optional — not submitting";
 
@@ -169,6 +184,10 @@ function checkDraft(draft, groups) {
   if (has("honors")) draft.honors.forEach((honor, index) => {
     if (!honor.title.trim()) throw new Error(`Give honor ${index + 1} a title, or remove it.`);
   });
+  if (has("college")) draft.dual.forEach((c, index) => {
+    if (!c.course.trim() || !c.college.trim()) throw new Error(`College course ${index + 1} needs a course name and the college, or remove it.`);
+    if (String(c.units || "").trim() && !/^\d{1,2}(\.\d{1,2})?$/.test(String(c.units).trim())) throw new Error(`College course ${index + 1}: units must be a number, like 4 or 4.5.`);
+  });
   if (has("aps")) draft.aps.forEach((ap, index) => {
     if (!ap.course.trim() || !/^[1-5]$/.test(String(ap.score))) throw new Error(`AP exam ${index + 1} needs a course name and a score from 1 to 5. Put planned exams in coursework.`);
   });
@@ -195,7 +214,10 @@ function sectionPatch(draft, groups, checked, baseRevision) {
   const profile = {
     ...(has("applicant") ? { intended: draft.intended, switchTo: draft.switchTo, pathNote: draft.pathNote, hs: draft.hs, gradYear, location: draft.location, counselor: draft.counselor, residency: draft.residency } : {}),
     ...(Object.keys(testing).length ? { testing } : {}),
-    ...(has("coursework") ? { coursework: Object.fromEntries(Object.entries(draft.coursework).map(([key, value]) => [key, value.split("\n").map((course) => course.trim()).filter(Boolean)])) } : {}),
+    ...(has("coursework") || has("college") ? { coursework: {
+      ...(has("coursework") ? Object.fromEntries(Object.entries(draft.coursework).map(([key, value]) => [key, value.split("\n").map((course) => course.trim()).filter(Boolean)])) : {}),
+      ...(has("college") ? { dualEnrollment: draft.dual.map((c) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, String(v || "").trim()]).filter(([, v]) => v))) } : {}),
+    } } : {}),
     ...(has("activities") ? { activities: draft.activities.map((activity, index) => ({ ...activity, rank: index + 1 })) } : {}),
     ...(has("honors") ? { honors: draft.honors } : {}),
   };
@@ -252,6 +274,7 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
       honors: p.honors.map((honor) => ({ ...honor })),
       aps: p.testing.aps.map((ap) => ({ ...ap })),
       coursework: Object.fromEntries(["honors", "aps", "senior"].map((key) => [key, (p.coursework[key] || []).join("\n")])),
+      dual: (p.coursework.dualEnrollment || []).map((c) => ({ course: "", college: "", term: "", grade: "", units: "", ...c })),
     });
     setBaseRevision(data.revision);
     setErr("");
@@ -394,6 +417,21 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
               <div><Button size="sm" variant="secondary" onClick={() => setDraft((d) => ({ ...d, aps: [...d.aps, { course: "", score: "" }] }))}>+ Add AP score</Button></div>
             </div>
           </Panel> : null}
+          {shows("college") ? <Panel title="College courses (dual enrollment)">
+            <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>Classes you took at a college during high school, as your college transcript shows them. Leave the grade blank while a class is in progress. These stay out of your high school GPA.</p>
+            <div style={{ display: "grid", gap: 16 }}>
+              {draft.dual.map((c, index) => <EditorItem key={index} title={`College course ${index + 1}`} onRemove={() => removeItem("dual", index)}>
+                <div style={editorGrid}>
+                  <Input label="Course" value={c.course} onChange={(value) => updateItem("dual", index, "course", value)} placeholder="MATH 1A Calculus" />
+                  <Input label="College" value={c.college} onChange={(value) => updateItem("dual", index, "college", value)} placeholder="Foothill College" />
+                  <Input label="Term" value={c.term} onChange={(value) => updateItem("dual", index, "term", value)} placeholder="Fall 2025" />
+                  <Input label="Grade" value={c.grade} onChange={(value) => updateItem("dual", index, "grade", value)} placeholder="A, B+, P" />
+                  <Input label="Units" inputMode="decimal" value={c.units} onChange={(value) => updateItem("dual", index, "units", value)} placeholder="5" />
+                </div>
+              </EditorItem>)}
+              <div><Button size="sm" variant="secondary" disabled={draft.dual.length >= 40} onClick={() => setDraft((d) => ({ ...d, dual: [...d.dual, { course: "", college: (d.dual[d.dual.length - 1] || {}).college || "", term: "", grade: "", units: "" }] }))}>+ Add college course</Button></div>
+            </div>
+          </Panel> : null}
           {shows("coursework") ? <Panel title="Coursework">
             <div style={editorGrid}>
               {[["honors", "Honors courses"], ["aps", "AP courses"], ["senior", "Senior year courses (planned)"]].map(([key, label]) => <TextInput key={key} label={label} value={draft.coursework[key]} hint="One course per line" onChange={(value) => setDraft((d) => ({ ...d, coursework: { ...d.coursework, [key]: value } }))} />)}
@@ -498,9 +536,41 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
               ))}
             </div>
           </Panel>
+
+          <CollegeCourses list={p.coursework.dualEnrollment || []} action={<EditButton section="college" label="college courses" onEdit={startEdit} disabled={busy || !!editing} />} />
         </div>
       </div>
     </div>
+  );
+}
+
+/** Dual-enrollment courses with a unit-weighted college GPA, kept apart from the high school GPA. */
+function CollegeCourses({ list, action }) {
+  const gpa = collegeGpa(list);
+  const units = list.reduce((n, c) => n + (parseFloat(c.units || "") || 0), 0);
+  return (
+    <Panel title="College courses" action={action}>
+      {list.length === 0 ? (
+        <div className="cf-empty-soft" style={{ border: "none", background: "transparent", padding: 0 }}>Taking classes at a community college or university during high school (dual enrollment)? Add them with Edit, or upload your college transcript and ask the copilot to read it.</div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div className="cf-nums" style={{ fontSize: 12.5, color: "var(--muted)" }}>
+            {list.length} course{list.length === 1 ? "" : "s"}{units ? ` · ${Math.round(units * 10) / 10} units` : ""}{gpa ? ` · college GPA ${gpa}` : ""}
+          </div>
+          {list.map((c, i) => (
+            <div key={i} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, padding: "8px 0", borderTop: i ? "1px solid var(--hairline)" : "none" }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 14, color: "var(--ink)" }}>{c.course}</div>
+                <div style={{ fontSize: 12, color: "var(--muted)" }}>{[c.college, c.term].filter(Boolean).join(" · ")}</div>
+              </div>
+              <div className="cf-nums" style={{ fontFamily: "var(--font-mono)", fontSize: 12.5, color: c.grade ? "var(--ink)" : "var(--muted)", flexShrink: 0 }}>
+                {c.grade || "in progress"}{c.units ? ` · ${c.units}u` : ""}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </Panel>
   );
 }
 window.Profile = Profile;

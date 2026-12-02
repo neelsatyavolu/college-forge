@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Activity, Honor, APScore } from "./store";
+import { MAX_DUAL_COURSES, type DualCourse } from "./dual-enrollment";
 
 /**
  * Server-side rules for every profile write (Profile page, in-app copilot, MCP agents). They match the
@@ -97,6 +98,16 @@ const apSchema = z.object({
 const courseList = z.array(text("Course")).max(40, "Keep each coursework list to 40 courses.")
   .transform((list) => list.filter(Boolean));
 
+/** A college course taken during high school; grade and units as the college transcript prints them. */
+const dualCourseSchema = z.object({
+  course: text("College course").min(1, "Each college course needs a name."),
+  college: text("College", 160).min(1, "Each college course needs the college that gave it."),
+  term: text("Term", 40).optional(),
+  grade: text("Grade", 10).optional(),
+  units: z.union([z.string(), z.number()]).transform((v) => String(v).trim())
+    .refine((v) => v === "" || /^\d{1,2}(\.\d{1,2})?$/.test(v), "Units must be a number, like 4 or 4.5.").optional(),
+}).transform((c) => Object.fromEntries(Object.entries(c).filter(([, v]) => v !== undefined && v !== "")) as DualCourse);
+
 export const applicantFieldsSchema = z.object({
   name: text("Name").optional(),
   cycle: text("Cycle").optional(),
@@ -136,7 +147,10 @@ export const profileFieldsSchema = z.object({
   counselor: text("Counselor").optional(),
   residency: residency.optional(),
   testing: testingFieldsSchema.optional(),
-  coursework: z.object({ honors: courseList.optional(), aps: courseList.optional(), senior: courseList.optional() }).optional(),
+  coursework: z.object({
+    honors: courseList.optional(), aps: courseList.optional(), senior: courseList.optional(),
+    dualEnrollment: z.array(dualCourseSchema).max(MAX_DUAL_COURSES, `Keep the college course list to ${MAX_DUAL_COURSES} courses.`).optional(),
+  }).optional(),
   activities: z.array(activitySchema).max(MAX_ACTIVITIES, `Keep up to ${MAX_ACTIVITIES} activities.`).optional(),
   honors: z.array(honorSchema).max(MAX_HONORS, `Keep up to ${MAX_HONORS} honors.`).optional(),
 });
