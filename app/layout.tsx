@@ -21,6 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body style={{ margin: 0 }} suppressHydrationWarning>
+        <Script src="/hub/view-as.js" strategy="beforeInteractive" />
         {children}
         <Script src="https://analytics.n3el.dev/p.js" strategy="afterInteractive" />
       </body>

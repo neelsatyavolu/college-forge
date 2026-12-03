@@ -1,4 +1,5 @@
 import { inboxStatus, setInbox } from "@/lib/inbox";
+import { VIEW_HEADER, withoutCapabilities } from "@/lib/view-as";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/workspace-cookie";
@@ -130,7 +131,8 @@ export async function GET(req: NextRequest) {
   const session = getSession(req);
   if (!session) return json({ success: false, error: "Sign in to see your applications.", signedOut: true }, 401);
   const [data, master] = await Promise.all([listApps(session.workspaceId), masterStatus(session.workspaceId)]);
-  return json({ success: true, data, master });
+  const body = { success: true, data, master };
+  return json(req.headers.has(VIEW_HEADER) ? withoutCapabilities(body) : body);
 }
 
 export async function POST(req: NextRequest) {

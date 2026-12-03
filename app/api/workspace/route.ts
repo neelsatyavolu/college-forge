@@ -19,6 +19,7 @@ import { syncEssaySupplements } from "@/lib/essay-supplements";
 import { getSession, getWorkspaceId } from "@/lib/workspace-cookie";
 import { ownerOf } from "@/lib/session";
 import { sameSite } from "@/lib/same-site";
+import { VIEW_HEADER, withoutCapabilities } from "@/lib/view-as";
 import { deleteAllLogins } from "@/lib/portal-logins";
 import { deleteAllSetup } from "@/lib/portal-setup";
 import { deleteGptzero } from "@/lib/gptzero-login";
@@ -57,7 +58,7 @@ function workspaceCookie(id: string): string {
 export async function GET(req: NextRequest) {
   const { id, setCookie } = await getWorkspaceId(req);
   const ws = await getWorkspace(id);
-  return withCookie(ws, setCookie);
+  return withCookie(req.headers.has(VIEW_HEADER) ? withoutCapabilities(ws) : ws, setCookie);
 }
 
 type Body = {
