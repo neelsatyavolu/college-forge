@@ -174,6 +174,7 @@ function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
 
   const reload = async () => { const next = await window.cfApi.getWorkspace(); setWs(next); return next; };
   const checkAi = async () => {
+    if (window.cfViewing) { setAi(true); return; }
     const s = await fetch("/api/ai/status", { credentials: "same-origin", cache: "no-store" }).then((r) => r.json()).catch(() => ({}));
     setAi(Boolean(s.codexConnected || s.grokConnected));
   };
@@ -249,7 +250,8 @@ function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
 
   // Start or resume the interview once the AI is connected.
   React.useEffect(() => {
-    if (ai !== true || started.current) return;
+    // A read-only viewer sees the saved conversation; nothing is sent or restarted.
+    if (window.cfViewing || ai !== true || started.current) return;
     started.current = true;
     (async () => {
       let current = ws;
