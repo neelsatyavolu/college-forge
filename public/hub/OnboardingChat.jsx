@@ -158,6 +158,7 @@ function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
   /** The answer whose turn failed: { text, run? }. "Try again" resends it; "Edit answer" moves it into the answer box. */
   const [retry, setRetry] = React.useState(null);
   const [chatOpen, setChatOpen] = React.useState(false);
+  const [roundsClosed, setRoundsClosed] = React.useState(false);
   // The answer box grows with what the student types (2 lines up to about 8), then scrolls.
   const boxRef = React.useRef(null);
   React.useLayoutEffect(() => {
@@ -516,6 +517,10 @@ function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
         <div ref={endRef} />
       </main>
       </div>
+      {phase === "strategy" && !busy && !roundsClosed && iv?.roundsCheck && (
+        <window.RoundsCheckSheet check={iv.roundsCheck} onClose={() => setRoundsClosed(true)}
+          onSubmit={async (text) => { setRoundsClosed(true); if (!(await send(text))) setRoundsClosed(false); }} />
+      )}
       {formLive && !chatOpen && !draft ? (
         <div className="oc-composer oc-composer--form">
           <span className="oc-tile-note">Fill in the form above and press Save and continue.</span>

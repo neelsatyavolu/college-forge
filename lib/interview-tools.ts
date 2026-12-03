@@ -621,7 +621,7 @@ export function makeInterviewTools(
         const checked = checkStrategy(await read(), proposed);
         if (checked.problem) return `Not shown: ${checked.problem} Fix it and call recommend_strategy again.`;
         const strategy = checked.strategy;
-        await mutate((w) => withInterview(w, { ...interviewOf(w), phase: "strategy", strategy: { ...strategy, confirmed: false } }));
+        await mutate((w) => withInterview(w, { ...interviewOf(w), phase: "strategy", strategy: { ...strategy, confirmed: false }, roundsCheck: undefined }));
         emit({ type: "strategy", strategy });
         stop({ strategy });
         return `Shown to the student${checked.dropped.length ? `. Left out because they aren't on the list: ${checked.dropped.join(", ")}` : ""}. Stop now and wait for them to confirm.`;

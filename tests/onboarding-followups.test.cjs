@@ -73,3 +73,12 @@ test('early plans: no unwanted ED, no restrictive clash, only listed schools', (
   assert.deepEqual(ok.strategy.ea, ['Harvard University']);
   assert.equal(checkStrategy(listWs(), plan([['Rice University', 'ED I']], { ed: 'Rice University' })).problem, null);
 });
+
+test('a new early plan answers and clears the rounds pop-up', async () => {
+  const T = require('../lib/interview-tools.ts');
+  let state = listWs();
+  state.onboarding = { completed: false, interview: { phase: 'strategy', transcript: [], roundsCheck: { ed: { why: '', options: [] }, rea: { why: '', options: [] } } } };
+  const tools = T.makeInterviewTools(async (fn) => (state = fn(state)), async () => state, () => {});
+  await tools.execute('recommend_strategy', JSON.stringify({ reasons: 'r', ea: [], rounds: [{ school: 'Harvard University', round: 'REA', deadline: '2027-11-01' }] }));
+  assert.equal(state.onboarding.interview.roundsCheck, undefined);
+});
