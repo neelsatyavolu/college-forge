@@ -202,3 +202,15 @@
 .oc-research-done { padding: 12px 16px; border: 1px solid var(--hairline); border-radius: 10px; }
 .oc-research-done p { margin: 0; }
 .oc-research-done .oc-research { margin-top: 12px; }
+
+/* Early-rounds pop-up: both questions scroll between the heading and the buttons. */
+.oc-rounds-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.oc-rounds-body fieldset { border: 0; border-top: 1px solid var(--hairline); margin: 0; padding: 14px 0 6px; }
+.oc-rounds-body legend { float: left; width: 100%; padding: 0 20px; font-weight: 600; }
+.oc-rounds-body legend + * { clear: both; }
+.oc-rounds-body .cf-help, .oc-rounds-why { margin: 6px 20px; }
+.oc-rounds-why { font-size: 13px; line-height: 1.5; }
+.oc-rounds-body .cf-essay-sheet__list { overflow: visible; }
+.oc-rounds-body input[type="radio"] { flex: none; }
+.cf-essay-sheet.oc-rounds { max-height: min(820px, calc(100dvh - 32px)); overflow: hidden; }
+.oc-rounds-body:focus { outline: none; }

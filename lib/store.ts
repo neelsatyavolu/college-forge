@@ -164,6 +164,8 @@ export type InterviewState = {
   researchRun?: ResearchRun;
   /** The AI's ED/EA recommendation once the student confirmed it. */
   strategy?: { ed?: string; ea: string[]; reasons: string; confirmed: boolean; rounds?: { school: string; round: string; deadline?: string }[] };
+  /** Asks the student, in a pop-up over the early plan, to confirm ED I and restrictive early action. Cleared by the next plan. */
+  roundsCheck?: Record<"ed" | "rea", { recommended?: string; why: string; options: { school: string; note?: string }[] }>;
   /** The last draft list the AI proposed (UiSchool[] from lib/chat-types.ts). */
   listDraft?: import("./chat-types").UiSchool[];
   /** Balance problems Forge pushed back on for the current draft; after two, the list is shown with a warning. */
