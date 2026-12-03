@@ -14,7 +14,8 @@ import { isCsuCampus, isUcCampus } from "./seed-college-list";
 import { isHttpUrl, slugify } from "./colleges";
 import { ACTIVITIES, INTERESTS, readAnswers, suggestMajors } from "./major-finder";
 import { candidates, fillToRequested, fitToMix } from "./list-fill";
-import { askedMix } from "./list-mix";
+import { askedMix, namedSinceCounts, openTiers } from "./list-mix";
+import { checkStrategy } from "./strategy-check";
 
 type Args = Record<string, unknown>;
 type Mutate = (fn: (ws: Workspace) => Workspace) => Promise<Workspace>;
@@ -243,7 +244,8 @@ export function checkMix(ws: Workspace, schools: UiSchool[]): string | null {
   const count = (t: UiSchool["tier"]) => schools.filter((s) => s.tier === t).length;
   const asked = askedMix(ws);
   if (asked) {
-    if ((["reach", "target", "likely"] as const).every((t) => Math.abs(count(t) - asked[t]) <= 1)) return null;
+    const open = openTiers(ws);
+    if ((["reach", "target", "likely"] as const).every((t) => count(t) >= asked[t] - 1 && (open.has(t) || count(t) <= asked[t] + 1))) return null;
     return `The tiers (after Forge's data) are ${count("reach")} reach / ${count("target")} target / ${count("likely")} likely; the student asked for ${asked.reach} / ${asked.target} / ${asked.likely}. Swap schools to fix it.`;
   }
   if (n < 4) return null;
@@ -435,7 +437,7 @@ export const INTERVIEW_TOOL_SPECS: ToolSpec[] = [
   },
   {
     name: "recommend_strategy",
-    description: "After research, recommend an Early Decision school (or none) and Early Action schools, with the trade-offs (ED is binding; compare aid first), and the round for EVERY school on the list (rounds: one entry per school with its round and that round's deadline, using only deadlines still open today). Shown with confirm tiles; END YOUR TURN.",
+    description: "Only schools on their list. Use ED only for the school named in ed (none when you recommend no ED). Restrictive early action (REA/SCEA) can't be combined with another private early application. ea lists only schools you give an early round. After research, recommend an Early Decision school (or none) and Early Action schools, with the trade-offs (ED is binding; compare aid first), and the round for EVERY school on the list (rounds: one entry per school with its round and that round's deadline, using only deadlines still open today). Shown with confirm tiles; END YOUR TURN.",
     parameters: {
       type: "object",
       properties: {
@@ -579,7 +581,7 @@ export function makeInterviewTools(
         const mix = askedMix(ws);
         const parsed = markCurrent(ws, parseSchools(a.schools));
         const first = applyDataTiers(ws, mix ? parsed : markCurrent(ws, fillToRequested(ws, parsed).schools));
-        const fitted = mix ? fitToMix(ws, first.schools, mix, candidates(ws), edIdea?.school ? [edIdea.school] : []) : null;
+        const fitted = mix ? fitToMix(ws, first.schools, mix, candidates(ws), [...(edIdea?.school ? [edIdea.school] : []), ...namedSinceCounts(ws, first.schools)], openTiers(ws)) : null;
         const added = fitted ? fitted.added : first.schools.slice(parsed.length).map((s) => s.name);
         const removed = fitted?.removed ?? [];
         const changed = first.changed;
@@ -615,11 +617,14 @@ export function makeInterviewTools(
           const deadline = typeof r.deadline === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.deadline) ? r.deadline : undefined;
           return school && round ? [{ school, round, ...(deadline ? { deadline } : {}) }] : [];
         }).slice(0, 40);
-        const strategy: UiStrategy = { ...(text(a.ed, 120) ? { ed: text(a.ed, 120) } : {}), ea: (Array.isArray(a.ea) ? a.ea : []).flatMap((s) => (text(s, 120) ? [text(s, 120)!] : [])).slice(0, 10), reasons, ...(rounds.length ? { rounds } : {}) };
+        const proposed: UiStrategy = { ...(text(a.ed, 120) ? { ed: text(a.ed, 120) } : {}), ea: (Array.isArray(a.ea) ? a.ea : []).flatMap((s) => (text(s, 120) ? [text(s, 120)!] : [])).slice(0, 10), reasons, ...(rounds.length ? { rounds } : {}) };
+        const checked = checkStrategy(await read(), proposed);
+        if (checked.problem) return `Not shown: ${checked.problem} Fix it and call recommend_strategy again.`;
+        const strategy = checked.strategy;
         await mutate((w) => withInterview(w, { ...interviewOf(w), phase: "strategy", strategy: { ...strategy, confirmed: false } }));
         emit({ type: "strategy", strategy });
         stop({ strategy });
-        return "Shown to the student. Stop now and wait for them to confirm.";
+        return `Shown to the student${checked.dropped.length ? `. Left out because they aren't on the list: ${checked.dropped.join(", ")}` : ""}. Stop now and wait for them to confirm.`;
       }
       case "set_school_research": {
         let result: ReturnType<typeof mergeResearch> = { error: "not run" };

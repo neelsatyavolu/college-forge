@@ -15,7 +15,7 @@ import { makeInterviewTools } from "./interview-tools";
 import { buildHubSystemPrompt } from "./hub-context";
 import { RESEARCH_RULES } from "./interview-prompt";
 import { loadScattergrams, scattergramDigest } from "./scattergram-summary";
-import { toolAllowed } from "./tool-policy";
+import { modeArgs, toolAllowed } from "./tool-policy";
 import type { WrapUp } from "./tool-budget";
 import { loadVault, saveVault, type VaultEntry } from "./token-vault";
 import { refreshTokens } from "./codex-oauth";
@@ -148,7 +148,7 @@ async function researchOne(workspaceId: string, slug: string, entry: VaultEntry)
   const tools = [...hub.tools.filter((t) => !interviewNames.has(t.name)), ...interview.tools].filter((t) => toolAllowed("research", t.name));
   const executeTool: typeof hub.executeTool = async (name, argsJson) => {
     if (!toolAllowed("research", name)) return `${name} isn't available here.`;
-    return (await interview.execute(name, argsJson)) ?? hub.executeTool(name, argsJson);
+    return (await interview.execute(name, argsJson)) ?? hub.executeTool(name, modeArgs("research", name, argsJson));
   };
   await runChat({
     instructions: `${buildHubSystemPrompt(ws, scatter)}\n\n${RESEARCH_RULES}`,

@@ -8,7 +8,7 @@ import { makeHubTools } from "@/lib/hub-tools";
 import { COPILOT_WRAP_UP, ONBOARDING_WRAP_UP } from "@/lib/tool-budget";
 import { dedupeParagraphs, makeInterviewTools, recordTurn } from "@/lib/interview-tools";
 import { buildInterviewPrompt, RESEARCH_RULES } from "@/lib/interview-prompt";
-import { sensitiveRefusal, toolAllowed } from "@/lib/tool-policy";
+import { modeArgs, sensitiveRefusal, toolAllowed } from "@/lib/tool-policy";
 import { DECISION_SYSTEM } from "@/lib/decision-plan";
 import { getSession, getWorkspaceId } from "@/lib/workspace-cookie";
 import { sameSite } from "@/lib/same-site";
@@ -143,7 +143,7 @@ export async function POST(req: NextRequest) {
           // Research turns never carry a student message, so the student's words come only from hub chats.
           const refusal = sensitiveRefusal(name, mode === "hub" ? lastUserText : "");
           if (refusal) return refusal;
-          return (setup ? await interview.execute(name, argsJson) : null) ?? hub.executeTool(name, argsJson);
+          return (setup ? await interview.execute(name, argsJson) : null) ?? hub.executeTool(name, modeArgs(mode, name, argsJson));
         };
         if (mode === "onboarding") {
           await mutate((w) => recordTurn(w, { role: "user", content: lastUserText.slice(0, 4000), at: Date.now() }));

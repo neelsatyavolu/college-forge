@@ -5,6 +5,10 @@ import {
   type UsNewsCollege,
 } from "./us-news-rankings";
 import { syncEssaySupplements } from "./essay-supplements";
+import catalog from "../public/data/explore-colleges.json";
+
+/** Federal IDs for the colleges Forge knows by slug. */
+const ID_BY_SLUG = new Map((catalog.colleges as unknown as { id: number; slug: string }[]).map((c) => [c.slug, c.id] as const));
 
 export function slugify(s: string): string {
   return s
@@ -39,6 +43,8 @@ export function withWebLinks<T extends Partial<College>>(c: T): T {
 
 function sameCollege(a: College, b: College): boolean {
   if (a.slug && b.slug && a.slug === b.slug) return true;
+  // Two different colleges Forge knows are never one, whatever ID or name a caller attached.
+  if (ID_BY_SLUG.has(a.slug) && ID_BY_SLUG.has(b.slug)) return false;
   if (
     typeof a.scorecardId === "number" &&
     typeof b.scorecardId === "number" &&
@@ -60,8 +66,11 @@ function sameCollege(a: College, b: College): boolean {
  */
 export function upsertCollegeInto(ws: Workspace, incoming: College): Workspace {
   const slug = incoming.slug || slugify(incoming.name || "");
-  const row = { ...withWebLinks(incoming), slug };
-  const idx = ws.colleges.findIndex((c) => sameCollege(c, row));
+  const known = ID_BY_SLUG.get(slug);
+  // A wrong federal ID from the AI would point this school at another one.
+  const row = { ...withWebLinks(incoming), slug, ...(known && incoming.scorecardId ? { scorecardId: known } : {}) };
+  const exact = ws.colleges.findIndex((c) => c.slug === slug);
+  const idx = exact >= 0 ? exact : ws.colleges.findIndex((c) => sameCollege(c, row));
   const colleges =
     idx >= 0
       ? ws.colleges.map((c, i) => {

@@ -82,7 +82,7 @@ export function fillToRequested(ws: Workspace, schools: UiSchool[], pool: Candid
  * The draft trimmed and topped up to the student's own per-tier counts. Schools already on their list and
  * `pinned` names (the ED idea) are never trimmed; the AI's later picks in an over-full tier go first.
  */
-export function fitToMix(ws: Workspace, schools: UiSchool[], goal: TierCounts, pool: Candidate[] = candidates(ws), pinned: string[] = []): { schools: UiSchool[]; added: string[]; removed: string[] } {
+export function fitToMix(ws: Workspace, schools: UiSchool[], goal: TierCounts, pool: Candidate[] = candidates(ws), pinned: string[] = [], open: ReadonlySet<Tier> = new Set()): { schools: UiSchool[]; added: string[]; removed: string[] } {
   const keep = new Set(pinned.map(norm));
   let out = [...schools];
   const added: string[] = [];
@@ -91,7 +91,7 @@ export function fitToMix(ws: Workspace, schools: UiSchool[], goal: TierCounts, p
   const taken = new Set(schools.flatMap((s) => [norm(s.name), ...(s.slug ? [norm(s.slug)] : [])]));
   for (const tier of ["reach", "target", "likely"] as Tier[]) {
     const have = () => out.filter((s) => s.tier === tier).length;
-    while (have() > goal[tier]) {
+    while (!open.has(tier) && have() > goal[tier]) {
       const spare = [...out].reverse().find((s) => s.tier === tier && !s.current && !keep.has(norm(s.name)));
       if (!spare) break;
       out = out.filter((s) => s !== spare);
