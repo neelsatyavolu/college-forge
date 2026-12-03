@@ -135,6 +135,17 @@ test('only recorded or opened decisions count', () => {
   assert.deepEqual(odds.knownDecisions(w).map((d) => d.name), ['Admit U']);
 });
 
+test('decision notes (scholarships, honors college) reach the estimate, within the prompt cap', () => {
+  const a = { slug: 'a', name: 'A U', short: 'A', admit: '20%' };
+  const w = ws([a]);
+  const decided = Array.from({ length: 25 }, (_, i) => ({ id: `d${i}`, name: `Decided University ${i}`, slug: `d${i}`, status: 'admitted', round: 'EA', decisionNote: `Presidential Scholarship: $56,000 total ($14,000 per year over four years), honors college invitation. `.repeat(4) }));
+  w.tracker = { ...w.tracker, apps: decided };
+  const prompt = oddsPlan(w).schools[0].prompt;
+  assert.match(prompt, /Decided University 0 EA: Admitted \(Presidential Scholarship: \$56,000/);
+  assert.match(prompt, /merit scholarship/i);
+  assert.ok(prompt.length < 8000, `step prompt is ${prompt.length} chars; chat keeps only the first 8,000`);
+});
+
 test('the plan reads the application, then two open schools per step with their bounds', () => {
   const a = { slug: 'a', name: 'A U', short: 'A', admit: '20%' };
   const b = { slug: 'b', name: 'B U', short: 'B' };

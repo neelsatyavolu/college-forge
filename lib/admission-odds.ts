@@ -328,14 +328,16 @@ export function readFromArgs(a: Record<string, unknown>, now: string, ws?: Works
   return read.summary ? read : null;
 }
 
-export type DecidedApp = { name: string; slug?: string; round: string; outcome: string };
+/** `note`: the student's decision note (a merit scholarship, honors college, the program admitted to). */
+export type DecidedApp = { name: string; slug?: string; round: string; outcome: string; note?: string };
 
 /** Decisions the student has recorded or opened. Unopened portal decisions stay hidden. */
 export function knownDecisions(ws: Workspace): DecidedApp[] {
   return (ws.tracker?.apps || []).flatMap((app) => {
     const d = decisionOf(app);
-    if (d.state === "recorded") return [{ name: app.name, slug: app.slug, round: app.round, outcome: statusInfo(app.status).label }];
-    if (d.state === "revealed" && d.portalText) return [{ name: app.name, slug: app.slug, round: app.round, outcome: d.portalText.slice(0, 80) }];
+    const note = app.decisionNote?.trim() ? { note: app.decisionNote.trim() } : {};
+    if (d.state === "recorded") return [{ name: app.name, slug: app.slug, round: app.round, outcome: statusInfo(app.status).label, ...note }];
+    if (d.state === "revealed" && d.portalText) return [{ name: app.name, slug: app.slug, round: app.round, outcome: d.portalText.slice(0, 80), ...note }];
     return [];
   });
 }

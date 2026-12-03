@@ -8,7 +8,7 @@
 import type { Workspace } from "./store";
 import type { BuildStep } from "./build-plan";
 import { dualEnrollmentLine } from "./dual-enrollment";
-import { baselineFor, boundsFor, chosenRound, knownDecisions, oddsTargets, profileFingerprint, type OddsTarget } from "./admission-odds";
+import { baselineFor, boundsFor, chosenRound, knownDecisions, oddsTargets, profileFingerprint, type DecidedApp, type OddsTarget } from "./admission-odds";
 import { decisionOf, statusInfo } from "./tracker";
 import { isEssayHidden, skippedEssayIds } from "./essay-tools";
 import { essayGroupKey } from "./essay-supplements";
@@ -22,6 +22,9 @@ export const ODDS_SCHOOLS_PER_STEP = 2;
 const ESSAY_CHARS = 24_000;
 const MAX_UPLOADS_TO_READ = 3;
 const MAX_DECISIONS_LISTED = 20;
+/** Decision notes share this budget (each clipped to NOTE_CHARS), so the step prompt stays under chat's 8,000 characters. */
+const NOTE_CHARS = 150;
+const NOTES_BUDGET = 1_500;
 
 export type OddsStep = BuildStep & { keys: string[] };
 /** `read` is null for a one-school run when the saved application read still matches the profile. */
@@ -143,7 +146,7 @@ For each school, run at most two web_search calls and at most two web_fetch call
 Save each school with set_admission_odds as soon as its research is done; this request has a limited number of steps, and a school not saved is lost. If a page won't load or a number isn't published, keep the starting point and save anyway.
 
 Call set_admission_odds once per school, passing its key:
-- percent: your estimate. The starting point already counts the round, the student's residency, where their SAT and GPA sit in the school's range, and (when given) their high school's record, so don't count those again. Move it for what it leaves out: course rigor, activities, essays, recommendations, the major, hooks and fit with what this school weighs. Compare the student with the students this school admits, not with all applicants, and move up as readily as down: a strong application for this school should sit well above the starting point. An admit at a more selective school is evidence the application reads well; denials at peer schools are evidence against. Deferrals say little. When a school's line gives the student's high school's past applicants, name that record as a factor; it is already in the starting point.
+- percent: your estimate. The starting point already counts the round, the student's residency, where their SAT and GPA sit in the school's range, and (when given) their high school's record, so don't count those again. Move it for what it leaves out: course rigor, activities, essays, recommendations, the major, hooks and fit with what this school weighs. Compare the student with the students this school admits, not with all applicants, and move up as readily as down: a strong application for this school should sit well above the starting point. An admit at a more selective school is evidence the application reads well; denials at peer schools are evidence against. Deferrals say little. Read the notes on decisions too: a large merit scholarship, an honors college or a competitive program admit means that school placed the student near the top of its admitted class, which is stronger evidence than the admit alone, especially for schools of similar selectivity. When a school's line gives the student's high school's past applicants, name that record as a factor; it is already in the starting point.
 - low and high: an honest range. Admissions at selective schools are noisy; keep ranges wide when evidence is thin.
 - factors: up to six, each {label, effect: up|down|neutral, detail}.
 - sources: the https pages you used. If you found a newer or round-specific rate than the starting point, pass it as published_rate (number) with published_rate_label and its page in sources. Otherwise leave published_rate out; never repeat the starting point as one.
@@ -179,6 +182,17 @@ export function localRecord(scattergrams: ScattergramDoc | null, ws: Workspace, 
   return near && decided ? { applicants: decided, accepted: near.accepted } : undefined;
 }
 
+/** "A U EA: Admitted (Dean's Scholarship ...)"; notes are clipped and stop once their shared budget is spent. */
+function decisionsLine(decided: DecidedApp[]): string {
+  let left = NOTES_BUDGET;
+  return decided.map((d) => {
+    const head = `${d.name}${d.round ? ` ${d.round}` : ""}: ${d.outcome}`;
+    const note = (d.note || "").replace(/\s+/g, " ").slice(0, Math.min(NOTE_CHARS, left));
+    left -= note.length;
+    return note ? `${head} (${note})` : head;
+  }).join("; ");
+}
+
 /**
  * `scattergrams`: the student's imported Maia data, so each estimate sees how their own school's applicants fared.
  * `only`: one school's key, to re-estimate just that school; the application is reread only when the saved
@@ -209,7 +223,7 @@ export function oddsPlan(ws: Workspace, scattergrams: ScattergramDoc | null = nu
       prompt:
         "Estimate admission chances at these schools the student is applying to (the key is in brackets):\n" +
         lines.join("\n") +
-        (decided.length ? `\n\nDecisions so far: ${decided.map((d) => `${d.name}${d.round ? ` ${d.round}` : ""}: ${d.outcome}`).join("; ")}.` : "") +
+        (decided.length ? `\n\nDecisions so far: ${decisionsLine(decided)}.` : "") +
         "\n\n" +
         SCHOOL_INSTRUCTIONS,
     });
