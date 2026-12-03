@@ -13,7 +13,8 @@ import { SECTIONS, firstIncomplete, missingFields, optionalFields, startIntervie
 import { isCsuCampus, isUcCampus } from "./seed-college-list";
 import { isHttpUrl, slugify } from "./colleges";
 import { ACTIVITIES, INTERESTS, readAnswers, suggestMajors } from "./major-finder";
-import { fillToRequested } from "./list-fill";
+import { candidates, fillToRequested, fitToMix } from "./list-fill";
+import { askedMix } from "./list-mix";
 
 type Args = Record<string, unknown>;
 type Mutate = (fn: (ws: Workspace) => Workspace) => Promise<Workspace>;
@@ -187,6 +188,11 @@ export function tooShort(ws: Workspace, schools: UiSchool[], hurried = false): s
   const prefs = ws.onboarding.listPrefs;
   const wanted = typeof prefs?.suppCount === "number" && typeof prefs?.noSuppCount === "number" ? prefs.suppCount + prefs.noSuppCount : null;
   // Forge tops short lists up itself (lib/list-fill.ts), so a list still short is short of candidates, not time.
+  const mix = askedMix(ws);
+  if (mix) {
+    const asked = mix.reach + mix.target + mix.likely;
+    return schools.length >= asked - 2 ? null : `this list has ${schools.length} schools and the student asked for ${asked}. Add schools, then call propose_list again.`;
+  }
   const floor = wanted ? Math.max(5, wanted - 2) : 5;
   const apps = applicationCount(schools);
   if (apps >= floor) return null;
@@ -234,8 +240,13 @@ export function checkMix(ws: Workspace, schools: UiSchool[]): string | null {
   const ambition = ws.onboarding.listPrefs?.ambition ?? "balanced";
   const [reachShare, targetShare] = MIX_SHARES[ambition] ?? MIX_SHARES.balanced;
   const n = schools.length;
-  if (n < 4) return null;
   const count = (t: UiSchool["tier"]) => schools.filter((s) => s.tier === t).length;
+  const asked = askedMix(ws);
+  if (asked) {
+    if ((["reach", "target", "likely"] as const).every((t) => Math.abs(count(t) - asked[t]) <= 1)) return null;
+    return `The tiers (after Forge's data) are ${count("reach")} reach / ${count("target")} target / ${count("likely")} likely; the student asked for ${asked.reach} / ${asked.target} / ${asked.likely}. Swap schools to fix it.`;
+  }
+  if (n < 4) return null;
   const goal = { reach: Math.round(n * reachShare), target: Math.round(n * targetShare), likely: n - Math.round(n * reachShare) - Math.round(n * targetShare) };
   const slack = Math.max(2, Math.round(n / 4));
   const tiers = needsInternationalAid(ws) ? (["reach", "target"] as const) : (["reach", "target", "likely"] as const);
@@ -259,7 +270,9 @@ export function checkListProposal(ws: Workspace, schools: UiSchool[]): string | 
     if (needTests.length) return `${needTests.join(", ")} require${needTests.length === 1 ? "s" : ""} SAT or ACT scores, and this student is applying without them. Replace ${needTests.length === 1 ? "it" : "them"} with test-optional or test-blind colleges.`;
   }
   const prefs = ws.onboarding.listPrefs;
-  if (typeof prefs?.suppCount === "number" && typeof prefs?.noSuppCount === "number") {
+  if (askedMix(ws)) {
+    // Their own per-tier counts set the size (checkMix, tooShort).
+  } else if (typeof prefs?.suppCount === "number" && typeof prefs?.noSuppCount === "number") {
     // Schools whose supplement need is unknown can count either way: the list passes when some split works.
     const yes = applicationCount(schools.filter((s) => s.supplements === "yes" || isUcCampus(s)));
     const no = applicationCount(schools.filter((s) => (s.supplements === "no" || isCsuCampus(s)) && !isUcCampus(s)));
@@ -413,10 +426,10 @@ export const INTERVIEW_TOOL_SPECS: ToolSpec[] = [
             additionalProperties: false,
           },
         },
-        edIdea: { type: "object", properties: { school: str, reason: str }, required: ["reason"], additionalProperties: false, description: "Your early-round idea for now (an ED school, or why none), confirmed after research." },
+        edIdea: { type: "object", properties: { school: str, reason: str }, required: ["reason"], additionalProperties: false, description: "Your early-round idea for now (an ED school, or why none), confirmed after research. Answer any conditions the student set for ED, from their latest message." },
         transferPath: { type: "object", properties: { college: str, transfersTo: str, reason: str }, required: ["college", "transfersTo", "reason"], additionalProperties: false, description: "Optional low-cost backstop for tight budgets: a community college near the student and the four-year college its transfer agreement feeds (name the agreement and its GPA/course conditions in reason). Only when you've checked the agreement exists." },
       },
-      required: ["schools"],
+      required: ["schools", "edIdea"],
       additionalProperties: false,
     },
   },
@@ -560,10 +573,17 @@ export function makeInterviewTools(
         const ws = await read();
         const gap = firstIncomplete(ws);
         if (gap) return `Not shown: finish the interview first (${gap} still needs ${missingFields(ws, gap).join(", ")}).`;
-        // A list short of the student's counts is topped up from Forge's own recommendations.
-        const { schools: filled, added } = fillToRequested(ws, parseSchools(a.schools));
-        const { schools: tiered, changed } = applyDataTiers(ws, markCurrent(ws, filled));
-        const schools = applyStudentFacts(ws, tiered);
+        const ideaRaw = (a.edIdea ?? {}) as Args;
+        const edIdea: UiEdIdea | undefined = text(ideaRaw.reason, 400) ? { ...(text(ideaRaw.school, 120) ? { school: text(ideaRaw.school, 120) } : {}), reason: text(ideaRaw.reason, 400)! } : undefined;
+        // Forge fits the draft to the student's own tier counts; otherwise it tops a short list up.
+        const mix = askedMix(ws);
+        const parsed = markCurrent(ws, parseSchools(a.schools));
+        const first = applyDataTiers(ws, mix ? parsed : markCurrent(ws, fillToRequested(ws, parsed).schools));
+        const fitted = mix ? fitToMix(ws, first.schools, mix, candidates(ws), edIdea?.school ? [edIdea.school] : []) : null;
+        const added = fitted ? fitted.added : first.schools.slice(parsed.length).map((s) => s.name);
+        const removed = fitted?.removed ?? [];
+        const changed = first.changed;
+        const schools = applyStudentFacts(ws, fitted?.schools ?? first.schools);
         // A list far short of what the student asked for is never shown, however many tries it takes.
         const short = tooShort(ws, schools, hurry());
         if (short) return `Not shown: ${short}`;
@@ -577,15 +597,13 @@ export function makeInterviewTools(
           return `Not shown: ${problem}${changed.length ? ` (Forge's data also sets these tiers: ${changed.join(", ")}.)` : ""} Fix it and call propose_list again; if it truly can't be met for this student, call again anyway and Forge will show the list with this caveat.`;
         }
         const warning = problem ? studentWarning(problem) : undefined;
-        const ideaRaw = (a.edIdea ?? {}) as Args;
-        const edIdea: UiEdIdea | undefined = text(ideaRaw.reason, 400) ? { ...(text(ideaRaw.school, 120) ? { school: text(ideaRaw.school, 120) } : {}), reason: text(ideaRaw.reason, 400)! } : undefined;
         const pathRaw = (a.transferPath ?? {}) as Args;
         const transferPath = parseTransferPath(pathRaw);
         const extras = { ...(edIdea ? { edIdea } : {}), ...(transferPath ? { transferPath } : {}) };
-        await mutate((w) => withInterview(w, { ...interviewOf(w), phase: "list", listDraft: schools, listRefusals: 0, ...extras }));
+        await mutate((w) => withInterview(w, { ...interviewOf(w), phase: "list", listDraft: schools, listRefusals: 0, edIdea: undefined, ...extras }));
         emit({ type: "list", schools, ...extras, ...(warning ? { warning } : {}) });
         stop({ list: schools, ...extras, ...(warning ? { warning } : {}) });
-        return `Shown to the student${added.length ? `. Forge added ${added.length} schools from its recommendations to reach their count: ${added.join(", ")}` : ""}${changed.length ? `. Forge set these tiers from its admissions data: ${changed.join(", ")}` : ""}. Stop now; they will approve, drop or ask for changes.`;
+        return `Shown to the student${added.length ? `. Forge added ${added.length} schools from its recommendations to reach their count: ${added.join(", ")}` : ""}${removed.length ? `. Forge left out ${removed.join(", ")} to match their tier counts` : ""}${changed.length ? `. Forge set these tiers from its admissions data: ${changed.join(", ")}` : ""}. Stop now; they will approve, drop or ask for changes.`;
       }
       case "recommend_strategy": {
         const reasons = text(a.reasons, 1500);
