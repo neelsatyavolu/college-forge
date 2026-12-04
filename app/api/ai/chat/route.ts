@@ -174,8 +174,8 @@ export async function POST(req: NextRequest) {
           executeTool: countingExecuteTool,
           ...(setup ? { requireTools: true, shouldEndTurn: interview.endTurn } : { shouldEndTurn: stopped }),
           // Setup turns can move into the list step mid-turn, and research needs many reads; interview questions end early anyway.
-          // The copilot gets 10: importing several uploads into the profile takes many reads and writes.
-          ...(setup ? { maxRounds: 14 } : { maxRounds: 10 }),
+          // The copilot has no step cap: it works until done or until COPILOT_WRAP_UP's time budget says to reply.
+          ...(setup ? { maxRounds: 14 } : { maxRounds: Infinity }),
           // Every turn ends with a reply before the 300-second limit: onboarding with a question or list,
           // the copilot with a summary of what it saved (its last round has no tools).
           ...(mode === "onboarding" ? { wrapUp: ONBOARDING_WRAP_UP } : { wrapUp: COPILOT_WRAP_UP }),

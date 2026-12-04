@@ -186,9 +186,11 @@ export async function runGrokChat(params: {
   let truncated = false;
   let lastFinishReason: string | null = null;
 
-  const maxRounds = params.maxRounds && params.maxRounds > 0 ? Math.min(params.maxRounds, 16) : MAX_ROUNDS;
+  const maxRounds = params.maxRounds && params.maxRounds > 0 ? params.maxRounds : MAX_ROUNDS;
   const startedAt = Date.now();
+  let roundsUsed = 0;
   for (let round = 0; round < maxRounds; round++) {
+    roundsUsed = round + 1;
     const final = isFinalRound(params.wrapUp, startedAt, round, maxRounds);
     if (final) messages.push({ role: "user", content: params.wrapUp!.note });
     emit({
@@ -239,7 +241,20 @@ export async function runGrokChat(params: {
     if (params.shouldEndTurn?.()) {
       return { text: accumulated, model, finishReason: "awaiting_student", rounds: round + 1, truncated };
     }
-    if (final) break;
+    if (final) {
+      // The final round spent itself saving: ask once more, with no tools, for the reply the student reads.
+      const sentClosing = messages.map((m) => (m.role === "tool" && typeof m.content === "string" ? { ...m, content: trimForFinal(m.content) } : m));
+      const closing = await callGrok(params.tokens, model, sentClosing, [], requestTimeout(params.wrapUp, startedAt, UPSTREAM_TIMEOUT_MS), params.effort);
+      roundsUsed = round + 2;
+      if (closing.text) {
+        const out = (accumulated ? "\n\n" : "") + closing.text;
+        accumulated += out;
+        emit({ type: "status", stage: "writing", message: friendlyWritingMessage(), round: roundsUsed });
+        emit({ type: "delta", text: out });
+        return { text: accumulated, model, finishReason: "wrap_up", rounds: roundsUsed, truncated };
+      }
+      break;
+    }
   }
 
   const suffix = friendlyToolBudgetNote();
@@ -249,7 +264,7 @@ export async function runGrokChat(params: {
     text: accumulated,
     model,
     finishReason: "tool_round_limit",
-    rounds: maxRounds,
+    rounds: roundsUsed,
     truncated,
   };
 }
