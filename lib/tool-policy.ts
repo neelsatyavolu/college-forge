@@ -3,7 +3,7 @@
  * The AI reads web pages, and a page can carry instructions meant for it, so tools that reveal,
  * share, sign in or delete only run when the student's latest message asks for that.
  */
-export type ChatMode = "hub" | "onboarding" | "research" | "decision";
+export type ChatMode = "hub" | "onboarding" | "research" | "decision" | "odds";
 
 const PROFILE = ["set_applicant_snapshot", "set_profile_identity", "set_testing", "set_coursework", "set_activities", "upsert_activity", "remove_activity", "set_honors", "upsert_honor", "remove_honor", "set_list_preferences"];
 const INTERVIEW = ["ask_question", "interview_status", "save_section_note", "save_deep_answer", "set_interview_facts", "suggest_majors", "advance_section", "propose_list", "recommend_strategy", "set_school_research", "finish_update"];
@@ -17,10 +17,15 @@ const ALLOWED: Record<Exclude<ChatMode, "hub">, ReadonlySet<string>> = {
   research: new Set(["web_search", "web_fetch", "set_school_research", "upsert_college", "set_essays", "get_essay"]),
   // The Decision board's picks: its request carries the student's notes as data, so saving picks is all it can do.
   decision: new Set(["set_decision_picks"]),
+  // Estimate my chances (lib/odds-plan.ts): read the application and the web, save the read and each school's estimate.
+  odds: new Set(["read_application", "read_upload", "web_search", "web_fetch", "set_application_read", "set_admission_odds"]),
 };
 
-/** Tools only their own mode may call: a page the hub copilot reads must not overwrite the Decision board. */
-const MODE_ONLY: Record<string, ChatMode> = { set_decision_picks: "decision" };
+/**
+ * Tools only their own mode may call: a page the hub copilot reads must not overwrite the Decision board,
+ * and chance estimates come only from the Estimate my chances button, never from a chat.
+ */
+const MODE_ONLY: Record<string, ChatMode> = { set_decision_picks: "decision", set_admission_odds: "odds", set_application_read: "odds" };
 
 export function toolAllowed(mode: ChatMode, name: string): boolean {
   if (MODE_ONLY[name]) return MODE_ONLY[name] === mode;

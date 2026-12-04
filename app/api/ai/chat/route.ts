@@ -92,7 +92,8 @@ export async function POST(req: NextRequest) {
   const grokModel = typeof body.grokModel === "string" ? body.grokModel : undefined;
 
   // "decision": the Decision board's picks (lib/decision-plan.ts), with set_decision_picks as the only tool.
-  const mode = body.mode === "onboarding" || body.mode === "research" || body.mode === "decision" ? body.mode : "hub";
+  // "odds": an Estimate my chances step (lib/odds-plan.ts), the only mode that saves chance estimates.
+  const mode = body.mode === "onboarding" || body.mode === "research" || body.mode === "decision" || body.mode === "odds" ? body.mode : "hub";
 
   const encoder = new TextEncoder();
   const startedAt = Date.now();
@@ -127,7 +128,7 @@ export async function POST(req: NextRequest) {
         });
         const turnStartedAt = Date.now();
         const interview = makeInterviewTools(mutate, () => getWorkspace(workspaceId), emit, () => Date.now() - turnStartedAt >= ONBOARDING_WRAP_UP.afterMs);
-        const setup = mode !== "hub";
+        const setup = mode !== "hub" && mode !== "odds";
         // The student's imported Maia scattergrams live outside the workspace document.
         const scatter = mode === "decision" ? "" : scattergramDigest(await loadScattergrams(workspaceId), ws);
         const instructions = mode === "onboarding"
