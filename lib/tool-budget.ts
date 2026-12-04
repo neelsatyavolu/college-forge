@@ -53,7 +53,7 @@ export const COPILOT_WRAP_UP: WrapUp = {
   afterMs: 210_000,
   deadlineMs: 290_000,
   tools: ["set_admission_odds", "set_application_read"],
-  note: "You're at this turn's step limit, so stop researching. If you were estimating admission chances, call set_admission_odds now for every school in this request you haven't saved, from what you already know (keep the range wide where research is missing); likewise set_application_read if you were reading the application. Then, in a few short sentences, tell the student what you saved to their hub this turn and what's still left, and that they can say \"continue\" for you to finish.",
+  note: "You're at this turn's time limit, so stop researching. If you were estimating admission chances, call set_admission_odds now for every school in this request you haven't saved, from what you already know (keep the range wide where research is missing); likewise set_application_read if you were reading the application. Then, in a few short sentences, tell the student what you saved to their hub this turn and what's still left, and that they can say \"continue\" for you to finish.",
 };
 
 export const ONBOARDING_WRAP_UP: WrapUp = {

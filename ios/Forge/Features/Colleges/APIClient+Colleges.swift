@@ -30,7 +30,8 @@ extension APIClient {
     /// Sends one prompt to the AI and waits for it to finish, reporting status lines as they stream in.
     /// The AI saves its results to the workspace with its own tools; nothing is returned.
     func collegesRunPrompt(_ prompt: String, onProgress: @Sendable (String) async -> Void) async throws {
-        let body: [String: JSONValue] = ["messages": [["role": "user", "content": .string(prompt)]]]
+        // "odds": only the Estimate my chances steps may save estimates and the application read.
+        let body: [String: JSONValue] = ["messages": [["role": "user", "content": .string(prompt)]], "mode": .string("odds")]
         let (bytes, _) = try await stream(.json("POST", "/api/ai/chat", body, timeout: 300))
         do {
             for try await line in bytes.lines {

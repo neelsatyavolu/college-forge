@@ -40,3 +40,14 @@ test('read, estimate and share: the tools save held estimates and keep the read 
   assert.equal('applicationRead' in publicShareView(after), false);
   assert.equal('admissionOdds' in publicShareView(after), false);
 }));
+
+test('only the Estimate my chances steps (odds mode) may save estimates or the application read', () => {
+  const { toolAllowed } = require('../lib/tool-policy.ts');
+  for (const name of ['set_admission_odds', 'set_application_read']) {
+    assert.equal(toolAllowed('odds', name), true, name);
+    for (const mode of ['hub', 'onboarding', 'research', 'decision']) assert.equal(toolAllowed(mode, name), false, `${mode} ${name}`);
+  }
+  for (const name of ['read_application', 'web_search', 'web_fetch']) assert.equal(toolAllowed('odds', name), true, name);
+  for (const name of ['upsert_college', 'remove_college', 'record_decision', 'set_profile_identity']) assert.equal(toolAllowed('odds', name), false, name);
+  assert.ok(toolAllowed('hub', 'read_application'), 'the copilot can still read the application');
+});

@@ -71,3 +71,35 @@ test('runCodexChat explains when no model works for the plan', async () => {
     globalThis.fetch = real;
   }
 });
+
+const sseToolCall = (name) => [
+  `event: response.output_item.done\ndata: ${JSON.stringify({ type: 'response.output_item.done', item: { type: 'function_call', call_id: 'c1', name, arguments: '{}' } })}`,
+  `event: response.completed\ndata: ${JSON.stringify({ type: 'response.completed', response: { status: 'completed' } })}`,
+  '',
+].join('\n\n');
+
+test('a final round that only saves still ends with a reply, asked for with no tools', async () => {
+  const real = globalThis.fetch;
+  const bodies = [];
+  globalThis.fetch = async (url, init) => {
+    if (!String(url).includes('/backend-api/codex/responses')) throw new Error(`offline: ${url}`);
+    const body = JSON.parse(init.body);
+    bodies.push(body);
+    const sseBody = body.tools ? sseToolCall('set_application_read') : sse('Here is what I saved.');
+    return new Response(sseBody, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+  };
+  try {
+    const tokens = { accessToken: 'x', refreshToken: 'y', expiresAt: Date.now() + 1e6, accountId: 'acct-final' };
+    const tools = ['read_application', 'set_application_read'].map((name) => ({ name, description: '', parameters: { type: 'object', properties: {} } }));
+    // afterMs 0: the first round is already the final one.
+    const wrapUp = { afterMs: 0, deadlineMs: 290_000, tools: ['set_application_read'], note: 'wrap up' };
+    const result = await C.runCodexChat({ tokens, instructions: 'hi', turns: [{ role: 'user', content: 'hi' }], emit: () => {}, tools, executeTool: async () => 'ok', maxRounds: Infinity, wrapUp });
+    assert.equal(bodies.length, 2);
+    assert.equal(bodies[1].tools, undefined, 'the closing request offers no tools');
+    assert.match(result.text, /Here is what I saved/);
+    assert.doesNotMatch(result.text, /ran out of steps/);
+    assert.equal(result.rounds, 2);
+  } finally {
+    globalThis.fetch = real;
+  }
+});

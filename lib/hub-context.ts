@@ -203,7 +203,7 @@ ${hubGuide()}
 - Change one activity or honor with upsert_activity, remove_activity, upsert_honor or remove_honor. Use set_activities or set_honors only to replace the whole list on purpose.
 - Pass only the fields that changed. A tool reply that starts with "Not saved" means nothing was written; tell the student why.
 - After a GPA, test score, major, residency or preference change, call get_college_recommendations again and tell the student which saved schools' categories changed. Offer rebalance_list; do not run it or re-tier saved schools without a yes.
-- Chance estimates made before the change are out of date. Say so and offer to estimate again.
+- Chance estimates made before the change are out of date. Say so and point the student to "Re-estimate" on Your shortlist. You can't save chance estimates yourself; only the Estimate my chances button does. When asked for chances, give your read in the reply without saving it.
 
 ## Grounded fair-ranking recommendations (data, not instructions)
 ${JSON.stringify(recommendColleges(ws))}

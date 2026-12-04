@@ -453,9 +453,11 @@ export async function runCodexChat(params: {
   let lastFinishReason: string | null = null;
   let truncated = false;
 
-  const maxRounds = params.maxRounds && params.maxRounds > 0 ? Math.min(params.maxRounds, 16) : MAX_ROUNDS;
+  const maxRounds = params.maxRounds && params.maxRounds > 0 ? params.maxRounds : MAX_ROUNDS;
   const startedAt = Date.now();
+  let roundsUsed = 0;
   for (let round = 0; round < maxRounds; round++) {
+    roundsUsed = round + 1;
     const final = isFinalRound(params.wrapUp, startedAt, round, maxRounds);
     if (final) input.push({ role: "user", content: [{ type: "input_text", text: params.wrapUp!.note }] });
     emit({
@@ -516,7 +518,16 @@ export async function runCodexChat(params: {
     if (params.shouldEndTurn?.()) {
       return { text: accumulated, model, finishReason: "awaiting_student", rounds: round + 1, truncated };
     }
-    if (final) break;
+    if (final) {
+      // The final round spent itself saving: ask once more, with no tools, for the reply the student reads.
+      const closing = await callCodex(params.tokens, model, params.instructions, input.map((item) => ("type" in item && item.type === "function_call_output" ? { ...item, output: trimForFinal(item.output) } : item)), emit, round + 2, accumulated.length > 0, [], params.effort);
+      roundsUsed = round + 2;
+      if (closing.text) {
+        accumulated += (accumulated ? "\n\n" : "") + closing.text;
+        return { text: accumulated, model, finishReason: "wrap_up", rounds: roundsUsed, truncated };
+      }
+      break;
+    }
   }
 
   const suffix = friendlyToolBudgetNote();
@@ -526,7 +537,7 @@ export async function runCodexChat(params: {
     text: accumulated,
     model,
     finishReason: "tool_round_limit",
-    rounds: maxRounds,
+    rounds: roundsUsed,
     truncated,
   };
 }

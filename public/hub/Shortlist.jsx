@@ -152,7 +152,7 @@ async function runOddsSteps(onProgress, key) {
   const total = 1 + schoolCount;
   // A one-school run skips the read when the saved one still matches the profile (plan.read is null).
   if (plan.read) {
-    await window.cfStreamBuildChat(plan.read.prompt, (m) => onProgress(`Reading your application: ${m}`, 0, total));
+    await window.cfStreamBuildChat(plan.read.prompt, (m) => onProgress(`Reading your application: ${m}`, 0, total), { mode: "odds" });
     const afterRead = await loadWorkspace();
     if (!sameWorkspace() || afterRead.draftStorageKey !== scope) throw new Error("Your workspace changed, so the estimate stopped.");
     if (!afterRead.applicationRead || afterRead.applicationRead.readAt === readBefore) {
@@ -168,7 +168,7 @@ async function runOddsSteps(onProgress, key) {
         const step = list[next++];
         const tag = retry ? "Retrying " : "";
         try {
-          await window.cfStreamBuildChat(step.prompt, (m) => onProgress(`${tag}${step.label}: ${m}`, 1 + schoolsDone, total));
+          await window.cfStreamBuildChat(step.prompt, (m) => onProgress(`${tag}${step.label}: ${m}`, 1 + schoolsDone, total), { mode: "odds" });
         } catch (e) { /* counted below from what was saved */ }
         if (!retry) schoolsDone += (step.keys || []).length;
         onProgress(`${schoolsDone} of ${schoolCount} schools estimated`, 1 + schoolsDone, total);

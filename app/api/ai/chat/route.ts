@@ -92,7 +92,8 @@ export async function POST(req: NextRequest) {
   const grokModel = typeof body.grokModel === "string" ? body.grokModel : undefined;
 
   // "decision": the Decision board's picks (lib/decision-plan.ts), with set_decision_picks as the only tool.
-  const mode = body.mode === "onboarding" || body.mode === "research" || body.mode === "decision" ? body.mode : "hub";
+  // "odds": an Estimate my chances step (lib/odds-plan.ts), the only mode that saves chance estimates.
+  const mode = body.mode === "onboarding" || body.mode === "research" || body.mode === "decision" || body.mode === "odds" ? body.mode : "hub";
 
   const encoder = new TextEncoder();
   const startedAt = Date.now();
@@ -127,7 +128,7 @@ export async function POST(req: NextRequest) {
         });
         const turnStartedAt = Date.now();
         const interview = makeInterviewTools(mutate, () => getWorkspace(workspaceId), emit, () => Date.now() - turnStartedAt >= ONBOARDING_WRAP_UP.afterMs);
-        const setup = mode !== "hub";
+        const setup = mode !== "hub" && mode !== "odds";
         // The student's imported Maia scattergrams live outside the workspace document.
         const scatter = mode === "decision" ? "" : scattergramDigest(await loadScattergrams(workspaceId), ws);
         const instructions = mode === "onboarding"
@@ -174,8 +175,8 @@ export async function POST(req: NextRequest) {
           executeTool: countingExecuteTool,
           ...(setup ? { requireTools: true, shouldEndTurn: interview.endTurn } : { shouldEndTurn: stopped }),
           // Setup turns can move into the list step mid-turn, and research needs many reads; interview questions end early anyway.
-          // The copilot gets 10: importing several uploads into the profile takes many reads and writes.
-          ...(setup ? { maxRounds: 14 } : { maxRounds: 10 }),
+          // The copilot has no step cap: it works until done or until COPILOT_WRAP_UP's time budget says to reply.
+          ...(setup ? { maxRounds: 14 } : { maxRounds: Infinity }),
           // Every turn ends with a reply before the 300-second limit: onboarding with a question or list,
           // the copilot with a summary of what it saved (its last round has no tools).
           ...(mode === "onboarding" ? { wrapUp: ONBOARDING_WRAP_UP } : { wrapUp: COPILOT_WRAP_UP }),
