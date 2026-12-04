@@ -114,6 +114,8 @@ test('demonstrated-interest policy parses the sourced research files', () => {
   assert.equal(L.parseInterestPolicy("Not considered (CDS 2025-26 C7 'Level of applicant's interest'; interview 'Considered')"), 'not_considered');
   assert.equal(L.parseInterestPolicy('Not rated: the CDS 2025-26 C7 row for level of applicant\'s interest is left blank'), 'unknown');
   assert.equal(L.parseInterestPolicy(''), 'unknown');
+  // A researcher saying they found nothing is not the school counting it.
+  assert.equal(L.parseInterestPolicy('No verified statement that demonstrated interest is considered; do not assume visits affect admission'), 'unknown');
 });
 
 test('interview policy parses the sourced research files', () => {
@@ -308,4 +310,17 @@ test('a calendar interview keeps its UID when its time or interviewer changes', 
   const b = L.setInterest(a, a.interest[0].id, { time: '10:00', who: 'Regional AO' });
   const uid = (x) => exportCalendar({ ...ws, tracker: { ...ws.tracker, apps: [x] } }).text.match(/UID:(\S+)/)[1];
   assert.equal(uid(a), uid(b));
+});
+
+test('the copilot snapshot names the schools on the list that count demonstrated interest', () => {
+  const { snapshot } = require('../lib/hub-context.ts');
+  const { emptyWorkspace } = require('../lib/store.ts');
+  const { newApp } = require('../lib/tracker.ts');
+  const ws = emptyWorkspace();
+  const apps = [newApp({ name: 'Tulane University', slug: 'tulane-university' }), newApp({ name: 'Yale University', slug: 'yale-university' })];
+  const research = (value) => ({ facts: [{ key: 'demonstrated_interest', value, sourceUrl: 'https://example.edu' }] });
+  const colleges = [{ slug: 'tulane-university', name: 'Tulane University', research: research('Important (CDS C7)') }, { slug: 'yale-university', name: 'Yale University', research: research('Not considered (CDS C7)') }];
+  const line = snapshot({ ...ws, colleges, tracker: { ...ws.tracker, apps } }).split('\n').find((l) => l.startsWith('Count demonstrated interest'));
+  assert.match(line, /Tulane University \(important\)/);
+  assert.doesNotMatch(line, /Yale/);
 });

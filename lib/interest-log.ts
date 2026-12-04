@@ -187,6 +187,8 @@ export type InterviewPolicy = "evaluative" | "informational" | "by_invitation" |
 export function parseInterestPolicy(text: string | undefined): InterestPolicy {
   const t = String(text ?? "").toLowerCase();
   if (!t.trim()) return "unknown";
+  // A researcher reporting that nothing could be found.
+  if (/^\s*(no (verified|published|official|sourced)\b|could not (verify|confirm)\b)/.test(t)) return "unknown";
   // Ratings of other C7 rows ("interview 'considered'") come after a semicolon or inside parentheses; read the lead.
   const lead = t.replace(/\binterviews?\b[^;).]*/g, " ");
   // A value that opens with the rating says it plainly ("Considered: ... calls ED an important signal").
