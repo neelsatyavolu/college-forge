@@ -114,3 +114,9 @@ test("WSJ and Princeton Review pages parse to clean names", async () => {
   assert.equal(cleanName("State University of New York - Binghamton University"), "Binghamton University");
   assert.equal(cleanName("California Polytechnic State Univ., San Luis Obispo"), "California Polytechnic State University, San Luis Obispo");
 });
+
+test("Baruch's CUNY spellings merge into one school under the name students use", async () => {
+  const { mergeSchools } = await load();
+  const rows = mergeSchools({ forbesAll: [{ rank: 106, name: "CUNY, Baruch College" }], nicheAll: [{ rank: 166, name: "CUNY Baruch College" }] });
+  assert.deepEqual(rows, [{ name: "Baruch College", forbes: 106, niche: 166 }]);
+});

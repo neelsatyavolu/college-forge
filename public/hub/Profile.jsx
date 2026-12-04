@@ -490,6 +490,8 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
               ))}
             </div>
           </Panel>
+
+          <CollegeCourses list={p.coursework.dualEnrollment || []} action={<EditButton section="college" label="college courses" onEdit={startEdit} disabled={busy || !!editing} />} />
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -536,8 +538,6 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
               ))}
             </div>
           </Panel>
-
-          <CollegeCourses list={p.coursework.dualEnrollment || []} action={<EditButton section="college" label="college courses" onEdit={startEdit} disabled={busy || !!editing} />} />
         </div>
       </div>
     </div>

@@ -88,3 +88,11 @@ test('suggest_majors counts dual-enrollment courses as readiness', () => {
   assert.notEqual(cs.readiness, 'none');
   assert.ok(cs.evidence.some((e) => /CS 1A/.test(e)), 'names the college course');
 });
+
+test('chance estimates see every course: high school lists and college courses', () => {
+  const { snapshot } = require('../lib/hub-context.ts');
+  const ws = emptyWorkspace();
+  const full = { ...ws, profile: { ...ws.profile, coursework: { aps: ['AP Research'], honors: ['Intro to Proofs Honors'], senior: ['AP English Literature'], dualEnrollment: foothill } } };
+  const text = snapshot(full);
+  for (const course of ['AP Research', 'Intro to Proofs Honors', 'AP English Literature', 'MATH 1A Calculus']) assert.ok(text.includes(course), course);
+});
