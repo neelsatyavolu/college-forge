@@ -288,6 +288,9 @@ function openFromCard(e, slug) {
 function SchoolRow({ s, odds, oddsStale, last, tracked, onTier, onTrack, onRemove, busy, error, onWorkspaceChange }) {
   const [confirmRemove, setConfirmRemove] = React.useState(false);
   const round = window.cfSchoolDetail.chosenRound(s);
+  // What the school's own sources say about demonstrated interest, while a visit can still count.
+  const signal = tracked && (tracked.stage === "working" || tracked.stage === "waiting") ? tracked.interestSignal : null;
+  const interest = signal && (signal.counts === "important" || signal.counts === "considered") ? signal : null;
   return (
     <div id={"school-" + s.slug} className="cf-short-card" onClick={(e) => openFromCard(e, s.slug)} style={{ display: "block", background: s.priority ? "color-mix(in srgb, var(--coral) 5%, transparent)" : "transparent", borderBottom: last ? "none" : "1px solid var(--hairline)" }}>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16, alignItems: "center", padding: "16px 20px" }}>
@@ -297,6 +300,7 @@ function SchoolRow({ s, odds, oddsStale, last, tracked, onTier, onTrack, onRemov
               <a className="cf-short-card__name" href={window.cfSchoolDetail.hashFor(s.slug)}>{s.name || s.short}</a>
             </h3>
             {s.priority ? <Badge variant="coral" uppercase>Priority</Badge> : null}
+            {interest ? <Badge variant="cream" uppercase>Counts interest</Badge> : null}
             {isUcCampus(s) ? <Badge variant="teal" uppercase>UC Application</Badge> : null}
             {window.cfEssayArchetypes.isCsuCampus(s) ? <Badge variant="teal" uppercase>Cal State Apply</Badge> : null}
           </div>
@@ -310,6 +314,11 @@ function SchoolRow({ s, odds, oddsStale, last, tracked, onTier, onTrack, onRemov
             {s.netPriceForYou ? <span className="cf-nums" style={{ fontSize: 12, color: "var(--muted)" }}>Your likely cost: {s.netPriceForYou}</span> : null}
           </div>
           <OddsLine odds={odds} stale={oddsStale} oddsKey={s.slug} onWorkspaceChange={onWorkspaceChange} />
+          {interest ? <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--body)" }}>
+            {interest.counts === "important" ? "Demonstrated interest is important here." : "Demonstrated interest counts here."}{" "}
+            {interest.logged ? `${interest.logged} logged on Portals.` : "Think about a visit or info session."}{" "}
+            <a href={window.cfSchoolDetail.hashFor(s.slug)} style={{ color: "var(--workspace-accent)" }}>What they say →</a>
+          </p> : null}
           {s.research && (s.research.facts || []).length ? <a className="cf-short-research cf-nums" href={window.cfSchoolDetail.hashFor(s.slug)}>Research: {s.research.facts.length} sourced facts on its page →</a> : null}
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
             <label style={{ fontSize: 11, color: "var(--muted)", display: "flex", alignItems: "center", gap: 6 }}>
