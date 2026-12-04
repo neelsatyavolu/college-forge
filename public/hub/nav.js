@@ -16,8 +16,8 @@
     { id: "explore", label: "Explore colleges", group: "Find colleges", icon: "search" },
     { id: "official", label: "Official rankings", group: "Find colleges", icon: "award" },
     { id: "list", label: "Ranked list", group: "Find colleges", icon: "list" },
-    // Maia Learning imports only: shown once the student has imported scattergrams (Your shortlist links to it).
-    { id: "scattergrams", label: "Scattergrams", group: "Find colleges", icon: "scatter", needsScattergrams: true },
+    // Maia Learning imports. Always listed, so students without an import can find the steps.
+    { id: "scattergrams", label: "Scattergrams", group: "Find colleges", icon: "scatter" },
     { id: "profile", label: "Your profile", group: "You", icon: "user" },
     { id: "share", label: "Share & export", group: "You", icon: "share" },
     { id: "settings", label: "Settings", group: "You", icon: "settings" },

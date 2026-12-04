@@ -47,6 +47,7 @@ const ALIASES = {
   "ohio state university columbus": "ohio state university",
   "university of pittsburgh pittsburgh": "university of pittsburgh",
   "cuny hunter college": "hunter college",
+  "cuny baruch college": "baruch college",
   "california polytechnic state univ san luis obispo": "california polytechnic state university san luis obispo",
 };
 
@@ -88,6 +89,9 @@ export function parseForbes(o) {
   };
 }
 
+// Schools whose list spelling students never type: shown under this name instead.
+const DISPLAY_NAMES = { "baruch college": "Baruch College" };
+
 /**
  * Every school on the full lists, merged across lists by schoolKey, for the List tab
  * to look up schools outside the top-100 lists: [{name, usn, lac, forbes, niche}].
@@ -98,7 +102,7 @@ export function mergeSchools({ usnAll = [], lacAll = [], forbesAll = [], nicheAl
   const add = (list, field) => {
     for (const s of list) {
       const k = schoolKey(s.name);
-      const row = byKey.get(k) || { name: s.name };
+      const row = byKey.get(k) || { name: DISPLAY_NAMES[k] || s.name };
       if (row[field] == null) row[field] = s.rank;
       byKey.set(k, row);
     }

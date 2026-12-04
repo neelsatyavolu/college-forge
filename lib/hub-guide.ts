@@ -68,7 +68,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   scattergrams: {
     label: "Scattergrams",
-    what: "Shown after a MaiaLearning import: where past applicants from the student's own high school landed by GPA and SAT, per college, in Ranked list order (best average rank first). Local evidence for chances, never a prediction.",
+    what: "Always in the sidebar; before an import it shows the steps to bring in MaiaLearning scattergrams (computer only, bookmarks-bar button). After the import: where past applicants from the student's own high school landed by GPA and SAT, per college, in Ranked list order (best average rank first). Local evidence for chances, never a prediction.",
     tools: ["get_scattergrams"],
   },
   profile: {

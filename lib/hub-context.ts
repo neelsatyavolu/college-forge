@@ -34,6 +34,9 @@ export function snapshot(ws: Workspace): string {
   );
   if (p.switchTo) lines.push(`Plans to switch to: ${p.switchTo}`);
   lines.push(`Testing APs: ${p.testing.aps.length}; Activities: ${p.activities.length}; Honors: ${p.honors.length}`);
+  const courses = (list: string[] | undefined) => (list || []).join(", ").slice(0, 700) || "none saved";
+  lines.push(`High school courses: AP ${courses(p.coursework.aps)}; honors ${courses(p.coursework.honors)}; senior year (planned) ${courses(p.coursework.senior)}`);
+  lines.push(`AP exam scores: ${p.testing.aps.map((x) => `${x.course} ${x.score}`).join(", ") || "none saved"}`);
   lines.push(`Dual enrollment: ${dualEnrollmentLine(p.coursework.dualEnrollment) || "none saved"}`);
   lines.push(
     `Colleges (${ws.colleges.length}): ${ws.colleges.map((c) => {

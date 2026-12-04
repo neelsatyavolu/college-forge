@@ -47,8 +47,6 @@ function App() {
   const chatReturnFocusRef = React.useRef(null);
   const home = defaultView(data, tracker);
   const view = hashView || home;
-  // Scattergrams is a Maia Learning import, so its tab shows only once something was imported.
-  const [hasScattergrams, setHasScattergrams] = React.useState(false);
   const [theme, setTheme] = React.useState(() => document.documentElement.getAttribute("data-theme") || "light");
   const [runOnboarding, setRunOnboarding] = React.useState(false);
   // Opens the wizard by itself once per page load, so "Return to workspace" is not undone by the next refresh.
@@ -113,15 +111,6 @@ function App() {
     setLoading(false);
   }, [applyWorkspace]);
   React.useEffect(() => { refresh(); }, [refresh]);
-  const onScattergrams = view === "scattergrams";
-  React.useEffect(() => {
-    if (loading || !account || !account.signedIn || parentMode) return undefined;
-    let live = true;
-    window.cfApi.getScattergrams()
-      .then(doc => { if (live) setHasScattergrams(!!(doc && doc.colleges && Object.keys(doc.colleges).length)); })
-      .catch(() => undefined);
-    return () => { live = false; };
-  }, [loading, account, parentMode, data?.draftStorageKey, onScattergrams]);
   React.useEffect(() => { setChatOpen(false); setChatPrompt(null); }, [data?.draftStorageKey]);
   React.useEffect(() => {
     const media = window.matchMedia("(max-width: 850px)");
@@ -254,7 +243,7 @@ function App() {
         <nav aria-label="Workspace">
           {NAV_GROUPS.map(group => <div className="cf-nav-group" key={group}>
             <div className="cf-nav-group-label">{group}</div>
-            {NAV.filter(n => n.group === group && (view === n.id || ((!n.needsAdmit || admits > 0) && (!n.needsScattergrams || hasScattergrams)))).map(n => <a key={n.id} href={"#" + n.id} className="cf-nav-link" aria-current={view === n.id ? "page" : undefined}>
+            {NAV.filter(n => n.group === group && (view === n.id || (!n.needsAdmit || admits > 0))).map(n => <a key={n.id} href={"#" + n.id} className="cf-nav-link" aria-current={view === n.id ? "page" : undefined}>
               <NavIcon name={n.icon} /><span>{n.label}</span>{n.id === "shortlist" && data.colleges.length > 0 && <span className="cf-nav-count">{data.colleges.length}</span>}{n.id === "applications" && portalCount > 0 && <span className="cf-nav-count">{portalCount}</span>}{n.id === "progress" && tracker.apps.length > 0 && <span className="cf-nav-count">{tracker.apps.length}</span>}{n.id === "decisions" && hiddenDecisions > 0 && <span className="cf-nav-count" style={{ background: "var(--coral)", color: "var(--on-primary)" }} aria-label={`${hiddenDecisions} new`}>{hiddenDecisions}</span>}
             </a>)}
             {PAGE_LINKS.filter(n => n.group === group).map(n => <a key={n.href} href={n.href} className="cf-nav-link"><NavIcon name={n.icon} /><span>{n.label}</span></a>)}
