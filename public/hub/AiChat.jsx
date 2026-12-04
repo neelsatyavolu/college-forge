@@ -210,6 +210,46 @@ function renderRich(md) {
   return <div className="oc-rich">{window.ocRich(md)}</div>;
 }
 
+const CHAT_SIZE_KEY = "cf.chatSize";
+const CHAT_MIN = { width: 360, height: 420 };
+const clampChatSize = ({ width, height }) => ({
+  width: Math.round(Math.min(Math.max(width, CHAT_MIN.width), window.innerWidth - 32)),
+  height: Math.round(Math.min(Math.max(height, CHAT_MIN.height), window.innerHeight - 32)),
+});
+
+/** The copilot panel's size. It sits at the bottom right, so dragging its top-left corner up and left grows it. Kept in localStorage. */
+function useChatPanelSize() {
+  const [size, setSize] = React.useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CHAT_SIZE_KEY) || "null");
+      return saved && Number.isFinite(saved.width) && Number.isFinite(saved.height) ? clampChatSize(saved) : null;
+    } catch (e) { return null; }
+  });
+  const start = (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const panel = e.currentTarget.parentElement.getBoundingClientRect();
+    const from = { x: e.clientX, y: e.clientY, width: panel.width, height: panel.height };
+    let last = null;
+    const move = (ev) => {
+      last = clampChatSize({ width: from.width + from.x - ev.clientX, height: from.height + from.y - ev.clientY });
+      setSize(last);
+    };
+    const end = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      document.body.style.userSelect = "";
+      if (last) try { localStorage.setItem(CHAT_SIZE_KEY, JSON.stringify(last)); } catch (err) { /* private mode: size lasts this visit */ }
+    };
+    document.body.style.userSelect = "none";
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+  };
+  return [size, start];
+}
+
 function TypingDots() {
   return (
     <span style={{ display: "inline-flex", gap: 4, alignItems: "center", padding: "2px 0" }}>
@@ -371,9 +411,16 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
   }, []);
 
   React.useEffect(() => { if (open) loadStatus(); }, [open, loadStatus]);
+  // Follow a streaming reply only while the student is at the bottom; scrolling up to read stops it.
+  const stickRef = React.useRef(true);
+  const onScroll = () => {
+    const el = scrollRef.current;
+    if (el) stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+  };
   React.useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    if (scrollRef.current && stickRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, busy, status]);
+  const [size, startResize] = useChatPanelSize();
 
   const selected = loadAiPrefs().preferred;
   const choice = selected && selected !== "auto" ? selected : provider?.active;
@@ -490,7 +537,7 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
   const send = async (textArg, queued) => {
     const text = (textArg != null ? textArg : input).trim();
     if ((!text && attachments.length === 0) || sendingRef.current || uploading) return;
-    sendingRef.current = true; viewSeq.current++; setBusy(true); setStatus("Checking connection…"); setError("");
+    sendingRef.current = true; stickRef.current = true; viewSeq.current++; setBusy(true); setStatus("Checking connection…"); setError("");
     autoNext.current = true;
     const ctrl = new AbortController();
     abortRef.current = ctrl;
@@ -591,7 +638,8 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
     : choice ? `${choice === "codex" ? "ChatGPT" : choice === "grok" ? "Grok" : "OpenCode"} unavailable` : "not connected";
 
   return (
-    <div role="dialog" aria-label="College advisor" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }} className="cf-chat-panel" style={{ position: "absolute", pointerEvents: "auto", bottom: 16, right: 16, zIndex: 50, display: "flex", flexDirection: "column", borderRadius: "var(--radius-xl)", border: "1px solid var(--hairline)", background: "var(--canvas)", boxShadow: "var(--shadow-lg)", overflow: "hidden" }}>
+    <div role="dialog" aria-label="College advisor" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }} className="cf-chat-panel" style={{ ...size, position: "absolute", pointerEvents: "auto", bottom: 16, right: 16, zIndex: 50, display: "flex", flexDirection: "column", borderRadius: "var(--radius-xl)", border: "1px solid var(--hairline)", background: "var(--canvas)", boxShadow: "var(--shadow-lg)", overflow: "hidden" }}>
+      <div className="cf-chat-resize" onPointerDown={startResize} aria-hidden title="Drag to resize" />
       {/* Header */}
       <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "10px 14px", borderBottom: "1px solid var(--hairline)", background: "var(--surface-card)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
@@ -612,7 +660,7 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
       ) : <>
 
       {/* Messages */}
-      <div ref={scrollRef} style={{ flex: 1, overflowY: "auto", padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+      <div ref={scrollRef} onScroll={onScroll} style={{ flex: 1, overflowY: "auto", padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
         {connectionError ? <div role="alert">{connectionError} <button type="button" onClick={loadStatus} disabled={busy}>Retry connections</button></div> : null}
         {!connected && provider ? <ConnectPanel status={provider} onConnected={loadStatus} /> : null}
 

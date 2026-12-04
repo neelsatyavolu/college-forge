@@ -25,6 +25,11 @@
 .oc-rich-table tr:last-child td { border-bottom: 0; }
 .oc-rich a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .oc-rich strong { font-weight: 600; }
+.oc-rich-h { margin: 16px 0 6px; font-size: 1.05em; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.oc-rich-h:first-child { margin-top: 0; }
+h4.oc-rich-h { font-size: 1em; }
+.oc-rich-hr { margin: 14px 0; border: 0; border-top: 1px solid var(--hairline); }
+.oc-rich code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.9em; padding: 1px 4px; border-radius: 4px; background: var(--surface-soft); }
 .oc-bubble strong { font-weight: 600; color: inherit; }
 .oc-bubble a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .oc-msg--user .oc-bubble { padding: 10px 14px; border-radius: 12px 12px 4px 12px; background: var(--surface-soft); color: var(--ink); }
