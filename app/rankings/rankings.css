@@ -243,3 +243,23 @@ button.rk-row:hover { background: var(--surface-soft); }
   .rk-list--ai .rk-row > .rk-rank { grid-row: span 2; }
   .rk-list--ai .rk-row > .rk-school, .rk-list--ai .rk-row > .rk-cell { grid-column: 2; }
 }
+
+/* Methodology page */
+.rk-methodpage .rk-method { margin-top: 32px; scroll-margin-top: 80px; }
+.rk-method__lede a { color: var(--workspace-accent); }
+.rk-method__sub { margin: 28px 0 10px; font: 500 23px/1.2 var(--font-display); }
+.rk-method__steps { max-width: 860px; margin: 0 0 28px; padding-left: 20px; font-size: 13px; line-height: 1.7; color: var(--body); }
+.rk-method__steps li + li { margin-top: 8px; }
+.rk-method__steps strong { color: var(--ink); font-weight: 600; }
+.rk-methodpage .rk-sources td:first-child { white-space: normal; }
+.rk-methodpage .rk-sources td:nth-child(2) { font-variant-numeric: tabular-nums; }
+.rk-methodpage .rk-method h2 { margin-bottom: 12px; }
+@media (max-width: 700px) {
+  /* The weights table stacks: list and weight on one line, then the reason and edition. */
+  .rk-methodpage .rk-lists { min-width: 0; }
+  .rk-methodpage .rk-lists thead { display: none; }
+  .rk-methodpage .rk-lists tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+  .rk-methodpage .rk-lists td { border: 0; padding: 0; }
+  .rk-methodpage .rk-lists td:nth-child(2)::before { content: "weight "; color: var(--muted); }
+  .rk-methodpage .rk-lists td:nth-child(n + 3) { grid-column: 1 / -1; }
+}

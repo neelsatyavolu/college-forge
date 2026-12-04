@@ -21,14 +21,24 @@ const SOURCES: [string, string, string][] = [
   ["Forbes", "America's Top Colleges rank (shown, not scored)", "2027"],
 ];
 
+const STEPS: [string, string][] = [
+  ["Typical pay", "Pay 1, 4, 5 and 7 years out counts 15%, 30%, 30% and 25%. Pay is compared as a ratio (on a log scale). For each year we fit how pay tracks admit rate across schools, then move a school's figure toward that line in proportion to how few graduates were measured: with 30 graduates it counts half its own figure and half the line. A year a school has no figure for takes the line's value."],
+  ["A major with no published pay", "It starts from the school's all-majors pay, adds the typical gap between that major and all majors at other schools, and subtracts one standard deviation of that gap. On My path a major with published pay is chosen over an estimated one."],
+  ["Comparing different majors", "On My path each school counts the reachable major where it does best. Only 30% of the national dollar gap between majors counts, so a school is not ranked high just for offering a better-paid field."],
+  ["Employer pull and jobs", "Employer pull weighs its five inputs equally. U.S. News liberal arts ranks are on a different list and are left out of it, a school missing from QS or LinkedIn's list counts as low there, and a school we have not checked counts as average. Jobs weighs the share not working or in school equally with the graduation rate."],
+  ["Wealth, floor and campus", "Wealth weighs top-quarter pay equally with the top-1% share, using whichever a school has. The floor is bottom-quarter pay. Campus life is the Niche campus grade plus 0.3 each of the dorm and food grades."],
+  ["Combining", "Every measure is expressed as standard deviations from the average school, capped at 2.5 either way. A school's raw score is the weighted average of the measures it has, then rescaled so the best school is 100 and the lowest is 0."],
+  ["Options", "Cost of living (on by default) divides pay by the price level where graduates live. Adjust for who gets in (off by default) compares pay and wealth with what the admit rate predicts. Count competitive switches (off by default) also counts majors that need a competitive application after enrolling."],
+];
+
 export default function Methodology({ count, generated }: { count: number; generated: string }) {
   return (
     <section className="rk-method" id="methodology" aria-labelledby="method-title">
-      <h2 id="method-title" className="cf-page-title">How the ranking works</h2>
+      <h2 id="method-title" className="cf-page-title">Career ranking</h2>
       <p className="rk-method__lede">
         It asks one question: <strong>if you went here, how well set up would you be for a good career?</strong> Career counts
         75% and campus life 25% by default. Cost, aid and debt never count. Each school is scored on the major you can
-        actually reach there where it does best, compared with the same major at the other {count - 1} schools. You can change every weight.
+        actually reach there where it does best, compared with the same major at the other {count - 1} schools. You can change every weight on the <a href="/rankings">Career rankings</a> page.
       </p>
       <div className="rk-weights rk-weights--three">
         {(Object.keys(WHAT) as Pillar[]).map((k) => (
@@ -39,6 +49,10 @@ export default function Methodology({ count, generated }: { count: number; gener
           </div>
         ))}
       </div>
+      <h3 className="rk-method__sub">How a score is computed</h3>
+      <ol className="rk-method__steps">
+        {STEPS.map(([title, text]) => <li key={title}><strong>{title}.</strong> {text}</li>)}
+      </ol>
       <div className="rk-method__cols">
         <div>
           <h3>Reading the list</h3>

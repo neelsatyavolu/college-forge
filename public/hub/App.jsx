@@ -251,7 +251,7 @@ function App() {
         </nav>
         <div className="cf-sidebar-bottom">
           <button className="cf-copilot-launch" onClick={openChat}><span aria-hidden="true">✱</span><span>Talk it through<small>Your AI college copilot</small></span><span aria-hidden="true">↗</span></button>
-          <div className="cf-sidebar-tools"><a href="/rankings">Our ranking methodology ↗</a><button className="cf-icon-btn" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>{theme === "dark" ? "☀" : "☾"}</button></div>
+          <div className="cf-sidebar-tools"><a href="/rankings/methodology">Our ranking methodology ↗</a><button className="cf-icon-btn" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>{theme === "dark" ? "☀" : "☾"}</button></div>
         </div>
       </aside>
       <div className="cf-workspace-body">
