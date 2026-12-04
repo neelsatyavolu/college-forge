@@ -136,7 +136,7 @@ function OfficialRankings({ data: workspace, onWorkspaceChange }) {
       <header className="cf-page-header">
         <div>
           <h1 className="cf-page-title">Official rankings</h1>
-          <p className="cf-page-lede">The published lists, in the publishers’ own order, and the Forge ranking: a weighted average of them, the same one your Ranked list uses. Open a school for its admit rate, test scores, cost and where it lands on the other lists.</p>
+          <p className="cf-page-lede">The published lists, in the publishers’ own order, and the Forge ranking: a weighted average of them (<a href="/rankings/methodology">how it works</a>). Open a school for its admit rate, test scores, cost and where it lands on the other lists.</p>
         </div>
       </header>
       {error ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>Couldn’t load the rankings. Reload the page to try again.</p> : null}

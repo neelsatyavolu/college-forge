@@ -9,7 +9,6 @@ import AiList from "./AiList";
 import CareerList from "./CareerList";
 import CareerSettings, { DEFAULT_FLAGS, type Flags } from "./CareerSettings";
 import { useJson, useStored, useTheme } from "./hooks";
-import Methodology from "./Methodology";
 import WorkspaceShell from "./WorkspaceShell";
 import "./rankings.css";
 
@@ -177,7 +176,7 @@ export default function RankingsClient() {
           <h1 className="cf-page-title">Where you’d be set up best</h1>
           <p className="rk-lede">
             Pay in the majors you can reach, how far the name carries, landing work, and campus life, from federal
-            records and published grades. Cost, aid and debt never count. <a href="#methodology">How it works</a>
+            records and published grades. Cost, aid and debt never count. <a href="/rankings/methodology#methodology">How it works</a>
           </p>
         </header>
 
@@ -263,7 +262,6 @@ export default function RankingsClient() {
           </p>
         )}
 
-        {data.data && <Methodology count={total} generated={data.data.meta.generated} />}
       </div>
     </WorkspaceShell>
   );

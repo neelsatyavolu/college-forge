@@ -17,9 +17,9 @@ function NavIcon({ name }: { name: string }) {
   );
 }
 
-type Props = { theme: string; onToggleTheme: () => void; topline: string; children: ReactNode };
+type Props = { theme: string; onToggleTheme: () => void; topline: string; section?: string; children: ReactNode };
 
-export default function WorkspaceShell({ theme, onToggleTheme, topline, children }: Props) {
+export default function WorkspaceShell({ theme, onToggleTheme, topline, section = "CAREER RANKINGS", children }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
@@ -84,7 +84,7 @@ export default function WorkspaceShell({ theme, onToggleTheme, topline, children
         </nav>
         <div className="cf-sidebar-bottom">
           <div className="cf-sidebar-tools">
-            <a href="#methodology" onClick={() => setMenuOpen(false)}>How the ranking works</a>
+            <a href="/rankings/methodology">Our ranking methodology</a>
             <button className="cf-icon-btn" onClick={onToggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
               {theme === "dark" ? "☀" : "☾"}
             </button>
@@ -93,13 +93,13 @@ export default function WorkspaceShell({ theme, onToggleTheme, topline, children
       </aside>
       <div className="cf-workspace-body">
         <div className="cf-workspace-topline">
-          <span>CAREER RANKINGS</span>
+          <span>{section}</span>
           <span>{topline}</span>
         </div>
         <main id="rankings-main" className="cf-hub-main" tabIndex={-1}>{children}</main>
         <footer className="cf-workspace-footer">
           <span>College Forge · Room to find your own path.</span>
-          <a href="#methodology">Data sources</a>
+          <a href="/rankings/methodology#methodology">Data sources</a>
         </footer>
       </div>
     </div>

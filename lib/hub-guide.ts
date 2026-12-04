@@ -92,7 +92,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
 export const HUB_PAGES: Record<string, { label: string; what: string; tools: string[] }> = {
   "/rankings": {
     label: "Career rankings",
-    what: "Colleges ranked by graduate outcomes (federal pay records) in the majors the student picks, with their own weights (My path). Their My path rank is one of the inputs to the Ranked list.",
+    what: "Colleges ranked by graduate outcomes (federal pay records) in the majors the student picks, with their own weights (My path). Their My path rank is one of the inputs to the Ranked list. The full methodology for it and for the Forge ranking (inputs, weights, sources, limits) is at /rankings/methodology.",
     tools: ["get_college_recommendations", "get_ranked_list"],
   },
 };

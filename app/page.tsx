@@ -189,7 +189,7 @@ export default function LandingPage() {
               </p>
               <p className="lp-rank__links">
                 <a href="/rankings?view=overall">See all {CAREER.schools.length} colleges</a>
-                <a href="/rankings#methodology">How the ranking works</a>
+                <a href="/rankings/methodology">How the ranking works</a>
               </p>
             </div>
             <figure className="lp-rank__table">
@@ -239,7 +239,7 @@ export default function LandingPage() {
           <span>College Forge. Room to find your own path.</span>
           <nav aria-label="Footer">
             <a href="/rankings">Rankings</a>
-            <a href="/rankings#methodology">Methodology</a>
+            <a href="/rankings/methodology">Methodology</a>
             <a href={HUB}>Workspace</a>
           </nav>
         </footer>
