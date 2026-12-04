@@ -3,12 +3,14 @@
 // because hub scripts share one global scope.
 const { Button: OcButton } = window.CollegeForgeDesignSystem_e95e63;
 
-/** **bold** and [text](https://… or /path) inside one line. Only http(s) and same-site links; everything else stays text. */
+/** **bold**, *italic*, `code` and [text](https://… or /path) inside one line. Only http(s) and same-site links; everything else stays text. */
 function ocInline(text, key) {
-  const parts = String(text).split(/(\*\*[^*\n]+\*\*|\[[^\]\n]+\]\((?:https?:\/\/|\/(?!\/))[^)\s]+\)|https?:\/\/[^\s)<>"]+[^\s)<>".,;:!?])/g);
+  const parts = String(text).split(/(\*\*[^*\n]+\*\*|`[^`\n]+`|\*(?![\s*])[^*\n]*?[^\s*]\*|\*[^\s*]\*|(?<![\w])_(?![\s_])[^_\n]*?[^\s_]_(?![\w])|\[[^\]\n]+\]\((?:https?:\/\/|\/(?!\/))[^)\s]+\)|https?:\/\/[^\s)<>"]+[^\s)<>".,;:!?])/g);
   return parts.map((seg, i) => {
     const k = `${key}-${i}`;
-    if (/^\*\*[^*]+\*\*$/.test(seg)) return <strong key={k}>{seg.slice(2, -2)}</strong>;
+    if (/^\*\*[^*]+\*\*$/.test(seg)) return <strong key={k}>{ocInline(seg.slice(2, -2), k)}</strong>;
+    if (/^`[^`]+`$/.test(seg)) return <code key={k}>{seg.slice(1, -1)}</code>;
+    if (/^(\*[^*]+\*|_[^_]+_)$/.test(seg)) return <em key={k}>{seg.slice(1, -1)}</em>;
     const link = /^\[([^\]]+)\]\(((?:https?:\/\/|\/(?!\/))[^)\s]+)\)$/.exec(seg);
     if (link) return <a key={k} href={link[2]} target="_blank" rel="noopener noreferrer">{link[1]}</a>;
     // A bare address shows as its site name ("apply.emory.edu"), not the whole URL.
@@ -21,6 +23,8 @@ function ocInline(text, key) {
   });
 }
 
+const OC_HEADING = /^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/;
+const OC_HR = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
 const OC_ROW = /^\s*\|.*\|\s*$/;
 const OC_RULE = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
 const ocCells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
@@ -51,7 +55,7 @@ function ocBlock(lines, k) {
   return <p key={k} className="oc-rich-p">{lines.map((l, j) => <React.Fragment key={j}>{j > 0 && <br />}{ocInline(l, `${k}-${j}`)}</React.Fragment>)}</p>;
 }
 
-/** The AI's Markdown as React elements (no HTML): paragraphs, line breaks, lists, tables, bold, links. */
+/** The AI's Markdown as React elements (no HTML): headings, rules, paragraphs, line breaks, lists, tables, bold, italic, code, links. */
 function ocRich(md) {
   const out = [];
   String(md || "").split(/\n{2,}/).filter((b) => b.trim()).forEach((block, i) => {
@@ -66,6 +70,14 @@ function ocRich(md) {
         while (end < lines.length && OC_ROW.test(lines[end])) end++;
         out.push(<OcTable key={`${i}-${j}`} k={`${i}-${j}`} lines={lines.slice(j, end)} />);
         j = end - 1;
+      } else if (OC_HEADING.test(lines[j]) || OC_HR.test(lines[j])) {
+        // A heading or rule ends the paragraph above it, even with no blank line between them.
+        if (text.length) out.push(ocBlock(text, `${i}-${j}t`));
+        text = [];
+        const h = OC_HEADING.exec(lines[j]);
+        out.push(h
+          ? React.createElement(h[1].length <= 2 ? "h3" : "h4", { key: `${i}-${j}`, className: "oc-rich-h" }, ocInline(h[2], `${i}-${j}`))
+          : <hr key={`${i}-${j}`} className="oc-rich-hr" />);
       } else text.push(lines[j]);
     }
     if (text.length) out.push(ocBlock(text, `${i}`));
