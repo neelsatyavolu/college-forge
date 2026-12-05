@@ -217,19 +217,52 @@ function overallOf(raw: unknown): Record<string, unknown> {
   return Object.keys(top).length ? top : res;
 }
 
+/** One or more line breaks, including blank lines in between: Pangram turns each such run into a single "\n". */
+const LINE_BREAKS = /\r?\n(?:[ \t]*\r?\n)*/g;
+
+/**
+ * The text as Pangram scores it (each run of line breaks becomes one "\n"), with `at[i]` the index in the original
+ * of normalized character i, and `at[length]` the original's length. Pangram's window offsets count in this form.
+ */
+export function pangramText(text: string): { text: string; at: number[] } {
+  const at: number[] = [];
+  let out = "";
+  let from = 0;
+  const copy = (end: number) => {
+    for (let i = from; i < end; i++) at.push(i);
+    out += text.slice(from, end);
+  };
+  for (const m of text.matchAll(LINE_BREAKS)) {
+    const start = m.index ?? 0;
+    copy(start);
+    at.push(start);
+    out += "\n";
+    from = start + m[0].length;
+  }
+  copy(text.length);
+  at.push(text.length);
+  return { text: out, at };
+}
+
+const isIndex = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0;
+
 /**
  * Pangram's result cut to what Forge shows, with every field type-checked (it's external data). Flagged passages
- * are cut from `text` (what Forge sent) by Pangram's character offsets when they fit, so they always match the
- * draft for highlighting; otherwise Pangram's own window text is used.
+ * are cut from `text` (what Forge sent) by Pangram's character offsets, mapped back through pangramText() so they
+ * match the draft exactly for highlighting. When the offsets fit neither form, Pangram's own window text is used.
  */
 export function summarize(raw: unknown, text = ""): ScanSummary {
   const o = overallOf(raw);
   const windows = Array.isArray(o.windows) ? o.windows.map(obj) : [];
+  const norm = pangramText(text);
+  // The last window ends at the end of the text Pangram scored, which says which form its offsets count in.
+  const lastEnd = windows.reduce((max, w) => (isIndex(w.end_index) ? Math.max(max, w.end_index) : max), 0);
+  const map = lastEnd === norm.text.length ? norm.at : lastEnd === text.length ? null : undefined;
   const passage = (w: Record<string, unknown>): string => {
     const s = w.start_index;
     const e = w.end_index;
-    if (typeof s === "number" && typeof e === "number" && Number.isInteger(s) && Number.isInteger(e) && s >= 0 && e > s && e <= text.length) {
-      return text.slice(s, e).trim();
+    if (map !== undefined && isIndex(s) && isIndex(e) && e > s && e <= lastEnd) {
+      return (map ? text.slice(map[s], map[e]) : text.slice(s, e)).trim();
     }
     return str(w.text, 4000).trim();
   };

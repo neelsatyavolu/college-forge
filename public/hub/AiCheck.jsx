@@ -98,11 +98,11 @@ const pct = (x) => `${Math.round((x || 0) * 100)}%`;
 /** Pangram's middle share is AI-assisted text; GPTZero's is mixed. Checks saved before Pangram support are GPTZero's. */
 function AiBars({ r, source }) {
   return (
-    <div style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: 12.5, color: "var(--muted)" }}>
+    <div style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 12.5, color: "var(--muted)" }}>
       {[["AI", r.ai, "var(--error)"], [source === "pangram" ? "AI-assisted" : "Mixed", r.mixed, "var(--accent-amber)"], ["Human", r.human, "var(--accent-teal)"]].map(([label, v, color]) => (
         <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           {label}
-          <span aria-hidden style={{ width: 60, height: 5, borderRadius: "var(--radius-pill)", background: "var(--surface-cream-strong)", overflow: "hidden" }}>
+          <span aria-hidden style={{ width: 44, height: 5, borderRadius: "var(--radius-pill)", background: "var(--surface-cream-strong)", overflow: "hidden" }}>
             <span style={{ display: "block", height: "100%", width: pct(v), background: color }} />
           </span>
           <span className="cf-nums" style={{ fontFamily: "var(--font-mono)", color: "var(--ink)" }}>{pct(v)}</span>
@@ -153,7 +153,8 @@ function AiCheckPanel({ essayId, words, check, pending, onFlush, onWorkspaceChan
   const unit = result && result.source === "pangram" ? "passage" : "sentence";
   const names = connected.map((id) => DETECTORS[id].name).join(" or ") || "the detector";
   const privacy = `Your essay text is sent to ${shown ? sourceName : names} with your own account. Detectors make mistakes, more so on short or heavily edited text.${result && result.message ? ` ${sourceName}: ${result.message}` : ""}`;
-  const label = (id) => (busy === id ? "Checking…" : connected.length > 1 ? `Check with ${DETECTORS[id].name}` : shown ? "Check again" : "Check for AI writing");
+  // With two detectors the buttons read "Check with [GPTZero] [Pangram]" so the strip stays on one line.
+  const label = (id) => (busy === id ? "Checking…" : connected.length > 1 ? DETECTORS[id].name : shown ? "Check again" : "Check for AI writing");
   return (
     <div className="cf-ai-strip">
       <span className="cf-ai-strip__verdict" title={privacy}>
@@ -167,9 +168,10 @@ function AiCheckPanel({ essayId, words, check, pending, onFlush, onWorkspaceChan
           {highlighting ? "Hide" : "Highlight"} {flaggedCount} flagged {unit}{flaggedCount === 1 ? "" : "s"}
         </button>
       ) : result ? <span className="cf-ai-strip__meta">No {unit}s flagged</span> : null}
-      <span className="cf-ai-strip__action" style={{ display: "inline-flex", gap: 8, flexWrap: "wrap" }}>
+      <span className="cf-ai-strip__action" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+        {connected.length > 1 ? <span className="cf-ai-strip__meta">Check with</span> : null}
         {statuses === null ? null : connected.length ? connected.map((id) => (
-          <Button key={id} size="sm" variant="secondary" disabled={!!busy || pending || words < 50} title={words < 50 ? "Write at least 50 words to check." : privacy} onClick={() => run(id)}>
+          <Button key={id} size="sm" variant="secondary" disabled={!!busy || pending || words < 50} title={words < 50 ? "Write at least 50 words to check." : privacy} aria-label={connected.length > 1 && busy !== id ? `Check with ${DETECTORS[id].name}` : undefined} onClick={() => run(id)}>
             {label(id)}
           </Button>
         )) : (
