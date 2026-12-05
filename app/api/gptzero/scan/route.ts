@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
 
     const check = result.verdict === "unknown"
       ? null
-      : { checkedAt: Date.now(), verdict: result.verdict, ai: result.ai, mixed: result.mixed, human: result.human, words: count };
+      : { checkedAt: Date.now(), source: "gptzero" as const, verdict: result.verdict, ai: result.ai, mixed: result.mixed, human: result.human, words: count };
     const next = check
       ? await updateWorkspace(id, (cur) => {
           // An edit (or a newer check) landed while GPTZero was working: this result is for an older draft.

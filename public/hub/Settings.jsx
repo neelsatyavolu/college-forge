@@ -374,6 +374,7 @@ function Settings({ theme, account, onToggleTheme, onStartOnboarding, onRevisit,
 
       <AccountPanel account={account} />
       {window.GptzeroPanel ? <div id="gptzero" className="cf-anchor"><window.GptzeroPanel Panel={Panel} /></div> : null}
+      {window.PangramPanel ? <div id="pangram" className="cf-anchor"><window.PangramPanel Panel={Panel} /></div> : null}
 
       <Panel title="AI providers" action={
         loading ? null : (

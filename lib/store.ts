@@ -270,6 +270,9 @@ export type AdvisorNote = {
 
 export type EssayAiCheck = {
   checkedAt: number;
+  /** Which detector ran it. Checks saved before Pangram support have none and came from GPTZero. */
+  source?: "gptzero" | "pangram";
+  /** For Pangram, `mixed` is the AI-assisted share. */
   verdict: "ai" | "mixed" | "human";
   ai: number;
   mixed: number;
@@ -342,7 +345,7 @@ export type Workspace = {
   essaySuggestions?: Record<string, EssaySuggestion>;
   /** Draft text keyed by essay id — server-persisted (not localStorage). */
   essayDrafts: Record<string, string>;
-  /** The latest GPTZero check by essay id (app/api/gptzero/scan): totals only, the student's alone. */
+  /** The latest AI-writing check by essay id (app/api/gptzero/scan or app/api/pangram/scan): totals only, the student's alone. */
   essayAiChecks?: Record<string, EssayAiCheck>;
   /** Planner checkbox state keyed by task id. */
   plannerDone: Record<string, boolean>;
