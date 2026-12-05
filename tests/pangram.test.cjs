@@ -114,6 +114,16 @@ test('summarize survives malformed responses, cuts flagged passages from the sen
   assert.equal(outOfRange.verdict, 'ai');
   assert.equal(outOfRange.ai, 1, 'shares clamp to 0-1');
   assert.equal(outOfRange.flagged[0].sentence, 'own text', 'offsets past the text fall back to Pangram\'s window text');
+  // Pangram collapses each run of line breaks to one "\n" and counts its offsets in that shorter text (seen live:
+  // 443 characters sent, last window ending at 439). The passage must still be cut from the draft exactly.
+  const draft = 'First paragraph is human.\n\nSecond one too.\r\n\r\nThe flagged part starts here and ends here.';
+  const flaggedStart = draft.indexOf('The flagged');
+  const shift = 1 + 3; // "\n\n" -> "\n" and "\r\n\r\n" -> "\n"
+  const shifted = { overall: { prediction_short: 'Mixed', windows: [
+    { label: 'Human Written', start_index: 0, end_index: flaggedStart - shift },
+    { label: 'AI-Generated', start_index: flaggedStart - shift, end_index: draft.length - shift, text: 'The flagged part st' },
+  ] } };
+  assert.equal(summarize(shifted, draft).flagged[0].sentence, 'The flagged part starts here and ends here.');
   const many = { overall: { prediction_short: 'AI', windows: Array.from({ length: 100 }, (_, i) => ({ text: `P${i}.`, label: 'AI-Assisted' })) } };
   assert.equal(summarize(many).flagged.length, MAX_FLAGGED);
   assert.equal(summarize(many).flaggedCount, 100);
