@@ -291,11 +291,13 @@ Validated on the server by `lib/aid-validate.ts`; derived by `lib/aid-plan.ts`. 
 - Forwarded-email Worker (College Apps) contract for `POST /api/service/inbox`: `op: "lookup"` must send `collegeId` plus every URL it will type a password into (`portalUrl`, `link`); with no URL, or any URL off that catalog school's own hosts, no `usePassword` comes back. The Worker must not type any password after a redirect that leaves those hosts (`college.hosts`, `loginUrl`'s host); it aborts and reports `state: "todo"`. A catalog school's emailed `portalUrl` off its own hosts is replaced by the catalog `loginUrl`. `arrival.reason` is shown to the student and kept in notes as plain text, never as a link.
 - `InboxStatus` adds `useMasterForNew` (set with `.inbox(on: true, useMasterForNew:)`) and `recent: [RecentArrival {name, state, reason, receivedAt}]` (last 20, no secrets).
 
-## GPTZero AI check (web only for now)
+## AI writing check: GPTZero and Pangram (web only for now)
 
 - `GET /api/gptzero` → `{connected, email?}` (email partly hidden). `POST {action:"connect", email, password}` saves the login only if GPTZero accepts it; `{action:"disconnect"}`. The password never comes back and must not be cached on the device.
 - `POST /api/gptzero/scan {essayId}` → `{data: workspace, result: {verdict: "ai"|"mixed"|"human"|"unknown", confidence, ai, mixed, human, message, sentences, flagged: [{sentence, prob}], scanId, version}}`. The server checks the saved draft, so save the draft first. Needs 50+ words. 409 = saved login no longer works, 429 = rate or GPTZero quota.
-- `Workspace.essayAiChecks?: {[essayId]: {checkedAt, verdict, ai, mixed, human, words}}`: the latest totals only. Optional; decode leniently.
+- `GET /api/pangram` and `POST /api/pangram` work the same way with the student's Pangram email and password (Forge signs in to the Pangram dashboard; checks spend the account's Pangram credits).
+- `POST /api/pangram/scan {essayId}` → `{data: workspace, result: {verdict: "ai"|"mixed"|"human"|"unknown", headline, ai, mixed, human, message, segments, flaggedCount, flagged: [{sentence, prob, label}], version}}`. Here `mixed` is Pangram's AI-assisted share and `flagged` holds passages, not single sentences. Same 50-word minimum and 409/429 meanings.
+- `Workspace.essayAiChecks?: {[essayId]: {checkedAt, source?: "gptzero"|"pangram", verdict, ai, mixed, human, words}}`: the latest totals only, from whichever detector ran last. No `source` means GPTZero. Optional; decode leniently.
 
 ## Writing coaches (web only for now)
 

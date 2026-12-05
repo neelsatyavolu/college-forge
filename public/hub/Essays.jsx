@@ -589,7 +589,7 @@ function Essays({ data, onAsk, onWorkspaceChange }) {
   const [picking, setPicking] = React.useState(false);
   // The page header, totals and essay-school tools, in a sheet opened from the sidebar's Overview button.
   const [overview, setOverview] = React.useState(false);
-  // GPTZero's flagged sentences for one essay, highlighted in its draft. Not stored, like the scan route.
+  // The AI detector's flagged sentences or passages for one essay, highlighted in its draft. Not stored, like the scan routes.
   const [flaggedFor, setFlaggedFor] = React.useState(null);
   const allItems = React.useMemo(
     () =>

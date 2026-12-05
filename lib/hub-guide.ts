@@ -33,7 +33,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   essays: {
     label: "Essays",
-    what: "Common App personal statement prompts and each school's supplements (UC PIQs under uc-application), with drafts, draft/final marks and hidden prompts.",
+    what: "Common App personal statement prompts and each school's supplements (UC PIQs under uc-application), with drafts, draft/final marks and hidden prompts. Under each prompt, an AI writing check runs the saved draft through the student's own GPTZero or Pangram account (connected in Settings; it spends that account's words or credits), shows the verdict with AI / mixed (Pangram: AI-assisted) / human shares and can highlight the flagged sentences or passages. The student runs it themselves; the copilot can't run or read it.",
     tools: ["list_essays", "get_essay", "set_essays", "suggest_essay_edit", "set_essay_status", "set_essay_visibility"],
   },
   track: {
@@ -83,7 +83,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   settings: {
     label: "Settings",
-    what: "Theme, the AI provider sign-in, account, and setup: \"Update your plan\" reopens the setup chat as an open-ended follow-up (change the major, rework the list, new scores, early plans), also on Your shortlist (\"Rework my list\") and Your profile (\"Change my major or plan\"); \"Redo onboarding\" runs the full setup again. The student changes these themselves; suggest Update your plan when they want a bigger rework.",
+    what: "Theme, the AI provider sign-in, account, the GPTZero and Pangram logins the essay AI writing check uses, and setup: \"Update your plan\" reopens the setup chat as an open-ended follow-up (change the major, rework the list, new scores, early plans), also on Your shortlist (\"Rework my list\") and Your profile (\"Change my major or plan\"); \"Redo onboarding\" runs the full setup again. The student changes these themselves; suggest Update your plan when they want a bigger rework.",
     tools: [],
   },
 };

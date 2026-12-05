@@ -23,6 +23,7 @@ import { VIEW_HEADER, withoutCapabilities } from "@/lib/view-as";
 import { deleteAllLogins } from "@/lib/portal-logins";
 import { deleteAllSetup } from "@/lib/portal-setup";
 import { deleteGptzero } from "@/lib/gptzero-login";
+import { deletePangram } from "@/lib/pangram-login";
 import { deleteLetters } from "@/lib/decision-letters";
 import { createShareLink, revokeShareLink } from "@/lib/sharing";
 import { removeAllParents } from "@/lib/parents";
@@ -159,6 +160,7 @@ export async function POST(req: NextRequest) {
     await deleteAllLogins(id).catch(() => undefined);
     await deleteAllSetup(id).catch(() => undefined);
     await deleteGptzero(id).catch(() => undefined);
+    await deletePangram(id).catch(() => undefined);
     await deleteLetters(id).catch(() => undefined);
     return withCookie(ws, setCookie);
   }
