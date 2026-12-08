@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { getWorkspace, redactWorkspaceBody } from "@/lib/store";
 import { getWorkspaceId } from "@/lib/workspace-cookie";
 import { exportPlainText, exportCounselorBrief, exportCalendar } from "@/lib/export";
+import { appOrigin } from "@/lib/origin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
   if (format === "ics") {
     headers["content-type"] = "text/calendar; charset=utf-8";
     headers["content-disposition"] = `attachment; filename="college-forge-deadlines.ics"`;
-    const calendar = exportCalendar(ws);
+    const calendar = exportCalendar(ws, undefined, { origin: appOrigin(req) });
     headers["x-calendar-events"] = String(calendar.included);
     headers["x-calendar-skipped"] = String(calendar.skipped);
     return new Response(calendar.text, { headers });

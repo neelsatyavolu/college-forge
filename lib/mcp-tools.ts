@@ -18,6 +18,7 @@ import { ROUNDS, STATUSES, STATUS_IDS, findApp, todayIso } from "./tracker";
 import { MAJOR_MAX, setSchoolMajors } from "./school-majors";
 import { TEST_METHODS, TEST_PLANS, studentScores } from "./testing-plan";
 import { INTEREST_TOOLS } from "./interest-tools";
+import { CALENDAR_TOOLS } from "./calendar-tools";
 import { loadScattergrams, scattergramToolResult } from "./scattergram-summary";
 import { decodeChatHistory, pastChatsResult } from "./copilot-history";
 import {
@@ -720,6 +721,7 @@ export const TOOLS: Tool[] = [
     run: async (ws, { id, search }) => pastChatsResult(decodeChatHistory(await readCopilotChatsText(ws)), { id, search }),
   }),
   ...INTEREST_TOOLS.map((t) => t as unknown as Tool),
+  ...CALENDAR_TOOLS.map((t) => t as unknown as Tool),
 ];
 
 /** JSON Schema for tools/list (zod 4 converts directly). */

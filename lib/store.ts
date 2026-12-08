@@ -16,6 +16,7 @@ import type { AdmissionOdds, ApplicationRead } from "./admission-odds";
 import type { SchoolStats } from "./school-stats";
 import type { SchoolResearch } from "./school-research";
 import type { AidProfile } from "./aid-profile";
+import type { CalendarPrefsEdit } from "./calendar-prefs";
 import { sharedScholarship } from "./aid-validate";
 
 // ── Workspace data model ──────────────────────────────────────────────────
@@ -376,6 +377,8 @@ export type Workspace = {
   careerSettings?: unknown;
   /** Private calendar subscription (lib/calendar-feed.ts). The token is the feed's only credential. */
   calendarFeed?: { token: string; createdAt: number };
+  /** What the calendar carries and how it reads (lib/calendar-prefs.ts); missing fields use the defaults. */
+  calendarPrefs?: CalendarPrefsEdit;
   /** The AI's two picks among admitted schools (lib/decision-board.ts). The student's alone: never in share links. */
   decisionBoard?: unknown;
 };

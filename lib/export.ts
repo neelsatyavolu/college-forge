@@ -4,6 +4,8 @@ import { INTEREST_LABELS, calendarInterest } from "./interest-log";
 import { createHash } from "node:crypto";
 import type { Workspace } from "./store";
 import { showsDeadline } from "./aid-deadlines";
+import { calendarPrefsOf, eventTitle, type CalendarKind } from "./calendar-prefs";
+import { zonedToUtcStamp } from "./decision-release";
 
 function line(s: string): string {
   return s.replace(/\r?\n/g, " ").trim();
@@ -212,59 +214,122 @@ function nextIcsDay(date: string): string {
   return next.toISOString().slice(0, 10).replace(/-/g, "");
 }
 
-/** Calendar content and an explicit count of dates that need correction. `today` (yyyy-mm-dd) dates the decision estimates; `notes: false` leaves out the student's own notes (the shared subscription). */
-export function exportCalendar(ws: Workspace, today = todayIso(), options: { notes?: boolean } = {}): { text: string; included: number; skipped: number } {
+type CalEvent = {
+  kind: CalendarKind;
+  date: string;
+  school?: string;
+  what: string;
+  detail?: string;
+  /** Floating local time, an hour long (interviews and visits). */
+  time?: string;
+  /** A decision release: a 15-minute free block at this UTC instant. */
+  utc?: string;
+  location?: string;
+  url?: string;
+  deadline?: boolean;
+  uid?: string;
+};
+
+/** The student's Forge page for a school: its shortlist page, its Explore page, or Portals. */
+function forgePage(origin: string, app: { slug?: string; collegeId: string | null }): string {
+  const base = origin.replace(/\/$/, "");
+  if (app.slug) return `${base}/#shortlist/${encodeURIComponent(app.slug)}`;
+  if (app.collegeId) return `${base}/#explore/${encodeURIComponent(app.collegeId)}`;
+  return `${base}/#applications`;
+}
+
+export interface CalendarOptions {
+  /** false leaves out the student's own notes (the shared subscription). */
+  notes?: boolean;
+  /** Forge's origin, for the school-page links in decision events. */
+  origin?: string;
+}
+
+/** Calendar content and an explicit count of dates that need correction. `today` (yyyy-mm-dd) dates the decision estimates. What goes on it and how titles read follow ws.calendarPrefs. */
+export function exportCalendar(ws: Workspace, today = todayIso(), options: CalendarOptions = {}): { text: string; included: number; skipped: number } {
+  const prefs = calendarPrefsOf(ws.calendarPrefs);
   // Subscribed calendars refetch every 6 hours (Apple and Outlook read these; Google keeps its own schedule).
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//College Forge//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:College Forge deadlines", "REFRESH-INTERVAL;VALUE=DURATION:PT6H", "X-PUBLISHED-TTL:PT6H"];
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  // alarm: application deadlines get a reminder 3 days before.
-  const events: { date: string; title: string; detail?: string; alarm?: boolean; time?: string; uid?: string }[] = [];
-  for (const date of ws.criticalDates || []) events.push({ date: date.date, title: date.label, detail: date.detail });
+  const origin = options.origin || process.env.FORGE_ORIGIN || "https://forge.n3el.dev";
+  const shortName = (slug: string | undefined, name: string) => {
+    if (prefs.names !== "short") return name;
+    const college = slug ? (ws.colleges || []).find((c) => c.slug === slug) : undefined;
+    return college?.short || name;
+  };
+  const events: CalEvent[] = [];
+  for (const date of ws.criticalDates || []) events.push({ kind: "milestones", date: date.date, what: date.label, detail: date.detail });
   const tracked = ws.tracker?.apps || [];
   for (const app of tracked) {
     const stage = statusInfo(app.status).stage;
-    if (app.deadline && stage === "working") events.push({ date: app.deadline, title: `${app.name} — application due${app.round ? ` (${app.round})` : ""}`, detail: app.name, alarm: true });
+    const school = shortName(app.slug, app.name);
+    if (app.deadline && stage === "working") events.push({ kind: "deadlines", date: app.deadline, school, what: `application due${app.round ? ` (${app.round})` : ""}`, detail: app.name, deadline: true });
     const decision = stage === "working" || stage === "waiting" ? decisionDateOf(app, today, cycleShift(ws)) : null;
-    if (decision && !decision.estimated) events.push({ date: decision.date, title: `${app.name} — decision`, detail: app.name });
-    if (decision?.estimated) events.push({ date: decision.date, title: `${app.name}: decision (estimated from last year)`, detail: app.name });
+    if (decision) {
+      const page = forgePage(origin, app);
+      const portal = /^https:\/\/[^\s]+$/.test(app.portalUrl || "") ? app.portalUrl : undefined;
+      const what = decision.estimated ? "decision (estimated from last year)" : decision.projected ? "decision (projected)" : "decision";
+      events.push({
+        kind: decision.estimated ? "estimatedDecisions" : "decisions",
+        date: decision.date,
+        school,
+        what,
+        detail: `Your ${app.name} page on Forge: ${page}`,
+        ...(decision.time && decision.tz ? { utc: zonedToUtcStamp(decision.date, decision.time, decision.tz) } : {}),
+        location: portal,
+        url: page,
+        // One event per school's decision, so a date or time change moves it instead of adding another.
+        uid: `decision:${app.id}`,
+      });
+    }
     if (stage !== "closed") {
       for (const followUp of app.followUps || []) {
-        if (followUp.due && !followUp.done) events.push({ date: followUp.due, title: `${app.name}: ${followUp.text}`, detail: app.name });
+        if (followUp.due && !followUp.done) events.push({ kind: "followUps", date: followUp.due, school, what: followUp.text, detail: app.name });
       }
     }
   }
   // Shortlist dates only where the Applications tab doesn't already give one (or the application is done).
   const covered = (slug: string) => tracked.some((a) => a.slug === slug && (a.deadline || statusInfo(a.status).stage !== "working"));
   for (const college of (ws.colleges || []).filter((c) => !covered(c.slug))) {
-    for (const date of (college.deadlines || []).filter((d) => showsDeadline(d.plan, ws))) events.push({ date: date.date, title: `${college.short || college.name} — ${date.plan}`, detail: college.name, alarm: true });
-    if (college.deadline && !college.deadlines?.length) events.push({ date: college.deadline, title: `${college.short || college.name} — application`, detail: college.name, alarm: true });
+    const school = prefs.names === "short" ? college.short || college.name : college.name;
+    for (const date of (college.deadlines || []).filter((d) => showsDeadline(d.plan, ws))) events.push({ kind: "shortlist", date: date.date, school, what: date.plan, detail: college.name, deadline: true });
+    if (college.deadline && !college.deadlines?.length) events.push({ kind: "shortlist", date: college.deadline, school, what: "application", detail: college.name, deadline: true });
   }
   // Interviews and visits ahead, at their time when one is set (an hour long), otherwise all day.
   if (ws.tracker) {
     for (const { appId, school, event } of calendarInterest(ws.tracker, today)) {
-      events.push({ date: event.date, time: event.time, title: `${school} — ${INTEREST_LABELS[event.kind].toLowerCase()}${event.who ? ` with ${event.who}` : ""}`, detail: school, uid: `interest:${appId}:${event.id}` });
+      events.push({ kind: "interest", date: event.date, time: event.time, school, what: `${INTEREST_LABELS[event.kind].toLowerCase()}${event.who ? ` with ${event.who}` : ""}`, detail: school, uid: `interest:${appId}:${event.id}` });
     }
   }
   for (const scholarship of ws.scholarships || []) {
-    if (scholarship.deadline) events.push({ date: scholarship.deadline, title: `Scholarship: ${scholarship.name}`, detail: options.notes === false ? undefined : scholarship.notes });
+    if (scholarship.deadline) events.push({ kind: "scholarships", date: scholarship.deadline, what: `Scholarship: ${scholarship.name}`, detail: options.notes === false ? undefined : scholarship.notes });
   }
   for (const recommendation of ws.recommendations || []) {
-    if (recommendation.deadline) events.push({ date: recommendation.deadline, title: `Rec letter: ${recommendation.name}`, detail: recommendation.type });
+    if (recommendation.deadline) events.push({ kind: "recommendations", date: recommendation.deadline, what: `Rec letter: ${recommendation.name}`, detail: recommendation.type });
   }
   const seen = new Set<string>();
   let included = 0;
   let skipped = 0;
-  for (const event of events) {
+  for (const event of events.filter((e) => prefs.include[e.kind])) {
     const date = toIcsDate(event.date, Number(ws.profile.gradYear));
     if (!date) { skipped += 1; continue; }
+    const title = eventTitle(prefs, event.school, event.what);
     const time = event.time && /^([01]\d|2[0-3]):[0-5]\d$/.test(event.time) ? event.time.replace(":", "") : "";
-    const uid = createHash("sha256").update(JSON.stringify(event.uid ? [ws.draftStorageKey, event.uid] : [ws.draftStorageKey, date, event.title, event.detail || ""])).digest("hex").slice(0, 32);
+    const uid = createHash("sha256").update(JSON.stringify(event.uid ? [ws.draftStorageKey, event.uid] : [ws.draftStorageKey, date, event.kind, event.school || "", event.what, event.detail || ""])).digest("hex").slice(0, 32);
     if (seen.has(uid)) continue;
     seen.add(uid);
     included += 1;
-    lines.push("BEGIN:VEVENT", `UID:cf-${uid}@college-forge`, `DTSTAMP:${stamp}`, ...(time ? [`DTSTART:${date}T${time}00`, "DURATION:PT1H"] : [`DTSTART;VALUE=DATE:${date}`, `DTEND;VALUE=DATE:${nextIcsDay(date)}`]), `SUMMARY:${icsEscape(event.title)}`);
+    const when = event.utc
+      ? [`DTSTART:${event.utc}`, "DURATION:PT15M", "TRANSP:TRANSPARENT"]
+      : time
+        ? [`DTSTART:${date}T${time}00`, "DURATION:PT1H"]
+        : [`DTSTART;VALUE=DATE:${date}`, `DTEND;VALUE=DATE:${nextIcsDay(date)}`, ...(event.kind === "decisions" || event.kind === "estimatedDecisions" ? ["TRANSP:TRANSPARENT"] : [])];
+    lines.push("BEGIN:VEVENT", `UID:cf-${uid}@college-forge`, `DTSTAMP:${stamp}`, ...when, `SUMMARY:${icsEscape(title)}`);
     if (event.detail) lines.push(`DESCRIPTION:${icsEscape(event.detail)}`);
-    if (event.alarm) lines.push("BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEscape(event.title)}`, "TRIGGER:-P3D", "END:VALARM");
+    if (event.location) lines.push(`LOCATION:${icsEscape(event.location)}`);
+    if (event.url) lines.push(`URL:${event.url}`);
+    if (event.deadline && prefs.deadlineReminderDays > 0) lines.push("BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEscape(title)}`, `TRIGGER:-P${prefs.deadlineReminderDays}D`, "END:VALARM");
+    if (event.utc && prefs.decisionAlertMinutes >= 0) lines.push("BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEscape(title)}`, `TRIGGER:-PT${prefs.decisionAlertMinutes}M`, "END:VALARM");
     lines.push("END:VEVENT");
   }
   lines.push("END:VCALENDAR");

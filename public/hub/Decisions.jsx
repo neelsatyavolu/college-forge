@@ -12,6 +12,18 @@ const guessOutcome = (text) => (OUTCOME_GUESS.find(([re]) => re.test(text || "")
 const resultOf = (app) => (app.decision.result !== undefined ? app.decision.result : guessOutcome(app.decision.portalText));
 const celebrate = () => { if (window.cfConfetti) window.cfConfetti(); };
 
+const RESEARCH_PROMPT = "Research when my decisions come out. Call get_decision_dates, then for each school still waiting (skip ones already saved with a source unless the date is only an estimate), search the school's admissions site and reliable news for this cycle's release date and time for my round. If it isn't announced, project it from the last two or three cycles and save it with projected: true. Give a time and its IANA time zone only when the school or a reliable report states one; if you're unsure of the time, save just the day. Save each with set_decision_release and its source_url, then list what you found in a short table: school, date, time, and whether it's announced or projected.";
+
+/** "Expected Mar 26, 4:00 PM PDT" in the student's own zone when the release time is known. */
+function expectedText(d, fmtDate) {
+  if (!d) return "No decision date yet";
+  const when = d.at
+    ? new Date(d.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })
+    : fmtDate(d.date);
+  const basis = d.estimated ? ", going by last year" : d.projected ? ", projected from past years" : "";
+  return `Expected ${when}${basis}`;
+}
+
 const RESULT_NOTE = {
   deferred: "Your application moves to Regular Decision and gets read again with that pool. Send any new grades or news through the portal.",
   waitlisted: "You're on the waitlist. Most schools ask you to opt in through the portal to stay on it.",
@@ -85,6 +97,8 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
   const dateOf = (a) => (a.decisionDate && a.decisionDate.date) || "9999";
   const waiting = apps.filter((a) => a.decision.state === "none" && a.stage === "waiting")
     .sort((x, y) => dateOf(x).localeCompare(dateOf(y)) || x.name.localeCompare(y.name));
+  const researchable = apps.some((a) => a.decision.state === "none" && (a.stage === "waiting" || a.stage === "working"));
+  const ask = typeof window.cfAsk === "function" ? window.cfAsk : null;
 
   const run = async (body) => {
     setBusy(true);
@@ -112,6 +126,12 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
           <h1 className="cf-page-title">Decisions</h1>
           <p className="cf-page-lede">When a portal posts a decision, Forge keeps it covered here until you choose to open it.</p>
         </div>
+        {researchable && ask ? (
+          <div className="cf-row-actions">
+            <Button size="sm" variant="secondary" onClick={() => ask(RESEARCH_PROMPT)}>Research decisions</Button>
+            <a href="#share/calendar" className="cf-link-btn">Calendar settings</a>
+          </div>
+        ) : null}
       </header>
       {error ? <div role="alert" className="cf-notice">{error}</div> : null}
       {apps.filter((a) => a.stage === "admitted").length >= 1 ? <p className="cf-help" style={{ marginBottom: 20 }}><a href="#board">See your offers on the Decision board →</a></p> : null}
@@ -149,7 +169,7 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
                 <SchoolMark name={a.name} logo={a.logo} />
                 <div>
                   <h3 className="cf-decision__school">{a.name}</h3>
-                  <div className="cf-decision__note">{a.decisionDate ? `Expected ${fmtDate(a.decisionDate.date)}${a.decisionDate.estimated ? ", going by last year" : ""}` : "No decision date yet"}</div>
+                  <div className="cf-decision__note">{expectedText(a.decisionDate, fmtDate)}</div>
                 </div>
                 {/* A decision that came by email or mail, which the portal check can't see. */}
                 <button type="button" className="cf-link-btn" aria-expanded={recording === a.id} onClick={() => setRecording(recording === a.id ? null : a.id)}>{recording === a.id ? "Cancel" : "Record a decision"}</button>

@@ -194,12 +194,25 @@ function PortalDetails({ app, act, busy, checking, onCheck, master, data }) {
   );
 }
 
+// Schools announce in their own zone ("7 pm ET"); the calendar converts it for the student.
+const US_ZONES = [["America/New_York", "Eastern"], ["America/Chicago", "Central"], ["America/Denver", "Mountain"], ["America/Phoenix", "Arizona"], ["America/Los_Angeles", "Pacific"], ["Pacific/Honolulu", "Hawaii"]];
+const DEFAULT_DECISION_TZ = "America/New_York";
+function decisionZones(current) {
+  const mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const zones = US_ZONES.map(([id, label]) => ({ id, label }));
+  for (const extra of [mine, current]) if (extra && !zones.some((z) => z.id === extra)) zones.push({ id: extra, label: extra.replace(/_/g, " ") });
+  return zones;
+}
+
 function ProgressDetails({ app, act, busy, data, onWorkspaceChange }) {
   const { APP_ROUNDS, fmtDate } = window.cfApp;
-  const initial = { round: app.roundFromPortal ? "" : app.round || "", deadline: app.deadline || "", decisionDate: app.decisionDate && !app.decisionDate.estimated ? app.decisionDate.date : "", submittedAt: app.submittedAt || "", notes: app.notes || "" };
+  const exactDecision = app.decisionDate && !app.decisionDate.estimated ? app.decisionDate : null;
+  const initial = { round: app.roundFromPortal ? "" : app.round || "", deadline: app.deadline || "", decisionDate: exactDecision ? exactDecision.date : "", decisionTime: (exactDecision && exactDecision.time) || "", decisionTz: (exactDecision && exactDecision.tz) || DEFAULT_DECISION_TZ, submittedAt: app.submittedAt || "", notes: app.notes || "" };
   const [form, setForm] = React.useState(initial);
   const [fu, setFu] = React.useState({ text: "", due: "" });
-  const changed = Object.fromEntries(Object.entries(form).filter(([k, v]) => v !== initial[k]));
+  const raw = Object.fromEntries(Object.entries(form).filter(([k, v]) => v !== initial[k]));
+  // A time is saved with its zone, so changing either sends both.
+  const changed = raw.decisionTime !== undefined || raw.decisionTz !== undefined || (raw.decisionDate !== undefined && form.decisionTime) ? { ...raw, decisionTime: form.decisionTime, decisionTz: form.decisionTz } : raw;
   const dirty = Object.keys(changed).length > 0;
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const id = app.id;
@@ -221,6 +234,15 @@ function ProgressDetails({ app, act, busy, data, onWorkspaceChange }) {
         <label className="cf-field">Decision date
           <input type="date" value={form.decisionDate} onChange={set("decisionDate")} />
           {app.decisionDate && app.decisionDate.estimated && !form.decisionDate ? <small>Last year: {fmtDate(app.decisionDate.date)}</small> : null}
+        </label>
+        <label className="cf-field">Decision time
+          <span style={{ display: "flex", gap: 6 }}>
+            <input type="time" value={form.decisionTime} onChange={set("decisionTime")} disabled={!form.decisionDate} aria-label="Decision release time" />
+            <select value={form.decisionTz} onChange={set("decisionTz")} disabled={!form.decisionDate} aria-label="Time zone of the release time">
+              {decisionZones(form.decisionTz).map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
+            </select>
+          </span>
+          <small>{form.decisionDate ? "Leave empty for an all-day event." : "Set a decision date first."}</small>
         </label>
         <MajorField data={data} app={app} onWorkspaceChange={onWorkspaceChange} busy={busy} />
         {app.hasAidItems || app.ignoreAid ? (
