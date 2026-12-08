@@ -509,7 +509,10 @@ export function editApp(app: TrackedApp, edit: AppEdit, now = Date.now()): Track
     const kept = releaseFor(app.decisionRelease, date);
     const time = edit.decisionTime ?? kept?.time ?? "";
     const tz = edit.decisionTz ?? kept?.tz ?? "";
-    clean.decisionRelease = date && time ? makeRelease({ date, time, tz }, now) : undefined;
+    if (time && !date) throw new Error("Decision time needs a decision date first.");
+    clean.decisionRelease = date && (time || kept?.projected || kept?.source)
+      ? makeRelease({ date, time, tz, projected: kept?.projected, source: kept?.source }, now)
+      : undefined;
   }
   if (edit.notes !== undefined) clean.notes = String(edit.notes).slice(0, 4000);
   if (edit.decisionNote !== undefined) clean.decisionNote = String(edit.decisionNote).trim().slice(0, 1000);
