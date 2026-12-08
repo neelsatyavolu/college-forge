@@ -679,6 +679,8 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 /* Calendar options (CalendarOptions.jsx) */
 .cf-cal-options { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--hairline); }
 .cf-cal-options .cf-subhead { margin: 0 0 10px; }
-.cf-cal-options__kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 16px; margin-bottom: 18px; }
+.cf-cal-options__kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; margin-bottom: 18px; }
+@media (max-width: 720px) { .cf-cal-options__kinds { grid-template-columns: 1fr; } }
+.cf-page-header .cf-row-actions > .cf-link-btn { display: inline-flex; align-items: center; }
 .cf-cal-options__kinds .cf-check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--body); }
 .cf-cal-options__formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 16px; margin-bottom: 12px; }
