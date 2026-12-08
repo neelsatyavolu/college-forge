@@ -3,6 +3,7 @@ import { COLLEGES, collegeById, collegeByWebsite, expectedDecision, logoUrl, typ
 import { applyTestingEdit, type TestingChoice, type TestingEdit } from "./testing-plan";
 import { checkAidOffer, type AidOffer } from "./aid-validate";
 import type { InterestEvent } from "./interest-log";
+import { makeRelease, releaseFor, type DecisionRelease, type ReleaseInput } from "./decision-release";
 import { normalizeSchedule, type CheckSchedule } from "./check-schedule";
 import type { IncomingLetter, LetterAward, LetterKind, LetterResult } from "./decision-letter";
 
@@ -93,6 +94,8 @@ export interface TrackedApp {
   /** The current-cycle date `deadline` was moved from for a later-cycle student (lib/cycle-dates.ts). */
   deadlineProjectedFrom?: string;
   decisionDate: string;
+  /** The release day and time, when the student or research found one (lib/decision-release.ts). */
+  decisionRelease?: DecisionRelease;
   notes: string;
   /** A short note about the decision ("Honors college too"), shown with it on the Progress tab and progress links. */
   decisionNote?: string;
@@ -264,12 +267,24 @@ export interface NextDate {
   kind: "Deadline" | "Decision";
   /** From last cycle's published timing, not the portal or the student. */
   estimated: boolean;
+  /** HH:MM in `tz` when the release time is known (decisions only). */
+  time?: string;
+  tz?: string;
+  /** Research projected it from past cycles; not announced for this one. */
+  projected?: boolean;
 }
 
 /** cycleShift: years the student's cycle is after the current one (lib/cycle-dates.ts); estimates move with it. */
 export function decisionDateOf(app: TrackedApp, today: string, cycleShift = 0): NextDate | null {
   const exact = app.decisionDate || app.portal?.decisionDate || "";
-  if (exact) return { date: exact, kind: "Decision", estimated: false };
+  if (exact) {
+    const release = releaseFor(app.decisionRelease, exact);
+    return {
+      date: exact, kind: "Decision", estimated: false,
+      ...(release?.time && release.tz ? { time: release.time, tz: release.tz } : {}),
+      ...(release?.projected ? { projected: true } : {}),
+    };
+  }
   const asOf = new Date(`${today}T12:00:00`);
   asOf.setFullYear(asOf.getFullYear() + cycleShift);
   const estimate = expectedDecision(app.collegeId ? collegeById(app.collegeId) : undefined, effectiveRound(app), asOf);
@@ -448,6 +463,9 @@ export interface AppEdit {
   round?: RoundId;
   deadline?: string;
   decisionDate?: string;
+  /** HH:MM ("" clears) and its IANA zone, for the decision date this edit leaves. */
+  decisionTime?: string;
+  decisionTz?: string;
   notes?: string;
   decisionNote?: string;
   portalUrl?: string;
@@ -456,6 +474,12 @@ export interface AppEdit {
   testing?: TestingEdit;
   /** Dollar amounts per year (numbers or "$12,000"); null removes the offer. */
   aidOffer?: { costOfAttendance?: unknown; grants?: unknown; loans?: unknown; workStudy?: unknown; notes?: unknown } | null;
+}
+
+/** Saves a decision's release day (and time, when known) as the application's decision date. Throws on bad input. */
+export function withDecisionRelease(app: TrackedApp, input: ReleaseInput, now = Date.now()): TrackedApp {
+  const release = makeRelease(input, now);
+  return { ...app, decisionDate: release.date, decisionRelease: release, updatedAt: now };
 }
 
 /** Validates and applies an edit; throws with a user-facing message on bad input. */
@@ -480,6 +504,16 @@ export function editApp(app: TrackedApp, edit: AppEdit, now = Date.now()): Track
   if (edit.round !== undefined) clean.round = edit.round;
   if (edit.deadline !== undefined) clean.deadline = edit.deadline;
   if (edit.decisionDate !== undefined) clean.decisionDate = edit.decisionDate;
+  if (edit.decisionTime !== undefined || (edit.decisionDate !== undefined && edit.decisionDate !== app.decisionDate)) {
+    const date = edit.decisionDate ?? (app.decisionDate || app.portal?.decisionDate || "");
+    const kept = releaseFor(app.decisionRelease, date);
+    const time = edit.decisionTime ?? kept?.time ?? "";
+    const tz = edit.decisionTz ?? kept?.tz ?? "";
+    if (time && !date) throw new Error("Decision time needs a decision date first.");
+    clean.decisionRelease = date && (time || kept?.projected || kept?.source)
+      ? makeRelease({ date, time, tz, projected: kept?.projected, source: kept?.source }, now)
+      : undefined;
+  }
   if (edit.notes !== undefined) clean.notes = String(edit.notes).slice(0, 4000);
   if (edit.decisionNote !== undefined) clean.decisionNote = String(edit.decisionNote).trim().slice(0, 1000);
   if (edit.portalUrl !== undefined) clean.portalUrl = edit.portalUrl.slice(0, 500);

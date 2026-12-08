@@ -448,6 +448,34 @@ test('an agent can set an expected decision date over MCP, replacing the estimat
   assert.match(cleared.structuredContent.decision_date, /estimated from last year/);
 }));
 
+test('MCP and the copilot can set, change and clear a decision release time', () => isolated(async () => {
+  const ws = 'mcp-decision-time-1';
+  await service.addApp(ws, { name: 'Purdue University', status: 'submitted', round: 'EA' });
+  const { callTool } = require('../lib/mcp-tools.ts');
+  const noDate = await callTool(ws, 'update_application', { school: 'Purdue', decision_time: '19:00', decision_timezone: 'America/New_York' });
+  assert.equal(noDate.isError, true);
+  assert.match(noDate.content[0].text, /decision date first/);
+  const timed = await callTool(ws, 'update_application', { school: 'Purdue', decision_date: '2027-01-10', decision_time: '19:00', decision_timezone: 'America/New_York' });
+  assert.equal(timed.isError, undefined, JSON.stringify(timed));
+  assert.equal(timed.structuredContent.decision_time, '19:00 America/New_York');
+  const noZone = await callTool(ws, 'update_application', { school: 'Purdue', decision_time: '18:00', decision_timezone: '' });
+  assert.equal(noZone.isError, true);
+  const researched = await callTool(ws, 'set_decision_release', { school: 'Purdue', date: '2027-01-12', time: '17:00', timezone: 'America/Indiana/Indianapolis', projected: true, source_url: 'https://admissions.purdue.edu/dates' });
+  assert.equal(researched.isError, undefined, JSON.stringify(researched));
+  // Changing only the time keeps the projected label.
+  const retimed = await callTool(ws, 'update_application', { school: 'Purdue', decision_time: '18:30' });
+  assert.match(retimed.structuredContent.decision_time, /^18:30 America\/(Indiana\/)?Indianapolis$/);
+  assert.match(retimed.structuredContent.decision_date, /2027-01-12 \(projected\)/);
+  const listed = (await callTool(ws, 'get_decision_dates', {})).structuredContent.schools[0];
+  assert.equal(listed.source, 'https://admissions.purdue.edu/dates');
+  const cleared = await callTool(ws, 'update_application', { school: 'Purdue', decision_time: '' });
+  assert.equal(cleared.structuredContent.decision_time, null);
+  const { bridgeToolSpecs } = require('../lib/copilot-bridge-tools.ts');
+  const bridged = bridgeToolSpecs(new Set()).filter((t) => ['update_application', 'set_decision_release', 'get_decision_dates', 'set_calendar_options'].includes(t.name));
+  assert.equal(bridged.length, 4);
+  assert.ok(bridged.find((t) => t.name === 'update_application').parameters.properties.decision_time);
+}));
+
 test('record_decision resolves the school like every other tool and sets its own decision note', () => isolated(async () => {
   const ws = 'mcp-resolve-1';
   await service.addApp(ws, { name: 'Michigan State University', notes: 'MSU notes' });

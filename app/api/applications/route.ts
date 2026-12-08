@@ -50,6 +50,8 @@ const edit = z.object({
   round: z.union([z.literal(""), z.enum(ROUNDS)]).optional(),
   deadline: date.optional(),
   decisionDate: date.optional(),
+  decisionTime: z.union([z.literal(""), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)]).optional(),
+  decisionTz: z.string().max(64).optional(),
   notes: z.string().max(4000).optional(),
   decisionNote: z.string().max(1000).optional(),
   portalUrl: z.union([z.literal(""), z.string().max(500).regex(/^https:\/\//)]).optional(),

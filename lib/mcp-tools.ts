@@ -18,6 +18,7 @@ import { ROUNDS, STATUSES, STATUS_IDS, findApp, todayIso } from "./tracker";
 import { MAJOR_MAX, setSchoolMajors } from "./school-majors";
 import { TEST_METHODS, TEST_PLANS, studentScores } from "./testing-plan";
 import { INTEREST_TOOLS } from "./interest-tools";
+import { CALENDAR_TOOLS } from "./calendar-tools";
 import { loadScattergrams, scattergramToolResult } from "./scattergram-summary";
 import { decodeChatHistory, pastChatsResult } from "./copilot-history";
 import {
@@ -61,7 +62,8 @@ function brief(a: AppView) {
     status_label: a.statusLabel,
     round: a.round || null,
     deadline: a.deadline || null,
-    decision_date: a.decisionDate ? `${a.decisionDate.date}${a.decisionDate.estimated ? " (estimated from last year)" : ""}` : null,
+    decision_date: a.decisionDate ? `${a.decisionDate.date}${a.decisionDate.estimated ? " (estimated from last year)" : a.decisionDate.projected ? " (projected)" : ""}` : null,
+    decision_time: a.decisionDate?.time ? `${a.decisionDate.time} ${a.decisionDate.tz}` : null,
     next: a.nextDate ? `${a.nextDate.kind} ${a.nextDate.date}${a.nextDate.estimated ? " (estimated)" : ""}` : null,
     decision,
     ...(a.letter?.awards.length ? { awards_in_letter: a.letter.awards.map((w) => [w.name, w.amount, w.period].filter(Boolean).join(", ")) } : {}),
@@ -112,6 +114,14 @@ const fields = {
   notes: z.string().max(4000).optional(),
   decision_note: z.string().max(1000).optional(),
 };
+const timeFields = {
+  decision_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:MM, 24-hour").or(z.literal("")).optional(),
+  decision_timezone: z.string().min(3).max(64).optional(),
+};
+const toTimeEdit = (f: { decision_time?: string; decision_timezone?: string }) => ({
+  ...(f.decision_time !== undefined ? { decisionTime: f.decision_time } : {}),
+  ...(f.decision_timezone !== undefined ? { decisionTz: f.decision_timezone } : {}),
+});
 const toEdit = (f: { status?: string; round?: string; deadline?: string; decision_date?: string; submitted_date?: string; notes?: string; decision_note?: string }) => ({
   ...(f.submitted_date !== undefined ? { submittedAt: f.submitted_date } : {}),
   ...(f.status !== undefined ? { status: f.status as (typeof STATUS_IDS)[number] } : {}),
@@ -271,11 +281,11 @@ export const TOOLS: Tool[] = [
   tool({
     name: "update_application",
     title: "Update an application",
-    description: `Changes an application's status (${STATUS_HELP}), round (${ROUNDS.join(", ")} or "" to clear), deadline, decision_date (when the decision is expected, e.g. from a school email or website; replaces Forge's estimate from last year, "" goes back to the estimate), submitted_date (yyyy-mm-dd or "" to clear), notes (replaces the notes) or decision_note (the note shown with the decision on the Progress tab and progress links; "" to clear). Moving an application to submitted records today as its submitted date unless you pass one. Testing plan for this school: test_plan (send, withhold or undecided: whether SAT/ACT scores go to this school; get_application shows Forge's sourced recommendation), test_method (self_report or official, "" to clear), official_scores_sent (yyyy-mm-dd the College Board/ACT report was ordered, "" to clear), ap_self_reported (yes or no). Only the fields you pass change. Portal links and logins can only be changed in Forge itself.`,
-    input: z.object({ school: z.string().min(1), ...fields, ...testingFields }),
+    description: `Changes an application's status (${STATUS_HELP}), round (${ROUNDS.join(", ")} or "" to clear), deadline, decision_date (when the decision is expected, e.g. from a school email or website; replaces Forge's estimate from last year, "" goes back to the estimate), decision_time (HH:MM, 24-hour, when the school states its release time; "" clears it so the calendar shows an all-day event) with decision_timezone (the IANA zone the time is given in, e.g. America/New_York for "7 pm ET"; required with a time), submitted_date (yyyy-mm-dd or "" to clear), notes (replaces the notes) or decision_note (the note shown with the decision on the Progress tab and progress links; "" to clear). Moving an application to submitted records today as its submitted date unless you pass one. Testing plan for this school: test_plan (send, withhold or undecided: whether SAT/ACT scores go to this school; get_application shows Forge's sourced recommendation), test_method (self_report or official, "" to clear), official_scores_sent (yyyy-mm-dd the College Board/ACT report was ordered, "" to clear), ap_self_reported (yes or no). Only the fields you pass change. Portal links and logins can only be changed in Forge itself.`,
+    input: z.object({ school: z.string().min(1), ...fields, ...timeFields, ...testingFields }),
     readOnly: false,
-    run: async (ws, { school, test_plan, test_method, official_scores_sent, ap_self_reported, ...f }) =>
-      brief(await updateApp(ws, school, { ...toEdit(f), ...toTestingEdit({ test_plan, test_method, official_scores_sent, ap_self_reported }) })),
+    run: async (ws, { school, test_plan, test_method, official_scores_sent, ap_self_reported, decision_time, decision_timezone, ...f }) =>
+      brief(await updateApp(ws, school, { ...toEdit(f), ...toTimeEdit({ decision_time, decision_timezone }), ...toTestingEdit({ test_plan, test_method, official_scores_sent, ap_self_reported }) })),
   }),
   tool({
     name: "record_decision",
@@ -720,6 +730,7 @@ export const TOOLS: Tool[] = [
     run: async (ws, { id, search }) => pastChatsResult(decodeChatHistory(await readCopilotChatsText(ws)), { id, search }),
   }),
   ...INTEREST_TOOLS.map((t) => t as unknown as Tool),
+  ...CALENDAR_TOOLS.map((t) => t as unknown as Tool),
 ];
 
 /** JSON Schema for tools/list (zod 4 converts directly). */

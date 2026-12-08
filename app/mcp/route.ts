@@ -19,6 +19,7 @@ const INSTRUCTIONS =
   "When the student mentions their Ranked list, call get_ranked_list (applications ordered by a weighted average of published rankings and their career ranking, not by admission chances); get_official_rankings gives any school's published ranks. To save the major the student applies to at each school, call set_school_majors (never notes). " +
   "When the student takes or took college classes during high school (dual enrollment, e.g. at Foothill College), save each course with set_dual_enrollment; those grades stay out of the high school GPA and the student still applies as a first-year. " +
   "A decision a portal posted stays hidden until the student asks to see it; only then call reveal_decision. " +
+  "To research when decisions come out, call get_decision_dates, search the web, and save each with set_decision_release (a time and IANA time zone only when stated; projected: true when inferred from past cycles). set_calendar_options changes what goes on the student's synced calendar. " +
   "Keep the progress page current: add schools, update statuses, add follow-ups (to-dos per school) and flags (problems across schools), and complete them when done. Dates are yyyy-mm-dd.";
 
 type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> };

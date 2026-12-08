@@ -103,9 +103,9 @@ test('the calendar has open follow-ups and estimated decisions, not done follow-
       app({ name: 'Denied School', status: 'denied', decisionDate: '2027-03-15' }),
     ], autocheck: true, emails: true, flags: [] } };
   const text = exportCalendar(ws, '2026-11-01').text.replace(/\r\n /g, '');
-  assert.match(text, /SUMMARY:Open School: Send mid-year report/);
+  assert.match(text, /SUMMARY:Open School — Send mid-year report/);
   assert.doesNotMatch(text, /Already sent scores|No date yet|Withdrawn task|Gone School|Denied School/);
-  assert.match(text, /DTSTART;VALUE=DATE:20270326\r\nDTEND;VALUE=DATE:20270327\r\nSUMMARY:Estimate School: decision \(estimated from last year\)/);
+  assert.match(text, /DTSTART;VALUE=DATE:20270326\r\nDTEND;VALUE=DATE:20270327\r\nTRANSP:TRANSPARENT\r\nSUMMARY:Estimate School — decision \(estimated from last year\)/);
   const ids = text.match(/^UID:.*$/gm).sort();
   assert.deepEqual(exportCalendar(ws, '2026-11-01').text.match(/^UID:.*$/gm).sort(), ids);
   for (const line of exportCalendar(ws, '2026-11-01').text.split('\r\n')) assert.ok(Buffer.byteLength(line, 'utf8') <= 75);

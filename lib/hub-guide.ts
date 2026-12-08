@@ -23,8 +23,8 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   decisions: {
     label: "Decisions",
-    what: "Posted decisions stay covered until the student opens them; below them, the schools still waiting, soonest expected decision first.",
-    tools: ["list_applications", "record_decision", "reveal_decision (only when the student asks to see it)"],
+    what: "Posted decisions stay covered until the student opens them; below them, the schools still waiting, soonest expected decision first, with the release time when one is known. \"Research decisions\" asks the copilot to find each school's release date and time (or project it from past cycles) and save it; with a time a decision goes on the calendar as a 15-minute free block, without one as an all-day event, either way with the portal link as location and the school's Forge page in the description.",
+    tools: ["list_applications", "get_decision_dates", "set_decision_release", "record_decision", "reveal_decision (only when the student asks to see it)"],
   },
   board: {
     label: "Decision board",
@@ -78,8 +78,8 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   share: {
     label: "Share & export",
-    what: "Read-only share links for parents or a counselor, family and counselor invites with a level, and exports of the workspace. An invited parent or counselor gets a dashboard with Progress, Portals, Decisions and Dates tabs at every level: status, round, deadlines, % chance (the AI's reasons only at Full), expected decision dates, what each portal received and still needs, and decisions only after the student opens them. Standard adds to-dos, the college list, letters and aid; Full adds the profile and essays.",
-    tools: ["list_share_links", "create_share_link", "revoke_share_link"],
+    what: "Read-only share links for parents or a counselor, family and counselor invites with a level, and exports of the workspace. An invited parent or counselor gets a dashboard with Progress, Portals, Decisions and Dates tabs at every level: status, round, deadlines, % chance (the AI's reasons only at Full), expected decision dates, what each portal received and still needs, and decisions only after the student opens them. Standard adds to-dos, the college list, letters and aid; Full adds the profile and essays. \"Subscribe in your calendar\" makes a private link that keeps Google, Apple or Outlook Calendar updated, with options for which dates go on it (deadlines, decisions, estimated decisions, to-dos, interviews and visits, key dates, shortlist deadlines, scholarships, rec letters), title style, full or short school names, deadline reminder lead time and an alert at decision release times.",
+    tools: ["list_share_links", "create_share_link", "revoke_share_link", "set_calendar_options"],
   },
   settings: {
     label: "Settings",

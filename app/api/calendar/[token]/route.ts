@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { exportCalendar } from "@/lib/export";
 import { resolveFeed } from "@/lib/calendar-feed";
 import { allow } from "@/lib/rate-limit";
+import { appOrigin } from "@/lib/origin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ const notFound = () => new Response("Not found", { status: 404, headers: { "cont
  * so the token in the path is the only credential. Limited per feed, not per address: Google fetches many
  * people's calendars from the same few addresses.
  */
-export async function GET(_req: NextRequest, ctx: Ctx) {
+export async function GET(req: NextRequest, ctx: Ctx) {
   const { token } = await ctx.params;
   try {
     const ws = await resolveFeed(token);
@@ -25,7 +26,7 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
       return new Response("Too many requests", { status: 429, headers: { "content-type": "text/plain; charset=utf-8", "retry-after": "3600", "cache-control": "no-store" } });
     }
     // Families share this link, so the student's free-text notes stay out of it.
-    return new Response(exportCalendar(ws, undefined, { notes: false }).text, {
+    return new Response(exportCalendar(ws, undefined, { notes: false, origin: appOrigin(req) }).text, {
       headers: {
         "content-type": "text/calendar; charset=utf-8",
         "content-disposition": `inline; filename="college-forge.ics"`,

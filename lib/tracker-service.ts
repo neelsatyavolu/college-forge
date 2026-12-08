@@ -1,4 +1,5 @@
 import { emailHash } from "./service-auth";
+import { zonedToUtcStamp } from "./decision-release";
 import { cycleShift } from "./cycle-dates";
 import { collegeById, schoolLogo } from "./catalog";
 import { deleteDoc, writeDoc } from "./doc-store";
@@ -52,6 +53,13 @@ import { studentScores, testingPlanFor, withoutWithheldTests, type StudentScores
 
 export class TrackerError extends Error {}
 
+/** Adds `at` (ISO, UTC) to a decision with a release time, so the hub shows it in the student's own zone. */
+function withInstant<T extends { date: string; time?: string; tz?: string }>(d: T | null): (T & { at?: string }) | null {
+  if (!d?.time || !d.tz) return d;
+  const s = zonedToUtcStamp(d.date, d.time, d.tz);
+  return { ...d, at: `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}T${s.slice(9, 11)}:${s.slice(11, 13)}:00Z` };
+}
+
 const NO_SCORES: StudentScores = { sat: null, act: null, hasAps: false };
 
 /** The outcome of a revealed decision: the letter's when one was captured, else what the portal's words name. */
@@ -102,7 +110,7 @@ export function viewApp(app: TrackedApp, today = todayIso(), scores: StudentScor
     round: effectiveRound(app),
     roundFromPortal: !app.round && !!app.portal?.round,
     deadline: app.deadline,
-    decisionDate: decisionDateOf(app, today, cycleShift),
+    decisionDate: withInstant(decisionDateOf(app, today, cycleShift)),
     // Once a decision is posted, its expected date is no longer news.
     nextDate: decision.state === "hidden" || decision.state === "revealed" ? null : nextDate(app, today, cycleShift),
     decision,

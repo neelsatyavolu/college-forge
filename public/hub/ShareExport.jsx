@@ -146,7 +146,7 @@ async function calendarApi(action) {
   } : { credentials: "same-origin", cache: "no-store" });
   const j = await res.json().catch(() => ({}));
   if (!res.ok || j.success === false) throw new Error((j && j.error) || "That didn’t save. Try again.");
-  return j.data || null;
+  return j;
 }
 
 /** A private webcal link that keeps Google or Apple Calendar current (app/api/workspace/calendar). */
@@ -155,12 +155,13 @@ function CalendarFeedPanel() {
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState("");
   const [note, setNote] = React.useState("");
+  const [prefs, setPrefs] = React.useState(null);
 
   // feed: undefined while loading, "failed" if the load failed (never offer to make a link then: it would replace one), null when there is none.
   const load = () => {
     setFeed(undefined);
     setErr("");
-    calendarApi().then(setFeed, (e) => { setFeed("failed"); setErr(e.message); });
+    calendarApi().then((j) => { setFeed(j.data || null); setPrefs(j.prefs || null); }, (e) => { setFeed("failed"); setErr(e.message); });
   };
   React.useEffect(load, []);
 
@@ -169,7 +170,7 @@ function CalendarFeedPanel() {
     setErr("");
     setNote("");
     try {
-      const next = await calendarApi(action);
+      const next = (await calendarApi(action)).data || null;
       setFeed(next);
       if (done) await done(next);
     } catch (e) { setErr(e.message); }
@@ -191,7 +192,7 @@ function CalendarFeedPanel() {
   return (
     <Panel title="Subscribe in your calendar">
       <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--body)", lineHeight: 1.55 }}>
-        A private link that keeps Google or Apple Calendar up to date with every deadline, decision date and follow-up, including estimated decision dates. Application deadlines get a reminder 3 days before. Calendars check for changes every few hours. Anyone with the link can see these dates, so share it only with family.
+        A private link that keeps Google or Apple Calendar up to date with your deadlines, decision dates and follow-ups. Choose what goes on it below. Calendars check for changes every few hours. Anyone with the link can see these dates, so share it only with family.
       </p>
       {feed === undefined ? <p style={{ margin: 0, fontSize: 13, color: "var(--muted)" }}>Loading…</p> : null}
       {feed === "failed" ? <Button size="sm" variant="secondary" onClick={load}>Try again</Button> : null}
@@ -210,6 +211,7 @@ function CalendarFeedPanel() {
       ) : null}
       {note ? <p role="status" style={{ margin: "10px 0 0", fontSize: 13, color: "var(--ink)" }}>{note}</p> : null}
       {err ? <p role="alert" style={{ margin: "10px 0 0", fontSize: 13, color: "var(--error)" }}>{err}</p> : null}
+      {window.CalendarOptions ? <window.CalendarOptions prefs={prefs} onChange={setPrefs} /> : null}
     </Panel>
   );
 }
