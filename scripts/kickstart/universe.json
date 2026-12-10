@@ -9,7 +9,9 @@
    "list": "usn",
    "rank": 1,
    "unitid": 166683,
-   "domain": "web.mit.edu",
+   "domain": "mit.edu",
+   "nwne1": 74,
+   "wne1": 1026,
    "nwne": 52,
    "wne": 892
   },
@@ -21,6 +23,8 @@
    "rank": 2,
    "unitid": 186131,
    "domain": "princeton.edu",
+   "nwne1": 66,
+   "wne1": 665,
    "nwne": 46,
    "wne": 501
   },
@@ -32,6 +36,8 @@
    "rank": 3,
    "unitid": 166027,
    "domain": "harvard.edu",
+   "nwne1": 151,
+   "wne1": 1921,
    "nwne": 122,
    "wne": 1323
   },
@@ -43,6 +49,8 @@
    "rank": 4,
    "unitid": 130794,
    "domain": "yale.edu",
+   "nwne1": 80,
+   "wne1": 972,
    "nwne": 63,
    "wne": 672
   },
@@ -54,6 +62,8 @@
    "rank": 5,
    "unitid": 110404,
    "domain": "caltech.edu",
+   "nwne1": 13,
+   "wne1": 115,
    "nwne": 19,
    "wne": 140
   },
@@ -65,6 +75,8 @@
    "rank": 5,
    "unitid": 243744,
    "domain": "stanford.edu",
+   "nwne1": 76,
+   "wne1": 1123,
    "nwne": 80,
    "wne": 1011
   },
@@ -76,6 +88,8 @@
    "rank": 7,
    "unitid": 215062,
    "domain": "upenn.edu",
+   "nwne1": 153,
+   "wne1": 2796,
    "nwne": 131,
    "wne": 2038
   },
@@ -87,6 +101,8 @@
    "rank": 8,
    "unitid": 198419,
    "domain": "duke.edu",
+   "nwne1": 111,
+   "wne1": 1970,
    "nwne": 122,
    "wne": 1576
   },
@@ -98,6 +114,8 @@
    "rank": 9,
    "unitid": 162928,
    "domain": "jhu.edu",
+   "nwne1": 175,
+   "wne1": 2874,
    "nwne": 119,
    "wne": 1997
   },
@@ -109,6 +127,8 @@
    "rank": 9,
    "unitid": 147767,
    "domain": "northwestern.edu",
+   "nwne1": 109,
+   "wne1": 2425,
    "nwne": 88,
    "wne": 1768
   },
@@ -120,6 +140,8 @@
    "rank": 9,
    "unitid": 144050,
    "domain": "uchicago.edu",
+   "nwne1": 82,
+   "wne1": 1159,
    "nwne": 93,
    "wne": 1027
   },
@@ -131,6 +153,8 @@
    "rank": 12,
    "unitid": 190150,
    "domain": "columbia.edu",
+   "nwne1": 228,
+   "wne1": 2231,
    "nwne": 149,
    "wne": 1870
   },
@@ -142,6 +166,8 @@
    "rank": 12,
    "unitid": 182670,
    "domain": "dartmouth.edu",
+   "nwne1": 44,
+   "wne1": 904,
    "nwne": 30,
    "wne": 653
   },
@@ -153,6 +179,8 @@
    "rank": 14,
    "unitid": 211440,
    "domain": "cmu.edu",
+   "nwne1": 75,
+   "wne1": 1034,
    "nwne": 54,
    "wne": 1192
   },
@@ -164,6 +192,8 @@
    "rank": 14,
    "unitid": 190415,
    "domain": "cornell.edu",
+   "nwne1": 266,
+   "wne1": 3682,
    "nwne": 209,
    "wne": 2842
   },
@@ -175,6 +205,8 @@
    "rank": 16,
    "unitid": 217156,
    "domain": "brown.edu",
+   "nwne1": 97,
+   "wne1": 1189,
    "nwne": 66,
    "wne": 817
   },
@@ -186,6 +218,8 @@
    "rank": 16,
    "unitid": 227757,
    "domain": "rice.edu",
+   "nwne1": 42,
+   "wne1": 634,
    "nwne": 41,
    "wne": 539
   },
@@ -197,6 +231,8 @@
    "rank": 16,
    "unitid": 221999,
    "domain": "vanderbilt.edu",
+   "nwne1": 89,
+   "wne1": 1293,
    "nwne": 71,
    "wne": 1121
   },
@@ -208,6 +244,8 @@
    "rank": 16,
    "unitid": 179867,
    "domain": "washu.edu",
+   "nwne1": 89,
+   "wne1": 1362,
    "nwne": 67,
    "wne": 918
   },
@@ -219,6 +257,8 @@
    "rank": 20,
    "unitid": 110635,
    "domain": "berkeley.edu",
+   "nwne1": 606,
+   "wne1": 5923,
    "nwne": 291,
    "wne": 3682
   },
@@ -230,6 +270,8 @@
    "rank": 20,
    "unitid": 110662,
    "domain": "ucla.edu",
+   "nwne1": 763,
+   "wne1": 7077,
    "nwne": 508,
    "wne": 5544
   },
@@ -241,6 +283,8 @@
    "rank": 20,
    "unitid": 152080,
    "domain": "nd.edu",
+   "nwne1": 119,
+   "wne1": 1803,
    "nwne": 87,
    "wne": 1742
   },
@@ -252,6 +296,8 @@
    "rank": 23,
    "unitid": 139658,
    "domain": "emory.edu",
+   "nwne1": 143,
+   "wne1": 1911,
    "nwne": 146,
    "wne": 1762
   },
@@ -263,6 +309,8 @@
    "rank": 23,
    "unitid": 131496,
    "domain": "georgetown.edu",
+   "nwne1": 102,
+   "wne1": 1907,
    "nwne": 105,
    "wne": 1516
   },
@@ -274,6 +322,8 @@
    "rank": 25,
    "unitid": 170976,
    "domain": "umich.edu",
+   "nwne1": 500,
+   "wne1": 8380,
    "nwne": 291,
    "wne": 5091
   },
@@ -285,6 +335,8 @@
    "rank": 26,
    "unitid": 234076,
    "domain": "virginia.edu",
+   "nwne1": 189,
+   "wne1": 3222,
    "nwne": 139,
    "wne": 2661
   },
@@ -296,6 +348,8 @@
    "rank": 27,
    "unitid": 199120,
    "domain": "unc.edu",
+   "nwne1": 302,
+   "wne1": 5775,
    "nwne": 205,
    "wne": 4106
   },
@@ -307,6 +361,8 @@
    "rank": 27,
    "unitid": 123961,
    "domain": "usc.edu",
+   "nwne1": 372,
+   "wne1": 4226,
    "nwne": 322,
    "wne": 4199
   },
@@ -318,6 +374,8 @@
    "rank": 29,
    "unitid": 139755,
    "domain": "gatech.edu",
+   "nwne1": 118,
+   "wne1": 3019,
    "nwne": 129,
    "wne": 2669
   },
@@ -329,6 +387,8 @@
    "rank": 29,
    "unitid": 110680,
    "domain": "ucsd.edu",
+   "nwne1": 751,
+   "wne1": 6480,
    "nwne": 363,
    "wne": 4649
   },
@@ -340,6 +400,8 @@
    "rank": 31,
    "unitid": 164924,
    "domain": "bc.edu",
+   "nwne1": 104,
+   "wne1": 2251,
    "nwne": 103,
    "wne": 1861
   },
@@ -351,6 +413,8 @@
    "rank": 31,
    "unitid": 193900,
    "domain": "nyu.edu",
+   "nwne1": 494,
+   "wne1": 5677,
    "nwne": 395,
    "wne": 5280
   },
@@ -362,6 +426,8 @@
    "rank": 31,
    "unitid": 168148,
    "domain": "tufts.edu",
+   "nwne1": 65,
+   "wne1": 1209,
    "nwne": 63,
    "wne": 1064
   },
@@ -373,6 +439,8 @@
    "rank": 34,
    "unitid": 164988,
    "domain": "bu.edu",
+   "nwne1": 263,
+   "wne1": 4404,
    "nwne": 195,
    "wne": 3652
   },
@@ -384,6 +452,8 @@
    "rank": 34,
    "unitid": 110644,
    "domain": "ucdavis.edu",
+   "nwne1": 607,
+   "wne1": 6928,
    "nwne": 477,
    "wne": 6034
   },
@@ -395,6 +465,8 @@
    "rank": 34,
    "unitid": 110653,
    "domain": "uci.edu",
+   "nwne1": 668,
+   "wne1": 7034,
    "nwne": 265,
    "wne": 3639
   },
@@ -406,6 +478,8 @@
    "rank": 34,
    "unitid": 134130,
    "domain": "ufl.edu",
+   "nwne1": 559,
+   "wne1": 9194,
    "nwne": 577,
    "wne": 9287
   },
@@ -417,6 +491,8 @@
    "rank": 34,
    "unitid": 145637,
    "domain": "illinois.edu",
+   "nwne1": 358,
+   "wne1": 7047,
    "nwne": 267,
    "wne": 6012
   },
@@ -428,6 +504,8 @@
    "rank": 34,
    "unitid": 228778,
    "domain": "utexas.edu",
+   "nwne1": 504,
+   "wne1": 8174,
    "nwne": 432,
    "wne": 7192
   },
@@ -439,6 +517,8 @@
    "rank": 34,
    "unitid": 240444,
    "domain": "wisc.edu",
+   "nwne1": 210,
+   "wne1": 5746,
    "nwne": 261,
    "wne": 5727
   },
@@ -450,6 +530,8 @@
    "rank": 34,
    "unitid": 199847,
    "domain": "wfu.edu",
+   "nwne1": 37,
+   "wne1": 733,
    "nwne": 35,
    "wne": 813
   },
@@ -461,6 +543,8 @@
    "rank": 42,
    "unitid": 167358,
    "domain": "northeastern.edu",
+   "nwne1": 205,
+   "wne1": 4671,
    "nwne": 167,
    "wne": 3029
   },
@@ -472,6 +556,8 @@
    "rank": 42,
    "unitid": 216597,
    "domain": "villanova.edu",
+   "nwne1": 98,
+   "wne1": 2349,
    "nwne": 42,
    "wne": 1324
   },
@@ -483,6 +569,8 @@
    "rank": 44,
    "unitid": 201645,
    "domain": "case.edu",
+   "nwne1": 59,
+   "wne1": 993,
    "nwne": 48,
    "wne": 926
   },
@@ -494,6 +582,8 @@
    "rank": 44,
    "unitid": 213543,
    "domain": "lehigh.edu",
+   "nwne1": 48,
+   "wne1": 1059,
    "nwne": 36,
    "wne": 1129
   },
@@ -505,6 +595,8 @@
    "rank": 44,
    "unitid": 204796,
    "domain": "osu.edu",
+   "nwne1": 448,
+   "wne1": 11861,
    "nwne": 423,
    "wne": 10209
   },
@@ -515,7 +607,9 @@
    "list": "usn",
    "rank": 44,
    "unitid": 186380,
-   "domain": "newbrunswick.rutgers.edu",
+   "domain": "rutgers.edu",
+   "nwne1": 951,
+   "wne1": 14087,
    "nwne": 581,
    "wne": 11519
   },
@@ -527,6 +621,8 @@
    "rank": 44,
    "unitid": 110705,
    "domain": "ucsb.edu",
+   "nwne1": 292,
+   "wne1": 3564,
    "nwne": 221,
    "wne": 3515
   },
@@ -538,6 +634,8 @@
    "rank": 49,
    "unitid": 163286,
    "domain": "umd.edu",
+   "nwne1": 348,
+   "wne1": 6170,
    "nwne": 259,
    "wne": 5222
   },
@@ -549,6 +647,8 @@
    "rank": 49,
    "unitid": 195030,
    "domain": "rochester.edu",
+   "nwne1": 87,
+   "wne1": 1580,
    "nwne": 88,
    "wne": 1192
   },
@@ -560,6 +660,11 @@
    "rank": 49,
    "unitid": 236948,
    "domain": "washington.edu",
+   "aliases": [
+    "uw.edu"
+   ],
+   "nwne1": 613,
+   "wne1": 8660,
    "nwne": 684,
    "wne": 9896
   },
@@ -571,6 +676,8 @@
    "rank": 52,
    "unitid": 139959,
    "domain": "uga.edu",
+   "nwne1": 305,
+   "wne1": 6269,
    "nwne": 277,
    "wne": 4946
   },
@@ -582,6 +689,8 @@
    "rank": 52,
    "unitid": 233921,
    "domain": "vt.edu",
+   "nwne1": 243,
+   "wne1": 5437,
    "nwne": 178,
    "wne": 5193
   },
@@ -593,6 +702,8 @@
    "rank": 52,
    "unitid": 231624,
    "domain": "wm.edu",
+   "nwne1": 70,
+   "wne1": 1112,
    "nwne": 55,
    "wne": 969
   },
@@ -604,6 +715,8 @@
    "rank": 55,
    "unitid": 214777,
    "domain": "psu.edu",
+   "nwne1": 863,
+   "wne1": 19049,
    "nwne": 671,
    "wne": 17951
   },
@@ -615,6 +728,8 @@
    "rank": 55,
    "unitid": 243780,
    "domain": "purdue.edu",
+   "nwne1": 233,
+   "wne1": 6186,
    "nwne": 214,
    "wne": 5804
   },
@@ -626,6 +741,8 @@
    "rank": 55,
    "unitid": 122931,
    "domain": "scu.edu",
+   "nwne1": 68,
+   "wne1": 1118,
    "nwne": 46,
    "wne": 1075
   },
@@ -637,6 +754,8 @@
    "rank": 55,
    "unitid": 135726,
    "domain": "miami.edu",
+   "nwne1": 179,
+   "wne1": 1925,
    "nwne": 135,
    "wne": 1600
   },
@@ -648,6 +767,8 @@
    "rank": 59,
    "unitid": 165015,
    "domain": "brandeis.edu",
+   "nwne1": 53,
+   "wne1": 694,
    "nwne": 73,
    "wne": 769
   },
@@ -659,6 +780,8 @@
    "rank": 59,
    "unitid": 134097,
    "domain": "fsu.edu",
+   "nwne1": 440,
+   "wne1": 7800,
    "nwne": 414,
    "wne": 8076
   },
@@ -670,6 +793,8 @@
    "rank": 59,
    "unitid": 131469,
    "domain": "gwu.edu",
+   "nwne1": 222,
+   "wne1": 3242,
    "nwne": 130,
    "wne": 2592
   },
@@ -681,6 +806,8 @@
    "rank": 59,
    "unitid": 186867,
    "domain": "stevens.edu",
+   "nwne1": 42,
+   "wne1": 935,
    "nwne": 17,
    "wne": 632
   },
@@ -692,6 +819,8 @@
    "rank": 59,
    "unitid": 196097,
    "domain": "stonybrook.edu",
+   "nwne1": 369,
+   "wne1": 4448,
    "nwne": 210,
    "wne": 3354
   },
@@ -703,6 +832,8 @@
    "rank": 59,
    "unitid": 228723,
    "domain": "tamu.edu",
+   "nwne1": 482,
+   "wne1": 10643,
    "nwne": 342,
    "wne": 8248
   },
@@ -714,6 +845,8 @@
    "rank": 59,
    "unitid": 160755,
    "domain": "tulane.edu",
+   "nwne1": 75,
+   "wne1": 1213,
    "nwne": 89,
    "wne": 1210
   },
@@ -725,6 +858,8 @@
    "rank": 59,
    "unitid": 166629,
    "domain": "umass.edu",
+   "nwne1": 272,
+   "wne1": 5394,
    "nwne": 215,
    "wne": 4225
   },
@@ -735,7 +870,9 @@
    "list": "usn",
    "rank": 59,
    "unitid": 174066,
-   "domain": "twin-cities.umn.edu",
+   "domain": "umn.edu",
+   "nwne1": 348,
+   "wne1": 8435,
    "nwne": 303,
    "wne": 7068
   },
@@ -747,6 +884,8 @@
    "rank": 59,
    "unitid": 215293,
    "domain": "pitt.edu",
+   "nwne1": 288,
+   "wne1": 6266,
    "nwne": 215,
    "wne": 5989
   },
@@ -758,6 +897,8 @@
    "rank": 69,
    "unitid": 171100,
    "domain": "msu.edu",
+   "nwne1": 456,
+   "wne1": 10326,
    "nwne": 289,
    "wne": 7723
   },
@@ -769,6 +910,8 @@
    "rank": 69,
    "unitid": 194824,
    "domain": "rpi.edu",
+   "nwne1": 73,
+   "wne1": 1450,
    "nwne": 43,
    "wne": 1330
   },
@@ -780,6 +923,8 @@
    "rank": 69,
    "unitid": 445188,
    "domain": "ucmerced.edu",
+   "nwne1": 122,
+   "wne1": 1694,
    "nwne": 67,
    "wne": 1141
   },
@@ -791,6 +936,8 @@
    "rank": 72,
    "unitid": 196413,
    "domain": "syracuse.edu",
+   "nwne1": 262,
+   "wne1": 4092,
    "nwne": 149,
    "wne": 3579
   },
@@ -802,6 +949,8 @@
    "rank": 73,
    "unitid": 196079,
    "domain": "binghamton.edu",
+   "nwne1": 206,
+   "wne1": 2869,
    "nwne": 124,
    "wne": 2685
   },
@@ -813,6 +962,8 @@
    "rank": 73,
    "unitid": 131520,
    "domain": "howard.edu",
+   "nwne1": 80,
+   "wne1": 903,
    "nwne": 76,
    "wne": 1363
   },
@@ -823,7 +974,9 @@
    "list": "usn",
    "rank": 73,
    "unitid": 151351,
-   "domain": "bloomington.iu.edu",
+   "domain": "iu.edu",
+   "nwne1": 270,
+   "wne1": 6257,
    "nwne": 221,
    "wne": 5068
   },
@@ -835,6 +988,8 @@
    "rank": 73,
    "unitid": 199193,
    "domain": "ncsu.edu",
+   "nwne1": 254,
+   "wne1": 5905,
    "nwne": 224,
    "wne": 5059
   },
@@ -845,7 +1000,9 @@
    "list": "usn",
    "rank": 73,
    "unitid": 186399,
-   "domain": "newark.rutgers.edu",
+   "domain": "rutgers.edu",
+   "nwne1": 951,
+   "wne1": 14087,
    "nwne": 581,
    "wne": 11519
   },
@@ -857,6 +1014,8 @@
    "rank": 73,
    "unitid": 129020,
    "domain": "uconn.edu",
+   "nwne1": 276,
+   "wne1": 5740,
    "nwne": 207,
    "wne": 5247
   },
@@ -868,6 +1027,8 @@
    "rank": 73,
    "unitid": 168421,
    "domain": "wpi.edu",
+   "nwne1": 42,
+   "wne1": 1372,
    "nwne": 28,
    "wne": 1072
   },
@@ -879,6 +1040,8 @@
    "rank": 80,
    "unitid": 217882,
    "domain": "clemson.edu",
+   "nwne1": 152,
+   "wne1": 4448,
    "nwne": 92,
    "wne": 3391
   },
@@ -890,6 +1053,8 @@
    "rank": 80,
    "unitid": 126775,
    "domain": "mines.edu",
+   "nwne1": 33,
+   "wne1": 970,
    "nwne": 38,
    "wne": 1038
   },
@@ -901,6 +1066,8 @@
    "rank": 80,
    "unitid": 212054,
    "domain": "drexel.edu",
+   "nwne1": 244,
+   "wne1": 4870,
    "nwne": 168,
    "wne": 3902
   },
@@ -912,6 +1079,8 @@
    "rank": 80,
    "unitid": 121150,
    "domain": "pepperdine.edu",
+   "nwne1": 68,
+   "wne1": 760,
    "nwne": 64,
    "wne": 881
   },
@@ -923,6 +1092,8 @@
    "rank": 80,
    "unitid": 110671,
    "domain": "ucr.edu",
+   "nwne1": 573,
+   "wne1": 5378,
    "nwne": 333,
    "wne": 4380
   },
@@ -934,6 +1105,8 @@
    "rank": 85,
    "unitid": 191241,
    "domain": "fordham.edu",
+   "nwne1": 229,
+   "wne1": 2455,
    "nwne": 143,
    "wne": 2018
   },
@@ -945,6 +1118,8 @@
    "rank": 85,
    "unitid": 185828,
    "domain": "njit.edu",
+   "nwne1": 108,
+   "wne1": 2147,
    "nwne": 77,
    "wne": 1539
   },
@@ -956,6 +1131,8 @@
    "rank": 85,
    "unitid": 228246,
    "domain": "smu.edu",
+   "nwne1": 58,
+   "wne1": 1100,
    "nwne": 55,
    "wne": 1104
   },
@@ -967,6 +1144,8 @@
    "rank": 85,
    "unitid": 196088,
    "domain": "buffalo.edu",
+   "nwne1": 286,
+   "wne1": 4461,
    "nwne": 238,
    "wne": 4102
   },
@@ -978,6 +1157,8 @@
    "rank": 85,
    "unitid": 130943,
    "domain": "udel.edu",
+   "nwne1": 226,
+   "wne1": 5586,
    "nwne": 107,
    "wne": 4001
   },
@@ -989,6 +1170,8 @@
    "rank": 90,
    "unitid": 223232,
    "domain": "baylor.edu",
+   "nwne1": 143,
+   "wne1": 2975,
    "nwne": 111,
    "wne": 2449
   },
@@ -1000,6 +1183,8 @@
    "rank": 90,
    "unitid": 235316,
    "domain": "gonzaga.edu",
+   "nwne1": 57,
+   "wne1": 1397,
    "nwne": 45,
    "wne": 1046
   },
@@ -1011,6 +1196,8 @@
    "rank": 90,
    "unitid": 239105,
    "domain": "marquette.edu",
+   "nwne1": 69,
+   "wne1": 1913,
    "nwne": 62,
    "wne": 1941
   },
@@ -1022,6 +1209,8 @@
    "rank": 90,
    "unitid": 228875,
    "domain": "tcu.edu",
+   "nwne1": 71,
+   "wne1": 1587,
    "nwne": 52,
    "wne": 1479
   },
@@ -1033,6 +1222,8 @@
    "rank": 90,
    "unitid": 197708,
    "domain": "yu.edu",
+   "nwne1": 25,
+   "wne1": 231,
    "nwne": 29,
    "wne": 280
   },
@@ -1044,6 +1235,8 @@
    "rank": 95,
    "unitid": 131159,
    "domain": "american.edu",
+   "nwne1": 127,
+   "wne1": 1978,
    "nwne": 105,
    "wne": 1617
   },
@@ -1055,6 +1248,8 @@
    "rank": 95,
    "unitid": 195003,
    "domain": "rit.edu",
+   "nwne1": 162,
+   "wne1": 3082,
    "nwne": 104,
    "wne": 2685
   },
@@ -1065,7 +1260,9 @@
    "list": "usn",
    "rank": 95,
    "unitid": 186371,
-   "domain": "camden.rutgers.edu",
+   "domain": "rutgers.edu",
+   "nwne1": 951,
+   "wne1": 14087,
    "nwne": 581,
    "wne": 11519
   },
@@ -1077,6 +1274,8 @@
    "rank": 95,
    "unitid": 145600,
    "domain": "uic.edu",
+   "nwne1": 403,
+   "wne1": 6323,
    "nwne": 263,
    "wne": 4250
   },
@@ -1088,6 +1287,8 @@
    "rank": 95,
    "unitid": 178396,
    "domain": "missouri.edu",
+   "nwne1": 185,
+   "wne1": 5601,
    "nwne": 201,
    "wne": 5530
   },
@@ -1099,6 +1300,8 @@
    "rank": 100,
    "unitid": 100858,
    "domain": "auburn.edu",
+   "nwne1": 145,
+   "wne1": 3905,
    "nwne": 118,
    "wne": 3377
   },
@@ -1110,6 +1313,8 @@
    "rank": 100,
    "unitid": 111948,
    "domain": "chapman.edu",
+   "nwne1": 87,
+   "wne1": 1406,
    "nwne": 66,
    "wne": 1201
   },
@@ -1121,6 +1326,8 @@
    "rank": 100,
    "unitid": 181002,
    "domain": "creighton.edu",
+   "nwne1": 50,
+   "wne1": 1185,
    "nwne": 35,
    "wne": 801
   },
@@ -1132,6 +1339,8 @@
    "rank": 100,
    "unitid": 198516,
    "domain": "elon.edu",
+   "nwne1": 36,
+   "wne1": 885,
    "nwne": 25,
    "wne": 844
   },
@@ -1143,6 +1352,8 @@
    "rank": 100,
    "unitid": 133951,
    "domain": "fiu.edu",
+   "nwne1": 752,
+   "wne1": 9608,
    "nwne": 567,
    "wne": 6788
   },
@@ -1154,6 +1365,8 @@
    "rank": 100,
    "unitid": 179159,
    "domain": "slu.edu",
+   "nwne1": 83,
+   "wne1": 1576,
    "nwne": 63,
    "wne": 1751
   },
@@ -1165,6 +1378,8 @@
    "rank": 100,
    "unitid": 153658,
    "domain": "uiowa.edu",
+   "nwne1": 190,
+   "wne1": 5360,
    "nwne": 157,
    "wne": 4348
   },
@@ -1176,6 +1391,8 @@
    "rank": 100,
    "unitid": 122436,
    "domain": "sandiego.edu",
+   "nwne1": 97,
+   "wne1": 1231,
    "nwne": 62,
    "wne": 1171
   },
@@ -1187,6 +1404,8 @@
    "rank": 100,
    "unitid": 137351,
    "domain": "usf.edu",
+   "nwne1": 641,
+   "wne1": 9976,
    "nwne": 566,
    "wne": 8823
   },
@@ -1198,6 +1417,8 @@
    "rank": 1,
    "unitid": 168342,
    "domain": "williams.edu",
+   "nwne1": 39,
+   "wne1": 427,
    "nwne": 36,
    "wne": 333
   },
@@ -1209,6 +1430,8 @@
    "rank": 2,
    "unitid": 164465,
    "domain": "amherst.edu",
+   "nwne1": 19,
+   "wne1": 293,
    "nwne": 15,
    "wne": 228
   },
@@ -1220,6 +1443,8 @@
    "rank": 3,
    "unitid": 161004,
    "domain": "bowdoin.edu",
+   "nwne1": 19,
+   "wne1": 290,
    "nwne": 11,
    "wne": 260
   },
@@ -1231,6 +1456,8 @@
    "rank": 3,
    "unitid": 112260,
    "domain": "cmc.edu",
+   "nwne1": 16,
+   "wne1": 178,
    "nwne": 6,
    "wne": 114
   },
@@ -1242,6 +1469,8 @@
    "rank": 3,
    "unitid": 121345,
    "domain": "pomona.edu",
+   "nwne1": 28,
+   "wne1": 219,
    "nwne": 16,
    "wne": 156
   },
@@ -1253,6 +1482,8 @@
    "rank": 3,
    "unitid": 216287,
    "domain": "swarthmore.edu",
+   "nwne1": 31,
+   "wne1": 234,
    "nwne": 17,
    "wne": 166
   },
@@ -1264,6 +1495,8 @@
    "rank": 3,
    "unitid": 164155,
    "domain": "usna.edu",
+   "nwne1": null,
+   "wne1": null,
    "nwne": null,
    "wne": null
   },
@@ -1275,6 +1508,8 @@
    "rank": 8,
    "unitid": 115409,
    "domain": "hmc.edu",
+   "nwne1": 7,
+   "wne1": 162,
    "nwne": 8,
    "wne": 133
   },
@@ -1286,6 +1521,8 @@
    "rank": 9,
    "unitid": 197036,
    "domain": "westpoint.edu",
+   "nwne1": null,
+   "wne1": null,
    "nwne": null,
    "wne": null
   },
@@ -1297,6 +1534,8 @@
    "rank": 10,
    "unitid": 168218,
    "domain": "wellesley.edu",
+   "nwne1": 42,
+   "wne1": 488,
    "nwne": 32,
    "wne": 324
   },
@@ -1308,6 +1547,8 @@
    "rank": 11,
    "unitid": 128328,
    "domain": "usafa.edu",
+   "nwne1": null,
+   "wne1": null,
    "nwne": null,
    "wne": null
   },
@@ -1319,6 +1560,8 @@
    "rank": 12,
    "unitid": 197133,
    "domain": "vassar.edu",
+   "nwne1": 59,
+   "wne1": 656,
    "nwne": 41,
    "wne": 465
   },
@@ -1330,6 +1573,8 @@
    "rank": 12,
    "unitid": 234207,
    "domain": "wlu.edu",
+   "nwne1": 17,
+   "wne1": 154,
    "nwne": 17,
    "wne": 236
   },
@@ -1341,6 +1586,8 @@
    "rank": 14,
    "unitid": 191515,
    "domain": "hamilton.edu",
+   "nwne1": 21,
+   "wne1": 366,
    "nwne": 16,
    "wne": 292
   },
@@ -1352,6 +1599,8 @@
    "rank": 14,
    "unitid": 130697,
    "domain": "wesleyan.edu",
+   "nwne1": 38,
+   "wne1": 613,
    "nwne": 38,
    "wne": 537
   },
@@ -1363,6 +1612,8 @@
    "rank": 16,
    "unitid": 173258,
    "domain": "carleton.edu",
+   "nwne1": 22,
+   "wne1": 329,
    "nwne": 18,
    "wne": 233
   },
@@ -1374,6 +1625,8 @@
    "rank": 16,
    "unitid": 198385,
    "domain": "davidson.edu",
+   "nwne1": 15,
+   "wne1": 268,
    "nwne": 18,
    "wne": 205
   },
@@ -1385,6 +1638,8 @@
    "rank": 16,
    "unitid": 153384,
    "domain": "grinnell.edu",
+   "nwne1": 18,
+   "wne1": 309,
    "nwne": 19,
    "wne": 282
   },
@@ -1396,6 +1651,8 @@
    "rank": 19,
    "unitid": 189097,
    "domain": "barnard.edu",
+   "nwne1": 34,
+   "wne1": 445,
    "nwne": 33,
    "wne": 380
   },
@@ -1407,6 +1664,8 @@
    "rank": 19,
    "unitid": 230959,
    "domain": "middlebury.edu",
+   "nwne1": 41,
+   "wne1": 509,
    "nwne": 25,
    "wne": 328
   },
@@ -1418,6 +1677,8 @@
    "rank": 21,
    "unitid": 233374,
    "domain": "richmond.edu",
+   "nwne1": 33,
+   "wne1": 675,
    "nwne": 35,
    "wne": 572
   },
@@ -1429,6 +1690,8 @@
    "rank": 22,
    "unitid": 161086,
    "domain": "colby.edu",
+   "nwne1": 11,
+   "wne1": 286,
    "nwne": 11,
    "wne": 236
   },
@@ -1440,6 +1703,8 @@
    "rank": 22,
    "unitid": 190099,
    "domain": "colgate.edu",
+   "nwne1": 30,
+   "wne1": 390,
    "nwne": 11,
    "wne": 353
   },
@@ -1451,6 +1716,8 @@
    "rank": 22,
    "unitid": 166124,
    "domain": "holycross.edu",
+   "nwne1": 30,
+   "wne1": 699,
    "nwne": 19,
    "wne": 590
   },
@@ -1462,6 +1729,8 @@
    "rank": 22,
    "unitid": 167835,
    "domain": "smith.edu",
+   "nwne1": 67,
+   "wne1": 604,
    "nwne": 50,
    "wne": 557
   },
@@ -1473,6 +1742,8 @@
    "rank": 26,
    "unitid": 160977,
    "domain": "bates.edu",
+   "nwne1": 11,
+   "wne1": 267,
    "nwne": 14,
    "wne": 230
   },
@@ -1484,6 +1755,8 @@
    "rank": 26,
    "unitid": 212911,
    "domain": "haverford.edu",
+   "nwne1": 20,
+   "wne1": 199,
    "nwne": 12,
    "wne": 141
   },
@@ -1495,6 +1768,8 @@
    "rank": 28,
    "unitid": 173902,
    "domain": "macalester.edu",
+   "nwne1": 31,
+   "wne1": 403,
    "nwne": 39,
    "wne": 337
   },
@@ -1506,6 +1781,8 @@
    "rank": 29,
    "unitid": 211291,
    "domain": "bucknell.edu",
+   "nwne1": 22,
+   "wne1": 530,
    "nwne": 23,
    "wne": 600
   },
@@ -1517,6 +1794,8 @@
    "rank": 30,
    "unitid": 213385,
    "domain": "lafayette.edu",
+   "nwne1": 20,
+   "wne1": 350,
    "nwne": 10,
    "wne": 395
   },
@@ -1528,6 +1807,8 @@
    "rank": 31,
    "unitid": 211273,
    "domain": "brynmawr.edu",
+   "nwne1": 25,
+   "wne1": 277,
    "nwne": 20,
    "wne": 204
   },
@@ -1539,6 +1820,8 @@
    "rank": 31,
    "unitid": 202523,
    "domain": "denison.edu",
+   "nwne1": 20,
+   "wne1": 374,
    "nwne": 21,
    "wne": 389
   },
@@ -1550,6 +1833,8 @@
    "rank": 31,
    "unitid": 130590,
    "domain": "trincoll.edu",
+   "nwne1": 15,
+   "wne1": 380,
    "nwne": 11,
    "wne": 320
   },
@@ -1561,6 +1846,8 @@
    "rank": 34,
    "unitid": 126678,
    "domain": "coloradocollege.edu",
+   "nwne1": 14,
+   "wne1": 245,
    "nwne": 22,
    "wne": 199
   },
@@ -1572,6 +1859,8 @@
    "rank": 34,
    "unitid": 212577,
    "domain": "fandm.edu",
+   "nwne1": 15,
+   "wne1": 430,
    "nwne": 17,
    "wne": 335
   },
@@ -1583,6 +1872,8 @@
    "rank": 34,
    "unitid": 166939,
    "domain": "mtholyoke.edu",
+   "nwne1": 43,
+   "wne1": 448,
    "nwne": 37,
    "wne": 368
   },
@@ -1594,6 +1885,8 @@
    "rank": 34,
    "unitid": 141060,
    "domain": "spelman.edu",
+   "nwne1": 26,
+   "wne1": 423,
    "nwne": 16,
    "wne": 395
   },
@@ -1605,6 +1898,8 @@
    "rank": 38,
    "unitid": 120254,
    "domain": "oxy.edu",
+   "nwne1": 26,
+   "wne1": 376,
    "nwne": 28,
    "wne": 314
   },
@@ -1616,6 +1911,8 @@
    "rank": 38,
    "unitid": 123165,
    "domain": "scrippscollege.edu",
+   "nwne1": 9,
+   "wne1": 115,
    "nwne": 13,
    "wne": 102
   },
@@ -1626,7 +1923,9 @@
    "list": "lac",
    "rank": 38,
    "unitid": 229267,
-   "domain": "new.trinity.edu",
+   "domain": "trinity.edu",
+   "nwne1": 13,
+   "wne1": 367,
    "nwne": 15,
    "wne": 352
   },
@@ -1638,6 +1937,8 @@
    "rank": 41,
    "unitid": 203535,
    "domain": "kenyon.edu",
+   "nwne1": 19,
+   "wne1": 265,
    "nwne": 16,
    "wne": 204
   },
@@ -1649,6 +1950,8 @@
    "rank": 41,
    "unitid": 195526,
    "domain": "skidmore.edu",
+   "nwne1": 22,
+   "wne1": 383,
    "nwne": 23,
    "wne": 361
   },
@@ -1660,6 +1963,8 @@
    "rank": 41,
    "unitid": 399911,
    "domain": "soka.edu",
+   "nwne1": 10,
+   "wne1": 51,
    "nwne": 11,
    "wne": 60
   },
@@ -1671,6 +1976,8 @@
    "rank": 44,
    "unitid": 121257,
    "domain": "pitzer.edu",
+   "nwne1": 14,
+   "wne1": 153,
    "nwne": 17,
    "wne": 129
   },
@@ -1682,6 +1989,8 @@
    "rank": 44,
    "unitid": 196866,
    "domain": "union.edu",
+   "nwne1": 22,
+   "wne1": 427,
    "nwne": 21,
    "wne": 388
   },
@@ -1693,6 +2002,8 @@
    "rank": 44,
    "unitid": 152673,
    "domain": "wabash.edu",
+   "nwne1": 15,
+   "wne1": 230,
    "nwne": 14,
    "wne": 207
   },
@@ -1704,6 +2015,8 @@
    "rank": 47,
    "unitid": 128902,
    "domain": "conncoll.edu",
+   "nwne1": 25,
+   "wne1": 364,
    "nwne": 12,
    "wne": 296
   },
@@ -1715,6 +2028,8 @@
    "rank": 47,
    "unitid": 170286,
    "domain": "hillsdale.edu",
+   "nwne1": null,
+   "wne1": null,
    "nwne": null,
    "wne": null
   },
@@ -1726,6 +2041,8 @@
    "rank": 49,
    "unitid": 150400,
    "domain": "depauw.edu",
+   "nwne1": 15,
+   "wne1": 367,
    "nwne": 14,
    "wne": 339
   },
@@ -1737,6 +2054,8 @@
    "rank": 49,
    "unitid": 221351,
    "domain": "rhodes.edu",
+   "nwne1": 19,
+   "wne1": 327,
    "nwne": 17,
    "wne": 292
   },
@@ -1748,6 +2067,8 @@
    "rank": 49,
    "unitid": 195216,
    "domain": "stlawu.edu",
+   "nwne1": 22,
+   "wne1": 500,
    "nwne": 19,
    "wne": 464
   },
@@ -1758,7 +2079,9 @@
    "list": "lac",
    "rank": 49,
    "unitid": 174844,
-   "domain": "wp.stolaf.edu",
+   "domain": "stolaf.edu",
+   "nwne1": 30,
+   "wne1": 640,
    "nwne": 23,
    "wne": 538
   },
@@ -1770,6 +2093,8 @@
    "rank": 49,
    "unitid": 221519,
    "domain": "sewanee.edu",
+   "nwne1": 17,
+   "wne1": 305,
    "nwne": 16,
    "wne": 254
   }

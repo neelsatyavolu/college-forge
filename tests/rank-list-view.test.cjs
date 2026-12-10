@@ -17,13 +17,15 @@ const { buildRankListView } = require('../lib/rank-list-view.ts');
 const { rankList, officialSchools, rankSummary } = require('../public/hub/rank-list.js');
 const careerData = require('../public/data/career-ranking.json');
 const official = require('../public/data/official-rankings.json');
+const kickstart = require('../public/data/kickstart-ranking.json');
 
 const app = (id, name, status = 'planning', round = 'RD') => ({ id, name, status, round });
 
 test('the app List matches the web List order and ranks', () => {
   const apps = [app('g', 'Gotham University'), app('a', 'Arizona State University', 'admitted'), app('c', 'Cornell University', 'committed', 'ED'), app('m', 'University of Michigan', 'in_progress', 'EA')];
   const view = buildRankListView(apps, careerData, official, null);
-  const web = rankList(apps, careerData.schools, officialSchools(official), official.extra, null);
+  const web = rankList(apps, careerData.schools, officialSchools(official), official.extra, null, kickstart.colleges);
+  assert.ok(web.some((r) => r.ranks.kickstart));
   assert.deepEqual(view.rows.map((r) => r.id), web.map((r) => r.app.id));
   assert.equal(view.rows.at(-1).id, 'g');
   assert.equal(view.rows.at(-1).position, null);

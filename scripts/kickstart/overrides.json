@@ -1,4 +1,4 @@
 {
   "unitid": {"columbia-university": 190150, "university-of-california-berkeley": 110635, "university-of-california-los-angeles": 110662, "university-of-north-carolina-chapel-hill": 199120, "university-of-california-san-diego": 110680, "university-of-california-davis": 110644, "university-of-california-irvine": 110653, "the-university-of-texas-austin": 228778, "university-of-california-santa-barbara": 110705, "virginia-tech": 233921, "stony-brook-university-suny": 196097, "binghamton-university-suny": 196079, "north-carolina-state-university": 199193, "university-of-california-riverside": 110671, "university-at-buffalo-suny": 196088, "united-states-military-academy-at-west-point": 197036},
-  "domain": {}
+  "aliases": {"university-of-washington": ["uw.edu"]}
 }

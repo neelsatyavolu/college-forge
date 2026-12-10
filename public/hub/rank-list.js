@@ -1,11 +1,19 @@
-// The List tab: applications ordered by a weighted average of their U.S. News,
-// Forbes, Niche, WSJ and Princeton Review ranks (/data/career-ranking.json and
-// /data/official-rankings.json), and the student's own career ranking (My path,
-// /api/rankings/path) when they have one.
+// The List tab: applications ordered by the plain average of their U.S. News,
+// Forbes and WSJ ranks (/data/career-ranking.json and /data/official-rankings.json),
+// their Kickstart rank (/data/kickstart-ranking.json) and the student's own career
+// ranking (My path, /api/rankings/path) when they have one. The Forge ranking on the
+// Official rankings tab keeps its own weights (FORGE_WEIGHTS).
 // Plain script so the List tab and the node tests share it.
 (function (root) {
   /**
-   * How much each list counts, fixed before looking at any school's result.
+   * The Ranked list: U.S. News, Forbes, WSJ, the student's career ranking and the Kickstart
+   * ranking count equally. Niche and the Princeton Review are left out (the student's choice).
+   */
+  var WEIGHTS = { usn: 1, forbes: 1, wsj: 1, career: 1, kickstart: 1 };
+
+  /**
+   * The Forge ranking (Official rankings tab): how much each published list counts, fixed before
+   * looking at any school's result.
    * U.S. News and Forbes: broad coverage, mostly outcome data, stable year to year.
    * Niche: broad, but a large share comes from student reviews, so it leans on popularity.
    * WSJ/College Pulse: outcome-heavy, but its salary measure is "above what we'd predict for
@@ -13,10 +21,8 @@
    * it moves a lot year to year, and only its top 100 is public.
    * Princeton Review Best Value: a cost-and-aid value rating, not an overall ranking, ranked
    * separately for public and private schools and only to 50, so it counts least.
-   * Career (the student's My path rank): outcomes in the majors this student can reach there,
-   * from federal pay records, so it counts as fully as U.S. News and Forbes.
    */
-  var WEIGHTS = { usn: 1, forbes: 1, niche: 0.75, wsj: 0.5, pr: 0.25, career: 1 };
+  var FORGE_WEIGHTS = { usn: 1, forbes: 1, niche: 0.75, wsj: 0.5, pr: 0.25 };
 
   // Campus suffixes in the ranking file's full names ("Ohio State University-Main Campus").
   var CAMPUS = / (main campus|campus immersion|pittsburgh campus|seattle campus)$/;
@@ -151,6 +157,12 @@
    * must not take Chapel Hill's rank). A short name ("Georgia") only matches a full entry exactly.
    */
   function rankOn(list, school, appName) {
+    var e = entryOn(list, school, appName);
+    return e ? e.rank : null;
+  }
+
+  /** The list entry rankOn reads the rank from. */
+  function entryOn(list, school, appName) {
     if (!list || !list.length) return null;
     var names = [appName, school && school.full].filter(Boolean);
     var full = names.map(function (n) { return norm(String(n).replace(CAMPUS_SUFFIX, "")); });
@@ -160,7 +172,7 @@
       var ef = norm(e.name), eb = norm(baseOf(e.name));
       return full.indexOf(ef) >= 0 || full.indexOf(eb) >= 0 || base.indexOf(ef) >= 0 || (!!short && short === ef);
     });
-    return hits.length === 1 ? hits[0].rank : null;
+    return hits.length === 1 ? hits[0] : null;
   }
 
   /**
@@ -197,9 +209,32 @@
     return { byId: byId, toNational: linkThrough(pairs, nationalLine(schools)) };
   }
 
+  /**
+   * The Kickstart ranking ranks its own ~160 colleges, so its rank is linked to the national scale like
+   * a LAC rank. `kickstart` is kickstart-ranking.json's colleges: [{name, rank, schools: [{name, rank, match}]}].
+   */
+  function kickstartLink(schools, kickstart) {
+    var pairs = [];
+    schools.forEach(function (s) {
+      var r = rankOn(kickstart, s, null);
+      var anchor = nicheForbes(s);
+      if (r != null && anchor != null) pairs.push([r, anchor]);
+    });
+    return linkThrough(pairs, nationalLine(schools));
+  }
+
+  /** A college's Kickstart rank, or its school's when one of the app's majors is housed there. */
+  function kickstartOf(entry, majors) {
+    var m = (majors || []).filter(Boolean).map(function (x) { return String(x).toLowerCase(); });
+    var sub = (entry.schools || []).filter(function (s) {
+      return (s.match || []).some(function (w) { return m.some(function (x) { return x.indexOf(w) >= 0; }); });
+    })[0];
+    return sub ? { rank: sub.rank, school: sub.name } : { rank: entry.rank, school: null };
+  }
+
   function weightedAverage(parts) {
     var sum = 0, w = 0;
-    parts.forEach(function (p) { if (p[0] != null) { sum += p[0] * p[1]; w += p[1]; } });
+    parts.forEach(function (p) { if (p[0] != null && p[1]) { sum += p[0] * p[1]; w += p[1]; } });
     return { avg: w ? sum / w : null, weight: w };
   }
 
@@ -242,12 +277,15 @@
    * Princeton Review rank. Apps the career file doesn't cover are looked up in `fallback`
    * (officialSchools). `extra` is official-rankings.json's extra lists (WSJ, Princeton Review).
    * `career` is the student's My path rank for every career-list school ([{id, rank}]); it counts at
-   * the national rank of the same standing. */
-  function rankList(apps, schools, fallback, extra, career) {
+   * the national rank of the same standing. `kickstart` is kickstart-ranking.json's colleges; an app's
+   * `majors` pick a school inside the college. `weights` defaults to the Ranked list's WEIGHTS. */
+  function rankList(apps, schools, fallback, extra, career, kickstart, weights) {
+    var W = weights || WEIGHTS;
     var toNational = lacLink(schools);
     var ex = extra || {};
     var pr = prLinks(schools, ex);
     var cl = career && career.length ? careerLink(schools, career) : null;
+    var kl = kickstart && kickstart.length ? kickstartLink(schools, kickstart) : null;
     var rows = apps.map(function (app) {
       var own = matchSchool(app.name, schools);
       var school = own || (fallback ? matchSchool(app.name, fallback) : null);
@@ -260,10 +298,14 @@
       });
       var cr = own && cl ? cl.byId[own.id] : null;
       ranks.career = cr != null ? { rank: cr, national: cl.toNational ? cl.toNational(cr) : null } : null;
+      var ke = kickstart && kickstart.length ? entryOn(kickstart, school, app.name) : null;
+      var kr = ke ? kickstartOf(ke, app.majors) : null;
+      ranks.kickstart = kr ? { rank: kr.rank, school: kr.school, national: kl ? kl(kr.rank) : null } : null;
       var wa = weightedAverage([
-        [ranks.usnNational, WEIGHTS.usn], [ranks.niche, WEIGHTS.niche], [ranks.forbes, WEIGHTS.forbes],
-        [ranks.wsj, WEIGHTS.wsj], [ranks.pr && ranks.pr.national, WEIGHTS.pr],
-        [ranks.career && ranks.career.national, WEIGHTS.career],
+        [ranks.usnNational, W.usn], [ranks.niche, W.niche], [ranks.forbes, W.forbes],
+        [ranks.wsj, W.wsj], [ranks.pr && ranks.pr.national, W.pr],
+        [ranks.career && ranks.career.national, W.career],
+        [ranks.kickstart && ranks.kickstart.national, W.kickstart],
       ]);
       return { app: app, ranks: ranks, avg: wa.avg, weight: wa.weight };
     });
@@ -305,7 +347,7 @@
   function forgeRanking(data) {
     var schools = officialSchools(data);
     var apps = schools.map(function (s, i) { return { id: i, name: s.name }; });
-    var rows = rankList(apps, schools, null, (data && data.extra) || {})
+    var rows = rankList(apps, schools, null, (data && data.extra) || {}, null, null, FORGE_WEIGHTS)
       .filter(function (r) { return r.avg != null && r.weight >= FORGE_MIN_WEIGHT; });
     var out = [];
     rows.forEach(function (r, i) {
@@ -321,14 +363,14 @@
   /** The short rank line under a school ("USN #12 · Niche #9 · …") and its longer spoken version. */
   function rankSummary(ranks) {
     var usn = "USN " + rankText(ranks.usn) + (ranks.lac ? (ranks.usnNational ? " LAC \u2248" + Math.round(ranks.usnNational) : " LAC") : "");
-    var parts = [usn, "Niche " + rankText(ranks.niche), "Forbes " + rankText(ranks.forbes), "WSJ " + rankText(ranks.wsj)];
-    if (ranks.pr) parts.push("PR #" + ranks.pr.rank + " " + ranks.pr.kind);
+    var parts = [usn, "Forbes " + rankText(ranks.forbes), "WSJ " + rankText(ranks.wsj)];
     if (ranks.career) parts.push("Career #" + ranks.career.rank);
+    if (ranks.kickstart) parts.push("Kickstart #" + ranks.kickstart.rank);
     var title = [
       ranks.lac ? (ranks.usnNational ? "U.S. News #" + ranks.usn + " liberal arts, counted as about #" + Math.round(ranks.usnNational) + " national" : "U.S. News liberal arts (not averaged)") : "U.S. News",
-      "Niche", "Forbes", "WSJ/College Pulse",
-      ranks.pr ? "Princeton Review Best Value #" + ranks.pr.rank + " " + ranks.pr.kind + (ranks.pr.national ? ", counted as about #" + Math.round(ranks.pr.national) : "") : null,
+      "Forbes", "WSJ/College Pulse",
       ranks.career ? "Your career ranking (My path) #" + ranks.career.rank + (ranks.career.national ? ", counted as about #" + Math.round(ranks.career.national) : "") : null,
+      ranks.kickstart ? "Kickstart #" + ranks.kickstart.rank + (ranks.kickstart.school ? " (" + ranks.kickstart.school + ")" : "") + (ranks.kickstart.national ? ", counted as about #" + Math.round(ranks.kickstart.national) : "") : null,
     ].filter(Boolean).join(" \u00b7 ");
     return { text: parts.join(" \u00b7 "), title: title };
   }
@@ -345,7 +387,7 @@
     }).join("\n");
   }
 
-  var api = { matchSchool: matchSchool, rankList: rankList, chanceOrder: chanceOrder, officialSchools: officialSchools, copyText: copyText, rankSummary: rankSummary, lacLink: lacLink, prLinks: prLinks, WEIGHTS: WEIGHTS, forgeRanking: forgeRanking };
+  var api = { matchSchool: matchSchool, rankList: rankList, chanceOrder: chanceOrder, officialSchools: officialSchools, copyText: copyText, rankSummary: rankSummary, lacLink: lacLink, prLinks: prLinks, WEIGHTS: WEIGHTS, FORGE_WEIGHTS: FORGE_WEIGHTS, forgeRanking: forgeRanking };
   root.cfRankList = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

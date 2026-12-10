@@ -263,3 +263,15 @@ button.rk-row:hover { background: var(--surface-soft); }
   .rk-methodpage .rk-lists td:nth-child(2)::before { content: "weight "; color: var(--muted); }
   .rk-methodpage .rk-lists td:nth-child(n + 3) { grid-column: 1 / -1; }
 }
+
+/* Kickstart: launch outcomes, five measures */
+.rk-kick__lede { max-width: 760px; }
+.rk-kick__lede a { color: var(--workspace-accent); white-space: nowrap; }
+.rk-metrics--kick { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.rk-kick__src { font-size: 11px; color: var(--muted); margin: 0; }
+a.rk-kick__src { color: var(--workspace-accent); }
+.rk-kick__empty { padding: 14px 18px; margin: 0; }
+.rk-kick__unranked { margin-top: 14px; }
+.rk-kick__unranked ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--body); }
+@media (max-width: 1180px) { .rk-metrics--kick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .rk-metrics--kick { grid-template-columns: 1fr; } }

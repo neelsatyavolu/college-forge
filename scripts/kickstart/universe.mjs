@@ -47,13 +47,14 @@ export function matchScorecard(entry, rows, overrides = {}) {
   return main.length === 1 ? main[0] : null;
 }
 
-/** "www.cornell.edu/" or "https://cornell.edu" → "cornell.edu". */
+/** "www.cornell.edu/" or "https://newbrunswick.rutgers.edu" → "cornell.edu" / "rutgers.edu". */
 export function domainOf(instUrl) {
   const raw = String(instUrl || "").trim();
   if (!raw) return null;
   try {
     const host = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).hostname.toLowerCase();
-    return host.replace(/^www\d*\./, "");
+    // The registrable domain: "newbrunswick.rutgers.edu" → "rutgers.edu", so every campus office counts.
+    return host.split(".").slice(-2).join(".");
   } catch {
     return null;
   }

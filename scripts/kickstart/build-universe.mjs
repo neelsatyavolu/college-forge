@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Writes scripts/kickstart/universe.json: the Kickstart colleges with their Scorecard UNITID, web domain
- * and the federal launch-check counts (completers not working and not enrolled 3 years out).
+ * and the federal launch-check counts (completers working or enrolled vs. not, 1 and 3 years out).
  *
  * Usage: node scripts/kickstart/build-universe.mjs --scorecard <Most-Recent-Cohorts-Institution.csv>
  */
@@ -12,7 +12,7 @@ import { parseArgs } from "node:util";
 import { domainOf, matchScorecard, selectUniverse } from "./universe.mjs";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
-const COLUMNS = ["UNITID", "INSTNM", "STABBR", "INSTURL", "MAIN", "COUNT_NWNE_3YR", "COUNT_WNE_3YR"];
+const COLUMNS = ["UNITID", "INSTNM", "STABBR", "INSTURL", "MAIN", "COUNT_NWNE_1YR", "COUNT_WNE_1YR", "COUNT_NWNE_3YR", "COUNT_WNE_3YR"];
 
 /** Minimal RFC 4180 CSV reader keeping only the named columns. */
 export function readCsv(text, keep) {
@@ -54,7 +54,9 @@ async function main() {
     if (!r) { missed.push(`${e.key} (${e.name}, ${e.state})`); return null; }
     return {
       key: e.key, name: e.name, state: e.state, list: e.list, rank: e.rank,
-      unitid: Number(r.UNITID), domain: overrides.domain?.[e.key] || domainOf(r.INSTURL),
+      unitid: Number(r.UNITID), domain: domainOf(r.INSTURL),
+      ...(overrides.aliases?.[e.key] ? { aliases: overrides.aliases[e.key] } : {}),
+      nwne1: count(r.COUNT_NWNE_1YR), wne1: count(r.COUNT_WNE_1YR),
       nwne: count(r.COUNT_NWNE_3YR), wne: count(r.COUNT_WNE_3YR),
     };
   });

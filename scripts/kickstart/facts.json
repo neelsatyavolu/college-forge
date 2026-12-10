@@ -1,0 +1,2568 @@
+{
+ "generated": "2026-12-10",
+ "colleges": {
+  "massachusetts-institute-of-technology": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://facts.mit.edu/alumni/",
+    "classYear": 2025,
+    "windowMonths": 0
+   },
+   "outcome": {
+    "value": 0.9,
+    "quote": "2025 Graduating Students’ Post-Graduation Plans Plan Bachelor’s Master’s Doctoral Graduate school 42% 11% — Work 48% 82% 97%",
+    "parts": [
+     42,
+     48
+    ]
+   },
+   "notes": "MIT Graduating Student Survey (plans at graduation, not 6 months out). Outcome = grad school 42% + work 48% for bachelor's; categories assumed mutually exclusive, so this may under- or over-state. facts.mit.edu is an mit.edu subdomain (batch domain is web.mit.edu). Page also says 56% of bachelor's had an internship/externship that led to an accepted job offer (not an internship participation rate). No internship rate, co-op or funding checked."
+  },
+  "princeton-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "First-destination data is only a Tableau Public dashboard linked from https://careerdevelopment.princeton.edu/exploring-options/next-steps/first-destination (not scrapable; no stated rates). Pages on careerdevelopment.princeton.edu were bot-blocked. coop/funding not verified."
+  },
+  "harvard-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "internship": {
+    "value": 0.83,
+    "url": "https://college.harvard.edu/about/deans-messages/insights-class-2026-senior-survey",
+    "quote": "83% have done at least one work-based internship"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://careerservices.fas.harvard.edu/resources/making-the-most-of-mcs/",
+    "quote": "The Summer Funding Opportunities office funds over 500 students each summer to pursue international internships, study abroad, or international or domestic public service opportunities."
+   },
+   "notes": "Outcome omitted: the Mignone Center dashboard (https://careerservices.fas.harvard.edu/outcomes/) is interactive and its class-year filter ('All Years' / 'Class of 2023') could not be resolved, so no single class year is confirmed. Default view shows Employed FT 60.1%, Continuing Education 27.4%, Travel 4.2%, Artistic 1.9%, Own venture 1.7%, Volunteer 1.3%, Military 1.1%, Fellowship 0.8%, Still Seeking 1.1%, Not Seeking 0.2% (positives sum 98.5%); no knowledge rate stated. Internship 83% is from the Class of 2026 Harvard College Senior Survey (97% response), dean's message; 'seniors' = graduating class. Funding is competitive and one funded summer per student."
+  },
+  "yale-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://ocs.yale.edu/outcomes/",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.907,
+    "n": 1707,
+    "classSize": 1883
+   },
+   "outcome": {
+    "value": 0.953,
+    "quote": "95.3% employed or in graduate school within six months of graduation"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://ocs.yale.edu/resources/summer-experience-grant/",
+    "quote": "The Summer Experience Grant (SEG) is a one-time, non-competitive award for eligible Yale College students who receive Yale financial aid, including Eli Whitney, transfer, and international students."
+   },
+   "notes": "Class of 2025 = graduates July 1 2024 to June 30 2025; PDF report https://cdn.ocs.yale.edu/wp-content/uploads/sites/77/2026/02/WEB-Final-Class-of-2025-Report-6-months.pdf. Knowledge rate includes 1,458 survey responses plus 249 confirmed via LinkedIn/other sources. Internship share not found: the page's experiential-learning chart is not in text; the report only gives summer-choice rows by year (not an at-least-one-internship share). Funding: SEG/SEA is non-competitive but only for financial-aid students, so 0.5."
+  },
+  "california-institute-of-technology": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.admissions.caltech.edu/why-caltech/life-after-caltech",
+    "classYear": 2025
+   },
+   "outcome": {
+    "value": 0.909,
+    "quote": "40% went on to attend graduate or professional school 40.9% accepted a full-time job 10% accepted a fellowship, internship, or similar position",
+    "parts": [
+     40,
+     40.9,
+     10
+    ]
+   },
+   "notes": "Class of 2025 admissions-page summary; value is sum of grad school 40% + full-time job 40.9% + fellowship/internship 10%. A further 9.1% 'took time to explore other professional opportunities' is excluded. No window, knowledge rate or internship rate stated. Coop/funding not checked."
+  },
+  "stanford-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No undergraduate first-destination/outcomes report found on careered.stanford.edu or elsewhere on stanford.edu. A CareerEd Fellows program (formerly BEAM) funds qualifying unpaid internships per a search summary, but the page was not retrieved/verified, so funding is left at 0 (unverified, not confirmed absent)."
+  },
+  "university-of-pennsylvania": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careerservices.upenn.edu/post-graduate-outcomes/undergrad-reports-by-school/",
+    "classYear": 2025,
+    "windowMonths": 6
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://careerservices.upenn.edu/career-services-summer-funding-program/",
+    "quote": "Funding is limited and we expect to be able to award 2-3 students."
+   },
+   "schools": [],
+   "notes": "No university-wide Penn undergrad rate found; only per-school Class of 2025 reports (CAS, SEAS, Wharton; Nursing PDF failed to load). Penn's percentage includes 'not seeking' graduates in the numerator, so the true rate is slightly lower. Wharton response rate 72%; knowledge rate not read. Internship rate not found. Funding: Career Services summer funding is only the Turner Schulman award for 2-3 CAS students in 2026 (highly aided students get separate SRFS funding, not verified)."
+  },
+  "duke-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Only Class of 2022 outcomes text found on careerhub.students.duke.edu (90% employed or continuing education, 84% knowledge rate, nearly 90% internship): older than 2023, so not recorded. Class of 2023/2024 pages are interactive dashboards or 404. Coop/funding not verified; omitted rather than guessed."
+  },
+  "johns-hopkins-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found: first-destination report pages (studentaffairs.jhu.edu/careers/about-us/first-destination-reports, imagine.jhu.edu/our-student-outcomes) contain no extractable class-year outcome rate; ILLD annual report PDF too large to read. Whiting page says 98% of students enter the workforce with pre-professional experience (undated, not usable)."
+  },
+  "northwestern-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://admit.northwestern.edu/docs/beyond-northwestern-2026.pdf",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.76,
+    "n": 1748,
+    "classSize": 2314
+   },
+   "outcome": {
+    "value": 0.96,
+    "quote": "72% were employed 24% were enrolled in graduate or professional school",
+    "parts": [
+     72,
+     24
+    ]
+   },
+   "internship": {
+    "value": 0.73,
+    "quote": "73% reported that they had participated in one or more internship experiences."
+   },
+   "notes": "Class of 2025 Beyond Northwestern report; 72% employed + 24% grad school (plus <1% military/volunteer, 2% job searching). Internship share is from 480 survey respondents. Quote text order is scrambled in the PDF extraction. Class of 2024 report (northwestern.edu/careers/images/beyond-northwestern-2024.pdf): 72% employed, 25% grad school, 77% internship. coop/funding not verified."
+  },
+  "university-of-chicago": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careeradvancement.uchicago.edu/about/outcomes-data",
+    "classYear": 2026,
+    "windowMonths": 0
+   },
+   "outcome": {
+    "value": 0.98,
+    "quote": "98% of Class of 2026 students received post-college offers by graduation."
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://careeradvancement.uchicago.edu/student-opportunities/grant-funding/internship-grants/",
+    "quote": "All currently enrolled, active undergraduates are eligible to apply for Metcalf grants."
+   },
+   "notes": "Outcome is OFFERS (employment or grad school) as of June 2026 for students graduating Autumn 2025-Spring 2026, not realized destinations; 67% employment offers / 33% grad school offers among those with offers. No knowledge rate or n stated. No internship-completion rate found on official pages. Metcalf stipend ($4,000-$5,000) is for unpaid/low-paid self-sourced internships, priority to students without prior funding; not stated as guaranteed."
+  },
+  "columbia-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.careereducation.columbia.edu/sites/default/files/2025-04/2024-bcs-cc-seas-ug.pdf",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.668,
+    "n": 1155,
+    "classSize": 1728
+   },
+   "notes": "Columbia sites returned 403 to all fetchers, so quotes could not be copied verbatim. Search snippets (not page text) indicate: Beyond Columbia Survey 2024 for CC+SEAS undergrads, 1,155 of 1,728 collected (66.8%); Columbia admissions outcomes page (https://undergrad.admissions.columbia.edu/academics/outside/outcomes) reports 87.9% of the CC and Engineering 2024 class employed or in graduate school. Outcome left out because the verbatim quote was not verified; reviewer should confirm from the PDF. Coop/funding not checked in depth (level 0 = nothing found)."
+  },
+  "dartmouth-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://home.dartmouth.edu/news/2026/03/center-career-design-ramps",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.86
+   },
+   "outcome": {
+    "value": 0.961,
+    "quote": "Nearly every member of the Class of 2025 for whom Dartmouth has tracking data launched a career, enrolled in further education, or began a fellowship or military service within six months of graduation. The 96.1% success rate, based on information from 86% of the class"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://home.dartmouth.edu/news/2026/01/dartmouth-raises-30-million-offer-internships-all",
+    "quote": "Dartmouth each year will be able to support approximately 250 undergraduates who want to pursue internships in fields that often cannot offer paid internships"
+   },
+   "notes": "Class of 2025 from a Dartmouth news story. Funding is a new $30M endowment; all undergraduates eligible but ~250 supported per year (limited). Coop level 0 is an assumption from not finding a co-op program, not an exhaustive check. No internship rate found."
+  },
+  "carnegie-mellon-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "CMU publishes an interactive First Destination dashboard (classes 2021-2025, NACE standards, up to 6 months after May graduation) at https://www.cmu.edu/career/outcomes/post-grad-dashboard.html and an undergraduate internship dashboard at https://www.cmu.edu/career/outcomes/internship-dashboard.html, but the values are in an embedded dashboard that could not be read as text, so no numbers recorded. Funding and co-op not verified."
+  },
+  "cornell-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://career.cornell.edu/career-statistics-and-outcomes/",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.72
+   },
+   "outcome": {
+    "value": 0.92,
+    "quote": "Class of 2025 undergraduates employed or in graduate school within six months of graduation 92%"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://career.cornell.edu/resources/internship-funding-options/",
+    "quote": "The Summer Experience Grant (SEG) is a collection of summer funding awards that provide financial support for Cornell undergraduate students to complete summer unpaid or minimally paid career-related experiences."
+   },
+   "notes": "Dashboard: https://career.cornell.edu/undergraduate-career-outcomes-dashboard/ (interactive, not scraped, has per-college data). Class of 2024 was 88%/73%. Internship rate not found. SEG is competitive (priority to financial need); co-op not checked in depth."
+  },
+  "brown-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://career-center.brown.edu/pathways-outcomes/student-outcomes",
+    "classYear": 2025,
+    "windowMonths": 7,
+    "knowledgeRate": 0.72,
+    "n": 1369,
+    "classSize": 1904
+   },
+   "notes": "Brown publishes first-destination counts only; no overall outcome rate. 29% of Class of 2025 graduates with a known first destination went to grad school. Destinations counted if begun by Dec 31, 2025. 84% of known outcomes come from LinkedIn/NSC research, not survey. Coop/funding not verified; omitted rather than guessed."
+  },
+  "rice-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://ideas.rice.edu/accreditation/student-achievement/",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.97
+   },
+   "outcome": {
+    "value": 0.86,
+    "quote": "2024: 86% Working, Service or Continuing Education Percent"
+   },
+   "notes": "Rice IDEAS accreditation page, NACE first-destination, service counted as employed. Knowledge rate 97% in same chart. Internship, co-op, funding not checked."
+  },
+  "vanderbilt-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://cdn.vanderbilt.edu/vu-wpfsx/wp-content/uploads/sites/37/2025/09/LIVE-DOC-Class-of-2024-Outcomes-One-Pager.pdf",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.95
+   },
+   "outcome": {
+    "value": 0.93,
+    "quote": "93% Career Outcomes Rate"
+   },
+   "notes": "One-pager: 68% employed, 24% continued education, 3% seeking employment, 4% seeking continued education. A Class of 2025 interactive dashboard exists at https://www.vanderbilt.edu/career/career-outcomes (not scrapable). No internship rate on the one-pager. coop/funding not verified."
+  },
+  "washington-university-in-st-louis": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://students.washu.edu/app/uploads/2026/02/P-10.11-2024-2025-SA-Report.pdf",
+    "classYear": 2024,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.93,
+    "quote": "The Class of 2024 achieved a 93% career outcomes rate, including employment, continuing education, research positions, post-graduation internships, military/volunteer service, entrepreneurship or freelance work."
+   },
+   "coop": {
+    "level": 0.5,
+    "url": "https://engineering.washu.edu/offices-services/student-services/internship-co-op.html",
+    "quote": "Both options require submission of an application and approval from the student's academic department."
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://careers.washu.edu/experiences/summer-internship-fund/",
+    "quote": "The Summer Internship Fund provides financial awards to undergraduate students to help alleviate the costs associated with completing unpaid or low-paid summer internships."
+   },
+   "notes": "Outcome from the Student Affairs annual report (students.washu.edu); footnote says outcomes reflect status six months after graduation. A web-search snippet of careers.washu.edu cited an 89% knowledge rate for undergrad Class of 2024 but I could not verify it on the page (dashboard is JS-only, now shows Class of 2025), so knowledgeRate is omitted. WashU says 'more than 80% of undergrads complete at least one experiential learning opportunity' (broader than internships, so not used). Co-op is McKelvey Engineering only, optional, application-based. Funding awarded $650,500 in Summer 2025 (competitive)."
+  },
+  "university-of-california-berkeley": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No outcome rate found. Career Center page https://career.berkeley.edu/start-exploring/bear-destinations/ is a dashboard/survey prompt with no text figures; opa.berkeley.edu first-destination page only links to it. Web search budget ran out before funding/coop could be checked, so 0 means not found, not confirmed absent."
+  },
+  "university-of-california-los-angeles": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "UCLA First Destination Survey results are only in SAIRO's interactive dashboard (sairo.ucla.edu/updated-first-destination-survey-data); no static numbers retrieved. Nothing recorded."
+  },
+  "university-of-notre-dame": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Undergraduate first-destination data is in an embedded dashboard at https://careerdevelopment.nd.edu/outcomes/undergraduate and a Class of 2024 infographic image at https://magazine.nd.edu/stories/first-destinations-by-the-numbers/; neither could be read as text, so no numbers recorded. Funding and co-op not verified."
+  },
+  "emory-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://news.emory.edu/stories/2026/04/class-2025-grads-excel-thanks-liberal-arts-skills-and-co-curricular-support",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.69
+   },
+   "outcome": {
+    "value": 0.98,
+    "quote": "98% working, pursuing additional education or volunteering within six months of Commencement"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://pathways.emory.edu/opportunities/internship-funding/index.html",
+    "quote": "Pathways Internship Funding is awarded on a first-come, first-served basis and funding is not guaranteed."
+   },
+   "schools": [
+    {
+     "name": "Goizueta Business School",
+     "match": [
+      "business",
+      "finance",
+      "accounting",
+      "marketing",
+      "consulting",
+      "information systems"
+     ],
+     "report": {
+      "url": "https://apply.emory.edu/discover/facts-stats/after-graduation.html",
+      "classYear": 2025,
+      "windowMonths": 3
+     },
+     "outcome": {
+      "value": 0.98,
+      "quote": "Goizueta Business School Class of 2025 98% employed or in graduate school within 3 months"
+     },
+     "internship": {
+      "value": 0.99,
+      "quote": "Goizueta Business School Class of 2025 98% employed or in graduate school within 3 months 99% completed an internship"
+     }
+    }
+   ],
+   "notes": "Emory College of Arts & Sciences only (Goizueta/Nursing are separate); admissions page lists 97% for same class vs 98% in news story. Knowledge rate 69% (cpd.emory.edu/outcomes). No college-wide internship rate; the 99% internship figure is Goizueta BBA only. Nursing 99% within 3 months not included (no per-school match data). "
+  },
+  "georgetown-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careercenter.georgetown.edu/about-us/senior-survey-outcomes",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.838,
+    "classSize": 1707
+   },
+   "outcome": {
+    "value": 0.94,
+    "quote": "94% Career Outcomes Rate The career outcomes rate is the percentage of graduates employed— in internships, the military, or volunteer service—or continuing education within six months."
+   },
+   "schools": [
+    {
+     "name": "McDonough School of Business",
+     "match": [
+      "business",
+      "finance",
+      "accounting",
+      "marketing",
+      "management",
+      "international business"
+     ],
+     "report": {
+      "url": "https://msb.georgetown.edu/news-story/career/undergraduate-class-of-2024-finds-career-success-after-graduation/",
+      "classYear": 2024
+     },
+     "internship": {
+      "value": 0.96,
+      "quote": "The majority of undergraduate students completed an experiential learning component during their program, with 96% securing internships before graduation."
+     }
+    }
+   ],
+   "notes": "Outcome rate counts internships as employment. Full report is a Looker Studio dashboard. McDonough 2024 employment report states 96.3% of those seeking employment had an offer within three months (not an outcome rate). Coop/funding not verified; omitted rather than guessed."
+  },
+  "university-of-michigan-ann-arbor": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "funding": {
+    "level": 0.5,
+    "url": "https://prod.lsa.umich.edu/opportunityhub/about-us/Defining-Our-Impact/hub-impact-report.html",
+    "quote": "The Hub has awarded more than +$4,450,000 in scholarships for student internships."
+   },
+   "schools": [
+    {
+     "name": "College of Literature, Science, and the Arts",
+     "match": [
+      "literature",
+      "science",
+      "arts",
+      "humanities",
+      "social science",
+      "history",
+      "english",
+      "psychology",
+      "economics",
+      "biology",
+      "chemistry",
+      "physics"
+     ],
+     "report": {
+      "url": "https://prod.lsa.umich.edu/opportunityhub/about-us/Defining-Our-Impact/hub-impact-report.html",
+      "classYear": 2025,
+      "windowMonths": 6
+     },
+     "outcome": {
+      "value": 0.78,
+      "quote": "Over 78% of 2025 LSA graduates accepted job offers or went on to pursue graduate school."
+     }
+    }
+   ],
+   "notes": "No university-wide first-destination report found. LSA figure is 'over 78%' (lower bound, LSA only). Funding is LSA's competitive internship scholarship program (0.5). University Career Center First Destination Profile (careercenter.umich.edu/node/2484) shows LSA 89.8% employed or continuing education and 73.6% with an internship but gives no class year, so not used."
+  },
+  "university-of-virginia": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Only an interactive 12twenty dashboard at https://career.virginia.edu/outcomes/ (no static class-year figures). Economics-department 2024 destinations report exists but is department-level. coop/funding not verified."
+  },
+  "university-of-north-carolina-chapel-hill": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careers.unc.edu/wp-content/uploads/2026/04/2025-UNC-Chapel-Hill-Undergraduate-Student-Outcomes-Summary.pdf",
+    "classYear": 2025,
+    "n": 2173
+   },
+   "outcome": {
+    "value": 0.91,
+    "quote": "91% Positive Career Outcomes"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://careers.unc.edu/2025/03/c-step-funding-applications-now-open/",
+    "quote": "Apply for a stipend of up to $1,200 if you have obtained an unpaid internship or will partake in an unpaid experiential learning (study abroad, internship, research, volunteer service) experience."
+   },
+   "notes": "Class of 2025 undergrad summary (Embark/Lightcast). 2,173 graduates in table: FT employment 72.8%, PT 1.9%, continuing ed 15.7%, military 0.4%, volunteer 0.2% = 91.0%; seeking 8.9%. Footnote: no response and not seeking omitted from calculation. windowMonths and knowledgeRate/classSize not stated in the PDF, so omitted. Per-school rates exist in the PDF chart (Arts & Sciences, Kenan-Flagler, etc.) but text extraction was garbled so schools left empty. Funding found is C-STEP (transfer-student) only; the general funding list page (careers.unc.edu/resource/resources-funding-and-financial-support) has no details. No internship rate found."
+  },
+  "university-of-southern-california": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "USC's outcomes tool https://careers.usc.edu/outcomes/ (also aftergradoutcomes.usc.edu) is an interactive dashboard (class years 2017-2025) with no data in text; first-destination = 6 months after graduation. No outcome rate extracted. Marshall claims 97% employed/continuing/venture in six months (undated, school-level, not used). Search budget ran out; coop/funding not checked, 0 = not found."
+  },
+  "georgia-institute-of-technology": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Career Center Outcomes Report 2023-24 (PDF hosted on wpmucdn, not linked from a verified gatech.edu page) gives undergraduate response rate 42% (1,916 responses) and 'Job Accepts' 73% for bachelor's, but no clean employed-or-grad-school rate. Academic Effectiveness career survey pages could not be read. Georgia Tech has a long-running co-op program but no official quote captured. Nothing recorded."
+  },
+  "university-of-california-san-diego": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "UCSD has a First Destination Survey infographic (career.ucsd.edu/_files/UCSD-FDS-Info-Graphic-2022-2023-2023-2024-FINAL.pdf) but it returned 404 and no outcome rate was readable. Nothing recorded; funding and co-op not verified."
+  },
+  "boston-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://ccc.bc.edu/content/dam/bc1/offices/irp/ir/first_destinations/PGP%20Executive%20Summary%20Class%20of%202024.pdf",
+    "linkedFrom": "https://www.bc.edu/bc-web/offices/studentaffairs/sites/careers/about/post-graduation-outcomes.html",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.788,
+    "n": 1876,
+    "classSize": 2378
+   },
+   "outcome": {
+    "value": 0.955,
+    "quote": "more than 9 out of 10 (95.5%) are employed (including in a post-graduation internship and serving in the U.S. military), attending graduate school, engaging in service/volunteering, or participating in a fellowship"
+   },
+   "internship": {
+    "value": 0.85,
+    "quote": "A total of 85% of Class of 2024 graduates reported that they participated in at least one internship (paid and/or unpaid)."
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.bc.edu/content/bc-web/offices/studentaffairs/sites/careers/find-apply/internships.html",
+    "quote": "Students with demonstrated financial need who are offered an unpaid internship for the summer may be eligible to apply for the Career Center's Eagle Intern Fellowship, which provides funding for unpaid internship experiences."
+   },
+   "notes": "Class of 2024 includes Aug 2023, Dec 2023, May 2024 grads. Outcome includes post-grad internships and service/fellowship; 4.5% seeking/not seeking. Internship % is among respondents (self-reported). Newer Class of 2025 page exists (bc.edu careers post-graduation-outcomes) but not read."
+  },
+  "new-york-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://wasserman.nyu.edu/career-outcomes/"
+   },
+   "schools": [
+    {
+     "name": "Stern School of Business (undergraduate)",
+     "match": [
+      "business",
+      "finance",
+      "accounting",
+      "marketing",
+      "management",
+      "economics",
+      "statistics"
+     ],
+     "report": {
+      "url": "https://www.stern.nyu.edu/sites/default/files/2026-04/NYU%20Stern%20Undergraduate%20Class%20of%202025%20Outcomes%20Report_1.pdf",
+      "classYear": 2025,
+      "windowMonths": 6,
+      "knowledgeRate": 0.778,
+      "n": 557,
+      "classSize": 716
+     },
+     "internship": {
+      "value": 0.984,
+      "quote": "98.4% of students completed at least one business-related internship prior to graduation."
+     }
+    }
+   ],
+   "notes": "University-wide data is only in a Tableau dashboard (not readable); no overall rate recorded. Stern report gives counts (489 employed FT, 9 PT, 42 continuing education, of 557 confirmed) but no stated overall outcome rate, so none recorded. Coop/funding not verified; omitted rather than guessed."
+  },
+  "tufts-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://cdn.careers.tufts.edu/wp-content/uploads/sites/100/2026/03/2025-Tufts-Destination-Poster.pdf",
+    "linkedFrom": "https://careers.tufts.edu/destination-outcomes/",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.89
+   },
+   "outcome": {
+    "value": 0.97,
+    "quote": "97% WERE EMPLOYED, ENROLLED IN GRAD SCHOOL, OR PARTICIPATING IN SERVICE OR A FELLOWSHIP WITHIN 6 MONTHS OF GRADUATION"
+   },
+   "internship": {
+    "value": 0.86,
+    "quote": "86% COMPLETED AT LEAST ONE INTERNSHIP WHILE AT TUFTS"
+   },
+   "notes": "Class of 2025 poster (89% knowledge rate). Class of 2024 poster: 96% outcome, 88% knowledge, 86% internship. Co-op and funding not checked."
+  },
+  "boston-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careers.bu.edu/resources/2025-first-destination-survey-data/",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.78,
+    "n": 3846,
+    "classSize": 4951
+   },
+   "outcome": {
+    "value": 0.93,
+    "quote": "61% full-time employment 25% graduate or professional school 7% military, volunteer service, or part-time employment",
+    "parts": [
+     100,
+     -7
+    ]
+   },
+   "internship": {
+    "value": 0.72,
+    "quote": "72% reported at least 1 internship before graduating"
+   },
+   "notes": "Sum of 61+25+7. Remaining: 1% not seeking, 5% still seeking. Data collection ran to Dec 2025 (about 6 months NACE standard). Internship share is from 918 respondents. Class of 2024 data also published at careers.bu.edu/resources/2024-first-destination-survey-data/. coop/funding not verified (BU has Internship Gateway 'Find Funding Opportunities' nav link, details not read)."
+  },
+  "university-of-california-davis": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "funding": {
+    "level": 0.5,
+    "url": "https://careercenter.ucdavis.edu/job-and-internship-search/types-opportunities/awards/experiential-learning-award",
+    "quote": "The Experiential Learning Award provides money for UC Davis undergraduate students participating in unpaid experiential learning opportunities (internships, undergraduate research, many forms of community service, etc.)."
+   },
+   "notes": "No campus first-destination report or outcome rate found on careercenter.ucdavis.edu (outcomes pages 404/empty). Web search budget ran out before checking UCOP/UC Davis institutional research sources. ELA is approx $4,500 total funding, competitive ('Preference will be given to the strongest applicants'). Internships/co-op are optional (academic credit or transcript notation)."
+  },
+  "university-of-california-irvine": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No first-destination outcome rate found: UCI's destinations page (https://career.uci.edu/faculty-staff/uci-graduate-destinations) points to Steppingblocks/UC alumni dashboards, not a six-month report. The 2024-25 DCP annual report PDF (https://career.uci.edu/wp-content/uploads/2025/10/2024-2025-DCP-Annual-Report-8.5x11-3.pdf) has an internship chart (sources: UCI Survey of Graduating Seniors and UCUES; values 55%/58%/66%/69% appear but the text extraction was garbled) so no internship value was recorded. Search budget ran out; coop/funding not checked, 0 = not found."
+  },
+  "university-of-florida": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "internship": {
+    "value": 0.68,
+    "quote": "68% completed an internship",
+    "url": "https://career.ufl.edu/wp-content/uploads/2026/05/C3-Annual-Report-2024-2025-compressed.pdf"
+   },
+   "notes": "Internship figure is undergraduates in the 2023-2024 UF Graduation Survey (self-reported, class of 2024), from the C3 annual report. Report also gives 73% employed at graduation (of those interested in employment) and 51% accepted to grad school (of those interested), which are not combinable into an outcome rate. No outcome recorded."
+  },
+  "university-of-illinois-urbana-champaign": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://illinisuccess.illinois.edu/24-25-annual-report",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.65,
+    "n": 5790,
+    "classSize": 8903
+   },
+   "outcome": {
+    "value": 0.93,
+    "quote": "Secured First Destination Rate 93% Knowledge Rate (N) 65% (5,790) Number of Graduates 8,903"
+   },
+   "notes": "Illini Success 2024-25 report (undergrads graduating Aug 2024, Dec 2024, May 2025). 'First destination' = job, graduate/professional school or volunteer position within six months. Previous year (class 2024): 90% at 67% knowledge rate (https://news.illinois.edu/illini-success-report-details-high-rates-of-employment-continuing-education-among-recent-illinois-graduates/), which also says 91% took part in experiential learning (internship, research, study abroad, service learning, clinical), not internship-only, so no internship rate recorded. The report has per-college rates (e.g. LAS, Media, Fine and Applied Arts) that were not extracted. Co-op and funding not verified (individual colleges such as Engineering may have programs)."
+  },
+  "the-university-of-texas-austin": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No university-wide first-destination report found; only individual schools (iSchool, McCombs MBA, Law, mostly graduate). A Career Success Internship Fund exists (need-based, limited, reported $20/hr up to $2,400) but the page text could not be quoted, so funding left 0 for reviewer follow-up. University Co-op paid College-to-Career internship exists, not verified from official page."
+  },
+  "university-of-wisconsin-madison": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://data.wisc.edu/first-destination-survey",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.7,
+    "n": 6400,
+    "classSize": 9124
+   },
+   "outcome": {
+    "value": 0.9,
+    "quote": "90% of respondents who earned a bachelor’s degree from UW–Madison in 2024-25 are now employed, engaged in entrepreneurship, serving in the military, contributing through volunteer organizations or pursuing continuing education.",
+    "url": "https://news.wisc.edu/uw-madison-students-step-into-the-professional-world-with-a-purpose/"
+   },
+   "internship": {
+    "value": 0.7,
+    "quote": "70% of respondents reported completing at least one internship while at UW-Madison.",
+    "url": "https://data.wisc.edu/2026/05/05/firstdestination/"
+   },
+   "notes": "Cohort is 2024-25 bachelor's recipients (summer 2024, fall 2024, spring 2025). Outcome rate is among respondents. Internship rate is among respondents. Public dashboard breaks out by school but not readable. Coop/funding not verified; omitted rather than guessed."
+  },
+  "wake-forest-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://opcd.wfu.edu/where-deacs-go/",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.838
+   },
+   "outcome": {
+    "value": 0.956,
+    "quote": "95.6% Post Graduation Outcomes"
+   },
+   "schools": [
+    {
+     "name": "School of Business",
+     "match": [
+      "business",
+      "finance",
+      "accountancy",
+      "accounting",
+      "marketing",
+      "management"
+     ],
+     "internship": {
+      "value": 0.98,
+      "quote": "98% of the Undergraduate Business Class of 2025 participated in an internship",
+      "url": "https://ir.wfu.edu/resources/accreditation/student-goals-achievements/"
+     }
+    }
+   ],
+   "notes": "OPCD page: 63.9% employed + 31.6% graduate/professional school; 83.8% knowledge rate within 6 months. Internship rate only for the undergraduate business school (from IR page). Co-op and funding not checked."
+  },
+  "northeastern-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://news.northeastern.edu/2026/04/29/graduates-with-jobs-2026/",
+    "classYear": 2024,
+    "windowMonths": 9
+   },
+   "outcome": {
+    "value": 0.96,
+    "quote": "In Northeastern University’s class of 2024, 96% of graduates were employed or in graduate school within nine months after commencement"
+   },
+   "internship": {
+    "value": 0.93,
+    "url": "https://facts.northeastern.edu/2024/",
+    "quote": "93% of the graduating class of 2023–24 participated in co-op."
+   },
+   "coop": {
+    "level": 0.5,
+    "url": "https://www.northeastern.edu/co-op/",
+    "quote": "Co-op is our most immersive experiential program—a full-time, months-long professional work experience that positions you not just for a job, but for your future."
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.northeastern.edu/co-op/",
+    "quote": "some stipends—from Northeastern and employers—are available. Northeastern also offers some scholarships for global co-ops and low-paying fields."
+   },
+   "notes": "96% cites University Decision Support (careeroutcomes.northeastern.edu), likely all graduates, not undergrad-only; the College of Engineering page reports 97% of undergrads (Class of 2025). Dashboard also shows 82.6% employed / 13.4% grad school / 4.1% seeking (year filter unclear). Co-op is optional-but-central, not universally required. 93% co-op participation figure is for 2023-24 class."
+  },
+  "villanova-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.villanova.edu/content/dam/villanova/careers/Outcomes/2025OutcomesBrochure.pdf",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.876
+   },
+   "outcome": {
+    "value": 0.941,
+    "quote": "94.1% OF THE VILLANOVA UNIVERSITY CLASS OF 2025 SUCCESSFULLY SECURED OPPORTUNITIES"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://connections.villanova.edu/resources/career-center-summer-internship-grant/",
+    "quote": "The maximum award amount is $5,000 per student. Applicants will be judged on need, the experience, and how closely the experience fits with career goals."
+   },
+   "schools": [
+    {
+     "name": "College of Liberal Arts and Sciences",
+     "match": [
+      "liberal arts",
+      "humanities",
+      "sciences",
+      "psychology",
+      "biology",
+      "communication",
+      "english",
+      "history",
+      "political science"
+     ],
+     "outcome": {
+      "value": 0.923,
+      "quote": "92.3% SUCCESSFULLY SECURED OPPORTUNITIES COLLEGE OF LIBERAL ARTS AND SCIENCES"
+     }
+    },
+    {
+     "name": "Villanova School of Business",
+     "match": [
+      "business",
+      "finance",
+      "accounting",
+      "marketing",
+      "management",
+      "economics"
+     ],
+     "outcome": {
+      "value": 0.959,
+      "quote": "95.9% SUCCESSFULLY SECURED OPPORTUNITIES VILLANOVA SCHOOL OF BUSINESS"
+     }
+    },
+    {
+     "name": "College of Engineering",
+     "match": [
+      "engineering",
+      "computer science"
+     ],
+     "outcome": {
+      "value": 0.953,
+      "quote": "95.3% SUCCESSFULLY SECURED OPPORTUNITIES COLLEGE OF ENGINEERING"
+     }
+    },
+    {
+     "name": "M. Louise Fitzpatrick College of Nursing",
+     "match": [
+      "nursing"
+     ],
+     "outcome": {
+      "value": 0.989,
+      "quote": "98.9% SUCCESSFULLY SECURED OPPORTUNITIES FITZPATRICK COLLEGE OF NURSING"
+     }
+    }
+   ],
+   "notes": "Class of 2025 spring bachelor's recipients; 'successfully secured opportunities' = employed, continuing education, or other planned endeavors (military, service, gap year); 5.9% seeking. Internship rate not recorded: Villanova reports 90.1% of Class of 2025 'who sought an internship' participated in at least one (outcomes page www.villanova.edu/university/career-outcomes.html), a different denominator than all graduates. Co-op 0 is 'none found' (VSB reports internship/co-op participation but no requirement found). School quotes are reconstructed from brochure headings/layout; page text is interleaved."
+  },
+  "case-western-reserve-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://case.edu/studentlife/careercenter/sites/default/files/2025-04/FDS%202024_%20Executive%20Summary_0.pdf",
+    "classYear": 2024,
+    "knowledgeRate": 0.913,
+    "n": 1129,
+    "classSize": 1237
+   },
+   "outcome": {
+    "value": 0.96,
+    "quote": "Overall, 96% secured post-graduate plans such as employment, advanced degrees, entrepreneurship and more,"
+   },
+   "internship": {
+    "value": 0.73,
+    "quote": "73% completed an internship, practicum or co-op;",
+    "url": "https://case.edu/news/class-2024-achieves-impressive-results-first-destination-survey"
+   },
+   "notes": "Outcome 96% is quoted from the CWRU news release on the Class of 2024 FDS (summer 2023, fall 2023, spring 2024 grads); the executive summary splits it as 48% full-time employment, 42% advanced education, 6% other (military/entrepreneurship), 4% still seeking (48+42+6=96). Of 1,237 graduates, outcomes known for 1,129 (91.3%). Measurement window not stated in the sources read, so windowMonths omitted. Internship 73% is the share of the class reporting an internship, practicum or co-op (experiential education survey). CWRU co-op/funding pages not found at guessed URLs and web search budget ran out, so coop/funding set to 0 as 'not found', not verified absent (engineering co-op may exist)."
+  },
+  "lehigh-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careercenter.lehigh.edu/sites/careercenter.lehigh.edu/files/Accessible_04-10_Digital-FDR-ClassOf2025.pdf",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.9,
+    "classSize": 1367,
+    "n": 1230
+   },
+   "outcome": {
+    "value": 0.92,
+    "quote": "Among those in the Class of 2025, 92% were employed, continuing education or engaged in other pursuits within six months of graduation.",
+    "url": "https://www1.lehigh.edu/admissions/success-after-graduation"
+   },
+   "internship": {
+    "value": 0.88,
+    "quote": "88% of our graduates completed one or more internships or an experiential learning opportunity"
+   },
+   "schools": [
+    {
+     "name": "P.C. Rossin College of Engineering & Applied Science",
+     "match": [
+      "engineering",
+      "computer science",
+      "bioengineering",
+      "materials",
+      "mechanical",
+      "electrical",
+      "chemical",
+      "civil",
+      "industrial",
+      "environmental"
+     ],
+     "outcome": {
+      "value": 0.93,
+      "quote": "93% were employed, continuing education or engaged in other pursuits within six months of graduation"
+     },
+     "internship": {
+      "value": 0.95,
+      "quote": "95% of graduates completed one or more internships or an experiential learning opportunity"
+     }
+    },
+    {
+     "name": "College of Arts & Sciences",
+     "match": [
+      "history",
+      "english",
+      "psychology",
+      "biology",
+      "chemistry",
+      "physics",
+      "political science",
+      "sociology",
+      "philosophy",
+      "mathematics",
+      "economics"
+     ],
+     "internship": {
+      "value": 0.81,
+      "quote": "81% of graduates completed one or more internships or an experiential learning opportunity"
+     }
+    },
+    {
+     "name": "College of Health",
+     "match": [
+      "health",
+      "public health",
+      "population health",
+      "neuroscience"
+     ],
+     "internship": {
+      "value": 0.9,
+      "quote": "90% of graduates completed one or more internships or an experiential learning opportunity"
+     }
+    }
+   ],
+   "notes": "n = 90% of 1,367 (computed). Internship figure is 'internship or experiential learning opportunity' combined, not internship alone. Report PDF text layer interleaves columns so the internship quote is reassembled from the PDF. Outcome 'other pursuits' includes volunteer service, military and non-employment by choice. Class of 2024 report (91% internships/experiential, 91% knowledge) also exists. Business school (96% outcome, 91% internship) and College of Arts & Sciences (90% outcome) values omitted because quotes are not contiguous in the text layer. Coop/funding not checked."
+  },
+  "the-ohio-state-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No university-wide undergraduate first-destination rate found. OSU's Graduation Survey reports (cssl.osu.edu, 2023-2024 all-university report) are the likely source, but the PDF URL returned 404 and could not be read. Funding and co-op not verified."
+  },
+  "rutgers-university-new-brunswick": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careers46.rutgers.edu/Public/new_webpage_GradSurveyHome2025.cfm?school=ALL",
+    "linkedFrom": "https://careers.rutgers.edu/",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.85
+   },
+   "outcome": {
+    "value": 0.84,
+    "quote": "Career Outcomes Rate: 84%"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://careers.rutgers.edu/rssi",
+    "quote": "$5,000 Student Stipend"
+   },
+   "notes": "Page lists labels (Career Outcomes Rate, Employed, Further Study, Alternative Plans) separately from values (84%, 63%, 1%, 3%), so mapping of 84% to outcome rate relies on label order; verify visually. Dashboard has per-school tabs (SAS, Engineering, Business, etc.) not collected. RSSI is a competitive stipend program (up to $5,000, shared with Camden/Newark). RICC credit program and RBS internship-for-credit exist but are not requirements. Internship rate not found."
+  },
+  "university-of-california-santa-barbara": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No UCSB first-destination report found (searches exhausted; career.ucsb.edu has none public). Coop/funding not verified; omitted rather than guessed."
+  },
+  "university-of-maryland-college-park": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careers.umd.edu/sites/default/files/2026-07/2025%20UMD%20Graduation%20Survey%20Report.pdf",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.78,
+    "n": 6356,
+    "classSize": 8145
+   },
+   "outcome": {
+    "value": 0.91,
+    "quote": "Career Outcomes Rate - 91%"
+   },
+   "internship": {
+    "value": 0.8,
+    "quote": "Eighty percent (80%) of respondents (2,868 graduates) reported having at least one internship during their time at the University of Maryland."
+   },
+   "notes": "Graduates Aug 2024-May 2025; 6,356 of 8,145 known. Internship rate is among 3,573 survey respondents. Co-op and funding not checked."
+  },
+  "university-of-rochester": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Outcomes only in interactive dashboard (careereducation.rochester.edu/outcomes/). rochester.edu/academics says '95% of undergraduates report a positive career outcome' with no class year or definition, so not recorded. coop/funding not verified."
+  },
+  "university-of-washington": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careers.uw.edu/outcomes/",
+    "linkedFrom": "https://admit.washington.edu/academics/careers/",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.64
+   },
+   "outcome": {
+    "value": 0.864,
+    "quote": "Our Positive Outcome Rate for 2025 was 86.4%."
+   },
+   "internship": {
+    "value": 0.78,
+    "quote": "78% of students graduate with internship experience",
+    "url": "https://admit.washington.edu/academics/careers/"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://careers.uw.edu/resources/finding-funding-for-unpaid-internships/",
+    "quote": "If selected, you can receive up to $2,500 to support your internship."
+   },
+   "notes": "UW-Seattle undergrads only. Positive outcome = FT employed, PT employed, volunteer service, continuing education (up to 6 months). Prior year (class of 2024): 85% on 57% knowledge. 78% internship figure is on the admissions page, undated, not tied to a class year. careers.uw.edu is on uw.edu not washington.edu, hence linkedFrom (admit.washington.edu links to the Career & Internship Center). Per-school data is in a dynamic filter, not extracted. UW has no co-op/funding guarantee found; engineering co-op not checked in depth."
+  },
+  "university-of-georgia": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://career.uga.edu/outcomes/summary24",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.77,
+    "n": 8499,
+    "classSize": 11103
+   },
+   "outcome": {
+    "value": 0.95,
+    "quote": "New data released by the University of Georgia Career Center shows that 95% of UGA’s Class of 2024 were employed or continuing their education within six months of graduation.",
+    "url": "https://govt.relations.uga.edu/uga-class-of-2024-achieves-95-career-outcomes-rate/"
+   },
+   "coop": {
+    "level": 0.5,
+    "url": "https://el.uga.edu/",
+    "quote": "The EL Internship Program is an approved EL non-credit activity that when successfully completed enables students to meet their Experiential Learning graduation requirement"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://el.uga.edu/students/fund-my-experience/",
+    "quote": "The Office of Experiential Learning offers scholarships to support students’ experiential learning activities. Awards are in amounts of up to $3,000."
+   },
+   "notes": "Report page lists 11,103 graduates and 8,499 responses (77% knowledge rate); rate comes from the UGA press release (the outcome quote's own url differs from report.url; both on uga.edu). Includes employed FT 61%, continuing ed 25%, internship/postdoc/residency 5%, part-time 3%. No share-of-class internship-during-college figure found (the 5% is a post-graduation status, so not used). UGA has a universal Experiential Learning graduation requirement satisfiable by many activity types, not only internships/co-ops, so coop scored 0.5. Funding scholarships are competitive (GPA 3.4+, up to $3,000)."
+  },
+  "virginia-tech": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://career.vt.edu/outcomes/",
+    "classYear": 2025,
+    "windowMonths": 6
+   },
+   "notes": "Outcomes are in an interactive Handshake dashboard (fds.career.vt.edu); no static numbers retrieved. Class of 2024-25 includes LinkedIn-sourced outcomes and is not comparable to earlier classes. No values recorded."
+  },
+  "william-and-mary": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.wm.edu/offices/career/about/outcomes/cc-nds2024-final.pdf",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.8,
+    "classSize": 1684
+   },
+   "outcome": {
+    "value": 0.92,
+    "quote": "Within 6 months of graduation, the career outcomes rate – employed or attending graduate/professional school – was 92%."
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.wm.edu/offices/career/students/funding-scholarship/index.php",
+    "quote": "Funding for Unpaid and Underfunded Student Experiences provides several sources of funding for unpaid or low-paying internship opportunities."
+   },
+   "notes": "Class of 2024 Next Destination Survey; N=1684 'surveyed and conferred', knowledge rate 80%. A&S-only report (cc-as-report-24_final.pdf) shows 91% (1065/1175, 79% knowledge). Employed + grad school only. No internship rate recorded."
+  },
+  "the-pennsylvania-state-university-university-park": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "University-wide first-destination dashboard is restricted to Penn State employees; only college-level reports found (Smeal, IST), not included. No outcome or internship rate recorded. Co-op/funding not verified (engineering co-op page did not load), so 0."
+  },
+  "purdue-university-main-campus": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Purdue First Destination dashboard (cco.purdue.edu/data) is an embedded dashboard with no readable text; only Daniels School of Business major-level data seen. Nothing recorded. Coop/funding not verified; omitted rather than guessed."
+  },
+  "santa-clara-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found: SCU First Destination Survey dashboard (Class of 2024: 75% undergrad response rate per careercenter May 2025 newsletter) is an interactive Tableau and not extractable. Career Center page lists Class of 2025 undergrad average starting salary only."
+  },
+  "university-of-miami": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Class of 2025 outcomes are an infographic PDF (hireacane.miami.edu/_assets/pdf/about/career-outcomes/um-career-outcomes-class-of-2025.pdf, image-only, text not extractable) plus an interactive dashboard. No rates recorded. coop/funding not verified."
+  },
+  "brandeis-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.brandeis.edu/hiatt/outcomes/class-2025.html",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.7
+   },
+   "outcome": {
+    "value": 0.98,
+    "quote": "98% percent of the Brandeis Class of 2025 is employed, attending graduate school, or engaged in other meaningful activities within six months of graduation."
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.brandeis.edu/hiatt/experience/wow/index.html",
+    "quote": "This competitive program helps reduce financial obstacles"
+   },
+   "notes": "Class of 2025 (Dec 2024, May 2025, Aug 2025 grads): 56.9% employed, 39.1% graduate school, 2.3% other, 1.7% seeking; 70% knowledge rate. Class of 2024 was 97% per Hiatt (class-2024 URL now redirects to the 2025 page). No internship rate found; internship courses are optional. WOW fellowship is competitive ($100,000+ in summer 2026)."
+  },
+  "florida-state-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No FSU first-destination / career outcomes report for class of 2023+ found. career.fsu.edu has a research page with no outcome numbers; the FSU Strategic Plan only says a Graduating Senior Survey is planned. Web search budget ran out before coop/funding could be checked."
+  },
+  "george-washington-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found; web search budget exhausted and official pages were dynamic/unreachable."
+  },
+  "stevens-institute-of-technology": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.stevens.edu/career-center/undergraduate-career-outcomes",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.852,
+    "classSize": 1063
+   },
+   "outcome": {
+    "value": 0.934,
+    "quote": "93.4% of graduates achieved their desired outcome — either employment or graduate school — within six months of graduation"
+   },
+   "coop": {
+    "level": 0.5,
+    "url": "https://assets.stevens.edu/mviowpldu823/3w3WZUJbbadUn3viE1baFk/5fca32c1ec5cf600f7ccd1ea2bdd5a62/v5_Class_of_2024_Outcomes_Report_PPT_1.27.25_MH_-_CB5__2_.pdf",
+    "quote": "joining the Co-op Program and doing three amazing rotations"
+   },
+   "notes": "Class of 2025 report (full PDF: https://assets.stevens.edu/mviowpldu823/78w0acxDKBSYgi7YtDJmXZ/f9521f3a34c6ba3cb7209924d4009942/Stevens-Class-of-2025-Outcomes-Report-web.pdf, knowledge rate 85.2% of 1,063). Class of 2024: 96.8%, 78.5% of 869. The report states 83% of employed graduates completed at least one work experience (internship, co-op, research); that is employed graduates only, so not used as the internship rate. Co-op level 0.5 is based on a testimonial quote in the official report referring to the Stevens Co-op Program; the program's own page was not retrieved. Funding not verified."
+  },
+  "stony-brook-university-suny": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Facts page says 95% of recent bachelor's recipients employed or in grad school one year after graduation, but the scraped text gives no class year, so not recorded. Co-op page exists on career center but terms not verified (0)."
+  },
+  "texas-a-and-m-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careercenter.tamu.edu/wp-content/uploads/2025/09/Data-and-Stat-Infographic-2024-25.pdf",
+    "classYear": 2025,
+    "windowMonths": 0,
+    "knowledgeRate": 0.71
+   },
+   "outcome": {
+    "value": 0.77,
+    "quote": "77% 23% 71% economy. More than 9,400 had successful outcomes. Have Offers or pursuing No offer, still seeking Response rate further education"
+   },
+   "notes": "Fall 2024 and Spring 2025 graduates, collected at graduation, so 77% = have offers or pursuing further education (23% no offer) among respondents, 71% response rate. Infographic also says 60% participated in an internship, co-op, or work/study abroad but scope unclear, not recorded. Coop/funding not verified; omitted rather than guessed."
+  },
+  "tulane-university-of-louisiana": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found: no university-wide undergraduate first-destination rate located; only school-level graduate reports (public health, Freeman grad programs) and an undated 35% graduate-school enrollment figure on oair.tulane.edu."
+  },
+  "university-of-massachusetts-amherst": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.umass.edu/careers/about/student-outcomes/outcomes-text",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.79,
+    "n": 4483,
+    "classSize": 5675
+   },
+   "outcome": {
+    "value": 0.88,
+    "quote": "Graduates who responded they were employed, in military service, volunteering, or continuing their education: 88%"
+   },
+   "notes": "n computed as 0.79 x 5675. Distribution of those reported: working 59%, continuing education 28%, still looking 12%, not seeking 1%. 'Volunteering' counted in the 88%. No university-wide internship rate found. coop/funding not verified."
+  },
+  "university-of-minnesota-twin-cities": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "funding": {
+    "level": 0.5,
+    "url": "https://careerhelp.umn.edu/your-next-opportunity/internship-funding",
+    "quote": "Undergraduate internship grants ($500-$1,000) are available in our partner colleges."
+   },
+   "notes": "No outcome rate captured: UMN's Office of Institutional Research publishes an interactive 'Undergraduate Outcomes by Major Program' dashboard (idr.umn.edu/node/5141; Career Success Outcomes rate, up to 1 year post-graduation) whose figures are not extractable as text, and idr.umn.edu/careerhelp.umn.edu are not on twin-cities.umn.edu (no linkedFrom verified). Carlson School reports 88.8% of Class of 2024 with at least one internship (carlsonschool.umn.edu), school-level only. Funding level is limited to partner colleges (CCAPS, CDes, CFANS)."
+  },
+  "university-of-pittsburgh": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.studentaffairs.pitt.edu/career-center/success-after-pitt",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.806
+   },
+   "outcome": {
+    "value": 0.96,
+    "quote": "The most recent class year, Class of 2025, boasted 96% successful career outcomes rate, with respondents reporting that they are working, continuing education, serving in the military or volunteering."
+   },
+   "notes": "Class of 2025 data (page says it is the most recent class); bachelor's, Pittsburgh campus, 80.6% knowledge rate. The 6-month window is from Pitt's 2022 post-grad report ('Career Outcomes Within 6 Months of Graduation'); the 2025 page does not restate it. Class size and internship rate not found; per-school rates are in a dashboard (not scraped). Coop/funding not found (search budget ran out), scored 0 as 'not found'."
+  },
+  "michigan-state-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careernetwork.msu.edu/outcomes/",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.73
+   },
+   "notes": "Class of 2025 knowledge rate 73% stated on the page; outcome percentages are inside an interactive dashboard, not retrieved. No outcome value recorded."
+  },
+  "rensselaer-polytechnic-institute": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://ccpd.rpi.edu/hiring-statistics/ccpd-future-plans-survey-outcomes",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.66,
+    "n": 1074
+   },
+   "outcome": {
+    "value": 0.91,
+    "quote": "53% Employed 36% Attending Graduate/Professional School 2% Entering The Military",
+    "parts": [
+     53,
+     36,
+     2
+    ]
+   },
+   "coop": {
+    "level": 0.5,
+    "url": "https://ccpd.rpi.edu/experiential-learning",
+    "quote": "At RPI, each student is required to participate in an approved experiential learning opportunity (known as the Discovery Semester) before completing their undergraduate degree."
+   },
+   "notes": "Class of 2024 Future Plans Survey: 1,074 replies, 66% knowledge rate; also 2% Other and 7% Seeking Employment. Outcome = employed + grad school + military. Discovery Semester requirement can be met by internship, co-op, research, civic engagement, study abroad or self-designed competency building, so scored 0.5 rather than 1. Funding not verified."
+  },
+  "university-of-california-merced": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No class of 2023+ first-destination report found; career site did not load."
+  },
+  "syracuse-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Only multi-year figure found: 91% positive career outcome rate for classes of 2021-2025 (careerservices.syr.edu/student-outcomes-reports/), not class-specific. Class of 2024 report is Handshake-based and not retrievable. Nothing recorded. Coop/funding not verified; omitted rather than guessed."
+  },
+  "binghamton-university-suny": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careertools.binghamton.edu/outcomes/",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.838
+   },
+   "outcome": {
+    "value": 0.882,
+    "quote": "88.2% employed or in graduate school within six months of graduation"
+   },
+   "notes": "Class of 2025 overview (2,980 survey responses). Search snippet suggested Class of 2024 was 89.3% employed/grad school at 87.2% knowledge but that page was not retrieved. Internship, co-op, funding not checked."
+  },
+  "howard-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found: no scrapable class-of-2023-or-later outcomes report located (dashboard-only, bot-blocked, or not published). coop/funding not verified. Howard IRA has a 'Graduating Student Exit Survey post-graduation outcomes' dashboard (ira.howard.edu/dashboards) not readable."
+  },
+  "indiana-university-bloomington": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No campus-wide first-destination report found for class 2023 or later; career services are decentralized by school. Only Kelley (dynamic dashboard, careers.kelley.iu.edu/outcomes, class of 2026 shown) and Luddy (97% of 2025 bachelor's grads employed or in grad school, partial knowledge rate) publish school-level data, not extracted verbatim. IU system-wide report found is FY2018-19/2019-20 (too old). No internship funding or co-op found at campus level; Kelley/other schools not fully checked."
+  },
+  "north-carolina-state-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://report.isa.ncsu.edu/Survey/FuturePlans/AY23_24/ufps.ay23_24.fastfacts.pdf",
+    "classYear": 2024,
+    "windowMonths": 0,
+    "knowledgeRate": 0.418,
+    "n": 2425,
+    "classSize": 5800
+   },
+   "coop": {
+    "level": 0.5,
+    "url": "https://careers.dasa.ncsu.edu/for-employers-overview/co-op-employers/",
+    "quote": "The NC State Cooperative Education Program (Co-op) is structured to provide meaningful work experiences for students, through alternating semesters of full-time study and full-time work."
+   },
+   "notes": "Only the Future Plans Survey (Dec 2023 + May 2024 grads, taken near graduation, 41.8% response: 2,425 of 5,800) was found. Its Fast Facts do not state an overall employed-or-grad-school rate (charts not extractable), so no outcome or internship value recorded. NC State's Post-Graduation Employment Dashboard uses wage-record data, not used. Co-op is a formal program with ~1,000 rotations per year, scored 0.5. Funding not found."
+  },
+  "rutgers-university-newark": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found; web search budget exhausted and official pages were dynamic/unreachable."
+  },
+  "university-of-connecticut": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://today.uconn.edu/2026/02/recent-uconn-grads-seeing-immediate-roi-with-hiring-success-strong-starting-salaries/",
+    "classYear": 2025,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.91,
+    "quote": "about 91% of UConn’s newest alumni had positive post-graduation outcomes, meaning they held full-time jobs; were continuing their education; or were following other pursuits of their choosing including military or service with not-for-profit organizations."
+   },
+   "notes": "Class 2025 (Aug 2024-May 2025): 'positive outcomes' includes people pursuing other pursuits of their choosing (not-seeking), so slightly broader than employed + grad school; about 56% employed and 30% higher education. Class 2024 was 92% (https://today.uconn.edu/2025/04/career-successes-of-recent-grads-underscore-strong-roi-of-a-uconn-education/). Knowledge rate not found. Dashboard at career.uconn.edu/outcomes is interactive. Co-op and funding not verified."
+  },
+  "worcester-polytechnic-institute": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "First Destination Dashboard (cdc.wpi.edu/first-destination-dashboard/) is an embedded dashboard; rates not extractable. Class of 2024 avg salary $80,294 only."
+  },
+  "clemson-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://media.clemson.edu/studentaffairs/website-documents/sabo/Assessment/department-highlights/2023-24_Department_Highlights/career-center.pdf",
+    "classYear": 2023,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.95,
+    "quote": "95% 43% of graduates are employed"
+   },
+   "coop": {
+    "level": 0.5,
+    "url": "https://career.clemson.edu/channels/cooperative-education-program/",
+    "quote": "The Cooperative Education Program (Co-op Program) is a dynamic academic program that offers students the opportunity to develop professional skill sets prior to graduation."
+   },
+   "notes": "Source is 'First Destination Survey Outcomes (2022-23)' in the 2023-24 department highlights PDF; PDF text extraction is jumbled (95% = employed full/part-time, service, continuing education, planning to continue, or not seeking, within six months; N=1,394 appears nearby). career.clemson.edu says newer outcomes 'coming soon'. Funding not verified."
+  },
+  "colorado-school-of-mines": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.mines.edu/news/all-news/2025/recent-colorado-school-of-mines-grads-continue-to-see-positive-outcomes.html",
+    "classYear": 2024,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.93,
+    "quote": "Graduates from the Class of 2023-24 also reported strong overall positive outcomes of 93 percent in the most recent survey data."
+   },
+   "internship": {
+    "value": 0.74,
+    "quote": "Among undergraduates, 74 percent graduated with technical work experience."
+   },
+   "notes": "93% is described as overall (all degree levels); the 2023-24 Career Center annual report (careers.mines.edu/wp-content/uploads/sites/43/2025/02/Career-Center-Annual-Report-2023-2024-DIGITAL-FINAL.pdf) appears to show 92% for bachelor's but its extracted text is garbled, so not used. Positive outcomes follow NACE (includes international students returning home). 74% = technical work experience (research, co-op or internships), not internships alone. Co-op and funding not verified."
+  },
+  "drexel-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://drexel.edu/about/outcomes-value",
+    "classYear": 2024,
+    "windowMonths": 12
+   },
+   "outcome": {
+    "value": 0.96,
+    "quote": "96% of Drexel undergraduates are working or enrolled in graduate or professional education."
+   },
+   "coop": {
+    "level": 0.5,
+    "url": "https://drexel.edu/scdc/co-op/undergraduate",
+    "quote": "Cooperative education at Drexel is a degree requirement for most majors."
+   },
+   "notes": "One-year-out alumni survey, graduating class of 2024; knowledge rate not stated on page. 94% of full-time workers satisfied. funding not verified. No internship rate (co-op is the model)."
+  },
+  "pepperdine-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://seaver.pepperdine.edu/success-after-seaver/2024-success-after-seaver.htm",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.97,
+    "classSize": 751
+   },
+   "outcome": {
+    "value": 0.91,
+    "quote": "Of the 91% settled within six months from graduation, 63% are employed, 27% are continuing education, and 1% are either in the military or"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://seaver.pepperdine.edu/career-services/students/internships/",
+    "quote": "Are you taking an internship for graded academic credit in the fall or spring? If so, you may be eligible for a $500 scholarship."
+   },
+   "notes": "Seaver College only (undergrad). 91% = employed 63 + grad school 27 + service/military 1. No internship rate published; coop/funding checked only career-services internship pages (limited search budget)."
+  },
+  "university-of-california-riverside": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "funding": {
+    "level": 0.5,
+    "url": "https://ue.ucr.edu/funding-professional-internships",
+    "quote": "Our program provides up to $2,000 in funding to support students who have secured unpaid or underpaid internships with nonprofit organizations, government agencies, and small businesses"
+   },
+   "notes": "First-destination results are only in an interactive dashboard at https://careers.ucr.edu/first-destination (not readable as text). A UCR Political Science page shows campus-wide 2024 survey figures (27% employed, 25% continuing education, 28% seeking employment) but these are self-reported with partial response and not a stated outcome rate, so not used. Funding is competitive (GPA 2.7+, one award per student, up to $2,000)."
+  },
+  "fordham-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found; web search budget exhausted and official pages were dynamic/unreachable."
+  },
+  "new-jersey-institute-of-technology": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.njit.edu/careerservices/sites/njit.edu.careerservices/files/c2024_outcomes_report.pdf",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.68,
+    "n": 1174
+   },
+   "outcome": {
+    "value": 0.902,
+    "quote": "Employed Full-Time or Employment Offer 77.8% 914 Graduate School Full-Time 12.4% 146",
+    "parts": [
+     77.8,
+     12.4
+    ]
+   },
+   "coop": {
+    "level": 0.5,
+    "url": "https://www.njit.edu/careerservices/co-op-internship",
+    "quote": "Cooperative Education (Co-op) is an academic program that gives students the opportunity to gain paid professional work experience before graduation."
+   },
+   "notes": "Bachelor's data represents 68% of 2024 bachelor's graduates (n=1,174). Outcome = full-time employed/offer 77.8% + full-time grad school 12.4%; a further 6.0% were internship/part-time employment and 3.6% seeking, not counted. The report's own headline says 'Over 90% of the Class of 2024 Undergraduates secured full-time employment or continuing education plans'. Co-op program is optional, open to students by eligibility. Funding not verified."
+  },
+  "southern-methodist-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.smu.edu/studentaffairs/hegi-career-center/career-development/signature-events/internship-programs",
+    "quote": "The Unpaid Internship Program is designed to provide limited financial support to students who have accepted an unpaid internship for the Summer."
+   },
+   "notes": "Outcomes only in Tableau dashboards/login-protected PDF; rates not extractable. Cox BBA 2024 reportedly 95% but only from a brochure snippet, not recorded."
+  },
+  "university-at-buffalo-suny": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No UB first-destination report found. Coop/funding not verified; omitted rather than guessed."
+  },
+  "university-of-delaware": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.udel.edu/students/career/career-development-support/funding-and-grants/",
+    "quote": "The University of Delaware Internship & Professional Experiences Grant (IPEG) supports undergraduate students pursuing unpaid or underpaid internships and professional experiences."
+   },
+   "notes": "Career Outcomes site (udel.edu/apply/career-outcomes) is an interactive dashboard covering Classes 2023-2025; its percentages did not extract. IPEG is competitive ('Meeting the eligibility requirements does not guarantee funding.')."
+  },
+  "baylor-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found: no scrapable class-of-2023-or-later outcomes report located (dashboard-only, bot-blocked, or not published). coop/funding not verified."
+  },
+  "gonzaga-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.gonzaga.edu/student-life/career-services/annual-first-destination-survey-report"
+   },
+   "notes": "Reports are in a PowerBI dashboard not readable by scraper. Landing page shows Class of 2025: 94% combined undergrad+grad success rate, 70% knowledge rate; not undergraduate-only so not recorded as outcome. Class of 2024 reports page returned 403. No internship rate, coop or funding found."
+  },
+  "marquette-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.marquette.edu/academic-effectiveness/institutional-research-analysis/documents/sv_firstdestination_2025.pdf",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.95
+   },
+   "outcome": {
+    "value": 0.87,
+    "quote": "The overall career outcomes rate for the 2024-2025 cohort was 87%."
+   },
+   "coop": {
+    "level": 0.5,
+    "url": "https://www.marquette.edu/engineering/industry-relations/about-co-op-and-internships.php",
+    "quote": "Student co-op work experiences are full-time, paid positions. Students are eligible to co-op after completing their sophomore year."
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.marquette.edu/career-center/resources/unpaid-internship-funding-program.php",
+    "quote": "Marquette University is excited to offer compensation through the Marquette University Funded Internship Program. The maximum award amount is $2,000 per student."
+   },
+   "notes": "Class of 2025 = 2024-25 bachelor's recipients, NACE career outcomes rate (employed, continuing education, service, military). Prior year (2023-24): over 84%, knowledge rate 96%. Internship share exists only as a chart in the summary (81% of responders answered the internship/co-op/research question); no numeric rate extractable. Co-op is a formal Opus College of Engineering program (optional for most majors; web search reported required for Construction Engineering, not verified on the page)."
+  },
+  "texas-christian-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://coutcomes.org/visualize/tcu/",
+    "linkedFrom": "https://careers.tcu.edu/home/tcu-career-outcomes",
+    "classYear": 2025,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.963,
+    "quote": "Working Full-Time 70.2% Continuing Education 22.9% Still Looking 3.6% Working Part-Time 2.5% Military Service 0.6% Service Program 0.1%",
+    "parts": [
+     100,
+     -3.6
+    ]
+   },
+   "notes": "Dashboard pools the classes of 2024 and 2025 (page: 'data reported by the classes of 2024 and 2025'), so classYear 2025 is the newest of two. Value = full-time 70.2 + continuing ed 22.9 + part-time 2.5 + military 0.6 + service 0.1 = 96.3%. 'Not Seeking' 0.1% excluded. Window and knowledge rate not stated. Hosted on coutcomes.org, linked from the TCU career site."
+  },
+  "yeshiva-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No class of 2023 or later undergraduate outcomes report found. Sy Syms page (https://www.yu.edu/syms/outcomes) shows 95.5% placement but lists 2021 graduates' employers, so it is too old. Computer science dept overview says 32 of 36 Class of 2024 graduates had a job or grad school acceptance by Graduation Day (department only). Funding and co-op not verified."
+  },
+  "american-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.american.edu/weknowsuccess/undergraduate-outcomes.cfm",
+    "classYear": 2024,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.91,
+    "quote": "91% of AU bachelor's degree graduates are working, in grad school, or both within six months of graduation"
+   },
+   "internship": {
+    "value": 0.87,
+    "quote": "In 2024, 87 percent of AU undergraduate students and 53 percent of graduate students participated in an internship."
+   },
+   "notes": "Outcome 91% pools May 2022, 2023 and 2024 graduates with status confirmed at six months (quote is image alt text). Internship 87% is for the class of May 2024 / 2024 undergraduates. Knowledge rate for the class not clearly stated. Co-op/funding not verified (0)."
+  },
+  "rochester-institute-of-technology": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "coop": {
+    "level": 0.5,
+    "url": "https://www.rit.edu/co-op-and-careers",
+    "quote": "RIT’s cooperative education program provides career experience, early and often, in a variety of industries and environments."
+   },
+   "notes": "RIT co-op required in many programs (not verified here) so 0.5. No outcome report found in time; rit.edu/career-outcomes shows only salaries. Funding not verified."
+  },
+  "rutgers-university-camden": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found: Camden-specific first-destination pages not located (Rutgers careers46 page is New Brunswick; Newark reports 53.8% for Class of 2024 and is a different campus)."
+  },
+  "university-of-illinois-chicago": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found: no scrapable class-of-2023-or-later outcomes report located (dashboard-only, bot-blocked, or not published). coop/funding not verified."
+  },
+  "university-of-missouri": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://undergraduatestudies.missouri.edu/career-outcomes/",
+    "classYear": 2025,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.954,
+    "quote": "Within six months of spring graduation, 95.4% of Mizzou graduates achieve successful outcomes."
+   },
+   "notes": "Bachelor's degree earners, NACE standards; class = July 1 2024-June 30 2025. Knowledge rate and per-school data are in an interactive dashboard (not scraped). Internship rate, coop, funding not found."
+  },
+  "auburn-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://wire.auburn.edu/content/ocm/2025/09/150205-auburn-achieves-historic-gains-in-student-retention-graduation-career-placement.php",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.99
+   },
+   "outcome": {
+    "value": 0.84,
+    "quote": "Within six months of graduation, 84% of Auburn’s 2024 graduates reported positive first-destination outcomes, including increases in employment, continued education, and military service."
+   },
+   "coop": {
+    "level": 0.5,
+    "url": "https://eng.auburn.edu/cdcr/undergraduate/co-ops-internships/programs",
+    "quote": "Three-semester commitment with the same company, full-time, and paid."
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://cla.auburn.edu/career-services/students/internship-scholarship/",
+    "quote": "Scholarship awards will be awarded based on application, internship details, and financial need."
+   },
+   "notes": "Source is Auburn news release citing Auburn's First Destination Survey (Insight Lab dashboard at auburn.edu/academic/provost/first-destination); data collected at graduation and six months later, 99% knowledge rate. Class of 2024 internship counts appear in a garbled Insight Lab PDF chart; not extracted. Funding found only at College of Liberal Arts level ($1,000-$3,000, need-based). Co-op is a formal program (about 450 students per year, mostly engineering)."
+  },
+  "chapman-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.chapman.edu/outcomes/index.aspx",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.833,
+    "n": 1480,
+    "classSize": 1777
+   },
+   "notes": "Page states knowledge 1,480 of 1,777 undergraduates for class of 2025 (83.3%) and a six-month window, but the overall outcome chart is an image/script not readable as text. No outcome value recorded."
+  },
+  "creighton-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.creighton.edu/news/98-outcomes-rate-class-2024",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.81
+   },
+   "outcome": {
+    "value": 0.98,
+    "quote": "An impressive 98% of Creighton grads are either employed, continuing their education or serving in volunteer programs within six months of graduating."
+   },
+   "schools": [
+    {
+     "name": "College of Arts and Sciences",
+     "match": [
+      "arts",
+      "sciences",
+      "english",
+      "history",
+      "biology",
+      "chemistry",
+      "psychology"
+     ],
+     "report": {
+      "url": "https://www.creighton.edu/student-success/careercenter/students/studentoutcomes",
+      "classYear": 2025,
+      "knowledgeRate": 0.72
+     },
+     "outcome": {
+      "value": 0.97,
+      "quote": "97% of Arts and Sciences graduates are employed, pursuing advanced studies or participating in a service program within six months. (Based on a 72% knowledge rate.)"
+     },
+     "internship": {
+      "value": 0.48,
+      "quote": "48% participated in an internship"
+     }
+    },
+    {
+     "name": "College of Nursing",
+     "match": [
+      "nursing"
+     ],
+     "report": {
+      "url": "https://www.creighton.edu/student-success/careercenter/students/studentoutcomes",
+      "classYear": 2025,
+      "knowledgeRate": 0.37
+     },
+     "outcome": {
+      "value": 1,
+      "quote": "100% of 2025 College of Nursing graduates are employed or enrolled in graduate/professional school within six months of graduation. (Based on a 37% knowledge rate.)"
+     }
+    },
+    {
+     "name": "Heider College of Business",
+     "match": [
+      "business",
+      "accounting",
+      "finance",
+      "marketing",
+      "management",
+      "economics"
+     ],
+     "report": {
+      "url": "https://www.creighton.edu/student-success/careercenter/students/studentoutcomes",
+      "classYear": 2025,
+      "knowledgeRate": 0.9
+     },
+     "outcome": {
+      "value": 0.99,
+      "quote": "99% of business graduates are employed, pursuing advanced studies or participating in a service program within six months. (Based on a 90% knowledge rate.)"
+     }
+    }
+   ],
+   "notes": "Overall rate is the Class of 2024 news release (outcome includes service). The 2024 news release also says 83% take part in an internship or research project, which is not internship-only, so not used as the overall internship rate. School-level figures come from the Class of 2025 section of the Student Outcomes page; the 48% internship figure listed there under Arts and Sciences is unclear about class year (read as 2025). Nursing knowledge rate is low (37%). Co-op and funding not verified."
+  },
+  "elon-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://eloncdn.blob.core.windows.net/eu3/sites/1807/2026/01/Student-Achievement-and-Success_2023-2024.pdf",
+    "linkedFrom": "https://www.elon.edu/u/spdc/about/first-destination-data/",
+    "classYear": 2023,
+    "windowMonths": 9,
+    "knowledgeRate": 0.82
+   },
+   "outcome": {
+    "value": 0.96,
+    "quote": "When graduates are counted only once, 96% of 2023 graduates are employed, have been accepted to graduate or professional school, are completing a post-graduate internship/fellowship, or are working for a service organization (e.g., Peace Corps, Teach for America). The survey response rate was 82%."
+   },
+   "internship": {
+    "value": 0.87,
+    "quote": "Reporting an internship on graduation survey (for credit or not for credit) 81% 87%"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.elon.edu/u/national-campus/elon-charlotte/queen-city-internship-grant/",
+    "quote": "There is a finite amount of grant money. Once the fund is exhausted, we cannot allocate funds. As soon as you confirm your internship and register it, please apply. It is a competitive process."
+   },
+   "notes": "Class of 2023 is the newest report with readable numbers; the 2024/2025 SPDC PDFs (eloncdn) have garbled text extraction so numbers could not be read. Nine-month survey. Internship 87% = graduates reporting any internship (81% for academic credit). Elon requires an Experiential Learning Requirement (5 Elon Experiences, internship is one option) so coop set to 0 (no required internship/co-op program checked); the linkedFrom page link to the achievement PDF was not verified. Funding is Charlotte-only Queen City grant (limited)."
+  },
+  "florida-international-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No FIU first-destination report found. Coop/funding not verified; omitted rather than guessed."
+  },
+  "saint-louis-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.slu.edu/provost/student-outcomes/index.php",
+    "classYear": 2025,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.92,
+    "quote": "92 percent of alumni were either employed, enrolled in graduate or professional school, participating in a year of service, serving in the military, or not seeking employment within six months of their SLU graduation."
+   },
+   "notes": "2024-25 graduates. Rate includes 'not seeking employment' so it is slightly higher than the standard NACE rate; the page links an Undergraduate Outcomes Dashboard but wording says 'alumni', so degree levels may be mixed. Search snippet suggested 53% response rate; not verified."
+  },
+  "university-of-iowa": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://provost.uiowa.edu/student-outcomes",
+    "classYear": 2024,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.96,
+    "quote": "96% found a job, continued their education, or are not seeking employment."
+   },
+   "internship": {
+    "value": 0.71,
+    "quote": "71% completed an internship, practicum, research, or co-op experience."
+   },
+   "notes": "CAVEAT: the 96% placement rate includes graduates 'not seeking employment', so it may overstate a strict employed/grad-school/service rate. Summer 2023 - spring 2024 graduates. Internship figure is broader (internship, practicum, research or co-op) and measured at graduation. 21% continued education, 59% had job offers at graduation. coop/funding not verified."
+  },
+  "university-of-san-diego": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.sandiego.edu/student-success/",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.792
+   },
+   "outcome": {
+    "value": 0.94,
+    "quote": "94% career outcomes rate"
+   },
+   "notes": "94% from sandiego.edu/student-success (data based on 2024-25 graduates); detailed page sandiego.edu/outcomes/careers renders chart dynamically. 79.2% knowledge rate from that outcomes page (undergrads grad Jul 2024-Jun 2025, NACE). 6-month window inferred from NACE standard, not stated in fetched text. Knauss School of Business reports 96% for Class of 2025 (sandiego.edu/business/student-experience/current-students/ug-business-student-outcomes.php). Page says '79% of USD students participate in internship, research or community service' which is not internship-only, so not used. Coop/funding not checked."
+  },
+  "university-of-south-florida": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "funding": {
+    "level": 0.5,
+    "url": "https://careers.usf.edu/humanities_internships/",
+    "quote": "100% funded interns for 50 hours of participation in a project"
+   },
+   "notes": "No bachelor's first-destination report with a class of 2023 or later found on usf.edu (careers.usf.edu/outcomes is 404; USF accountability reports use a state wage-data 1-year measure, not a first-destination survey). Funding is the Mellon-funded humanities internship program only (limited to College of Arts and Sciences humanities students) plus a donor Internship Scholarship Fund; coop could not be checked further because the web search budget ran out, so coop 0 is provisional."
+  },
+  "williams-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Only the Class of 2022 First Destinations summary (92% plans within six months; 81% had internships) was found on Williams Today; that is older than 2023 so not recorded. Newer data is in a Looker Studio dashboard that was not retrievable."
+  },
+  "amherst-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.amherst.edu/about/after-amherst-student-outcomes",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.91
+   },
+   "outcome": {
+    "value": 0.96,
+    "quote": "96% of our graduates are employed, continuing education, pursuing a fellowship, volunteering, or serving in the military within six months of graduation."
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://careers.amherst.edu/channels/meiklejohn-fellows/",
+    "quote": "The Meiklejohn Fellows Program offers first-year FLI students the opportunity to participate in an academic year-long program designed to help students develop an understanding of their unique career interests and how to explore them as an undergraduate through summer experiential learning opportunities, such as summer internships."
+   },
+   "notes": "Class of 2025 heading on amherst.edu; knowledge rate 91% (90% for class of 2024, 85% for 2023) from https://careers.amherst.edu/outcomes/. The detailed dashboard there is interactive and could not be read. Funding: Meiklejohn program covers first-year first-gen/low-income students with a stipend, so limited (0.5); other Loeb Center funding may exist but was not verified."
+  },
+  "bowdoin-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.bowdoin.edu/cxd/",
+    "quote": "if a student secures an unpaid internship, they are eligible to apply for one of CXD’s $6,000 funded internship grants to help cover living expenses."
+   },
+   "notes": "bowdoin.edu/outcomes gives 73% working, 22% grad school, 5% fellowships/other one year out for a 'typical class' but no class year, so not recorded as an outcome rate. CXD says internship data are self-reported and inexact; no internship rate found. Funding: 180-233 awards per summer, application-based."
+  },
+  "claremont-mckenna-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "cmc.edu/institutional-research/outcomes-6months is an embedded dashboard with no readable text. Coop/funding not verified; omitted rather than guessed."
+  },
+  "pomona-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.pomona.edu/outcomes",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.83
+   },
+   "outcome": {
+    "value": 0.9,
+    "quote": "For the Class of 2025, we had a 83% knowledge rate. Of that knowledge rate, 90% of those graduates are participating in career activities"
+   },
+   "notes": "Career activities = job, internship, service, further education, fellowship or other; data collected through end of the calendar year (about 7 months). Class of 2024 per president's update: 62% workforce, 27% grad programs. Internship, co-op, funding not checked."
+  },
+  "swarthmore-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careercenter.swarthmore.edu/resources/first-destinations-class-of-2024/",
+    "classYear": 2024,
+    "knowledgeRate": 0.76,
+    "n": 319,
+    "classSize": 412
+   },
+   "outcome": {
+    "value": 0.93,
+    "quote": "93% of the class with known outcomes were either employed, pursuing further education, or in the military."
+   },
+   "internship": {
+    "value": 0.68,
+    "quote": "68% completed at least one internship."
+   },
+   "notes": "Window not stated (outcomes gathered via survey, LinkedIn, faculty). Internship responses: 355. coop/funding not verified (career center page mentions summer funding stipends; terms not read)."
+  },
+  "united-states-naval-academy": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No first-destination report exists; all graduates are commissioned officers (Navy/Marine Corps) with a service obligation. No quotable outcome/internship figure found on usna.edu. All midshipmen attend on full scholarship ('The Navy pays 100% of the tuition, room and board'); mandatory summer training exists but is not an internship/co-op, so coop/funding left unset."
+  },
+  "harvey-mudd-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.hmc.edu/career-services/wp-content/uploads/sites/9/2024/06/OCS-Senior-Outcomes-2024-accessible.pdf",
+    "classYear": 2024,
+    "windowMonths": 0,
+    "knowledgeRate": 0.94,
+    "n": 193,
+    "classSize": 205
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.hmc.edu/community-engagement/summer-funding-sources/",
+    "quote": "Harvey Mudd College offers funding—made possible through the generosity of alumni, parents, and foundations—to participate in an unpaid or low-paying summer internship."
+   },
+   "notes": "Senior survey (193 valid responses of 205 students, 94%) reports PLANS for fall 2024 at graduation: 52.8% employment (of whom 61.8% had accepted a position and 38.2% were still seeking), 28.0% graduate school, 7.3% gap year, 6.7% don't know. This does not give a clean outcome rate (employment figure includes those still seeking), so outcome left null. Fast Facts page cites the same 52.8%/28% figures. Funding is application-based and competitive (not guaranteed). The required HMC Clinic is a sponsored team project, not an internship, so coop 0."
+  },
+  "united-states-military-academy-at-west-point": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found; web search budget exhausted and official pages were dynamic/unreachable."
+  },
+  "wellesley-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careereducation.wellesley.edu/class-2024-first-destination",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.846
+   },
+   "outcome": {
+    "value": 0.97,
+    "quote": "97% of Class of 2024 graduates were employed, accepted to graduate school, participating in a service/volunteer program, or serving in the military within 6 months of graduation"
+   },
+   "internship": {
+    "value": 0.9268,
+    "quote": "92.68% of students had at least one internship during their time at Wellesley College"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://careereducation.wellesley.edu/class-2024-first-destination",
+    "quote": "Wellesley-Funded Internships"
+   },
+   "notes": "Class of 2024 First Destination page; knowledge rate 84.60%. Funding is based only on a 'Wellesley-Funded Internships' section heading on the report page; the terms (guaranteed vs competitive) were not retrieved, so 0.5 is a conservative placeholder; reviewer should check whether funding is guaranteed. Internship share is the page's 'at least one internship during their time at Wellesley' for the class."
+  },
+  "united-states-air-force-academy": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No first-destination report found. Graduates are commissioned officers with service commitments; no official outcome percentage or internship rate located (not estimated). Coop/funding not applicable/not checked in depth."
+  },
+  "vassar-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.vassar.edu/career-education/outcomes",
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.94,
+    "quote": "94% Employed, in school, or pursuing a fellowship/volunteer experience six months after graduating."
+   },
+   "internship": {
+    "value": 0.83,
+    "quote": "83% Participate in an Internship"
+   },
+   "notes": "Page does not state the class year or knowledge rate; verify before use (may predate 2023). Internship figure scope not defined. Coop/funding not verified; omitted rather than guessed."
+  },
+  "washington-and-lee-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://wlualumni.events/s/CPD-Student-Outcomes_Class-of-2025_FINAL.pdf",
+    "linkedFrom": "https://www.wlu.edu/career-and-professional-development/",
+    "classYear": 2025,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.94,
+    "quote": "employed or attending attended a graduate graduate school within 21%program after W&L 94%"
+   },
+   "notes": "Quote is raw PDF text extraction (multi-column layout garbled); the infographic reads '94% employed or attending graduate school within six months of graduation' and '21% attended a graduate program after W&L'. Internship, co-op, funding not checked."
+  },
+  "hamilton-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.hamilton.edu/after/outcomes/2025/home",
+    "classYear": 2025,
+    "knowledgeRate": 0.975,
+    "n": 547,
+    "classSize": 561
+   },
+   "outcome": {
+    "value": 0.947,
+    "quote": "518 (94.7%) are employed in a job or internship, in graduate school, or engaged in a graduate fellowship opportunity."
+   },
+   "notes": "Window not stated precisely (survey tracks 'first year after Hamilton'). 72.4% employed in a job, 1.8% post-BA internship, 19% grad school, 1.5% fellowship. No internship rate found. coop/funding not verified."
+  },
+  "wesleyan-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careercenter.wesleyan.edu/career-outcomes/",
+    "classYear": 2025,
+    "windowMonths": 7,
+    "knowledgeRate": 0.88
+   },
+   "outcome": {
+    "value": 0.89,
+    "quote": "Employed at 69%, Continuing Education at 18%, Seeking Employment at 9%, Seeking Continuing Education at 2%, and Service at 2%",
+    "parts": [
+     69,
+     18,
+     2
+    ]
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://careercenter.wesleyan.edu/channels/wesleyan-summer-grants/",
+    "quote": "This is a very competitive application process."
+   },
+   "notes": "Class of 2025, outcomes through Dec 31, 2025 (7 months). Outcome = employed 69 + continuing ed 18 + service 2 (pie chart of known outcomes, quote is the chart alt text; seeking 11%). No internship rate found. Summer Grants up to $5,000, roughly 40-45% of applicants funded."
+  },
+  "carleton-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.carleton.edu/career/outcomes/first-destinations-data/",
+    "classYear": 2025,
+    "windowMonths": 9,
+    "knowledgeRate": 0.86
+   },
+   "outcome": {
+    "value": 0.95,
+    "quote": "Employed 77% 68% 71% 77% 73% 75% Graduate School 18% 17% 18% 15.5% 21% 15% (Class of 2025 column: Employed 77%, Graduate School 18%)",
+    "parts": [
+     77,
+     18
+    ]
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.carleton.edu/career/programs/internships/",
+    "quote": "May be eligible for Carleton funding to offset associated travel and accommodation expenses"
+   },
+   "notes": "Class of 2025, graduates 6-9 months post-graduation (windowMonths 9). Outcome = employed 77% + graduate school 18% = 95%; table also lists Other (caregiver, travel, volunteer) 3% and still seeking 2%, not counted. Outcome quote is a reconstruction of the table row (page is a table), verify. No internship rate found; Carleton has no co-op requirement found."
+  },
+  "davidson-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.davidson.edu/admission-and-financial-aid",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.89
+   },
+   "outcome": {
+    "value": 0.95,
+    "quote": "95% of 2025 grads were employed or enrolled in continuing education six months after graduation"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants",
+    "quote": "Grants are available in $1,000 -$6,000 amounts"
+   },
+   "notes": "Matthews Center page (latest-career-outcomes-2025) gives 451 graduates with known outcomes, knowledge rate 88.6%, class of 2025. Funding level based on search-result description (grants to a subset of students, 75 students funded summer 2025); quote is from search snippet and not independently re-read. No internship rate or coop found."
+  },
+  "grinnell-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.grinnell.edu/doc/2024-post-graduation-status-report",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.83,
+    "n": 312,
+    "classSize": 377
+   },
+   "outcome": {
+    "value": 0.92,
+    "quote": "58% 28% 3% 3% 8% Employment Graduate school or other training Fellowship Postgraduate service Other activity or still seeking",
+    "parts": [
+     100,
+     -8
+    ]
+   },
+   "notes": "Class of 2024 report: first destinations 58% employment, 28% graduate school, 3% fellowship, 3% postgraduate service = 92% (8% other/still seeking). Percentages are of 312 responders; first-destination knowledge rate 83%. The report also shows 57% / 53% for internships and research but the label order in the extracted text was ambiguous, so no internship value recorded. Funding and co-op not verified."
+  },
+  "barnard-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "internship": {
+    "value": 0.77,
+    "quote": ">77% of Barnard students are estimated to complete an internship during their four years at the College (as of the Fall 2025 all-campus BEAR survey)",
+    "url": "https://barnard.edu/beyond-barnard/data-and-outcomes"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://barnard.edu/beyond-barnard/data-and-outcomes",
+    "quote": "2,500+ internship grants awarded (January 2016-January 2026)"
+   },
+   "notes": "Outcome 91% is pooled for Classes 2018-2025 (not a single class, so not recorded as outcome); the outcomes dashboard did not render. Internship figure is a survey estimate for all students over four years, not a graduating-class measure. Funding program existence confirmed; eligibility terms not checked."
+  },
+  "middlebury-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "funding": {
+    "level": 0.5,
+    "url": "https://elc.middlebury.edu/channels/find-funding/",
+    "quote": "Support for unpaid or low-paid internships that help you explore careers and build professional experience."
+   },
+   "notes": "$4,000 Summer Internship Grants listed; application-based so 0.5. No outcome report found."
+  },
+  "university-of-richmond": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.richmond.edu/academics/outcomes.html",
+    "classYear": 2025,
+    "windowMonths": 12
+   },
+   "internship": {
+    "value": 0.59,
+    "quote": "59% of our recent class participated in an internship during their time at Richmond"
+   },
+   "funding": {
+    "level": 1,
+    "url": "https://www.richmond.edu/guarantee/index.html",
+    "quote": "Every continuing undergraduate student in the School of Arts & Sciences, Jepson School of Leadership Studies, and the Robins School of Business is eligible to receive one fellowship of up to $5,500 for a summer internship or faculty-mentored research project that might be unpaid or underpaid."
+   },
+   "notes": "No overall outcome rate: page only says 94% of graduates seeking employment were employed within one year (excluded per rules). Richmond Guarantee: every continuing undergraduate in the three schools is eligible for one fellowship."
+  },
+  "colby-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found: no scrapable class-of-2023-or-later outcomes report located (dashboard-only, bot-blocked, or not published). coop/funding not verified. colby.edu returned 403/404 to scrapers."
+  },
+  "colgate-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.colgate.edu/success-after-colgate/outcome-and-employment-data",
+    "classYear": 2025,
+    "windowMonths": 9,
+    "knowledgeRate": 0.882,
+    "n": 740,
+    "classSize": 839
+   },
+   "outcome": {
+    "value": 0.987,
+    "quote": "| Employed | 74.1% | 75.1% | 77.0% | 79.7% | 76.9% | | Graduate Studies | 23.1% | 19.8% | 17.4% | 17.3% | 21.3% | | Volunteer Service | 0.1% | 0.3% | 0.3% | 0.0% | 0.0% | | Fellowships | 1.1% | 1.3% | 1.2% | 0.6% | 0.5% | | Military | 0.3% | 0.3% | 0.3% | 0.0% | 0.3% |",
+    "parts": [
+     100,
+     -1.3
+    ]
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.colgate.edu/success-after-colgate/career-discovery/internships-fellowships/summer-funding",
+    "quote": "offer grants to help offset living expenses for students who pursue unpaid and underpaid summer experiences"
+   },
+   "notes": "Class of 2025 column (first). Outcome = 74.1+23.1+0.1+1.1+0.3 = 98.7; excludes 'Other' (0.4, travel/family care) and seeking (1.2). Data gathered 6 to 9 months after graduation. No internship rate found. Fund is application-based, awards depend on budget."
+  },
+  "college-of-the-holy-cross": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.holycross.edu/impact/outcomes-after-holy-cross/first-destination-reports",
+    "classYear": 2025,
+    "windowMonths": 7,
+    "knowledgeRate": 0.93,
+    "n": 715,
+    "classSize": 766
+   },
+   "outcome": {
+    "value": 0.91,
+    "quote": "91% Respondents report being employed in a job or internship, in graduate school, engaged in service work, or on a fellowship"
+   },
+   "internship": {
+    "value": 0.75,
+    "quote": "75% of Respondents Completed at Least One Internship or Research Experience During Their College Career (541/722 Respondents)",
+    "url": "https://www.holycross.edu/document/class-of-2025-outcomes-report"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.holycross.edu/academics/experiential-learning/internships",
+    "quote": "The Crusader Internship Fund supports matriculating sophomores and juniors completing an unpaid summer internship. Nearly $454,000 was distributed to 136 members of the Class of 2025."
+   },
+   "notes": "Class of 2025 report PDF says within seven months; web page says full-time employment within nine months. Internship figure is internship OR research. Class of 2024 report (https://www.holycross.edu/document/outcomes-after-holy-cross-2024): 89% outcome, 71% internship/research."
+  },
+  "smith-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.smith.edu/admission-aid/life-after-smith-career-outcomes",
+    "classYear": 2025,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.95,
+    "quote": "Within six months after graduation, 95% of Smith alums from the class of 2025 are employed, studying in graduate or professional school, or in full-time service programs."
+   },
+   "internship": {
+    "value": 0.87,
+    "quote": "87% of graduates complete at least one internship while at Smith"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.smith.edu/admission-aid/life-after-smith-career-outcomes",
+    "quote": "More than 400 students receive Praxis grants of up to $4,500 to support unpaid internships taking place all over the world"
+   },
+   "notes": "Internship class year not stated on page (assumed recent grads). Praxis funding scope (guaranteed or competitive) not stated on this page, so 0.5."
+  },
+  "bates-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.bates.edu/purposeful-work/class-of-2024-post-graduation-outcomes/",
+    "classYear": 2024,
+    "windowMonths": 7,
+    "knowledgeRate": 0.87,
+    "classSize": 433
+   },
+   "outcome": {
+    "value": 0.87,
+    "quote": "Employed 64% Graduate/Professional School 18% Internship 3% Fellowship 2%",
+    "parts": [
+     64,
+     18,
+     3,
+     2
+    ]
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.bates.edu/purposeful-work/internships/",
+    "quote": "Our competitive funding program provides stipends for students conducting research on campus over the summer and for low-pay or unpaid internship opportunities."
+   },
+   "notes": "Survey at graduation and again December 2024 (about 7 months); 87% response rate. Outcome sums employed 64 + grad school 18 + internship 3 + fellowship 2 = 87%. An 'Other (includes volunteer, travel, further study)' 2% and 'Still seeking' 11% were not counted. Funding awards $2,500-$5,000 (competitive)."
+  },
+  "haverford-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.haverford.edu/ccpa/explore/alumni-outcomes",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.875,
+    "n": 345,
+    "classSize": 394
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://haverford.edu/sites/default/files/Center/CCPA/CCPA%202023-2024%20Annual%20Report_1.pdf",
+    "quote": "CCPA provided funding for summer experiences (internships or research projects) for 33 students during summer 2023."
+   },
+   "notes": "Outcome 94% = employed 58 + grad school 32 + fellowship/gap year 4 (excludes 'Other' 1% and 'still seeking' 5%); percentages are of 345 known of 394. No internship rate found."
+  },
+  "macalester-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No outcomes report found. Coop/funding not verified; omitted rather than guessed."
+  },
+  "bucknell-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.bucknell.edu/meet-bucknell/bucknell-outcomes",
+    "classYear": 2025,
+    "windowMonths": 9
+   },
+   "outcome": {
+    "value": 0.93,
+    "quote": "Class of 2025: secured opportunities within nine months of graduation 93 %"
+   },
+   "notes": "Window is nine months. Page links per-college career paths (arts & sciences, engineering, management) that were not read. Internship, co-op, funding not checked."
+  },
+  "lafayette-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found: no scrapable class-of-2023-or-later outcomes report located (dashboard-only, bot-blocked, or not published). coop/funding not verified. careers.lafayette.edu is bot-blocked."
+  },
+  "bryn-mawr-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://brynmawr.edu/sites/default/files/media/documents/2025-02/2025%20Quick%20Facts.pdf",
+    "classYear": 2023,
+    "windowMonths": 12,
+    "knowledgeRate": 0.84,
+    "n": 274,
+    "classSize": 326
+   },
+   "outcome": {
+    "value": 0.98,
+    "quote": "ONE YEAR OUT ALUMNAE/I OUTCOMES: 98% STUDENTS WITH A POSITIVE CAREER OUTCOME"
+   },
+   "internship": {
+    "value": 0.64,
+    "quote": "Internship*|64%"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.brynmawr.edu/summerfunding/internship-funding/program-eligibility",
+    "quote": "Summer Funding is competitive and priority is given to students who have never received funding before."
+   },
+   "notes": "Newest class with a stated rate is 2023 (2025 Quick Facts PDF). Newer classes (2024, 2025) are only in a Power BI dashboard at https://www.brynmawr.edu/after-bryn-mawr/outcomes-bryn-mawr-difference that could not be read; its page lists 2024 knowledge 264/318 and 2025 335/379. The 64% internship figure is in the same PDF, from a spring senior-year self-reported survey (class year not labeled). Funding $4,500 per unpaid/underpaid internship, competitive. The Quick Facts knowledge-rate line says 34% (self-report definition); 0.84 is 274/326 from the outcomes page."
+  },
+  "denison-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://denison.edu/news-events/featured/157769",
+    "classYear": 2024,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.93,
+    "quote": "In the Class of 2024, 93% had successful career outcomes within six months of graduation."
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://denison.edu/career/internships-and-experiences",
+    "quote": "If an internship you would like to pursue is unpaid or low-paid, Denison provides stipends to supplement your compensation."
+   },
+   "notes": "Only a headline figure from a Denison news article; no full first-destination report, knowledge rate or internship rate found. denison.edu/career also shows an undated '99% of graduates employed or in grad school'. Funding is $1M+ stipends; not stated as guaranteed."
+  },
+  "trinity-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.trincoll.edu/news/class-of-2025-survey-shows-alumni-thriving-in-careers-and-graduate-schools-after-trinity/",
+    "classYear": 2025,
+    "knowledgeRate": 0.833,
+    "n": 399
+   },
+   "outcome": {
+    "value": 0.98,
+    "quote": "98 percent of Class of 2025 alumni are employed, continuing their education, serving in the military, volunteering, or pursuing other successful outcomes"
+   },
+   "notes": "Class of 2025. Window not stated in the text read (Class of 2024 report was as of Dec 31, 2024: 95.2% outcome, 90.9% knowledge, 482 responses). Includes volunteering and 'other successful outcomes'. No internship, coop or funding checked."
+  },
+  "colorado-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.coloradocollege.edu/offices/careercenter/documents/FDSClass2024.pdf",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.905,
+    "n": 485,
+    "classSize": 536
+   },
+   "outcome": {
+    "value": 0.744,
+    "quote": "Of those 74.4% were employed, continuing education, in the military, or participating in a fellowship or service commitment within six months of graduation"
+   },
+   "internship": {
+    "value": 0.65,
+    "quote": "of graduates participated in an average 65% of 1.7 internships during their time at Colorado College"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.coloradocollege.edu/offices/careercenter/our-programs/funding-opportunities.html",
+    "quote": "The Summer Internship Funding Awards Program is designed to increase the ability of Colorado College students to participate in internship and experiential learning opportunities, many of which remain unpaid or underpaid. Each Colorado College student is eligible to receive one award during their four undergraduate years."
+   },
+   "notes": "Class of 2024 FDS: 536 graduates, 485 known (90.5%); 74.4% of known respondents in a positive outcome (employment 50.5% + grad studies 16.1% + others). The internship line comes from PDF text with scrambled layout ('65%' of graduates, average 1.7 internships), reviewer should confirm. Funding scored 0.5 because awards appear to be application-based; guarantee not verified. Class of 2025: 87.8%."
+  },
+  "franklin-and-marshall-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.fandm.edu/success-beyond-fandm/graduate-outcomes/index.html",
+    "classYear": 2025,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.92,
+    "quote": "Within six months after graduation, 92% of the Class of 2025 were either employed or furthering their education."
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.fandm.edu/research-and-experiential-learning/",
+    "quote": "Your advisers can also direct you to generous donor funding that can help offset the financial burden of an unpaid or underpaid summer experience."
+   },
+   "notes": "No overall internship rate found on fandm.edu. Knowledge rate and class size not stated on the summary page; by-class-year reports (2021-2024) exist at the report URL but were not parsed. Funding is donor-based and not described as guaranteed."
+  },
+  "mount-holyoke-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Student-success page has no numbers; outcomes dashboard not readable. Coop/funding not verified; omitted rather than guessed."
+  },
+  "spelman-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found: no first-destination or career outcomes report located on spelman.edu."
+  },
+  "occidental-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.oxy.edu/about-oxy/career-preparation-outcomes",
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.85,
+    "quote": "85% students working or continuing education 6 mos. post-grad"
+   },
+   "internship": {
+    "value": 0.65,
+    "quote": "65% Oxy students participating in internships"
+   },
+   "notes": "Marketing page; class year, knowledge rate and class size not stated, and internship figure is 'students' generally. Treat as lower-confidence. coop/funding not verified."
+  },
+  "scripps-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://annualreport.scrippscollege.edu/section/academic-excellence/",
+    "classYear": 2025
+   },
+   "outcome": {
+    "value": 0.9,
+    "quote": "90% employed, graduate school, or fellowship"
+   },
+   "internship": {
+    "value": 0.87,
+    "quote": "More than 87% of Scripps students have had at least one internship during their four years at Scripps.",
+    "url": "https://www.scrippscollege.edu/academics/internships"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.scrippscollege.edu/academics/internships",
+    "quote": "is able to provide Scripps students approximately 75 to 85 internship grants each year"
+   },
+   "notes": "Class of 2025 survey headline from annual report; window, response rate and class size not stated. Internship value is 'more than 87%' of students, taken as 0.87. Grants are donor funded and limited."
+  },
+  "trinity-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://trinity.edu/annual-report/outcomes-vision",
+    "classYear": 2025,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.98,
+    "quote": "Within six months of graduation, 98% of the graduates in the Class of 2025 were employed, interning, engaged in a service opportunity, or enrolled in graduate school."
+   },
+   "notes": "URL is on trinity.edu (new.trinity.edu has an invalid certificate). 2025 knowledge rate not found; Class of 2024 knowledge rate was 86% (trinity.edu/institutional-research/outcomes). Outcome includes interning. No internship rate, co-op or funding found (web search budget ran out)."
+  },
+  "kenyon-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.kenyon.edu/careers-outcomes/outcomes-report-2025/",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.8
+   },
+   "outcome": {
+    "value": 0.9,
+    "quote": "Within six months of graduation, 90% of 2025 graduates were employed, continuing their education or committed to other plans."
+   },
+   "notes": "Knowledge rate 80% per NACE. Internship, coop, funding not checked."
+  },
+  "skidmore-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.skidmore.edu/career/outcomes/first-destinations-2025.pdf",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.73,
+    "n": 454,
+    "classSize": 619
+   },
+   "outcome": {
+    "value": 0.925,
+    "quote": "Subtotal: Employed 69.2% 314 Continuing education 23.3% 106",
+    "parts": [
+     69.2,
+     23.3
+    ]
+   },
+   "internship": {
+    "value": 0.95,
+    "quote": "95% (202 of 212 respondents) completed at least one internship before graduation."
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.skidmore.edu/career/sef/index.php",
+    "quote": "The Skidmore Summer Experience Fund (SEF) offers $4,500 stipends to support your pursuit of unpaid summer opportunities, enabling you to gain valuable skills and experience without financial strain."
+   },
+   "notes": "Class of 2025 First Destinations Report (454 respondents of 619). Employed includes part-time, temporary, freelance, volunteering, fellowship, entrepreneurship. Internship rate is of the 212 respondents who answered that question, not all graduates. Class of 2024: 64.3% employed + 24.7% continuing education, 70% knowledge. SEF award process looks competitive (essay, verification), so 0.5."
+  },
+  "soka-university-of-america": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "No first-destination outcome rate or internship rate found on soka.edu (Institutional Research page lists graduation rates only). Nothing found for coop or funding on the career readiness hub."
+  },
+  "pitzer-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://pitzer.box.com/s/8250mz1z09ixnailxwxkxb539o806m0h",
+    "linkedFrom": "https://www.pitzer.edu/offices/career-services/career-outcomes-and-impact-overview",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.744
+   },
+   "outcome": {
+    "value": 0.98,
+    "quote": "Full-time: 47%Graduate/Professional School: 22%Fellowship: 13%Part-time: 6%Internship: 5%Anticipated Graduate School: 3%Service/Volunteer Program: 2%Seeking: 2%",
+    "parts": [
+     100,
+     -2
+    ]
+   },
+   "notes": "0.98 = 100% minus Seeking 2%; includes part-time (6%) and internship (5%) destinations. Knowledge rate 74.4%. Coop/funding not verified; omitted rather than guessed."
+  },
+  "union-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found: no first-destination or career outcomes report located on union.edu (guessed career center URLs returned not-found)."
+  },
+  "wabash-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "notes": "Not found: no scrapable class-of-2023-or-later outcomes report located (dashboard-only, bot-blocked, or not published). coop/funding not verified. wabash.edu/careers/outcomes returned no content."
+  },
+  "connecticut-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.conncoll.edu/outcomes/",
+    "classYear": 2025,
+    "windowMonths": 12
+   },
+   "outcome": {
+    "value": 0.95,
+    "quote": "One year out, 95% of alumni are employed or in graduate school"
+   },
+   "internship": {
+    "value": 0.8,
+    "quote": "80% of recent graduates completed at least one internship during their time at Conn"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.conncoll.edu/outcomes/",
+    "quote": "All Conn students are eligible for up to $4,500 for funded internships, research and other career-enhancing experiences."
+   },
+   "notes": "Page shows Class of 2025 breakdown (employed 71%, fellowship/internship 6%, grad school 23%). Quotes were read through a page summarizer because the raw page is JS-rendered; verify wording. Knowledge rate and class size not stated. Funding is 'eligible' (application-based), so 0.5."
+  },
+  "hillsdale-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.hillsdale.edu/wp-content/uploads/2026/06/Class-of-2025-Graduate-Placement-Report-Digital.pdf",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "classSize": 392
+   },
+   "outcome": {
+    "value": 0.9833,
+    "quote": "Employed, Continuing Education, Volunteering, Serving in the Military Within 6 Months: 98.33%",
+    "url": "https://www.hillsdale.edu/about/college-profile/"
+   },
+   "notes": "Outcome is share of respondents placed. Report PDF text garbled ('98%% of Respondents Placed', '100 %% of Graduates Responded'); knowledge rate left out. Class of 2024 report: 99.8% placed, 362 grads, 100% responded. No internship rate, co-op or funding found."
+  },
+  "depauw-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.depauw.edu/academics/centers/hubbard/first-destination-survey-results/",
+    "classYear": 2025
+   },
+   "outcome": {
+    "value": 0.93,
+    "quote": "93% of graduates report achieving their desired outcome following graduation."
+   },
+   "notes": "Page footer: compiled from First Destination Survey results for Classes of 2025. 93% equals working 67% + continuing education 26% (still looking 7%). Window and knowledge rate not stated. Internship, coop, funding not checked."
+  },
+  "rhodes-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://sites.rhodes.edu/sites/sites/files/2026-02/PGR_class_of_2024_Final%20_2)[68].pdf",
+    "classYear": 2024,
+    "windowMonths": 6,
+    "knowledgeRate": 0.9154,
+    "n": 370,
+    "classSize": 402
+   },
+   "outcome": {
+    "value": 0.981,
+    "quote": "Other** 7 out of 370 1.89%",
+    "parts": [
+     100,
+     -1.89
+    ]
+   },
+   "notes": "Class of 2024 Post-Graduation Report: 368 of 402 known (91.54%); of 370 reported, Employed 221 (59.7%), Continuing Education 140 (37.83%), Volunteer 5 (1.35%), Other 7 (1.89%, still job searching/undecided). Outcome 0.981 = 1 - Other; the category counts overlap (13 students listed under both employed and continuing education), so the sum of categories cannot be used directly. Funding and internship rate not found (Rhodes internship page not retrieved)."
+  },
+  "st-lawrence-university": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.stlawu.edu/offices/institutional-research/outcomes-overview-2025",
+    "classYear": 2024,
+    "windowMonths": 8,
+    "knowledgeRate": 0.741,
+    "classSize": 490
+   },
+   "outcome": {
+    "value": 0.94,
+    "quote": "94% Career Outcome, Class of 2024 Based on a reporting rate of 74.1% and a graduating class size of 490 students; Source: Career Services Follow-Up Survey"
+   },
+   "internship": {
+    "value": 0.71,
+    "quote": "71% of recent grads completed an internship",
+    "url": "https://www.stlawu.edu/careers-outcomes"
+   },
+   "funding": {
+    "level": 0.5,
+    "url": "https://www.stlawu.edu/offices/center-career-excellence/summer-internship-and-fellowship-funding-opportunities",
+    "quote": "Financial support for students in unpaid/underpaid internships or research experiences, with specific funding set aside for internships in data science and public health"
+   },
+   "notes": "Follow-up survey measured 7-10 months after graduation (windowMonths 8 is the midpoint). 94% is the school's stated Career Outcome figure; 71% employed and 23% in further study as primary status. Internship 71% is labeled 'recent grads' on the careers page with no class year; the same page also says 'More than 70% complete at least one'."
+  },
+  "st-olaf-college": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://wp.stolaf.edu/outcomes-2",
+    "classYear": 2025,
+    "windowMonths": 7
+   },
+   "outcome": {
+    "value": 0.95,
+    "quote": "95% of 2025 graduates are employed, in graduate school, or engaged in full-time service work within 7 months of graduation"
+   },
+   "notes": "Homepage stat; no knowledge rate found. Homepage also says 100% of Oles combine academic experience with a career prep opportunity (not an internship rate). Coop/funding not verified; omitted rather than guessed."
+  },
+  "the-university-of-the-south": {
+   "method": "ai-assisted",
+   "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://new.sewanee.edu/crss/career-readiness/outcomes/first-destinations",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "knowledgeRate": 0.77,
+    "n": 326,
+    "classSize": 421
+   },
+   "outcome": {
+    "value": 0.93,
+    "quote": "Of those 326, 93% were employed, continuing education, in the military, or participating in a fellowship or service commitment within six months of graduation."
+   },
+   "notes": "Class of 2025: data for 326 of 421 graduates. Internship, co-op, funding not checked."
+  }
+ }
+}

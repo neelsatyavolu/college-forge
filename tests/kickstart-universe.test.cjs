@@ -36,6 +36,7 @@ test('domainOf strips scheme, www and path', async () => {
   const { domainOf } = await load();
   assert.equal(domainOf('www.cornell.edu/'), 'cornell.edu');
   assert.equal(domainOf('https://www.umich.edu/x'), 'umich.edu');
+  assert.equal(domainOf('newbrunswick.rutgers.edu'), 'rutgers.edu');
   assert.equal(domainOf(''), null);
 });
 
