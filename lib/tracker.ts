@@ -357,9 +357,26 @@ export function withResult(app: TrackedApp, result: PortalResult): TrackedApp {
     status: suggestedStatus(app, result),
     lastChecked: result.checkedAt,
     decisionDate: followsPortal(app.decisionDate, prev?.decisionDate, result.decisionDate) ? "" : app.decisionDate,
-    round: (followsPortal(app.round, prev?.round, result.round) ? "" : app.round) as RoundId,
+    // A round the student picked stays, whatever the portal says; one that only copied the portal follows it.
+    round: (app.round && app.round === prev?.round ? "" : app.round) as RoundId,
+    ...keptReveal(app, result),
     updatedAt: Math.max(result.checkedAt, app.updatedAt + 1),
   };
+}
+
+/**
+ * An opened decision stays open when a later check only changes the update line (Pitt's "Decided" with a new
+ * "Admitted Student Programs" update). Only when the status is itself a decision and it and the outcome are
+ * unchanged; a status like "Complete" leans on the update, so a new update there is a new decision.
+ */
+function keptReveal(app: TrackedApp, result: PortalResult): { decisionSeen?: string } {
+  const seenKey = portalDecisionKey(app);
+  if (!seenKey || app.decisionSeen !== seenKey) return {};
+  const prev = app.portal!;
+  const nextKey = portalDecisionKey({ ...app, portal: result });
+  if (!nextKey || nextKey === seenKey) return {};
+  const same = result.statusText === prev.statusText && (result.outcome ?? "") === (prev.outcome ?? "") && revealsDecision(result.statusText);
+  return same ? { decisionSeen: nextKey } : {};
 }
 
 // ── Catalog ───────────────────────────────────────────────────────────────
