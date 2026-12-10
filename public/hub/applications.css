@@ -49,7 +49,13 @@
 .cf-app-row--compact .cf-app-row__portal { margin-top: 6px; }
 .cf-app-row__said { color: var(--muted); }
 .cf-app-row__said.is-error { color: var(--coral); }
-.cf-app-row__hint { color: var(--muted-soft); }
+/* One line only: the leading empty <i> holds line one, so a part that doesn't fit wraps to line two and is clipped.
+   The negative margin cancels the row's gap, so the hint never pushes the row onto a second line itself. */
+.cf-app-row__hint { --gap: 14px; flex: 1 1 0; min-width: 0; margin-left: calc(-1 * var(--gap)); display: flex; flex-wrap: wrap; height: 1lh; overflow: hidden; color: var(--muted-soft); }
+.cf-app-row__hint > i { width: 0; }
+.cf-app-row__hint > span { white-space: nowrap; padding-left: 0.3em; }
+.cf-app-row__hint > i + span { padding-left: var(--gap); }
+.cf-app-row--compact .cf-app-row__hint { --gap: 12px; }
 
 .cf-school-mark { width: 36px; height: 36px; border-radius: var(--radius-sm); display: grid; place-items: center; overflow: hidden; background: var(--surface-soft); font: 600 11px/1 var(--font-sans); letter-spacing: 0.02em; flex-shrink: 0; }
 .cf-school-mark img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 3px; box-sizing: border-box; }
