@@ -317,7 +317,8 @@ function AppRow({ app, open, onToggle, act, busy, checking, onCheck, compact, ma
           {!next && app.deadline && app.stage === "working" ? <span>Deadline <b>{fmtDate(app.deadline)}</b> · passed</span> : null}
           {compact && said && !checking ? <span className={"cf-app-row__said" + (failedCheck ? " is-error" : "")}>{said}</span> : null}
           {checking ? <span>Checking portal…</span> : null}
-          {hint ? <span className="cf-app-row__hint">{hint}</span> : null}
+          {/* Takes only the room left on the first line; a piece that doesn't fit drops out, Interest log first. */}
+          {hint ? <span className="cf-app-row__hint"><i aria-hidden="true" />{hint.split(" · ").map((part, i) => <span key={part}>{i ? "· " : ""}{part}</span>)}</span> : null}
         </div>
       </div>
       <div className="cf-app-row__side">
