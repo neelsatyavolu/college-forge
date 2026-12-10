@@ -92,7 +92,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
 export const HUB_PAGES: Record<string, { label: string; what: string; tools: string[] }> = {
   "/rankings": {
     label: "Career rankings",
-    what: "Colleges ranked by graduate outcomes (federal pay records) in the majors the student picks, with their own weights (My path). Their My path rank is one of the inputs to the Ranked list. A Kickstart tab ranks the U.S. News top 100 national universities and top 50 liberal arts colleges on how well they launch careers (career outcome rate, internship rate, federal share working 3 years out, co-ops, funded internships; not pay), with schools inside a college where reported; it is also an input to the Ranked list. The full methodology for all three rankings (inputs, weights, sources, limits) is at /rankings/methodology.",
+    what: "Colleges ranked by graduate outcomes (federal pay records) in the majors the student picks, with their own weights (My path). Their My path rank is one of the inputs to the Ranked list. A Kickstart tab ranks the U.S. News top 100 national universities and top 50 liberal arts colleges on how well they launch careers (job quality: federal early earnings against graduates of the same major nationally, which counts most; career outcome rate; internship rate; federal share working or in school; co-ops; funded internships), with schools inside a college where reported; it is also an input to the Ranked list. The full methodology for all three rankings (inputs, weights, sources, limits) is at /rankings/methodology.",
     tools: ["get_college_recommendations", "get_ranked_list", "get_kickstart_ranking"],
   },
 };

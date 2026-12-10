@@ -1,14 +1,17 @@
 /**
  * Kickstart Ranking scoring (docs/kickstart/METHODOLOGY.md). Pure: universe + facts in, ranking out.
  *
- * Measures: outcome (career outcome rate), internship (share with an internship), launch (federal: share of
- * completers working or enrolled 3 years out), coop (structured work experience level), funding (funded
+ * Measures: quality (federal: what graduates earn 1 and 4 years out relative to graduates of the same major at
+ * other colleges), outcome (career outcome rate), internship (share with an internship), launch (federal: share of
+ * completers working or enrolled 1 and 3 years out), coop (structured work experience level), funding (funded
  * internships level). Weights are fixed here and never tuned to results.
  */
 
-/** Outcomes 2/3 (30 + 20 + 16⅔), pipeline 1/3 (16⅔ + 16⅔). */
-export const WEIGHTS = { outcome: 30, internship: 20, launch: 50 / 3, coop: 50 / 3, funding: 50 / 3 };
-export const GROUPS = { outcomes: ["outcome", "internship", "launch"], pipeline: ["coop", "funding"] };
+/** Outcomes 2/3 (25 + 12½ + 16⅔ + 12½), pipeline 1/3 (16⅔ + 16⅔). Within outcomes, job quality counts double. */
+export const WEIGHTS = { quality: 25, outcome: 12.5, internship: 50 / 3, launch: 12.5, coop: 50 / 3, funding: 50 / 3 };
+export const GROUPS = { outcomes: ["quality", "outcome", "internship", "launch"], pipeline: ["coop", "funding"] };
+/** Measures from federal records: every college with federal data has them, so they need no coverage check. */
+const FEDERAL = ["quality", "launch"];
 export const MIN_COVERAGE = 0.7;
 export const MIN_CLASS_YEAR = 2023;
 export const MAX_WINDOW_MONTHS = 12;
@@ -86,10 +89,12 @@ function rawMeasures(f, college, inherit) {
   const i = f && f.internship;
   if (i && isRate(i.value)) m.internship = { value: i.value, n: reportN(f.report), url: i.url || f.report?.url || null, quote: i.quote ?? null };
   if (inherit) {
-    if (inherit.launch) m.launch = inherit.launch;
+    for (const k of FEDERAL) if (inherit[k]) m[k] = inherit[k];
   } else {
     const l = launchOf(college);
     if (l) m.launch = l;
+    const q = college.quality;
+    if (q && q.value > 0) m.quality = { value: q.value, se: q.se, programs: q.programs };
   }
   for (const k of ["coop", "funding"]) {
     const own = level(f && f[k]);
@@ -129,6 +134,8 @@ function rng(seed) {
 }
 
 const SAMPLED = ["outcome", "internship", "launch"];
+/** Rates stay within 0–1; job quality is a ratio and only stays positive. */
+const clamp = (k, v) => (k === "quality" ? Math.max(0.01, v) : Math.min(1, Math.max(0, v)));
 /** Fewest reporting colleges needed to fit an estimate from the launch check; below it, the mean is used. */
 export const MIN_FIT = 8;
 
@@ -169,7 +176,7 @@ export function scoreAll(universe, facts, { draws = 2000, seed = 1 } = {}) {
   // Coverage is measured among colleges that publish a usable outcomes report.
   const reporters = base.filter((b) => b.m.outcome || b.m.internship);
   const coverage = (k) => reporters.filter((b) => b.m[k]).length / (reporters.length || 1);
-  const used = MEASURES.filter((k) => k === "launch" ? base.some((b) => b.m.launch) : reporters.length > 0 && coverage(k) >= MIN_COVERAGE);
+  const used = MEASURES.filter((k) => FEDERAL.includes(k) ? base.some((b) => b.m[k]) : reporters.length > 0 && coverage(k) >= MIN_COVERAGE);
   const weights = effectiveWeights(used);
 
   const outcomeVals = base.filter((b) => b.m.outcome).map((b) => b.m.outcome.value);
@@ -182,7 +189,7 @@ export function scoreAll(universe, facts, { draws = 2000, seed = 1 } = {}) {
   }));
 
   // Estimate what each college lacks.
-  const fits = Object.fromEntries(used.filter((k) => k !== "launch").map((k) => {
+  const fits = Object.fromEntries(used.filter((k) => !FEDERAL.includes(k)).map((k) => {
     const pts = base.filter((b) => b.m[k] && b.m.launch).map((b) => [b.m.launch.value, adjust(k, b.m[k].value, b.m[k])]);
     // The fitted line is used only when it predicts held-out colleges better than their mean does.
     if (pts.length < MIN_FIT) return [k, null];
@@ -193,7 +200,7 @@ export function scoreAll(universe, facts, { draws = 2000, seed = 1 } = {}) {
     for (const k of used) {
       if (b.m[k]) continue;
       const fit = fits[k], x = b.m.launch && !b.m.launch.estimated ? b.m.launch.value : null;
-      const value = fit && x != null ? Math.min(1, Math.max(0, fit.a + fit.b * x)) : stats[k].mu;
+      const value = fit && x != null ? clamp(k, fit.a + fit.b * x) : stats[k].mu;
       const se = fit && x != null ? fit.sd : stats[k].sd;
       b.m[k] = { value, se, estimated: true, kr: 1 };
     }
@@ -220,7 +227,7 @@ export function scoreAll(universe, facts, { draws = 2000, seed = 1 } = {}) {
   const subRows = base.flatMap((b, i) => b.subs.filter((s) => reportMeasures.some((k) => s.m[k] && !s.m[k].estimated && s.m[k] !== b.m[k])).map((s) => ({ i, s })));
   const collegeRanks = base.map(() => []), subRanks = subRows.map(() => []);
   const sample = (m) => Object.fromEntries(Object.entries(point(m)).map(([k, v]) => {
-    if (m[k].estimated) return [k, Math.min(1, Math.max(0, v + m[k].se * normal()))];
+    if (m[k].estimated || (k === "quality" && m[k].se)) return [k, clamp(k, v + m[k].se * normal())];
     if (!SAMPLED.includes(k)) return [k, v];
     const se = Math.sqrt((v * (1 - v)) / (m[k].n || FALLBACK_N));
     return [k, Math.min(1, Math.max(0, v + se * normal()))];
@@ -237,7 +244,7 @@ export function scoreAll(universe, facts, { draws = 2000, seed = 1 } = {}) {
     return [Math.min(q(0.1), rank), Math.max(q(0.9), rank)];
   };
   const show = (m) => Object.fromEntries(used.filter((k) => m[k]).map((k) => {
-    const { n, kr, se, ...rest } = m[k];
+    const { n, kr, se, programs, ...rest } = m[k];
     const adjusted = adjust(k, m[k].value, m[k]);
     return [k, { ...rest, ...(k === "outcome" && !m[k].estimated ? { adjusted, knowledgeRate: m[k].partial ? null : kr } : {}), z: (adjusted - stats[k].mu) / stats[k].sd }];
   }));

@@ -1,10 +1,10 @@
 /**
- * The Kickstart Ranking: how well a college launches careers (internships, a job or grad school soon after
- * graduating), not pay. Built offline by scripts/build-kickstart.mjs into public/data/kickstart-ranking.json;
+ * The Kickstart Ranking: how well a college launches careers (the quality of graduates' first jobs against the same
+ * major elsewhere, internships, a job or grad school soon after graduating). Built offline by scripts/build-kickstart.mjs into public/data/kickstart-ranking.json;
  * this module holds its types and lookups for the page, the Ranked list and the copilot tools.
  */
 
-export type KickMeasure = "outcome" | "internship" | "launch" | "coop" | "funding";
+export type KickMeasure = "quality" | "outcome" | "internship" | "launch" | "coop" | "funding";
 export type KickFigure = {
   value: number;
   z: number;
@@ -53,6 +53,7 @@ export type KickstartData = {
 };
 
 export const KICK_LABELS: Record<KickMeasure, [string, string]> = {
+  quality: ["Job quality", "Federal data: what graduates earn 1 and 4 years out compared with graduates of the same major nationally, averaged over the college's majors. It shows how good the first jobs are without rewarding a college for its mix of majors."],
   outcome: ["Career outcomes", "Share of the class employed, in grad school or in service about 6 months after graduating, from the college's first-destination report."],
   internship: ["Internships", "Share of graduates who did at least one internship, co-op or practicum."],
   launch: ["Working or in school", "Federal data: share of federally aided graduates working or in school one and three years after finishing (the average of the two)."],

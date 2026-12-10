@@ -23,6 +23,7 @@ jobs:
     env:
       # College Scorecard institution file; update when the Department of Education posts a new release.
       SCORECARD_URL: https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Institution_06102026.zip
+      FOS_URL: https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Field-of-Study_06102026.zip
     steps:
       - uses: actions/checkout@v4
 
@@ -36,8 +37,12 @@ jobs:
       - name: Rebuild federal data
         run: |
           curl -fsSL -o "$RUNNER_TEMP/scorecard.zip" "$SCORECARD_URL"
+          curl -fsSL -o "$RUNNER_TEMP/fos.zip" "$FOS_URL"
           unzip -o -q "$RUNNER_TEMP/scorecard.zip" -d "$RUNNER_TEMP/scorecard"
-          node scripts/kickstart/build-universe.mjs --scorecard "$(find "$RUNNER_TEMP/scorecard" -name 'Most-Recent-Cohorts-Institution*.csv' | head -1)"
+          unzip -o -q "$RUNNER_TEMP/fos.zip" -d "$RUNNER_TEMP/scorecard"
+          node scripts/kickstart/build-universe.mjs \
+            --scorecard "$(find "$RUNNER_TEMP/scorecard" -name 'Most-Recent-Cohorts-Institution*.csv' | head -1)" \
+            --fos "$(find "$RUNNER_TEMP/scorecard" -name 'Most-Recent-Cohorts-Field-of-Study*.csv' | head -1)"
 
       - name: Check quoted figures
         run: node scripts/fetch-kickstart.mjs --report "$RUNNER_TEMP/kickstart-report.md"

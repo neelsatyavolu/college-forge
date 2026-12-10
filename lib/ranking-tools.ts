@@ -42,7 +42,7 @@ export const RANKING_TOOL_SPECS: ToolSpec[] = [
   {
     name: "get_kickstart_ranking",
     description:
-      "The Kickstart ranking (Career rankings page, Kickstart tab): how well a college gets students into internships and a first job or grad school, not pay. Ranks the U.S. News top 100 national universities and top 50 liberal arts colleges on one list, with schools inside a college (engineering, business) where the college reports them. Pass schools (names) for each one's rank, range, figures and sources, or top (1-50) for the top colleges.",
+      "The Kickstart ranking (Career rankings page, Kickstart tab): how well a college gets students into internships and a good first job or grad school (job quality is judged against graduates of the same major nationally). Ranks the U.S. News top 100 national universities and top 50 liberal arts colleges on one list, with schools inside a college (engineering, business) where the college reports them. Pass schools (names) for each one's rank, range, figures and sources, or top (1-50) for the top colleges.",
     parameters: {
       type: "object",
       properties: {
@@ -145,7 +145,7 @@ const kickRow = (c: KickCollege) => ({
 
 /** get_kickstart_ranking's answer: named colleges' rows, or the top colleges. */
 export function kickstartResult(a: { schools?: unknown; top?: unknown }) {
-  const how = `Score 0-100 among ${KICK.colleges.length} colleges. Weights: ${JSON.stringify(KICK.weights)} (outcome = career outcome rate, internship = share with an internship, launch = federal share working or in school 1 and 3 years out, coop = co-op or required internship, funding = funded internships; 1 = everyone, 0.5 = some). Pay does not count. Methodology: /rankings/methodology#kickstart.`;
+  const how = `Score 0-100 among ${KICK.colleges.length} colleges. Weights: ${JSON.stringify(KICK.weights)} (quality = federal early earnings vs. the same major nationally, 1.2 = 20% above; outcome = career outcome rate, internship = share with an internship, launch = federal share working or in school 1 and 3 years out, coop = co-op or required internship, funding = funded internships; 1 = everyone, 0.5 = some). Methodology: /rankings/methodology#kickstart.`;
   const schools = Array.isArray(a.schools) ? a.schools.filter((s): s is string => typeof s === "string" && !!s.trim()).slice(0, 20) : [];
   if (schools.length) {
     return {

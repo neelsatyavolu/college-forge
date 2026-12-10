@@ -2,13 +2,16 @@ import { useMemo, useState } from "react";
 import { KICK_LABELS, normKick, type KickFigure, type KickMeasure, type KickSchool, type KickstartData } from "@/lib/kickstart-ranking";
 
 const pct = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 100)}%`);
+/** Job quality as a percent above or below graduates of the same majors nationally: 1.25 → "+25%". */
+const vsMajor = (v: number) => `${v >= 1 ? "+" : "−"}${Math.abs(Math.round((v - 1) * 100))}%`;
 const LEVEL: Record<string, string> = { "1": "Yes, for everyone", "0.5": "Some students", "0": "None found" };
-const MEASURES: KickMeasure[] = ["outcome", "internship", "launch", "coop", "funding"];
-const COL: Partial<Record<KickMeasure, string>> = { outcome: "Outcomes", internship: "Internships", launch: "Working" };
+const MEASURES: KickMeasure[] = ["quality", "outcome", "internship", "launch", "coop", "funding"];
+const COL: Partial<Record<KickMeasure, string>> = { quality: "Job quality", outcome: "Outcomes", internship: "Internships", launch: "Working" };
 
 function show(k: KickMeasure, f: KickFigure | undefined): string {
   if (!f) return "—";
   if (f.estimated) return "Est.";
+  if (k === "quality") return vsMajor(f.value);
   return k === "coop" || k === "funding" ? LEVEL[String(f.value)] ?? "—" : pct(f.value);
 }
 /** Logistic approximation of the normal percentile. */
@@ -19,7 +22,7 @@ type Props = { data: KickstartData; query: string };
 export default function KickstartList({ data, query }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   // Columns for the rate measures that count this year (a measure too few colleges publish is left out).
-  const cols = (["outcome", "internship", "launch"] as KickMeasure[]).filter((k) => data.used.includes(k));
+  const cols = (["quality", "outcome", "internship", "launch"] as KickMeasure[]).filter((k) => data.used.includes(k));
   const rows = useMemo(() => {
     const q = normKick(query);
     return data.colleges.filter((c) => !q || normKick(c.name).includes(q));
@@ -82,7 +85,7 @@ export default function KickstartList({ data, query }: Props) {
 function notes(c: KickstartData["colleges"][number]): string[] {
   return [
     c.estimated.includes("outcome") ? "outcome rate estimated" : c.partial.includes("outcome") ? "outcome rate partial" : "",
-    c.estimated.includes("launch") ? "no federal data" : "",
+    c.estimated.includes("launch") || c.estimated.includes("quality") ? "no federal data" : "",
     c.schools.length ? `${c.schools.length} ${c.schools.length === 1 ? "school" : "schools"} ranked inside` : "",
   ].filter(Boolean);
 }

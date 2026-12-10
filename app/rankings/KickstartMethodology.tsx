@@ -1,6 +1,6 @@
 import { KICK_LABELS, type KickMeasure } from "@/lib/kickstart-ranking";
 
-const WEIGHTS: [KickMeasure, string][] = [["outcome", "30"], ["internship", "20"], ["launch", "16⅔"], ["coop", "16⅔"], ["funding", "16⅔"]];
+const WEIGHTS: [KickMeasure, string][] = [["quality", "25"], ["outcome", "12½"], ["internship", "16⅔"], ["launch", "12½"], ["coop", "16⅔"], ["funding", "16⅔"]];
 
 export default function KickstartMethodology() {
   return (
@@ -8,8 +8,9 @@ export default function KickstartMethodology() {
       <h2 id="kickstart-title" className="cf-page-title">Kickstart ranking</h2>
       <p className="rk-method__lede">
         The Kickstart tab on <a href="/rankings?view=kickstart">Career rankings</a> measures how well a college gets students
-        into internships and a first job or grad school. <strong>Pay does not count</strong>, and neither do admit rate,
-        reputation, research or spending. It ranks every U.S. News top 100 national university and top 50 liberal arts
+        into internships and a good first job or grad school. Job quality counts most, measured against graduates of the
+        same major at other colleges, so a college isn’t rewarded just for having many engineering or business majors.
+        Admit rate, reputation, research and spending don’t count. It ranks every U.S. News top 100 national university and top 50 liberal arts
         college (ties included) on one list. The weights below were fixed before any college was scored.
       </p>
       <div className="rk-tablewrap">
@@ -22,7 +23,8 @@ export default function KickstartMethodology() {
       </div>
       <h3 className="rk-method__sub">Rules</h3>
       <ol className="rk-method__steps">
-        <li><strong>Enough colleges or none.</strong> A measure counts only if at least 70% of the colleges that publish an outcomes report have it. Otherwise its weight moves to the other measures in its half (outcomes or programs). The tab shows which measures count this year.</li>
+        <li><strong>Job quality, major by major.</strong> For each bachelor’s major a college offers, its graduates’ median earnings 1 and 4 years out are compared with the median for that major across every U.S. college that reports it. The ratios are averaged over the college’s majors, weighted by graduates, so a college full of engineers doesn’t beat one full of English majors just for that. Earnings here stand in for how good the job is, not for getting rich: it is the only national, comparable record of first jobs.</li>
+        <li><strong>Enough colleges or none.</strong> A measure from colleges’ own reports counts only if at least 70% of the colleges that publish an outcomes report have it (the two federal measures cover nearly every college). Otherwise its weight moves to the other measures in its half (outcomes or programs). The tab shows which measures count this year.</li>
         <li><strong>Recent and comparable.</strong> An outcome rate counts in full for the class of 2023 or later, measured 1 to 12 months after graduating, with at least half the class reporting.</li>
         <li><strong>Missing reporters.</strong> An outcome rate is pulled toward the average in proportion to the share of the class that didn’t report, so 95% from half the class counts less than 95% from everyone.</li>
         <li><strong>Partial figures.</strong> A published rate that misses a rule (no reporting rate given, measured at graduation, an older class) still counts, but is pulled twice as hard toward the average, with an unstated reporting rate taken as 50%.</li>

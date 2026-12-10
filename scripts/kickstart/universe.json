@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-10",
- "source": "College Scorecard Most-Recent-Cohorts-Institution",
+ "source": "College Scorecard Most-Recent-Cohorts-Institution and Field-of-Study",
  "colleges": [
   {
    "key": "massachusetts-institute-of-technology",
@@ -13,7 +13,12 @@
    "nwne1": 74,
    "wne1": 1026,
    "nwne": 52,
-   "wne": 892
+   "wne": 892,
+   "quality": {
+    "value": 1.9564,
+    "se": 0.1434,
+    "programs": 12
+   }
   },
   {
    "key": "princeton-university",
@@ -26,7 +31,12 @@
    "nwne1": 66,
    "wne1": 665,
    "nwne": 46,
-   "wne": 501
+   "wne": 501,
+   "quality": {
+    "value": 1.5747,
+    "se": 0.0785,
+    "programs": 13
+   }
   },
   {
    "key": "harvard-university",
@@ -39,7 +49,12 @@
    "nwne1": 151,
    "wne1": 1921,
    "nwne": 122,
-   "wne": 1323
+   "wne": 1323,
+   "quality": {
+    "value": 1.6785,
+    "se": 0.0719,
+    "programs": 13
+   }
   },
   {
    "key": "yale-university",
@@ -52,7 +67,12 @@
    "nwne1": 80,
    "wne1": 972,
    "nwne": 63,
-   "wne": 672
+   "wne": 672,
+   "quality": {
+    "value": 1.5588,
+    "se": 0.071,
+    "programs": 13
+   }
   },
   {
    "key": "california-institute-of-technology",
@@ -65,7 +85,12 @@
    "nwne1": 13,
    "wne1": 115,
    "nwne": 19,
-   "wne": 140
+   "wne": 140,
+   "quality": {
+    "value": 2.2319,
+    "se": 0,
+    "programs": 1
+   }
   },
   {
    "key": "stanford-university",
@@ -78,7 +103,12 @@
    "nwne1": 76,
    "wne1": 1123,
    "nwne": 80,
-   "wne": 1011
+   "wne": 1011,
+   "quality": {
+    "value": 1.5008,
+    "se": 0.1051,
+    "programs": 12
+   }
   },
   {
    "key": "university-of-pennsylvania",
@@ -91,7 +121,12 @@
    "nwne1": 153,
    "wne1": 2796,
    "nwne": 131,
-   "wne": 2038
+   "wne": 2038,
+   "quality": {
+    "value": 1.6244,
+    "se": 0.0656,
+    "programs": 25
+   }
   },
   {
    "key": "duke-university",
@@ -104,7 +139,12 @@
    "nwne1": 111,
    "wne1": 1970,
    "nwne": 122,
-   "wne": 1576
+   "wne": 1576,
+   "quality": {
+    "value": 1.41,
+    "se": 0.0631,
+    "programs": 22
+   }
   },
   {
    "key": "johns-hopkins-university",
@@ -117,7 +157,12 @@
    "nwne1": 175,
    "wne1": 2874,
    "nwne": 119,
-   "wne": 1997
+   "wne": 1997,
+   "quality": {
+    "value": 1.196,
+    "se": 0.0657,
+    "programs": 16
+   }
   },
   {
    "key": "northwestern-university",
@@ -130,7 +175,12 @@
    "nwne1": 109,
    "wne1": 2425,
    "nwne": 88,
-   "wne": 1768
+   "wne": 1768,
+   "quality": {
+    "value": 1.3427,
+    "se": 0.0334,
+    "programs": 30
+   }
   },
   {
    "key": "university-of-chicago",
@@ -143,7 +193,12 @@
    "nwne1": 82,
    "wne1": 1159,
    "nwne": 93,
-   "wne": 1027
+   "wne": 1027,
+   "quality": {
+    "value": 1.5175,
+    "se": 0.067,
+    "programs": 13
+   }
   },
   {
    "key": "columbia-university",
@@ -156,7 +211,12 @@
    "nwne1": 228,
    "wne1": 2231,
    "nwne": 149,
-   "wne": 1870
+   "wne": 1870,
+   "quality": {
+    "value": 1.4932,
+    "se": 0.046,
+    "programs": 26
+   }
   },
   {
    "key": "dartmouth-college",
@@ -169,7 +229,12 @@
    "nwne1": 44,
    "wne1": 904,
    "nwne": 30,
-   "wne": 653
+   "wne": 653,
+   "quality": {
+    "value": 1.6467,
+    "se": 0.0605,
+    "programs": 18
+   }
   },
   {
    "key": "carnegie-mellon-university",
@@ -182,7 +247,12 @@
    "nwne1": 75,
    "wne1": 1034,
    "nwne": 54,
-   "wne": 1192
+   "wne": 1192,
+   "quality": {
+    "value": 1.7634,
+    "se": 0.1043,
+    "programs": 21
+   }
   },
   {
    "key": "cornell-university",
@@ -195,7 +265,12 @@
    "nwne1": 266,
    "wne1": 3682,
    "nwne": 209,
-   "wne": 2842
+   "wne": 2842,
+   "quality": {
+    "value": 1.4758,
+    "se": 0.0438,
+    "programs": 41
+   }
   },
   {
    "key": "brown-university",
@@ -208,7 +283,12 @@
    "nwne1": 97,
    "wne1": 1189,
    "nwne": 66,
-   "wne": 817
+   "wne": 817,
+   "quality": {
+    "value": 1.427,
+    "se": 0.0594,
+    "programs": 24
+   }
   },
   {
    "key": "rice-university",
@@ -221,7 +301,12 @@
    "nwne1": 42,
    "wne1": 634,
    "nwne": 41,
-   "wne": 539
+   "wne": 539,
+   "quality": {
+    "value": 1.4776,
+    "se": 0.0809,
+    "programs": 11
+   }
   },
   {
    "key": "vanderbilt-university",
@@ -234,7 +319,12 @@
    "nwne1": 89,
    "wne1": 1293,
    "nwne": 71,
-   "wne": 1121
+   "wne": 1121,
+   "quality": {
+    "value": 1.4316,
+    "se": 0.0568,
+    "programs": 19
+   }
   },
   {
    "key": "washington-university-in-st-louis",
@@ -247,7 +337,12 @@
    "nwne1": 89,
    "wne1": 1362,
    "nwne": 67,
-   "wne": 918
+   "wne": 918,
+   "quality": {
+    "value": 1.3045,
+    "se": 0.0675,
+    "programs": 17
+   }
   },
   {
    "key": "university-of-california-berkeley",
@@ -260,7 +355,12 @@
    "nwne1": 606,
    "wne1": 5923,
    "nwne": 291,
-   "wne": 3682
+   "wne": 3682,
+   "quality": {
+    "value": 1.3556,
+    "se": 0.0305,
+    "programs": 48
+   }
   },
   {
    "key": "university-of-california-los-angeles",
@@ -273,7 +373,12 @@
    "nwne1": 763,
    "wne1": 7077,
    "nwne": 508,
-   "wne": 5544
+   "wne": 5544,
+   "quality": {
+    "value": 1.0974,
+    "se": 0.0188,
+    "programs": 49
+   }
   },
   {
    "key": "university-of-notre-dame",
@@ -286,7 +391,12 @@
    "nwne1": 119,
    "wne1": 1803,
    "nwne": 87,
-   "wne": 1742
+   "wne": 1742,
+   "quality": {
+    "value": 1.3966,
+    "se": 0.0364,
+    "programs": 33
+   }
   },
   {
    "key": "emory-university",
@@ -299,7 +409,12 @@
    "nwne1": 143,
    "wne1": 1911,
    "nwne": 146,
-   "wne": 1762
+   "wne": 1762,
+   "quality": {
+    "value": 1.2477,
+    "se": 0.0471,
+    "programs": 24
+   }
   },
   {
    "key": "georgetown-university",
@@ -312,7 +427,12 @@
    "nwne1": 102,
    "wne1": 1907,
    "nwne": 105,
-   "wne": 1516
+   "wne": 1516,
+   "quality": {
+    "value": 1.5282,
+    "se": 0.0447,
+    "programs": 27
+   }
   },
   {
    "key": "university-of-michigan-ann-arbor",
@@ -325,7 +445,12 @@
    "nwne1": 500,
    "wne1": 8380,
    "nwne": 291,
-   "wne": 5091
+   "wne": 5091,
+   "quality": {
+    "value": 1.2798,
+    "se": 0.035,
+    "programs": 59
+   }
   },
   {
    "key": "university-of-virginia",
@@ -338,7 +463,12 @@
    "nwne1": 189,
    "wne1": 3222,
    "nwne": 139,
-   "wne": 2661
+   "wne": 2661,
+   "quality": {
+    "value": 1.2444,
+    "se": 0.0294,
+    "programs": 40
+   }
   },
   {
    "key": "university-of-north-carolina-chapel-hill",
@@ -351,7 +481,12 @@
    "nwne1": 302,
    "wne1": 5775,
    "nwne": 205,
-   "wne": 4106
+   "wne": 4106,
+   "quality": {
+    "value": 1.1629,
+    "se": 0.0237,
+    "programs": 40
+   }
   },
   {
    "key": "university-of-southern-california",
@@ -364,7 +499,12 @@
    "nwne1": 372,
    "wne1": 4226,
    "nwne": 322,
-   "wne": 4199
+   "wne": 4199,
+   "quality": {
+    "value": 1.2892,
+    "se": 0.0332,
+    "programs": 52
+   }
   },
   {
    "key": "georgia-institute-of-technology",
@@ -377,7 +517,12 @@
    "nwne1": 118,
    "wne1": 3019,
    "nwne": 129,
-   "wne": 2669
+   "wne": 2669,
+   "quality": {
+    "value": 1.2745,
+    "se": 0.0461,
+    "programs": 22
+   }
   },
   {
    "key": "university-of-california-san-diego",
@@ -390,7 +535,12 @@
    "nwne1": 751,
    "wne1": 6480,
    "nwne": 363,
-   "wne": 4649
+   "wne": 4649,
+   "quality": {
+    "value": 1.0925,
+    "se": 0.0177,
+    "programs": 47
+   }
   },
   {
    "key": "boston-college",
@@ -403,7 +553,12 @@
    "nwne1": 104,
    "wne1": 2251,
    "nwne": 103,
-   "wne": 1861
+   "wne": 1861,
+   "quality": {
+    "value": 1.4564,
+    "se": 0.0267,
+    "programs": 24
+   }
   },
   {
    "key": "new-york-university",
@@ -416,7 +571,12 @@
    "nwne1": 494,
    "wne1": 5677,
    "nwne": 395,
-   "wne": 5280
+   "wne": 5280,
+   "quality": {
+    "value": 1.2666,
+    "se": 0.0296,
+    "programs": 44
+   }
   },
   {
    "key": "tufts-university",
@@ -429,7 +589,12 @@
    "nwne1": 65,
    "wne1": 1209,
    "nwne": 63,
-   "wne": 1064
+   "wne": 1064,
+   "quality": {
+    "value": 1.3569,
+    "se": 0.0406,
+    "programs": 21
+   }
   },
   {
    "key": "boston-university",
@@ -442,7 +607,12 @@
    "nwne1": 263,
    "wne1": 4404,
    "nwne": 195,
-   "wne": 3652
+   "wne": 3652,
+   "quality": {
+    "value": 1.259,
+    "se": 0.024,
+    "programs": 42
+   }
   },
   {
    "key": "university-of-california-davis",
@@ -455,7 +625,12 @@
    "nwne1": 607,
    "wne1": 6928,
    "nwne": 477,
-   "wne": 6034
+   "wne": 6034,
+   "quality": {
+    "value": 1.0544,
+    "se": 0.0135,
+    "programs": 57
+   }
   },
   {
    "key": "university-of-california-irvine",
@@ -468,7 +643,12 @@
    "nwne1": 668,
    "wne1": 7034,
    "nwne": 265,
-   "wne": 3639
+   "wne": 3639,
+   "quality": {
+    "value": 0.9891,
+    "se": 0.0148,
+    "programs": 49
+   }
   },
   {
    "key": "university-of-florida",
@@ -481,7 +661,12 @@
    "nwne1": 559,
    "wne1": 9194,
    "nwne": 577,
-   "wne": 9287
+   "wne": 9287,
+   "quality": {
+    "value": 1.0474,
+    "se": 0.0139,
+    "programs": 71
+   }
   },
   {
    "key": "university-of-illinois-urbana-champaign",
@@ -494,7 +679,12 @@
    "nwne1": 358,
    "wne1": 7047,
    "nwne": 267,
-   "wne": 6012
+   "wne": 6012,
+   "quality": {
+    "value": 1.1376,
+    "se": 0.0171,
+    "programs": 71
+   }
   },
   {
    "key": "the-university-of-texas-austin",
@@ -507,7 +697,12 @@
    "nwne1": 504,
    "wne1": 8174,
    "nwne": 432,
-   "wne": 7192
+   "wne": 7192,
+   "quality": {
+    "value": 1.1922,
+    "se": 0.0171,
+    "programs": 63
+   }
   },
   {
    "key": "university-of-wisconsin-madison",
@@ -520,7 +715,12 @@
    "nwne1": 210,
    "wne1": 5746,
    "nwne": 261,
-   "wne": 5727
+   "wne": 5727,
+   "quality": {
+    "value": 1.1368,
+    "se": 0.0137,
+    "programs": 69
+   }
   },
   {
    "key": "wake-forest-university",
@@ -533,7 +733,12 @@
    "nwne1": 37,
    "wne1": 733,
    "nwne": 35,
-   "wne": 813
+   "wne": 813,
+   "quality": {
+    "value": 1.2838,
+    "se": 0.0534,
+    "programs": 13
+   }
   },
   {
    "key": "northeastern-university",
@@ -546,7 +751,12 @@
    "nwne1": 205,
    "wne1": 4671,
    "nwne": 167,
-   "wne": 3029
+   "wne": 3029,
+   "quality": {
+    "value": 1.3473,
+    "se": 0.0333,
+    "programs": 34
+   }
   },
   {
    "key": "villanova-university",
@@ -559,7 +769,12 @@
    "nwne1": 98,
    "wne1": 2349,
    "nwne": 42,
-   "wne": 1324
+   "wne": 1324,
+   "quality": {
+    "value": 1.328,
+    "se": 0.03,
+    "programs": 28
+   }
   },
   {
    "key": "case-western-reserve-university",
@@ -572,7 +787,12 @@
    "nwne1": 59,
    "wne1": 993,
    "nwne": 48,
-   "wne": 926
+   "wne": 926,
+   "quality": {
+    "value": 1.0738,
+    "se": 0.0323,
+    "programs": 16
+   }
   },
   {
    "key": "lehigh-university",
@@ -585,7 +805,12 @@
    "nwne1": 48,
    "wne1": 1059,
    "nwne": 36,
-   "wne": 1129
+   "wne": 1129,
+   "quality": {
+    "value": 1.3177,
+    "se": 0.0335,
+    "programs": 24
+   }
   },
   {
    "key": "the-ohio-state-university",
@@ -598,7 +823,12 @@
    "nwne1": 448,
    "wne1": 11861,
    "nwne": 423,
-   "wne": 10209
+   "wne": 10209,
+   "quality": {
+    "value": 1.0705,
+    "se": 0.0091,
+    "programs": 98
+   }
   },
   {
    "key": "rutgers-university-new-brunswick",
@@ -611,7 +841,12 @@
    "nwne1": 951,
    "wne1": 14087,
    "nwne": 581,
-   "wne": 11519
+   "wne": 11519,
+   "quality": {
+    "value": 1.1282,
+    "se": 0.0122,
+    "programs": 75
+   }
   },
   {
    "key": "university-of-california-santa-barbara",
@@ -624,7 +859,12 @@
    "nwne1": 292,
    "wne1": 3564,
    "nwne": 221,
-   "wne": 3515
+   "wne": 3515,
+   "quality": {
+    "value": 1.1213,
+    "se": 0.0144,
+    "programs": 40
+   }
   },
   {
    "key": "university-of-maryland-college-park",
@@ -637,7 +877,12 @@
    "nwne1": 348,
    "wne1": 6170,
    "nwne": 259,
-   "wne": 5222
+   "wne": 5222,
+   "quality": {
+    "value": 1.2066,
+    "se": 0.0155,
+    "programs": 54
+   }
   },
   {
    "key": "university-of-rochester",
@@ -650,7 +895,12 @@
    "nwne1": 87,
    "wne1": 1580,
    "nwne": 88,
-   "wne": 1192
+   "wne": 1192,
+   "quality": {
+    "value": 1.0517,
+    "se": 0.0323,
+    "programs": 19
+   }
   },
   {
    "key": "university-of-washington",
@@ -666,7 +916,12 @@
    "nwne1": 613,
    "wne1": 8660,
    "nwne": 684,
-   "wne": 9896
+   "wne": 9896,
+   "quality": {
+    "value": 1.1616,
+    "se": 0.0158,
+    "programs": 73
+   }
   },
   {
    "key": "university-of-georgia",
@@ -679,7 +934,12 @@
    "nwne1": 305,
    "wne1": 6269,
    "nwne": 277,
-   "wne": 4946
+   "wne": 4946,
+   "quality": {
+    "value": 1.1119,
+    "se": 0.0138,
+    "programs": 64
+   }
   },
   {
    "key": "virginia-tech",
@@ -692,7 +952,12 @@
    "nwne1": 243,
    "wne1": 5437,
    "nwne": 178,
-   "wne": 5193
+   "wne": 5193,
+   "quality": {
+    "value": 1.1561,
+    "se": 0.0158,
+    "programs": 59
+   }
   },
   {
    "key": "william-and-mary",
@@ -705,7 +970,12 @@
    "nwne1": 70,
    "wne1": 1112,
    "nwne": 55,
-   "wne": 969
+   "wne": 969,
+   "quality": {
+    "value": 1.2045,
+    "se": 0.0357,
+    "programs": 20
+   }
   },
   {
    "key": "the-pennsylvania-state-university-university-park",
@@ -718,7 +988,12 @@
    "nwne1": 863,
    "wne1": 19049,
    "nwne": 671,
-   "wne": 17951
+   "wne": 17951,
+   "quality": {
+    "value": 1.0749,
+    "se": 0.0079,
+    "programs": 100
+   }
   },
   {
    "key": "purdue-university-main-campus",
@@ -731,7 +1006,12 @@
    "nwne1": 233,
    "wne1": 6186,
    "nwne": 214,
-   "wne": 5804
+   "wne": 5804,
+   "quality": {
+    "value": 1.1131,
+    "se": 0.0109,
+    "programs": 70
+   }
   },
   {
    "key": "santa-clara-university",
@@ -744,7 +1024,12 @@
    "nwne1": 68,
    "wne1": 1118,
    "nwne": 46,
-   "wne": 1075
+   "wne": 1075,
+   "quality": {
+    "value": 1.4088,
+    "se": 0.032,
+    "programs": 17
+   }
   },
   {
    "key": "university-of-miami",
@@ -757,7 +1042,12 @@
    "nwne1": 179,
    "wne1": 1925,
    "nwne": 135,
-   "wne": 1600
+   "wne": 1600,
+   "quality": {
+    "value": 1.052,
+    "se": 0.0284,
+    "programs": 33
+   }
   },
   {
    "key": "brandeis-university",
@@ -770,7 +1060,12 @@
    "nwne1": 53,
    "wne1": 694,
    "nwne": 73,
-   "wne": 769
+   "wne": 769,
+   "quality": {
+    "value": 1.1736,
+    "se": 0.0251,
+    "programs": 19
+   }
   },
   {
    "key": "florida-state-university",
@@ -783,7 +1078,12 @@
    "nwne1": 440,
    "wne1": 7800,
    "nwne": 414,
-   "wne": 8076
+   "wne": 8076,
+   "quality": {
+    "value": 1.0226,
+    "se": 0.0103,
+    "programs": 64
+   }
   },
   {
    "key": "george-washington-university",
@@ -796,7 +1096,12 @@
    "nwne1": 222,
    "wne1": 3242,
    "nwne": 130,
-   "wne": 2592
+   "wne": 2592,
+   "quality": {
+    "value": 1.2648,
+    "se": 0.0204,
+    "programs": 42
+   }
   },
   {
    "key": "stevens-institute-of-technology",
@@ -809,7 +1114,12 @@
    "nwne1": 42,
    "wne1": 935,
    "nwne": 17,
-   "wne": 632
+   "wne": 632,
+   "quality": {
+    "value": 1.2141,
+    "se": 0.0415,
+    "programs": 12
+   }
   },
   {
    "key": "stony-brook-university-suny",
@@ -822,7 +1132,12 @@
    "nwne1": 369,
    "wne1": 4448,
    "nwne": 210,
-   "wne": 3354
+   "wne": 3354,
+   "quality": {
+    "value": 1.0675,
+    "se": 0.0242,
+    "programs": 36
+   }
   },
   {
    "key": "texas-a-and-m-university",
@@ -835,7 +1150,12 @@
    "nwne1": 482,
    "wne1": 10643,
    "nwne": 342,
-   "wne": 8248
+   "wne": 8248,
+   "quality": {
+    "value": 1.1238,
+    "se": 0.0099,
+    "programs": 81
+   }
   },
   {
    "key": "tulane-university-of-louisiana",
@@ -848,7 +1168,12 @@
    "nwne1": 75,
    "wne1": 1213,
    "nwne": 89,
-   "wne": 1210
+   "wne": 1210,
+   "quality": {
+    "value": 1.1302,
+    "se": 0.034,
+    "programs": 25
+   }
   },
   {
    "key": "university-of-massachusetts-amherst",
@@ -861,7 +1186,12 @@
    "nwne1": 272,
    "wne1": 5394,
    "nwne": 215,
-   "wne": 4225
+   "wne": 4225,
+   "quality": {
+    "value": 1.1214,
+    "se": 0.0157,
+    "programs": 47
+   }
   },
   {
    "key": "university-of-minnesota-twin-cities",
@@ -874,7 +1204,12 @@
    "nwne1": 348,
    "wne1": 8435,
    "nwne": 303,
-   "wne": 7068
+   "wne": 7068,
+   "quality": {
+    "value": 1.1098,
+    "se": 0.0122,
+    "programs": 91
+   }
   },
   {
    "key": "university-of-pittsburgh",
@@ -887,7 +1222,12 @@
    "nwne1": 288,
    "wne1": 6266,
    "nwne": 215,
-   "wne": 5989
+   "wne": 5989,
+   "quality": {
+    "value": 1.0374,
+    "se": 0.0111,
+    "programs": 58
+   }
   },
   {
    "key": "michigan-state-university",
@@ -900,7 +1240,12 @@
    "nwne1": 456,
    "wne1": 10326,
    "nwne": 289,
-   "wne": 7723
+   "wne": 7723,
+   "quality": {
+    "value": 1.0974,
+    "se": 0.0125,
+    "programs": 83
+   }
   },
   {
    "key": "rensselaer-polytechnic-institute",
@@ -913,7 +1258,12 @@
    "nwne1": 73,
    "wne1": 1450,
    "nwne": 43,
-   "wne": 1330
+   "wne": 1330,
+   "quality": {
+    "value": 1.1873,
+    "se": 0.0382,
+    "programs": 18
+   }
   },
   {
    "key": "university-of-california-merced",
@@ -926,7 +1276,12 @@
    "nwne1": 122,
    "wne1": 1694,
    "nwne": 67,
-   "wne": 1141
+   "wne": 1141,
+   "quality": {
+    "value": 0.9673,
+    "se": 0.0212,
+    "programs": 16
+   }
   },
   {
    "key": "syracuse-university",
@@ -939,7 +1294,12 @@
    "nwne1": 262,
    "wne1": 4092,
    "nwne": 149,
-   "wne": 3579
+   "wne": 3579,
+   "quality": {
+    "value": 1.2067,
+    "se": 0.0163,
+    "programs": 55
+   }
   },
   {
    "key": "binghamton-university-suny",
@@ -952,7 +1312,12 @@
    "nwne1": 206,
    "wne1": 2869,
    "nwne": 124,
-   "wne": 2685
+   "wne": 2685,
+   "quality": {
+    "value": 1.0826,
+    "se": 0.0195,
+    "programs": 36
+   }
   },
   {
    "key": "howard-university",
@@ -965,7 +1330,12 @@
    "nwne1": 80,
    "wne1": 903,
    "nwne": 76,
-   "wne": 1363
+   "wne": 1363,
+   "quality": {
+    "value": 1.0251,
+    "se": 0.0397,
+    "programs": 20
+   }
   },
   {
    "key": "indiana-university-bloomington",
@@ -978,7 +1348,12 @@
    "nwne1": 270,
    "wne1": 6257,
    "nwne": 221,
-   "wne": 5068
+   "wne": 5068,
+   "quality": {
+    "value": 1.1587,
+    "se": 0.0232,
+    "programs": 45
+   }
   },
   {
    "key": "north-carolina-state-university",
@@ -991,7 +1366,12 @@
    "nwne1": 254,
    "wne1": 5905,
    "nwne": 224,
-   "wne": 5059
+   "wne": 5059,
+   "quality": {
+    "value": 1.0892,
+    "se": 0.0119,
+    "programs": 62
+   }
   },
   {
    "key": "rutgers-university-newark",
@@ -1004,7 +1384,12 @@
    "nwne1": 951,
    "wne1": 14087,
    "nwne": 581,
-   "wne": 11519
+   "wne": 11519,
+   "quality": {
+    "value": 1.1312,
+    "se": 0.0166,
+    "programs": 36
+   }
   },
   {
    "key": "university-of-connecticut",
@@ -1017,7 +1402,12 @@
    "nwne1": 276,
    "wne1": 5740,
    "nwne": 207,
-   "wne": 5247
+   "wne": 5247,
+   "quality": {
+    "value": 1.0906,
+    "se": 0.012,
+    "programs": 61
+   }
   },
   {
    "key": "worcester-polytechnic-institute",
@@ -1030,7 +1420,12 @@
    "nwne1": 42,
    "wne1": 1372,
    "nwne": 28,
-   "wne": 1072
+   "wne": 1072,
+   "quality": {
+    "value": 1.159,
+    "se": 0.0325,
+    "programs": 13
+   }
   },
   {
    "key": "clemson-university",
@@ -1043,7 +1438,12 @@
    "nwne1": 152,
    "wne1": 4448,
    "nwne": 92,
-   "wne": 3391
+   "wne": 3391,
+   "quality": {
+    "value": 1.0356,
+    "se": 0.0117,
+    "programs": 51
+   }
   },
   {
    "key": "colorado-school-of-mines",
@@ -1056,7 +1456,12 @@
    "nwne1": 33,
    "wne1": 970,
    "nwne": 38,
-   "wne": 1038
+   "wne": 1038,
+   "quality": {
+    "value": 1.069,
+    "se": 0.0186,
+    "programs": 12
+   }
   },
   {
    "key": "drexel-university",
@@ -1069,7 +1474,12 @@
    "nwne1": 244,
    "wne1": 4870,
    "nwne": 168,
-   "wne": 3902
+   "wne": 3902,
+   "quality": {
+    "value": 1.1977,
+    "se": 0.0193,
+    "programs": 47
+   }
   },
   {
    "key": "pepperdine-university",
@@ -1082,7 +1492,12 @@
    "nwne1": 68,
    "wne1": 760,
    "nwne": 64,
-   "wne": 881
+   "wne": 881,
+   "quality": {
+    "value": 1.2139,
+    "se": 0.0478,
+    "programs": 12
+   }
   },
   {
    "key": "university-of-california-riverside",
@@ -1095,7 +1510,12 @@
    "nwne1": 573,
    "wne1": 5378,
    "nwne": 333,
-   "wne": 4380
+   "wne": 4380,
+   "quality": {
+    "value": 0.9041,
+    "se": 0.0145,
+    "programs": 43
+   }
   },
   {
    "key": "fordham-university",
@@ -1108,7 +1528,12 @@
    "nwne1": 229,
    "wne1": 2455,
    "nwne": 143,
-   "wne": 2018
+   "wne": 2018,
+   "quality": {
+    "value": 1.2658,
+    "se": 0.0285,
+    "programs": 34
+   }
   },
   {
    "key": "new-jersey-institute-of-technology",
@@ -1121,7 +1546,12 @@
    "nwne1": 108,
    "wne1": 2147,
    "nwne": 77,
-   "wne": 1539
+   "wne": 1539,
+   "quality": {
+    "value": 1.0513,
+    "se": 0.0172,
+    "programs": 16
+   }
   },
   {
    "key": "southern-methodist-university",
@@ -1134,7 +1564,12 @@
    "nwne1": 58,
    "wne1": 1100,
    "nwne": 55,
-   "wne": 1104
+   "wne": 1104,
+   "quality": {
+    "value": 1.3457,
+    "se": 0.041,
+    "programs": 26
+   }
   },
   {
    "key": "university-at-buffalo-suny",
@@ -1147,7 +1582,12 @@
    "nwne1": 286,
    "wne1": 4461,
    "nwne": 238,
-   "wne": 4102
+   "wne": 4102,
+   "quality": {
+    "value": 0.9806,
+    "se": 0.0108,
+    "programs": 40
+   }
   },
   {
    "key": "university-of-delaware",
@@ -1160,7 +1600,12 @@
    "nwne1": 226,
    "wne1": 5586,
    "nwne": 107,
-   "wne": 4001
+   "wne": 4001,
+   "quality": {
+    "value": 1.1404,
+    "se": 0.0139,
+    "programs": 60
+   }
   },
   {
    "key": "baylor-university",
@@ -1173,7 +1618,12 @@
    "nwne1": 143,
    "wne1": 2975,
    "nwne": 111,
-   "wne": 2449
+   "wne": 2449,
+   "quality": {
+    "value": 1.1024,
+    "se": 0.0202,
+    "programs": 49
+   }
   },
   {
    "key": "gonzaga-university",
@@ -1186,7 +1636,12 @@
    "nwne1": 57,
    "wne1": 1397,
    "nwne": 45,
-   "wne": 1046
+   "wne": 1046,
+   "quality": {
+    "value": 1.1096,
+    "se": 0.0201,
+    "programs": 23
+   }
   },
   {
    "key": "marquette-university",
@@ -1199,7 +1654,12 @@
    "nwne1": 69,
    "wne1": 1913,
    "nwne": 62,
-   "wne": 1941
+   "wne": 1941,
+   "quality": {
+    "value": 1.1219,
+    "se": 0.0158,
+    "programs": 34
+   }
   },
   {
    "key": "texas-christian-university",
@@ -1212,7 +1672,12 @@
    "nwne1": 71,
    "wne1": 1587,
    "nwne": 52,
-   "wne": 1479
+   "wne": 1479,
+   "quality": {
+    "value": 1.195,
+    "se": 0.0299,
+    "programs": 29
+   }
   },
   {
    "key": "yeshiva-university",
@@ -1225,7 +1690,12 @@
    "nwne1": 25,
    "wne1": 231,
    "nwne": 29,
-   "wne": 280
+   "wne": 280,
+   "quality": {
+    "value": 1.2111,
+    "se": 0.1231,
+    "programs": 4
+   }
   },
   {
    "key": "american-university",
@@ -1238,7 +1708,12 @@
    "nwne1": 127,
    "wne1": 1978,
    "nwne": 105,
-   "wne": 1617
+   "wne": 1617,
+   "quality": {
+    "value": 1.2203,
+    "se": 0.0199,
+    "programs": 25
+   }
   },
   {
    "key": "rochester-institute-of-technology",
@@ -1251,7 +1726,12 @@
    "nwne1": 162,
    "wne1": 3082,
    "nwne": 104,
-   "wne": 2685
+   "wne": 2685,
+   "quality": {
+    "value": 1.1694,
+    "se": 0.0253,
+    "programs": 41
+   }
   },
   {
    "key": "rutgers-university-camden",
@@ -1264,7 +1744,12 @@
    "nwne1": 951,
    "wne1": 14087,
    "nwne": 581,
-   "wne": 11519
+   "wne": 11519,
+   "quality": {
+    "value": 1.1449,
+    "se": 0.0169,
+    "programs": 32
+   }
   },
   {
    "key": "university-of-illinois-chicago",
@@ -1277,7 +1762,12 @@
    "nwne1": 403,
    "wne1": 6323,
    "nwne": 263,
-   "wne": 4250
+   "wne": 4250,
+   "quality": {
+    "value": 0.9856,
+    "se": 0.0147,
+    "programs": 48
+   }
   },
   {
    "key": "university-of-missouri",
@@ -1290,7 +1780,12 @@
    "nwne1": 185,
    "wne1": 5601,
    "nwne": 201,
-   "wne": 5530
+   "wne": 5530,
+   "quality": {
+    "value": 1.1151,
+    "se": 0.0117,
+    "programs": 57
+   }
   },
   {
    "key": "auburn-university",
@@ -1303,7 +1798,12 @@
    "nwne1": 145,
    "wne1": 3905,
    "nwne": 118,
-   "wne": 3377
+   "wne": 3377,
+   "quality": {
+    "value": 1.0469,
+    "se": 0.0139,
+    "programs": 56
+   }
   },
   {
    "key": "chapman-university",
@@ -1316,7 +1816,12 @@
    "nwne1": 87,
    "wne1": 1406,
    "nwne": 66,
-   "wne": 1201
+   "wne": 1201,
+   "quality": {
+    "value": 1.1963,
+    "se": 0.029,
+    "programs": 22
+   }
   },
   {
    "key": "creighton-university",
@@ -1329,7 +1834,12 @@
    "nwne1": 50,
    "wne1": 1185,
    "nwne": 35,
-   "wne": 801
+   "wne": 801,
+   "quality": {
+    "value": 1.0667,
+    "se": 0.026,
+    "programs": 16
+   }
   },
   {
    "key": "elon-university",
@@ -1342,7 +1852,12 @@
    "nwne1": 36,
    "wne1": 885,
    "nwne": 25,
-   "wne": 844
+   "wne": 844,
+   "quality": {
+    "value": 1.2539,
+    "se": 0.0257,
+    "programs": 22
+   }
   },
   {
    "key": "florida-international-university",
@@ -1355,7 +1870,12 @@
    "nwne1": 752,
    "wne1": 9608,
    "nwne": 567,
-   "wne": 6788
+   "wne": 6788,
+   "quality": {
+    "value": 0.9692,
+    "se": 0.0096,
+    "programs": 49
+   }
   },
   {
    "key": "saint-louis-university",
@@ -1368,7 +1888,12 @@
    "nwne1": 83,
    "wne1": 1576,
    "nwne": 63,
-   "wne": 1751
+   "wne": 1751,
+   "quality": {
+    "value": 1.0519,
+    "se": 0.0181,
+    "programs": 32
+   }
   },
   {
    "key": "university-of-iowa",
@@ -1381,7 +1906,12 @@
    "nwne1": 190,
    "wne1": 5360,
    "nwne": 157,
-   "wne": 4348
+   "wne": 4348,
+   "quality": {
+    "value": 1.0575,
+    "se": 0.0102,
+    "programs": 51
+   }
   },
   {
    "key": "university-of-san-diego",
@@ -1394,7 +1924,12 @@
    "nwne1": 97,
    "wne1": 1231,
    "nwne": 62,
-   "wne": 1171
+   "wne": 1171,
+   "quality": {
+    "value": 1.1803,
+    "se": 0.0265,
+    "programs": 20
+   }
   },
   {
    "key": "university-of-south-florida",
@@ -1407,7 +1942,12 @@
    "nwne1": 641,
    "wne1": 9976,
    "nwne": 566,
-   "wne": 8823
+   "wne": 8823,
+   "quality": {
+    "value": 0.9722,
+    "se": 0.008,
+    "programs": 54
+   }
   },
   {
    "key": "williams-college",
@@ -1420,7 +1960,12 @@
    "nwne1": 39,
    "wne1": 427,
    "nwne": 36,
-   "wne": 333
+   "wne": 333,
+   "quality": {
+    "value": 1.4322,
+    "se": 0.0776,
+    "programs": 11
+   }
   },
   {
    "key": "amherst-college",
@@ -1433,7 +1978,12 @@
    "nwne1": 19,
    "wne1": 293,
    "nwne": 15,
-   "wne": 228
+   "wne": 228,
+   "quality": {
+    "value": 1.4532,
+    "se": 0.062,
+    "programs": 11
+   }
   },
   {
    "key": "bowdoin-college",
@@ -1446,7 +1996,12 @@
    "nwne1": 19,
    "wne1": 290,
    "nwne": 11,
-   "wne": 260
+   "wne": 260,
+   "quality": {
+    "value": 1.4803,
+    "se": 0.0362,
+    "programs": 7
+   }
   },
   {
    "key": "claremont-mckenna-college",
@@ -1459,7 +2014,12 @@
    "nwne1": 16,
    "wne1": 178,
    "nwne": 6,
-   "wne": 114
+   "wne": 114,
+   "quality": {
+    "value": 1.5548,
+    "se": 0.1243,
+    "programs": 3
+   }
   },
   {
    "key": "pomona-college",
@@ -1472,7 +2032,12 @@
    "nwne1": 28,
    "wne1": 219,
    "nwne": 16,
-   "wne": 156
+   "wne": 156,
+   "quality": {
+    "value": 1.5141,
+    "se": 0.182,
+    "programs": 4
+   }
   },
   {
    "key": "swarthmore-college",
@@ -1485,7 +2050,12 @@
    "nwne1": 31,
    "wne1": 234,
    "nwne": 17,
-   "wne": 166
+   "wne": 166,
+   "quality": {
+    "value": 1.3386,
+    "se": 0.092,
+    "programs": 5
+   }
   },
   {
    "key": "united-states-naval-academy",
@@ -1498,7 +2068,8 @@
    "nwne1": null,
    "wne1": null,
    "nwne": null,
-   "wne": null
+   "wne": null,
+   "quality": null
   },
   {
    "key": "harvey-mudd-college",
@@ -1511,7 +2082,12 @@
    "nwne1": 7,
    "wne1": 162,
    "nwne": 8,
-   "wne": 133
+   "wne": 133,
+   "quality": {
+    "value": 1.5939,
+    "se": 0.1232,
+    "programs": 3
+   }
   },
   {
    "key": "united-states-military-academy-at-west-point",
@@ -1524,7 +2100,8 @@
    "nwne1": null,
    "wne1": null,
    "nwne": null,
-   "wne": null
+   "wne": null,
+   "quality": null
   },
   {
    "key": "wellesley-college",
@@ -1537,7 +2114,12 @@
    "nwne1": 42,
    "wne1": 488,
    "nwne": 32,
-   "wne": 324
+   "wne": 324,
+   "quality": {
+    "value": 1.3274,
+    "se": 0.0676,
+    "programs": 12
+   }
   },
   {
    "key": "united-states-air-force-academy",
@@ -1550,7 +2132,8 @@
    "nwne1": null,
    "wne1": null,
    "nwne": null,
-   "wne": null
+   "wne": null,
+   "quality": null
   },
   {
    "key": "vassar-college",
@@ -1563,7 +2146,12 @@
    "nwne1": 59,
    "wne1": 656,
    "nwne": 41,
-   "wne": 465
+   "wne": 465,
+   "quality": {
+    "value": 1.071,
+    "se": 0.0305,
+    "programs": 21
+   }
   },
   {
    "key": "washington-and-lee-university",
@@ -1576,7 +2164,12 @@
    "nwne1": 17,
    "wne1": 154,
    "nwne": 17,
-   "wne": 236
+   "wne": 236,
+   "quality": {
+    "value": 1.5847,
+    "se": 0.0533,
+    "programs": 5
+   }
   },
   {
    "key": "hamilton-college",
@@ -1589,7 +2182,12 @@
    "nwne1": 21,
    "wne1": 366,
    "nwne": 16,
-   "wne": 292
+   "wne": 292,
+   "quality": {
+    "value": 1.2916,
+    "se": 0.0719,
+    "programs": 9
+   }
   },
   {
    "key": "wesleyan-university",
@@ -1602,7 +2200,12 @@
    "nwne1": 38,
    "wne1": 613,
    "nwne": 38,
-   "wne": 537
+   "wne": 537,
+   "quality": {
+    "value": 1.2165,
+    "se": 0,
+    "programs": 1
+   }
   },
   {
    "key": "carleton-college",
@@ -1615,7 +2218,12 @@
    "nwne1": 22,
    "wne1": 329,
    "nwne": 18,
-   "wne": 233
+   "wne": 233,
+   "quality": {
+    "value": 1.0034,
+    "se": 0.0553,
+    "programs": 7
+   }
   },
   {
    "key": "davidson-college",
@@ -1628,7 +2236,8 @@
    "nwne1": 15,
    "wne1": 268,
    "nwne": 18,
-   "wne": 205
+   "wne": 205,
+   "quality": null
   },
   {
    "key": "grinnell-college",
@@ -1641,7 +2250,12 @@
    "nwne1": 18,
    "wne1": 309,
    "nwne": 19,
-   "wne": 282
+   "wne": 282,
+   "quality": {
+    "value": 1.033,
+    "se": 0.0345,
+    "programs": 10
+   }
   },
   {
    "key": "barnard-college",
@@ -1654,7 +2268,12 @@
    "nwne1": 34,
    "wne1": 445,
    "nwne": 33,
-   "wne": 380
+   "wne": 380,
+   "quality": {
+    "value": 1.3039,
+    "se": 0.0457,
+    "programs": 13
+   }
   },
   {
    "key": "middlebury-college",
@@ -1667,7 +2286,12 @@
    "nwne1": 41,
    "wne1": 509,
    "nwne": 25,
-   "wne": 328
+   "wne": 328,
+   "quality": {
+    "value": 1.3104,
+    "se": 0.0508,
+    "programs": 13
+   }
   },
   {
    "key": "university-of-richmond",
@@ -1680,7 +2304,12 @@
    "nwne1": 33,
    "wne1": 675,
    "nwne": 35,
-   "wne": 572
+   "wne": 572,
+   "quality": {
+    "value": 1.3204,
+    "se": 0.044,
+    "programs": 14
+   }
   },
   {
    "key": "colby-college",
@@ -1693,7 +2322,12 @@
    "nwne1": 11,
    "wne1": 286,
    "nwne": 11,
-   "wne": 236
+   "wne": 236,
+   "quality": {
+    "value": 1.2469,
+    "se": 0.0678,
+    "programs": 8
+   }
   },
   {
    "key": "colgate-university",
@@ -1706,7 +2340,12 @@
    "nwne1": 30,
    "wne1": 390,
    "nwne": 11,
-   "wne": 353
+   "wne": 353,
+   "quality": {
+    "value": 1.3743,
+    "se": 0.0454,
+    "programs": 10
+   }
   },
   {
    "key": "college-of-the-holy-cross",
@@ -1719,7 +2358,12 @@
    "nwne1": 30,
    "wne1": 699,
    "nwne": 19,
-   "wne": 590
+   "wne": 590,
+   "quality": {
+    "value": 1.3693,
+    "se": 0.0207,
+    "programs": 14
+   }
   },
   {
    "key": "smith-college",
@@ -1732,7 +2376,12 @@
    "nwne1": 67,
    "wne1": 604,
    "nwne": 50,
-   "wne": 557
+   "wne": 557,
+   "quality": {
+    "value": 0.9884,
+    "se": 0.0295,
+    "programs": 17
+   }
   },
   {
    "key": "bates-college",
@@ -1745,7 +2394,12 @@
    "nwne1": 11,
    "wne1": 267,
    "nwne": 14,
-   "wne": 230
+   "wne": 230,
+   "quality": {
+    "value": 1.265,
+    "se": 0.0272,
+    "programs": 8
+   }
   },
   {
    "key": "haverford-college",
@@ -1758,7 +2412,12 @@
    "nwne1": 20,
    "wne1": 199,
    "nwne": 12,
-   "wne": 141
+   "wne": 141,
+   "quality": {
+    "value": 1.2391,
+    "se": 0.1054,
+    "programs": 3
+   }
   },
   {
    "key": "macalester-college",
@@ -1771,7 +2430,12 @@
    "nwne1": 31,
    "wne1": 403,
    "nwne": 39,
-   "wne": 337
+   "wne": 337,
+   "quality": {
+    "value": 1.03,
+    "se": 0.0436,
+    "programs": 11
+   }
   },
   {
    "key": "bucknell-university",
@@ -1784,7 +2448,12 @@
    "nwne1": 22,
    "wne1": 530,
    "nwne": 23,
-   "wne": 600
+   "wne": 600,
+   "quality": {
+    "value": 1.3635,
+    "se": 0.0373,
+    "programs": 14
+   }
   },
   {
    "key": "lafayette-college",
@@ -1797,7 +2466,12 @@
    "nwne1": 20,
    "wne1": 350,
    "nwne": 10,
-   "wne": 395
+   "wne": 395,
+   "quality": {
+    "value": 1.2754,
+    "se": 0.0371,
+    "programs": 10
+   }
   },
   {
    "key": "bryn-mawr-college",
@@ -1810,7 +2484,12 @@
    "nwne1": 25,
    "wne1": 277,
    "nwne": 20,
-   "wne": 204
+   "wne": 204,
+   "quality": {
+    "value": 0.7048,
+    "se": 0.004,
+    "programs": 3
+   }
   },
   {
    "key": "denison-university",
@@ -1823,7 +2502,12 @@
    "nwne1": 20,
    "wne1": 374,
    "nwne": 21,
-   "wne": 389
+   "wne": 389,
+   "quality": {
+    "value": 1.1121,
+    "se": 0.0405,
+    "programs": 9
+   }
   },
   {
    "key": "trinity-college",
@@ -1836,7 +2520,12 @@
    "nwne1": 15,
    "wne1": 380,
    "nwne": 11,
-   "wne": 320
+   "wne": 320,
+   "quality": {
+    "value": 1.3623,
+    "se": 0.0336,
+    "programs": 9
+   }
   },
   {
    "key": "colorado-college",
@@ -1849,7 +2538,12 @@
    "nwne1": 14,
    "wne1": 245,
    "nwne": 22,
-   "wne": 199
+   "wne": 199,
+   "quality": {
+    "value": 1.0126,
+    "se": 0.1229,
+    "programs": 4
+   }
   },
   {
    "key": "franklin-and-marshall-college",
@@ -1862,7 +2556,12 @@
    "nwne1": 15,
    "wne1": 430,
    "nwne": 17,
-   "wne": 335
+   "wne": 335,
+   "quality": {
+    "value": 1.2357,
+    "se": 0.0347,
+    "programs": 11
+   }
   },
   {
    "key": "mount-holyoke-college",
@@ -1875,7 +2574,12 @@
    "nwne1": 43,
    "wne1": 448,
    "nwne": 37,
-   "wne": 368
+   "wne": 368,
+   "quality": {
+    "value": 0.9234,
+    "se": 0.0415,
+    "programs": 13
+   }
   },
   {
    "key": "spelman-college",
@@ -1888,7 +2592,12 @@
    "nwne1": 26,
    "wne1": 423,
    "nwne": 16,
-   "wne": 395
+   "wne": 395,
+   "quality": {
+    "value": 0.9944,
+    "se": 0.0451,
+    "programs": 11
+   }
   },
   {
    "key": "occidental-college",
@@ -1901,7 +2610,12 @@
    "nwne1": 26,
    "wne1": 376,
    "nwne": 28,
-   "wne": 314
+   "wne": 314,
+   "quality": {
+    "value": 1.122,
+    "se": 0.0355,
+    "programs": 10
+   }
   },
   {
    "key": "scripps-college",
@@ -1914,7 +2628,8 @@
    "nwne1": 9,
    "wne1": 115,
    "nwne": 13,
-   "wne": 102
+   "wne": 102,
+   "quality": null
   },
   {
    "key": "trinity-university",
@@ -1927,7 +2642,12 @@
    "nwne1": 13,
    "wne1": 367,
    "nwne": 15,
-   "wne": 352
+   "wne": 352,
+   "quality": {
+    "value": 1.0663,
+    "se": 0.0396,
+    "programs": 8
+   }
   },
   {
    "key": "kenyon-college",
@@ -1940,7 +2660,12 @@
    "nwne1": 19,
    "wne1": 265,
    "nwne": 16,
-   "wne": 204
+   "wne": 204,
+   "quality": {
+    "value": 1.1431,
+    "se": 0.0337,
+    "programs": 5
+   }
   },
   {
    "key": "skidmore-college",
@@ -1953,7 +2678,12 @@
    "nwne1": 22,
    "wne1": 383,
    "nwne": 23,
-   "wne": 361
+   "wne": 361,
+   "quality": {
+    "value": 1.1042,
+    "se": 0.0345,
+    "programs": 11
+   }
   },
   {
    "key": "soka-university-of-america",
@@ -1966,7 +2696,12 @@
    "nwne1": 10,
    "wne1": 51,
    "nwne": 11,
-   "wne": 60
+   "wne": 60,
+   "quality": {
+    "value": 0.7357,
+    "se": 0,
+    "programs": 1
+   }
   },
   {
    "key": "pitzer-college",
@@ -1979,7 +2714,12 @@
    "nwne1": 14,
    "wne1": 153,
    "nwne": 17,
-   "wne": 129
+   "wne": 129,
+   "quality": {
+    "value": 1.0181,
+    "se": 0.1127,
+    "programs": 2
+   }
   },
   {
    "key": "union-college",
@@ -1992,7 +2732,12 @@
    "nwne1": 22,
    "wne1": 427,
    "nwne": 21,
-   "wne": 388
+   "wne": 388,
+   "quality": {
+    "value": 1.1688,
+    "se": 0.0508,
+    "programs": 8
+   }
   },
   {
    "key": "wabash-college",
@@ -2005,7 +2750,12 @@
    "nwne1": 15,
    "wne1": 230,
    "nwne": 14,
-   "wne": 207
+   "wne": 207,
+   "quality": {
+    "value": 1.1611,
+    "se": 0.0621,
+    "programs": 7
+   }
   },
   {
    "key": "connecticut-college",
@@ -2018,7 +2768,12 @@
    "nwne1": 25,
    "wne1": 364,
    "nwne": 12,
-   "wne": 296
+   "wne": 296,
+   "quality": {
+    "value": 1.2038,
+    "se": 0.0379,
+    "programs": 12
+   }
   },
   {
    "key": "hillsdale-college",
@@ -2031,7 +2786,8 @@
    "nwne1": null,
    "wne1": null,
    "nwne": null,
-   "wne": null
+   "wne": null,
+   "quality": null
   },
   {
    "key": "depauw-university",
@@ -2044,7 +2800,12 @@
    "nwne1": 15,
    "wne1": 367,
    "nwne": 14,
-   "wne": 339
+   "wne": 339,
+   "quality": {
+    "value": 1.1548,
+    "se": 0.0393,
+    "programs": 9
+   }
   },
   {
    "key": "rhodes-college",
@@ -2057,7 +2818,12 @@
    "nwne1": 19,
    "wne1": 327,
    "nwne": 17,
-   "wne": 292
+   "wne": 292,
+   "quality": {
+    "value": 1.017,
+    "se": 0.0472,
+    "programs": 9
+   }
   },
   {
    "key": "st-lawrence-university",
@@ -2070,7 +2836,12 @@
    "nwne1": 22,
    "wne1": 500,
    "nwne": 19,
-   "wne": 464
+   "wne": 464,
+   "quality": {
+    "value": 1.1252,
+    "se": 0.0257,
+    "programs": 14
+   }
   },
   {
    "key": "st-olaf-college",
@@ -2083,7 +2854,12 @@
    "nwne1": 30,
    "wne1": 640,
    "nwne": 23,
-   "wne": 538
+   "wne": 538,
+   "quality": {
+    "value": 1.0358,
+    "se": 0.0189,
+    "programs": 21
+   }
   },
   {
    "key": "the-university-of-the-south",
@@ -2096,7 +2872,12 @@
    "nwne1": 17,
    "wne1": 305,
    "nwne": 16,
-   "wne": 254
+   "wne": 254,
+   "quality": {
+    "value": 1.0767,
+    "se": 0.0399,
+    "programs": 7
+   }
   }
  ]
 }

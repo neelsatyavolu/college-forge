@@ -1,17 +1,20 @@
 #!/usr/bin/env node
 /**
  * Writes scripts/kickstart/universe.json: the Kickstart colleges with their Scorecard UNITID, web domain
- * and the federal launch-check counts (completers working or enrolled vs. not, 1 and 3 years out).
+ * the federal launch-check counts (completers working or enrolled vs. not, 1 and 3 years out) and job quality
+ * (earnings against the same major nationally, from the field-of-study file).
  *
  * Usage: node scripts/kickstart/build-universe.mjs --scorecard <Most-Recent-Cohorts-Institution.csv>
+ *          --fos <Most-Recent-Cohorts-Field-of-Study.csv>
  */
 
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { domainOf, matchScorecard, selectUniverse } from "./universe.mjs";
+import { domainOf, jobQuality, matchScorecard, selectUniverse } from "./universe.mjs";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
+const FOS_COLUMNS = ["UNITID", "CIPCODE", "CREDLEV", "EARN_MDN_1YR", "EARN_COUNT_WNE_1YR", "EARN_MDN_4YR", "EARN_COUNT_WNE_4YR"];
 const COLUMNS = ["UNITID", "INSTNM", "STABBR", "INSTURL", "MAIN", "COUNT_NWNE_1YR", "COUNT_WNE_1YR", "COUNT_NWNE_3YR", "COUNT_WNE_3YR"];
 
 /** Minimal RFC 4180 CSV reader keeping only the named columns. */
@@ -43,8 +46,9 @@ export function readCsv(text, keep) {
 const count = (v) => (/^\d+$/.test(String(v)) ? Number(v) : null);
 
 async function main() {
-  const { values } = parseArgs({ options: { scorecard: { type: "string" } } });
-  if (!values.scorecard) throw new Error("--scorecard <csv> is required");
+  const { values } = parseArgs({ options: { scorecard: { type: "string" }, fos: { type: "string" } } });
+  if (!values.scorecard || !values.fos) throw new Error("--scorecard <csv> and --fos <csv> are required");
+  const quality = jobQuality(readCsv(await readFile(values.fos, "utf8"), FOS_COLUMNS));
   const official = JSON.parse(await readFile(here("../../public/data/official-rankings.json"), "utf8"));
   const overrides = JSON.parse(await readFile(here("./overrides.json"), "utf8"));
   const rows = readCsv(await readFile(values.scorecard, "utf8"), COLUMNS);
@@ -58,13 +62,14 @@ async function main() {
       ...(overrides.aliases?.[e.key] ? { aliases: overrides.aliases[e.key] } : {}),
       nwne1: count(r.COUNT_NWNE_1YR), wne1: count(r.COUNT_WNE_1YR),
       nwne: count(r.COUNT_NWNE_3YR), wne: count(r.COUNT_WNE_3YR),
+      quality: quality.get(String(Number(r.UNITID))) || null,
     };
   });
   if (missed.length) {
     process.stderr.write(`Unmatched colleges (add to overrides.json "unitid"):\n  ${missed.join("\n  ")}\n`);
     process.exit(1);
   }
-  const out = { generated: new Date().toISOString().slice(0, 10), source: "College Scorecard Most-Recent-Cohorts-Institution", colleges };
+  const out = { generated: new Date().toISOString().slice(0, 10), source: "College Scorecard Most-Recent-Cohorts-Institution and Field-of-Study", colleges };
   await writeFile(here("./universe.json"), `${JSON.stringify(out, null, 1)}\n`);
   process.stdout.write(`Wrote ${colleges.length} colleges\n`);
 }

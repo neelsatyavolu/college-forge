@@ -483,7 +483,7 @@ export const TOOLS: Tool[] = [
   tool({
     name: "get_kickstart_ranking",
     title: "Get the Kickstart ranking",
-    description: "The Kickstart ranking: how well a college gets students into internships and a first job or grad school (not pay), across the U.S. News top 100 national universities and top 50 liberal arts colleges, with schools inside a college where reported. Pass schools (names) for each one's rank, likely range, figures and official sources, or top (1-50) for the top colleges.",
+    description: "The Kickstart ranking: how well a college gets students into internships and a good first job or grad school (job quality judged against the same major nationally), across the U.S. News top 100 national universities and top 50 liberal arts colleges, with schools inside a college where reported. Pass schools (names) for each one's rank, likely range, figures and official sources, or top (1-50) for the top colleges.",
     input: z.object({
       schools: z.array(z.string().max(200)).max(20).optional(),
       top: z.number().int().min(1).max(50).optional(),

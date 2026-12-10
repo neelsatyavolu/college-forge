@@ -45,3 +45,21 @@ test('readCsv handles quoted commas', async () => {
   const rows = readCsv('A,B,C\n1,"x, y",3\r\n4,5,6\n', ['A', 'B']);
   assert.deepEqual(rows, [{ A: '1', B: 'x, y' }, { A: '4', B: '5' }]);
 });
+
+test('job quality compares each major with the national median for that major', async () => {
+  const { jobQuality } = await import(pathToFileURL(path.join(__dirname, '../scripts/kickstart/universe.mjs')).href);
+  const row = (id, cip, e1, n = 10) => ({ UNITID: id, CIPCODE: cip, CREDLEV: '3', EARN_MDN_1YR: String(e1), EARN_COUNT_WNE_1YR: String(n), EARN_MDN_4YR: '', EARN_COUNT_WNE_4YR: '' });
+  // Five colleges in each major; English pays less than engineering everywhere.
+  const rows = [1, 2, 3, 4, 5].flatMap((i) => [row(i, '2301', 30000 + i * 1000), row(i, '1409', 70000 + i * 1000)]);
+  rows.push({ ...row(9, '2301', 99999), CREDLEV: '5' }); // graduate programs are ignored
+  const q = jobQuality(rows);
+  // College 3 is at the median in both majors.
+  assert.equal(q.get('3').value, 1);
+  // College 5 is above the median in both, by more in English (35k vs 33k) than in engineering (75k vs 73k).
+  assert.ok(q.get('5').value > 1 && q.get('5').value < 35 / 33);
+  assert.ok(q.get('1').value < 1);
+  assert.equal(q.get('9'), undefined);
+  // A college of all-English majors at the median scores the same as one of engineers at the median.
+  const only = jobQuality([...rows, row(7, '2301', 33000), row(8, '1409', 73000)]);
+  assert.equal(only.get('7').value, only.get('8').value);
+});

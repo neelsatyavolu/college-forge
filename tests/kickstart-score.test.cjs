@@ -6,7 +6,7 @@ const { pathToFileURL } = require('node:url');
 const load = () => import(pathToFileURL(path.join(__dirname, '../scripts/kickstart/score.mjs')).href);
 
 const report = (o = {}) => ({ url: 'https://career.x.edu/r', classYear: 2024, windowMonths: 6, knowledgeRate: 0.9, n: 800, ...o });
-const college = (i, o = {}) => ({ key: `c${i}`, name: `College ${i}`, state: 'CA', list: 'usn', rank: i, domain: 'x.edu', nwne: 10 + i, wne: 900, ...o });
+const college = (i, o = {}) => ({ key: `c${i}`, name: `College ${i}`, state: 'CA', list: 'usn', rank: i, domain: 'x.edu', nwne: 10 + i, wne: 900, quality: { value: 0.9 + i * 0.02, se: 0.01, programs: 10 }, ...o });
 const lvl = (level) => ({ level, url: 'https://x.edu/p', quote: level ? 'program' : null });
 
 /** n colleges, all with every measure, values spread so ranks are distinct. */
@@ -113,8 +113,20 @@ test('sub-schools do not change college scores or ranks', async () => {
   const ra = scoreAll(a.universe, a.facts, opts), rb = scoreAll(b.universe, b.facts, opts);
   assert.deepEqual(rb.colleges.map((c) => [c.key, c.score, c.rank]), ra.colleges.map((c) => [c.key, c.score, c.rank]));
   const eng = rb.colleges.find((c) => c.key === 'c5').schools[0];
-  assert.equal(eng.rank, 1);
+  assert.ok(eng.rank < rb.colleges.find((c) => c.key === 'c5').rank);
   assert.deepEqual(eng.match, ['engineering']);
+});
+
+test('job quality is a ratio: estimates and redraws are not capped at 1', async () => {
+  const { scoreAll } = await load();
+  const { universe, facts } = fixture();
+  universe.colleges.push(college(11, { quality: null }));
+  const r = scoreAll(universe, facts, opts);
+  assert.ok(r.used.includes('quality'));
+  const c11 = r.colleges.find((c) => c.key === 'c11');
+  assert.ok(c11.estimated.includes('quality'));
+  assert.ok(c11.measures.quality.value > 1);
+  assert.equal(r.colleges.find((c) => c.key === 'c10').measures.quality.value, 1.1);
 });
 
 test('sub-school inherits launch and pipeline, not report figures it lacks', async () => {
