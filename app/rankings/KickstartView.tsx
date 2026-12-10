@@ -10,11 +10,6 @@ export default function KickstartView() {
   return (
     <>
       <h2 className="rk-listtitle">Ranked on getting your career started</h2>
-      <p className="rk-resultline rk-kick__lede">
-        Internships, and a job or grad school soon after graduating, not pay: what happened to recent graduates, from each
-        college’s own report and federal records, plus co-ops and funded internships where enough colleges publish them.
-        Every figure links to its source. <a href="/rankings/methodology#kickstart">How it works</a>
-      </p>
       <div className="rk-filters">
         <label className="rk-field rk-field--grow">
           <span>Find a college</span>

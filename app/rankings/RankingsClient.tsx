@@ -173,14 +173,21 @@ export default function RankingsClient() {
   const missing = !isPath && !isAi && !isKick && data.data && ranker ? data.data.schools.filter((s) => (!mine || mine.has(s.id)) && !ranker.has(s, active)).map((s) => s.name) : [];
 
   return (
-    <WorkspaceShell theme={theme} onToggleTheme={toggleTheme} topline={`${total || "…"} colleges · cost never counts`}>
+    <WorkspaceShell theme={theme} onToggleTheme={toggleTheme} topline={isKick ? "Kickstart · pay never counts" : `${total || "…"} colleges · cost never counts`}>
       <div className="cf-page rk-page" id="rankings-top">
         <header className="rk-header">
           <h1 className="cf-page-title">Where you’d be set up best</h1>
-          <p className="rk-lede">
-            Pay in the majors you can reach, how far the name carries, landing work, and campus life, from federal
-            records and published grades. Cost, aid and debt never count. <a href="/rankings/methodology#methodology">How it works</a>
-          </p>
+          {isKick ? (
+            <p className="rk-lede">
+              How well each college gets you into internships and a first job or grad school, from its own outcomes report and
+              federal records. Pay doesn’t count. <a href="/rankings/methodology#kickstart">How it works</a>
+            </p>
+          ) : (
+            <p className="rk-lede">
+              Pay in the majors you can reach, how far the name carries, landing work, and campus life, from federal
+              records and published grades. Cost, aid and debt never count. <a href="/rankings/methodology#methodology">How it works</a>
+            </p>
+          )}
         </header>
 
         <div className="rk-toolbar">

@@ -4,6 +4,7 @@ import { KICK_LABELS, normKick, type KickFigure, type KickMeasure, type KickScho
 const pct = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 100)}%`);
 const LEVEL: Record<string, string> = { "1": "Yes, for everyone", "0.5": "Some students", "0": "None found" };
 const MEASURES: KickMeasure[] = ["outcome", "internship", "launch", "coop", "funding"];
+const COL: Partial<Record<KickMeasure, string>> = { outcome: "Outcomes", internship: "Internships", launch: "Working" };
 
 function show(k: KickMeasure, f: KickFigure | undefined): string {
   if (!f) return "—";
@@ -17,20 +18,20 @@ type Props = { data: KickstartData; query: string };
 
 export default function KickstartList({ data, query }: Props) {
   const [open, setOpen] = useState<string | null>(null);
+  // Columns for the rate measures that count this year (a measure too few colleges publish is left out).
+  const cols = (["outcome", "internship", "launch"] as KickMeasure[]).filter((k) => data.used.includes(k));
   const rows = useMemo(() => {
     const q = normKick(query);
     return data.colleges.filter((c) => !q || normKick(c.name).includes(q));
   }, [data, query]);
   return (
     <>
-      <div className="rk-list rk-list--kickstart" role="list" aria-label="Kickstart ranking">
+      <div className={`rk-list rk-list--kickstart rk-list--kick${cols.length}`} role="list" aria-label="Kickstart ranking">
         <div className="rk-row rk-row--head" aria-hidden="true">
           <span>Rank</span>
           <span>College</span>
           <span title="0 to 100 on this list. 100 is the best college here.">Score</span>
-          <span title={KICK_LABELS.outcome[1]}>Outcomes</span>
-          <span title={KICK_LABELS.internship[1]}>Internships</span>
-          <span title={KICK_LABELS.launch[1]}>Working</span>
+          {cols.map((k) => <span key={k} title={KICK_LABELS[k][1]}>{COL[k]}</span>)}
           <span />
         </div>
         {rows.map((c) => {
@@ -53,9 +54,7 @@ export default function KickstartList({ data, query }: Props) {
                   <span className="rk-scorebar__track"><span className="rk-scorebar__fill" style={{ width: `${Math.max(3, c.score)}%` }} /></span>
                   <span className="rk-scorebar__n">{Math.round(c.score)}</span>
                 </span>
-                <span className="rk-cell rk-num" data-label="Outcomes">{show("outcome", c.measures.outcome)}</span>
-                <span className="rk-cell rk-num" data-label="Internships">{show("internship", c.measures.internship)}</span>
-                <span className="rk-cell rk-num" data-label="Working">{show("launch", c.measures.launch)}</span>
+                {cols.map((k) => <span key={k} className="rk-cell rk-num" data-label={COL[k]}>{show(k, c.measures[k])}</span>)}
                 <span className="rk-chevron" aria-hidden="true">{isOpen ? "−" : "+"}</span>
               </button>
               {isOpen && (
