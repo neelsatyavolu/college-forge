@@ -3,6 +3,7 @@ import { deleteDoc, listDocs, readDoc } from "@/lib/doc-store";
 import { getWorkspace } from "@/lib/store";
 import { runChecks, slotOpen } from "@/lib/portal-check";
 import { loadVault } from "@/lib/token-vault";
+import { readReleaseIndex, reconcileReleaseChecks } from "@/lib/release-checks";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +34,8 @@ async function sweep(req: Request) {
   const listed = await listDocs("autocheck/");
   const from = listed.length ? randomInt(listed.length) : 0;
   const keys = [...listed.slice(from), ...listed.slice(0, from)];
+  // Read once: each workspace's release-time entries are compared against it and repaired when they differ.
+  const releaseIndex = await readReleaseIndex().catch(() => null);
   let workspaces = 0;
   let checked = 0;
   for (const key of keys) {
@@ -45,6 +48,9 @@ async function sweep(req: Request) {
         await deleteDoc(key); // stale index entry: checks were turned off or every login was removed
         continue;
       }
+      await reconcileReleaseChecks(entry.workspaceId, ws.tracker, releaseIndex).catch((err) =>
+        console.error("release check index repair failed", err instanceof Error ? err.name : "unknown"),
+      );
       if (!slotOpen(ws.tracker)) continue; // this slot already ran
       const done = await runChecks(entry.workspaceId, { onlyDue: true, concurrency: 4, notify: true });
       workspaces++;
