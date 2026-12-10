@@ -26,13 +26,22 @@ function useRankingSchools() {
 // Scattergrams orders its charts by the same ranking.
 window.cfUseRankingSchools = useRankingSchools;
 
+const RANK_MODE_KEY = "cf.rankListMode";
+const RANK_MODES = [{ id: "rank", label: "By rank" }, { id: "chances", label: "Rank + chances" }];
+
 function RankList({ tracker, data, onWorkspaceChange }) {
   const { SchoolMark } = window.cfApp;
   const { Button } = window.CollegeForgeDesignSystem_e95e63;
   const { schools, official, extra, career, error } = useRankingSchools();
   const [copied, setCopied] = React.useState("");
+  const [mode, setMode] = React.useState(() => { try { return localStorage.getItem(RANK_MODE_KEY) === "chances" ? "chances" : "rank"; } catch (e) { return "rank"; } });
+  const pickMode = (m) => { setMode(m); try { localStorage.setItem(RANK_MODE_KEY, m); } catch (e) { /* private mode: lasts this visit */ } };
   const collegeOf = (app) => (app.slug && (data.colleges || []).find((c) => c.slug === app.slug)) || null;
-  const rows = schools ? window.cfRankList.rankList(tracker.apps, schools, official, extra, career) : [];
+  const ranked = schools ? window.cfRankList.rankList(tracker.apps, schools, official, extra, career) : [];
+  const chanceOf = (app) => { const o = window.cfOdds ? window.cfOdds.oddsForApp(data, app) : null; return o ? o.percent : null; };
+  const withChances = mode === "chances";
+  const rows = withChances ? window.cfRankList.chanceOrder(ranked, chanceOf) : ranked;
+  const noEstimates = withChances && ranked.length > 0 && !rows.some((r) => r.chance != null && r.app.stage !== "admitted");
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(window.cfRankList.copyText(rows));
@@ -57,6 +66,16 @@ function RankList({ tracker, data, onWorkspaceChange }) {
           <Button size="sm" variant="secondary" onClick={copy}>{copied || "Copy colleges"}</Button>
         </div> : null}
       </header>
+      {tracker.apps.length ? (
+        <div className="cf-rank-modes" role="group" aria-label="Order the list by">
+          {RANK_MODES.map((m) => (
+            <button key={m.id} type="button" aria-pressed={mode === m.id} className={"cf-filter-pill cf-press" + (mode === m.id ? " is-active" : "")} onClick={() => pickMode(m.id)}>{m.label}</button>
+          ))}
+          {withChances ? <span className="cf-rank-modes__note">{noEstimates
+            ? <>No chance estimates yet. Run them on <a href="#progress">Progress</a>.</>
+            : "Average rank ÷ your chance: a #10 school at 50% sits level with a #20 at 100%."}</span> : null}
+        </div>
+      ) : null}
       {error ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>Couldn’t load the rankings. Reload the page to try again.</p> : null}
       {!tracker.apps.length ? <div className="cf-empty">Add schools on <a href="#shortlist">Your shortlist</a> and they’ll show up here, ranked.</div> : null}
       {schools && rows.length ? (
@@ -65,11 +84,13 @@ function RankList({ tracker, data, onWorkspaceChange }) {
             const admitted = r.app.stage === "admitted";
             return (
             <li key={r.app.id} className={"cf-rank-row" + (admitted ? " is-admitted" : "")}>
-              <span className="cf-rank-row__pos">{r.avg == null ? "" : i + 1}</span>
+              <span className="cf-rank-row__pos">{r.avg == null || (withChances && r.group > 1) ? "" : i + 1}</span>
               <SchoolMark name={r.app.name} logo={r.app.logo} />
               <span className="cf-rank-row__name"><span className="cf-rank-row__label">{r.app.name}</span>{admitted ? <span className="cf-rank-row__tag">{r.app.status === "committed" ? "Committed" : "Admitted"}</span> : null}</span>
-              <span className="cf-rank-row__src" title={window.cfRankList.rankSummary(r.ranks).title}>{r.avg == null ? "Not ranked" : window.cfRankList.rankSummary(r.ranks).text}</span>
-              <span className="cf-rank-row__avg" title="Weighted average rank">{r.avg == null ? "—" : r.avg.toFixed(1)}</span>
+              <span className="cf-rank-row__src" title={window.cfRankList.rankSummary(r.ranks).title}>{r.avg == null ? "Not ranked" : (withChances ? `Avg ${r.avg.toFixed(1)} · ` : "") + window.cfRankList.rankSummary(r.ranks).text}</span>
+              {withChances
+                ? <span className="cf-rank-row__avg" title={r.chance == null ? "No chance estimate" : admitted ? "Admitted" : "Estimated chance (from Progress)"}>{r.chance == null ? "—" : `${r.chance}%`}</span>
+                : <span className="cf-rank-row__avg" title="Weighted average rank">{r.avg == null ? "—" : r.avg.toFixed(1)}</span>}
               <span className="cf-rank-row__essay">{collegeOf(r.app) ? <window.EssaySchoolToggle data={data} school={collegeOf(r.app)} onWorkspaceChange={onWorkspaceChange} /> : null}</span>
             </li>
             );

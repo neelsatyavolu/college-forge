@@ -273,6 +273,27 @@
     });
   }
 
+  /**
+   * The "Rank + chances" order: each school's average rank divided by the student's chance there,
+   * so a #10 school at 50% sits level with a #20 school at 100%. An admission counts as 100%.
+   * `rows` come from rankList; `chanceOf(app)` gives the estimated percent, or null.
+   * Then come ranked schools with no estimate (in rank order), denied or withdrawn ones, and unranked ones.
+   * Returns new rows with `chance` (percent or null) and `score` (null when not scored).
+   */
+  function chanceOrder(rows, chanceOf) {
+    var out = rows.map(function (r, i) {
+      var closed = r.app.stage === "denied" || r.app.stage === "closed";
+      var est = r.app.stage === "admitted" ? 100 : closed ? null : chanceOf(r.app);
+      var chance = typeof est === "number" && est > 0 ? Math.min(100, est) : null;
+      var score = r.avg != null && chance != null ? r.avg / (chance / 100) : null;
+      var group = r.avg == null ? 3 : score != null ? 0 : closed ? 2 : 1;
+      return Object.assign({}, r, { chance: chance, score: score, group: group, at: i });
+    });
+    return out.sort(function (a, b) {
+      return a.group - b.group || (a.group === 0 ? a.score - b.score : 0) || a.at - b.at;
+    });
+  }
+
   /** Schools need this much list weight (U.S. News plus Niche, say) to get a Forge rank; one list alone is too thin. */
   var FORGE_MIN_WEIGHT = 1.5;
 
@@ -324,7 +345,7 @@
     }).join("\n");
   }
 
-  var api = { matchSchool: matchSchool, rankList: rankList, officialSchools: officialSchools, copyText: copyText, rankSummary: rankSummary, lacLink: lacLink, prLinks: prLinks, WEIGHTS: WEIGHTS, forgeRanking: forgeRanking };
+  var api = { matchSchool: matchSchool, rankList: rankList, chanceOrder: chanceOrder, officialSchools: officialSchools, copyText: copyText, rankSummary: rankSummary, lacLink: lacLink, prLinks: prLinks, WEIGHTS: WEIGHTS, forgeRanking: forgeRanking };
   root.cfRankList = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -693,3 +693,7 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 .cf-page-header .cf-row-actions > .cf-link-btn { display: inline-flex; align-items: center; }
 .cf-cal-options__kinds .cf-check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--body); }
 .cf-cal-options__formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 16px; margin-bottom: 12px; }
+
+/* Ranked list: by rank alone, or rank weighed against the student's chances. */
+.cf-rank-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 14px; }
+.cf-rank-modes__note { margin-left: 6px; font-size: 13px; color: var(--muted); }

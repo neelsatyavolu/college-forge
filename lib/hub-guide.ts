@@ -63,7 +63,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   list: {
     label: "Ranked list",
-    what: "The student's applications (not the shortlist) ordered by a weighted average of U.S. News, Forbes, Niche, WSJ and Princeton Review ranks and the student's own career ranking (My path). Reputation and outcomes, not admission chances: a school first here can still be a reach.",
+    what: "The student's applications (not the shortlist) ordered by a weighted average of U.S. News, Forbes, Niche, WSJ and Princeton Review ranks and the student's own career ranking (My path). Reputation and outcomes, not admission chances: a school first here can still be a reach. A \"Rank + chances\" toggle instead orders by average rank divided by the student's estimated chance from Progress (admitted = 100%), so strong schools they can likely get into rise; schools with no estimate, denials and unranked schools follow.",
     tools: ["get_ranked_list"],
   },
   scattergrams: {
