@@ -123,6 +123,31 @@ test('the letter’s outcome shows only after the decision is revealed', () => {
   assert.equal(tracker.decisionOf(named).portalText, 'Waitlisted');
 });
 
+test('a round the student picked survives later checks', () => {
+  const checked = tracker.withResult(app({ round: '' }), result({ round: 'RD' }));
+  const picked = tracker.editApp(checked, { round: 'ED2' }, 2500);
+  const again = tracker.withResult(picked, result({ checkedAt: 3000, round: 'RD' }));
+  assert.equal(again.round, 'ED2');
+  assert.equal(tracker.effectiveRound(again), 'ED2');
+  // Picking the round the portal already shows lets a later portal change through.
+  const same = tracker.editApp(checked, { round: 'RD' }, 2500);
+  assert.equal(tracker.withResult(same, result({ checkedAt: 3000, round: 'EA' })).round, '');
+});
+
+test('an opened decision stays open when only the update line changes', () => {
+  const posted = tracker.withResult(app({ status: 'complete' }), result({ statusText: 'Decided', update: 'View Update' }));
+  const seen = tracker.revealDecision(posted);
+  const later = tracker.withResult(seen, result({ checkedAt: 3000, statusText: 'Decided', update: 'Admitted Student Programs' }));
+  assert.equal(tracker.decisionOf(later).state, 'revealed');
+  // A new status is a new decision, and stays hidden.
+  const changed = tracker.withResult(seen, result({ checkedAt: 3000, statusText: 'Admitted', update: 'View Update' }));
+  assert.equal(tracker.decisionOf(changed).state, 'hidden');
+  // A status that isn't a decision by itself ("Complete" + a posted update) still hides a new update.
+  const plain = tracker.revealDecision(tracker.withResult(app({ status: 'complete' }), result({ statusText: 'Complete', update: 'View Update' })));
+  const next = tracker.withResult(plain, result({ checkedAt: 3000, statusText: 'Complete', update: 'View your decision' }));
+  assert.equal(tracker.decisionOf(next).state, 'hidden');
+});
+
 test('edits are validated', () => {
   assert.throws(() => tracker.editApp(app(), { status: 'accepted' }), /Unknown status/);
   assert.throws(() => tracker.editApp(app(), { deadline: 'Jan 1' }), /yyyy-mm-dd/);
