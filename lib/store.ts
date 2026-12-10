@@ -10,6 +10,7 @@ import type { DualCourse } from "./dual-enrollment";
 import { keepValidCommonAppPrompt, visibleEssays } from "./essay-tools";
 import { linkListAndApplications, syncListAndApplications } from "./list-sync";
 import { cleanupApps, removedAppIds } from "./app-cleanup";
+import { syncReleaseChecks } from "./release-checks";
 import { listDocs } from "./doc-store";
 import { emptyTracker, migrateOldStatuses, normalizeTracker, shownPortal, type Tracker } from "./tracker";
 import type { AdmissionOdds, ApplicationRead } from "./admission-odds";
@@ -692,6 +693,16 @@ async function applyMutation(workspace: Workspace, mutate: WorkspaceMutation): P
  * lose their saved login, master-login use and set-up details. The write already happened, so a failure here
  * is logged rather than reported as a failed write.
  */
+async function afterWrite(id: string, before: Workspace, after: Workspace): Promise<void> {
+  await cleanupRemoved(id, before, after);
+  try {
+    await syncReleaseChecks(id, before.tracker, after.tracker);
+  } catch (error) {
+    // The hourly sweep re-lists it (reconcileReleaseChecks), so a miss here only delays the entry.
+    console.error("[store] release check index update failed", { error: error instanceof Error ? error.name : "unknown" });
+  }
+}
+
 async function cleanupRemoved(id: string, before: Workspace, after: Workspace): Promise<void> {
   const removed = removedAppIds(before, after);
   if (!removed.length) return;
@@ -710,7 +721,7 @@ async function mutateWorkspace(id: string, mutate?: WorkspaceMutation): Promise<
       const revision = workspace.revision;
       const next = mutate ? { ...await applyMutation(workspace, mutate), revision: revision + 1 } : workspace;
       if (mutate || needsWrite) await writeLocalText(key, JSON.stringify(next, null, 2));
-      await cleanupRemoved(id, workspace, next);
+      await afterWrite(id, workspace, next);
       return next;
     });
   }
@@ -731,7 +742,7 @@ async function mutateWorkspace(id: string, mutate?: WorkspaceMutation): Promise<
         addRandomSuffix: false,
         ...(snapshot ? { allowOverwrite: true, ifMatch: snapshot.etag } : { allowOverwrite: false }),
       });
-      await cleanupRemoved(id, workspace, next);
+      await afterWrite(id, workspace, next);
       return next;
     } catch (error) {
       const versionConflict = error instanceof BlobPreconditionFailedError;

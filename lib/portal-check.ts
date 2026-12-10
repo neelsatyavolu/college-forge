@@ -229,10 +229,12 @@ async function deleteUnlisted(workspaceId: string, apps: TrackedApp[], candidate
  *
  * `onlyDue` is the automatic sweep: it runs once per schedule slot (lib/check-schedule.ts). Manual checks
  * never read or move the schedule, so checking by hand doesn't push the next automatic check back.
+ * `automatic` is a release-time check (lib/release-checks.ts): like the sweep it skips sign-ins that failed and
+ * schools with no saved login, but it ignores the schedule.
  */
 export async function runChecks(
   workspaceId: string,
-  opts: { appIds?: string[]; onlyDue?: boolean; concurrency?: number; notify?: boolean } = {},
+  opts: { appIds?: string[]; onlyDue?: boolean; automatic?: boolean; concurrency?: number; notify?: boolean } = {},
 ): Promise<TrackedApp[]> {
   const ws = await getWorkspace(workspaceId);
   // The workspace's own switch is the authority for automatic checks, whatever the sweep's index says.
@@ -243,10 +245,10 @@ export async function runChecks(
   // A sign-in the master failed on is retried only when the student asks for a check.
   const resolved = new Map<string, { login: PortalLogin; source: "own" | "master" }>();
   for (const a of ws.tracker.apps) {
-    const r = resolveLogin(a.id, loginHost(a), logins, masterAllowed(a) ? master : null, { allowFailed: !opts.onlyDue });
+    const r = resolveLogin(a.id, loginHost(a), logins, masterAllowed(a) ? master : null, { allowFailed: !(opts.onlyDue || opts.automatic) });
     if (r) resolved.set(a.id, r);
   }
-  const targets = ws.tracker.apps.filter((a) => (opts.appIds ? opts.appIds.includes(a.id) : resolved.has(a.id)));
+  const targets = ws.tracker.apps.filter((a) => (opts.appIds ? opts.appIds.includes(a.id) && (!opts.automatic || resolved.has(a.id)) : resolved.has(a.id)));
   if (!targets.length) return [];
   if (opts.onlyDue && !(await claimSlot(workspaceId, now))) return [];
   const results = new Map<string, PortalResult>();
