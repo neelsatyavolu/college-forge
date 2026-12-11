@@ -105,14 +105,23 @@ test('an expired sign-in deletes the connection and asks to reconnect', async ()
   assert.equal(await conn.loadConnection(ws, now), null);
 });
 
-test('a second lookup within a second is rate limited', async () => {
+test('a second lookup within a second waits its turn instead of failing; only the hourly cap refuses', async () => {
   const ws = wsId();
   const now = tick();
   await connect(ws, 'scoir', now);
   await withFetch(scoirApi(), async () => {
     assert.equal((await live.fetchLive(ws, 'cornell-university', { now })).ok, true);
-    const r = await live.fetchLive(ws, 'tufts-university', { now: now + 300 });
-    assert.equal(r.error, 'rate_limited');
+    const started = Date.now();
+    const second = await live.fetchLive(ws, 'cornell-university', { now: now + 300, refresh: true });
+    assert.equal(second.error, undefined);
+    assert.ok(Date.now() - started >= 500, 'waited for the next second');
+  });
+  const ws2 = wsId();
+  await connect(ws2, 'scoir', now);
+  const store = require('../lib/rate-limit.ts');
+  for (let i = 0; i < live.PER_HOUR; i++) await store.allow(`scatter-live:${ws2}:h`, live.PER_HOUR, 60 * 60 * 1000, now);
+  await withFetch(scoirApi(), async () => {
+    assert.equal((await live.fetchLive(ws2, 'cornell-university', { now: now + 5000 })).error, 'rate_limited');
   });
 });
 

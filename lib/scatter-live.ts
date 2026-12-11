@@ -16,7 +16,22 @@ import { findImported, loadScattergrams, scattergramToolResult } from "./scatter
 
 export const FRESH_MS = 7 * 24 * 60 * 60 * 1000;
 const PER_SECOND = 1;
-const PER_HOUR = 60;
+/** Lookups a student may make an hour; each is about five small platform calls. */
+export const PER_HOUR = 300;
+/** How long a lookup waits for its one-a-second turn before giving up (the copilot fires them back to back). */
+const TURN_WAIT_MS = 5000;
+const TURN_POLL_MS = 200;
+
+/** Waits for this workspace's one-a-second slot instead of refusing at once. */
+async function waitTurn(workspaceId: string, now: number): Promise<boolean> {
+  const started = Date.now();
+  for (;;) {
+    const elapsed = Date.now() - started;
+    if (await allow(`scatter-live:${workspaceId}:s`, PER_SECOND, 1000, now + elapsed)) return true;
+    if (elapsed >= TURN_WAIT_MS) return false;
+    await new Promise((done) => setTimeout(done, TURN_POLL_MS));
+  }
+}
 const MAX_CANDIDATES = 8;
 
 export type LiveError = "not_connected" | "reconnect" | "not_enabled" | "busy" | "rate_limited" | "not_found" | "unknown_college" | "unavailable" | "full";
@@ -134,7 +149,7 @@ export async function fetchLive(workspaceId: string, slug: string, opts: { refre
   if (existing && (existing.source ?? "maia") === platform && !opts.refresh && !opts.scid && now - existing.fetchedAt < FRESH_MS && stored) {
     return { ok: true, college: existing, cached: true, platform, doc: visibleDoc(stored) };
   }
-  if (!(await allow(`scatter-live:${workspaceId}:s`, PER_SECOND, 1000, now)) || !(await allow(`scatter-live:${workspaceId}:h`, PER_HOUR, 60 * 60 * 1000, now))) {
+  if (!(await allow(`scatter-live:${workspaceId}:h`, PER_HOUR, 60 * 60 * 1000, now)) || !(await waitTurn(workspaceId, now))) {
     return fail("rate_limited", platform);
   }
 

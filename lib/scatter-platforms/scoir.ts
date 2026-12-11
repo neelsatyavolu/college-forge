@@ -13,9 +13,19 @@ export type ScoirHit = { scid: string; name: string; state: string | null };
 /** `shape`: the profile's field names (no values) when no school id was found, for diagnosis. */
 export type ScoirProfile = { highSchoolId: string | null; canSeeScattergrams: boolean; student: StudentMarker; shape: string[] };
 
+const BUSY_RETRY_MS = 1500;
+
 async function get(token: string, path: string, fetchImpl?: FetchImpl): Promise<unknown> {
+  const once = () => platformFetch(BASE + path, { method: "GET", headers: { Authentication: `Bearer ${token}`, accept: "application/json" } }, fetchImpl);
   try {
-    return await platformFetch(BASE + path, { method: "GET", headers: { Authentication: `Bearer ${token}`, accept: "application/json" } }, fetchImpl);
+    try {
+      return await once();
+    } catch (e) {
+      // Scoir said it's busy (429/503): one more try after a short pause.
+      if (!(e instanceof PlatformError && e.kind === "busy")) throw e;
+      await new Promise((done) => setTimeout(done, BUSY_RETRY_MS));
+      return await once();
+    }
   } catch (e) {
     if (!(e instanceof PlatformError)) throw e;
     // The step without ids or the query, so a log says which call failed and nothing else.
