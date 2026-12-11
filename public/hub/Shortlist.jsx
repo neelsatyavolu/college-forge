@@ -449,7 +449,8 @@ const SCATTER_AUDIT_PROMPT = `Audit my shortlist using my high school's scatterg
 2. Place every school as a reach, target or likely for me from how applicants near my GPA and SAT fared there (accepted of those with a final decision), my school's overall admit rate there, and its early-round results. Say when the sample is too small to tell, and fall back on the published admit rate.
 3. Check the list against my list preferences (size, how ambitious, places, majors, cost) and say whether the balance of reaches, targets and likelies is right.
 4. Recommend where I should apply Early Decision (and ED II or EA if they help), from my school's early-round results and my preferences, with the tradeoff.
-5. Give a concrete plan: which schools to cut, which to swap and for what, and which to add, each backed by my school's scattergram. Don't change my list yet: show me the plan and ask before adding or removing anything.`;
+5. Give a concrete plan: which schools to cut, which to swap and for what, and which to add, each backed by my school's scattergram. Don't change my list or profile yet: show me the plan and ask before adding or removing anything.
+Work from get_scattergrams and what you already know about me and my list. Search the web only for a school's published admit rate when my school has no scattergram data for it, and keep the answer to the point.`;
 
 function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorkspaceChange, onRevisit }) {
   const [filter, setFilter] = React.useState("all");
