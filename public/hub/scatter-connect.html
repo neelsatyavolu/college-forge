@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<meta name="darkreader-lock" />
+<title>College Forge — Connect</title>
+<script defer src="https://analytics.n3el.dev/p.js"></script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("cf.theme");
+      var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  })();
+</script>
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:wght@400;500;600&display=swap" />
+<link rel="stylesheet" href="../../styles.css" />
+<style>
+  html, body { margin: 0; background: var(--canvas); color: var(--body); font-family: var(--font-body); }
+  main { max-width: 480px; margin: 0 auto; padding: 28px 20px; }
+  h1 { font-family: var(--font-display); font-weight: 500; color: var(--ink); font-size: 28px; margin: 0 0 6px; }
+  p { font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .status { font-size: 14px; color: var(--ink); min-height: 20px; margin-top: 16px; }
+  .error { color: var(--error); }
+  .actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  button, a.btn { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--surface-soft); color: var(--ink); cursor: pointer; text-decoration: none; }
+  a.btn.primary { background: var(--coral); border-color: var(--coral); color: var(--on-primary); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Connect</h1>
+  <p id="lede">Connecting lets College Forge look up any college&rsquo;s scattergram for you, with your school&rsquo;s past applicants.</p>
+  <div class="status" id="status" role="status" aria-live="polite">Waiting for the bookmark&hellip;</div>
+  <div class="actions">
+    <button type="button" id="close">Close</button>
+    <a class="btn primary" id="open" href="/hub/index.html#scattergrams" hidden>Look up scattergrams</a>
+  </div>
+  <p class="muted" style="margin-top:20px">College Forge keeps your sign-in encrypted for up to 30 days so it can look up schools for you, and never sees your password. Disconnect any time from the Scattergrams tab.</p>
+</main>
+<script src="./scatter-connect.js"></script>
+</body>
+</html>
