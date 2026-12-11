@@ -90,3 +90,18 @@ test('the AI vault still seals and opens as before', () => {
   const entry = { provider: 'codex', tokens: { access: 'x' }, savedAt: 1, createdAt: 1, binding: 'b' };
   assert.deepEqual(vault.openVault(vault.sealVault(entry)), entry);
 });
+
+test('the sweep deletes expired connections nobody has opened', async () => {
+  await conn.saveConnection('ws-idle', sample({ expiresAt: NOW + DAY }));
+  await conn.saveConnection('ws-live', sample({ expiresAt: NOW + 20 * DAY }));
+  const removed = await conn.sweepConnections(NOW + 2 * DAY);
+  assert.equal(removed, 1);
+  assert.equal(fs.existsSync(path.join(dir, 'scatter-connections', 'ws-idle.json')), false);
+  assert.equal(fs.existsSync(path.join(dir, 'scatter-connections', 'ws-live.json')), true);
+});
+
+test('the connect popup loads no third-party or analytics scripts', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'hub', 'scatter-connect.html'), 'utf8');
+  const srcs = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(srcs, ['./scatter-connect.js']);
+});

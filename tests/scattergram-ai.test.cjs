@@ -106,7 +106,7 @@ test('get_scattergrams is an MCP tool the copilot also gets, read-only and allow
 // ── Connected Scoir or Maia: live lookups and source-aware wording ─────────
 const scoirDoc = () => ({
   ...doc, activeSource: 'scoir', student: null, students: { scoir: { gpa: 3.95, wgpa: null, sat: 1510 } },
-  colleges: { 'cornell-university': { slug: 'cornell-university', name: 'Cornell University', rank: 12, maiaTitle: null, fetchedAt: 1, source: 'scoir', platformId: '1100516', n: 1, counts: { Accepted: 1 }, averages: { gpa: null, sat: null }, points: [{ sat: 1520, gpa: 3.95, result: 'Accepted', round: 'Early Decision' }] }, ...doc.colleges },
+  scoirColleges: { 'cornell-university': { slug: 'cornell-university', name: 'Cornell University', rank: 12, maiaTitle: null, fetchedAt: 1, source: 'scoir', platformId: '1100516', n: 1, counts: { Accepted: 1 }, averages: { gpa: null, sat: null }, points: [{ sat: 1520, gpa: 3.95, result: 'Accepted', round: 'Early Decision' }] } },
 });
 
 test('Scoir data is labeled Scoir everywhere and never borrows the Forge profile', () => {

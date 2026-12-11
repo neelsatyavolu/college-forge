@@ -185,3 +185,31 @@ test('the lookup route answers without the token and checks its input', async ()
   assert.equal((await route.POST(post({ slug: '../etc' }))).status, 400);
   assert.equal((await route.POST(post({ slug: 'cornell-university', scid: '12a' }))).status, 400);
 });
+
+test('a 403 on lookup keeps the connection and says scattergrams are off', async () => {
+  const ws = wsId();
+  const now = tick();
+  await connect(ws, 'scoir', now);
+  await withFetch(() => ({ status: 403, body: 'Forbidden' }), async () => {
+    const r = await live.fetchLive(ws, 'cornell-university', { now });
+    assert.equal(r.error, 'not_enabled');
+  });
+  assert.ok(await conn.loadConnection(ws, now));
+});
+
+test('an unreadable Scoir answer saves nothing', async () => {
+  const ws = wsId();
+  const now = tick();
+  await connect(ws, 'scoir', now);
+  await withFetch((url) => (url.includes('/search/name/') ? [{ value: 5, tokens: { name: 'Cornell University', state: 'NY' } }] : url.includes('/prospects/assessments') ? [{ unexpected: 1 }] : []), async () => {
+    const r = await live.fetchLive(ws, 'cornell-university', { now });
+    assert.equal(r.error, 'unavailable');
+  });
+  assert.equal(await store.readScattergramText(ws), null);
+});
+
+test('the copilot only resolves exact college names', () => {
+  assert.equal(live.resolveCollegeSlug('Washington Univ'), null, 'no partial matches');
+  assert.equal(live.resolveCollegeSlug('cornell university'), 'cornell-university');
+  assert.equal(live.resolveCollegeSlug('cornell-university'), 'cornell-university');
+});

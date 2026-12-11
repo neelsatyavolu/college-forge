@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { getWorkspaceId } from "@/lib/workspace-cookie";
 import { sameOrigin, sameSite } from "@/lib/same-site";
-import { allow } from "@/lib/rate-limit";
+import { allow, clientIp } from "@/lib/rate-limit";
 import { connectionStatus, deleteConnection, loadConnection } from "@/lib/scatter-connection";
 import { connectPlatform, ConnectInputError } from "@/lib/scatter-connect";
 
@@ -9,6 +9,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const CONNECTS_PER_HOUR = 10;
+/** Across workspaces from one address, so new anonymous workspaces can't be used to test many tokens. */
+const CONNECTS_PER_IP_HOUR = 30;
 
 function json(body: unknown, status = 200, setCookie?: string): Response {
   const headers: Record<string, string> = { "content-type": "application/json", "cache-control": "no-store" };
@@ -33,7 +35,8 @@ export async function POST(req: NextRequest) {
     return json({ success: false, error: "Invalid JSON body." }, 400, setCookie);
   }
   try {
-    if (!(await allow(`scatter-connect:${id}`, CONNECTS_PER_HOUR, 60 * 60 * 1000))) {
+    const hour = 60 * 60 * 1000;
+    if (!(await allow(`scatter-connect-ip:${clientIp(req)}`, CONNECTS_PER_IP_HOUR, hour)) || !(await allow(`scatter-connect:${id}`, CONNECTS_PER_HOUR, hour))) {
       return json({ success: false, error: "Too many tries. Wait a while, then click the bookmark again." }, 429, setCookie);
     }
     const result = await connectPlatform(id, body);

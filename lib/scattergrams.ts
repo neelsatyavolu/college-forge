@@ -39,7 +39,10 @@ export type ScattergramDoc = {
   activeSource?: ScatterPlatform;
   /** The student's own marker per platform, from connected lookups. */
   students?: Partial<Record<ScatterPlatform, StudentMarker>>;
+  /** Maia's colleges (bookmark import or connected Maia). */
   colleges: Record<string, CollegeScattergram>;
+  /** Scoir's colleges, kept apart so one platform never overwrites the other's data for a college. */
+  scoirColleges?: Record<string, CollegeScattergram>;
 };
 
 export const MAX_IMPORT_COLLEGES = 300;
@@ -177,7 +180,11 @@ export function applyScattergramImport(
 
 export const activeSource = (doc: ScattergramDoc | null): ScatterPlatform => doc?.activeSource ?? "maia";
 
-const sourceOf = (c: CollegeScattergram): ScatterPlatform => c.source ?? "maia";
+/** One platform's saved colleges. */
+export function collegesFor(doc: ScattergramDoc | null, source: ScatterPlatform): Record<string, CollegeScattergram> {
+  if (!doc) return {};
+  return source === "scoir" ? doc.scoirColleges ?? {} : doc.colleges;
+}
 
 /** Top of the GPA axis: 4 when every point fits, else 4.33, else 5. Null without GPAs. */
 function gpaMaxOf(points: ScatterPoint[]): number | null {
@@ -189,7 +196,7 @@ function gpaMaxOf(points: ScatterPoint[]): number | null {
 /** What the student sees: only the active platform's colleges, with that platform's marker. */
 export function visibleDoc(doc: ScattergramDoc): ScattergramDoc {
   const active = activeSource(doc);
-  const colleges = Object.fromEntries(Object.entries(doc.colleges).filter(([, c]) => sourceOf(c) === active));
+  const colleges = collegesFor(doc, active);
   const student = doc.students?.[active] ?? (active === "maia" ? doc.student : null);
   return { ...doc, colleges, student };
 }
@@ -213,7 +220,8 @@ export type LiveCollege = {
 /** Save one college fetched live from a connected platform; that platform becomes the one shown. */
 export function mergeLiveCollege(doc: ScattergramDoc | null, entry: LiveCollege, student: StudentMarker | null, now = Date.now()): ScattergramDoc {
   const base = setActiveSource(doc, entry.source, now);
-  if (!base.colleges[entry.slug] && Object.keys(base.colleges).length >= MAX_STORED_COLLEGES) {
+  const current = collegesFor(base, entry.source);
+  if (!current[entry.slug] && Object.keys(current).length >= MAX_STORED_COLLEGES) {
     throw new ScattergramInputError(`At most ${MAX_STORED_COLLEGES} colleges can be saved. Delete the saved data and look schools up again.`);
   }
   const points = entry.points.slice(0, MAX_POINTS_PER_COLLEGE);
@@ -237,7 +245,9 @@ export function mergeLiveCollege(doc: ScattergramDoc | null, entry: LiveCollege,
     ...base,
     importedAt: now,
     students: marker ? { ...base.students, [entry.source]: marker } : base.students,
-    colleges: { ...base.colleges, [entry.slug]: college },
+    ...(entry.source === "scoir"
+      ? { scoirColleges: { ...current, [entry.slug]: college } }
+      : { colleges: { ...base.colleges, [entry.slug]: college } }),
   };
 }
 

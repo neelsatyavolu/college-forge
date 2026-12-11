@@ -5,6 +5,7 @@
  * after connecting, a rejected call, Disconnect, or workspace reset. The token is never returned.
  */
 import { openJson, sealJson, vaultAvailable } from "./token-vault";
+import { listDocs } from "./doc-store";
 import { deleteScatterConnectionText, readScatterConnectionText, writeScatterConnectionText } from "./store";
 import type { ScatterPlatform, StudentMarker } from "./scattergrams";
 
@@ -68,4 +69,17 @@ export async function loadConnection(workspaceId: string, now = Date.now()): Pro
 
 export function connectionStatus(c: ScatterConnection | null): ConnectionStatus | null {
   return c ? { platform: c.platform, connectedAt: c.connectedAt, expiresAt: c.expiresAt } : null;
+}
+
+const PREFIX = "scatter-connections/";
+
+/** Deletes every stored connection past its expiry, including ones nobody has opened since. Returns how many. */
+export async function sweepConnections(now = Date.now()): Promise<number> {
+  let removed = 0;
+  for (const key of await listDocs(PREFIX)) {
+    const id = key.slice(PREFIX.length).replace(/\.json$/, "");
+    const had = (await readScatterConnectionText(id).catch(() => null)) !== null;
+    if (had && !(await loadConnection(id, now))) removed++;
+  }
+  return removed;
 }

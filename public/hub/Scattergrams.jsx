@@ -342,7 +342,7 @@ function Scattergrams({ data }) {
       setProgress(`Refreshing ${i + 1} of ${list.length}`);
       const r = await lookupLive(list[i].slug, { refresh: true });
       if (!r.success) {
-        if (["reconnect", "not_connected", "busy", "rate_limited", "full"].includes(r.code)) { setError(r.error); break; }
+        if (["reconnect", "not_connected", "not_enabled", "busy", "rate_limited", "full"].includes(r.code)) { setError(r.error); break; }
         failed++;
       }
       if (i < list.length - 1) await new Promise((done) => setTimeout(done, 1100));

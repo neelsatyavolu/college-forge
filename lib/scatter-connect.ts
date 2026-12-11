@@ -5,7 +5,7 @@
  */
 import { connectionExpiry, ConnectionUnavailableError, saveConnection, type ScatterConnection, type ScatterPlatform } from "./scatter-connection";
 import { isObject, numericId, PlatformError } from "./scatter-platforms/http";
-import { scoirProfile } from "./scatter-platforms/scoir";
+import { scoirClassYears, scoirProfile } from "./scatter-platforms/scoir";
 import { maiaNidFor, maiaScattergram } from "./scatter-platforms/maia";
 import { decodeScattergramDoc, setActiveSource, type StudentMarker } from "./scattergrams";
 import { readScattergramText, writeScattergramText } from "./store";
@@ -46,11 +46,20 @@ export function parseConnectBody(body: unknown): Parsed {
 const refused = (p: ScatterPlatform): ConnectResult => ({ ok: false, status: 502, error: `${NAMES[p]} didn't accept the connection from Forge's server.` });
 const busy = (p: ScatterPlatform): ConnectResult => ({ ok: false, status: 503, error: `${NAMES[p]} is busy right now. Try again in a few minutes.` });
 
+const OFF: ConnectResult = { ok: false, status: 409, error: "Your school hasn't turned on scattergrams in Scoir." };
+
 async function checkScoir(input: Parsed): Promise<{ schoolId: string; student: StudentMarker } | ConnectResult> {
   const profile = await scoirProfile(input.token);
-  if (!profile.canSeeScattergrams) return { ok: false, status: 409, error: "Your school hasn't turned on scattergrams in Scoir." };
+  if (!profile.canSeeScattergrams) return OFF;
   const schoolId = profile.highSchoolId ?? input.schoolIds[0];
   if (!schoolId) return { ok: false, status: 409, error: "Scoir didn't say which high school you're at." };
+  // The profile flag may be missing; one scattergram read shows whether the school really shares them.
+  try {
+    await scoirClassYears(input.token, schoolId);
+  } catch (e) {
+    if (e instanceof PlatformError && e.kind === "forbidden") return OFF;
+    if (!(e instanceof PlatformError && (e.kind === "not_found" || e.kind === "unavailable"))) throw e;
+  }
   return { schoolId, student: profile.student };
 }
 

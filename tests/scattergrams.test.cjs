@@ -191,14 +191,13 @@ test('switching to Scoir hides the Maia colleges without deleting them', () => {
   const back = sg.visibleDoc(sg.setActiveSource(scoir, 'maia'));
   assert.deepEqual(Object.keys(back.colleges), ['tufts-university']);
   assert.deepEqual(back.student, oldDoc().student);
-  assert.equal(Object.keys(scoir.colleges).length, 2);
 });
 
 test('gpaMax follows the highest point GPA', () => {
   const four = sg.mergeLiveCollege(null, live('a', 'scoir', [pt(3.98, 1400)]), null, 1);
-  assert.equal(four.colleges.a.gpaMax, 4);
+  assert.equal(four.scoirColleges.a.gpaMax, 4);
   const five = sg.mergeLiveCollege(null, live('a', 'scoir', [pt(4.6, 1400)]), null, 1);
-  assert.equal(five.colleges.a.gpaMax, 5);
+  assert.equal(five.scoirColleges.a.gpaMax, 5);
   assert.equal(five.activeSource, 'scoir');
 });
 
@@ -213,8 +212,9 @@ test('live merges respect the stored-colleges cap', () => {
   const colleges = {};
   for (let i = 0; i < sg.MAX_STORED_COLLEGES; i++) colleges[`c${i}`] = { ...oldDoc().colleges['tufts-university'], slug: `c${i}` };
   const full = { ...oldDoc(), colleges };
-  assert.throws(() => sg.mergeLiveCollege(full, live('new-one', 'scoir', []), null, 1), sg.ScattergramInputError);
-  assert.doesNotThrow(() => sg.mergeLiveCollege(full, live('c1', 'scoir', []), null, 1));
+  assert.throws(() => sg.mergeLiveCollege(full, live('new-one', 'maia', []), null, 1), sg.ScattergramInputError);
+  assert.doesNotThrow(() => sg.mergeLiveCollege(full, live('c1', 'maia', []), null, 1));
+  assert.doesNotThrow(() => sg.mergeLiveCollege(full, live('new-one', 'scoir', []), null, 1), 'each platform has its own cap');
 });
 
 test('a bookmark import tags its colleges Maia and shows them', () => {
@@ -222,4 +222,13 @@ test('a bookmark import tags its colleges Maia and shows them', () => {
   const { doc: after } = sg.applyScattergramImport(doc, { colleges: [{ slug: 'rice-university', points: [{ gpa: 3.9, sat: 1500, result: 'Accepted' }] }] }, [{ slug: 'rice-university', name: 'Rice University' }, { slug: 'tufts-university', name: 'Tufts University' }], 9);
   assert.equal(after.colleges['rice-university'].source, 'maia');
   assert.equal(after.activeSource, 'maia');
+});
+
+test('the same college on both platforms keeps both, and each shows under its own platform', () => {
+  const maia = oldDoc();
+  const scoir = sg.mergeLiveCollege(maia, live('tufts-university', 'scoir', [pt(3.9, 1500), pt(3.8, 1450, 'Denied'), pt(4.0, 1550)]), null, 5);
+  assert.equal(sg.visibleDoc(scoir).colleges['tufts-university'].n, 3);
+  const back = sg.visibleDoc(sg.setActiveSource(scoir, 'maia'));
+  assert.equal(back.colleges['tufts-university'].n, 1);
+  assert.equal(back.colleges['tufts-university'].source ?? 'maia', 'maia');
 });

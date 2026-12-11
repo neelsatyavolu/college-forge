@@ -95,8 +95,19 @@ function resultOf(r: Record<string, unknown>): string {
   return "Other";
 }
 
+const POINT_KEYS = ["gpa", "sat", "systemState", "accepted", "denied"];
+
+/**
+ * Scoir's rows as points. Response shapes were inferred, so an answer Forge can't read throws
+ * "unavailable" rather than being saved (and cached) as "no applicants": rows where none has a
+ * field Forge knows, or an envelope holding nested data but no list Forge recognises.
+ */
 export function normalizeScoirPoints(raw: unknown): ScatterPoint[] {
-  return listOf(raw)
+  const rows = listOf(raw);
+  const known = rows.some((r) => isObject(r) && POINT_KEYS.some((k) => k in r));
+  if (rows.length && !known) throw new PlatformError("unavailable");
+  if (!rows.length && isObject(raw) && Object.values(raw).some((v) => v !== null && typeof v === "object")) throw new PlatformError("unavailable");
+  return rows
     .map((r) => (isObject(r) ? sanitizePoint({ gpa: r.gpa, sat: r.sat, result: resultOf(r), round: r.round }) : null))
     .filter((p): p is ScatterPoint => p !== null);
 }
@@ -121,13 +132,31 @@ function averagesOf(raw: unknown): ScatterStats {
   return { gpa: gpa(find(/^(avg|average).*gpa$/i)), sat: sat(find(/^(avg|average).*sat$/i)) };
 }
 
+/** The class years Scoir offers the school: the cheapest call that needs scattergram access. */
+export async function scoirClassYears(token: string, highSchoolId: string, fetchImpl?: FetchImpl): Promise<unknown> {
+  return get(token, `high_school/${requireId(highSchoolId)}/class_years`, fetchImpl);
+}
+
 export async function scoirScattergram(token: string, highSchoolId: string, scid: string, fetchImpl?: FetchImpl): Promise<{ points: ScatterPoint[]; averages: ScatterStats }> {
   const hs = requireId(highSchoolId);
   const id = requireId(scid);
-  const { from, to } = yearRange(await get(token, `high_school/${hs}/class_years`, fetchImpl));
+  let years: unknown = null;
+  try {
+    years = await scoirClassYears(token, hs, fetchImpl);
+  } catch (e) {
+    if (e instanceof PlatformError && e.kind !== "not_found" && e.kind !== "unavailable") throw e;
+  }
+  const { from, to } = yearRange(years);
   const params = new URLSearchParams({ scid: id, fromYear: String(from), toYear: String(to) });
   for (const t of APPLICATION_TYPES) params.append("applicationType", t);
-  const points = normalizeScoirPoints(await get(token, `highschools/${hs}/prospects/assessments?${params}`, fetchImpl));
+  let raw: unknown = null;
+  try {
+    raw = await get(token, `highschools/${hs}/prospects/assessments?${params}`, fetchImpl);
+  } catch (e) {
+    // The scid came from Scoir's own search, so a 404 here means no past applicants.
+    if (!(e instanceof PlatformError && e.kind === "not_found")) throw e;
+  }
+  const points = normalizeScoirPoints(raw);
   const avgParams = new URLSearchParams(params);
   avgParams.set("redacted", "true");
   avgParams.set("isSuper", "false");

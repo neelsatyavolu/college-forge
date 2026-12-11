@@ -7,7 +7,7 @@ import { CATALOG } from "./explore-catalog";
 import { US_NEWS_BY_SLUG, US_NEWS_TOP_250 } from "./us-news-rankings";
 import { getWorkspace, readScattergramText, writeScattergramText } from "./store";
 import { deleteConnection, loadConnection, type ScatterConnection } from "./scatter-connection";
-import { decodeScattergramDoc, mergeLiveCollege, ScattergramInputError, visibleDoc, type CollegeScattergram, type ScatterPlatform, type ScattergramDoc, type LiveCollege } from "./scattergrams";
+import { collegesFor, decodeScattergramDoc, mergeLiveCollege, ScattergramInputError, visibleDoc, type CollegeScattergram, type ScatterPlatform, type ScattergramDoc, type LiveCollege } from "./scattergrams";
 import { PlatformError } from "./scatter-platforms/http";
 import { pickScoirCollege, scoirScattergram, scoirSearch, type ScoirHit } from "./scatter-platforms/scoir";
 import { maiaNidFor, maiaScattergram } from "./scatter-platforms/maia";
@@ -18,7 +18,7 @@ const PER_SECOND = 1;
 const PER_HOUR = 60;
 const MAX_CANDIDATES = 8;
 
-export type LiveError = "not_connected" | "reconnect" | "busy" | "rate_limited" | "not_found" | "unknown_college" | "unavailable" | "full";
+export type LiveError = "not_connected" | "reconnect" | "not_enabled" | "busy" | "rate_limited" | "not_found" | "unknown_college" | "unavailable" | "full";
 
 export type LiveResult =
   | { ok: true; college: CollegeScattergram; cached: boolean; platform: ScatterPlatform; doc: ScattergramDoc }
@@ -70,7 +70,7 @@ export async function fetchLive(workspaceId: string, slug: string, opts: { refre
   if (!college) return fail("unknown_college", platform);
 
   const stored = decodeScattergramDoc(await readScattergramText(workspaceId));
-  const existing = stored?.colleges[slug];
+  const existing = collegesFor(stored, platform)[slug];
   if (existing && (existing.source ?? "maia") === platform && !opts.refresh && !opts.scid && now - existing.fetchedAt < FRESH_MS && stored) {
     return { ok: true, college: existing, cached: true, platform, doc: visibleDoc(stored) };
   }
@@ -97,7 +97,8 @@ export async function fetchLive(workspaceId: string, slug: string, opts: { refre
       await deleteConnection(workspaceId);
       return fail("reconnect", platform);
     }
-    return fail(e.kind === "busy" ? "busy" : e.kind === "not_found" ? "not_found" : "unavailable", platform);
+    const kinds: Partial<Record<string, LiveError>> = { busy: "busy", not_found: "not_found", forbidden: "not_enabled" };
+    return fail(kinds[e.kind] ?? "unavailable", platform);
   }
 
   try {
@@ -105,32 +106,35 @@ export async function fetchLive(workspaceId: string, slug: string, opts: { refre
     const latest = decodeScattergramDoc(await readScattergramText(workspaceId));
     const doc = mergeLiveCollege(latest, entry, student, now);
     await writeScattergramText(workspaceId, JSON.stringify(doc));
-    return { ok: true, college: doc.colleges[slug], cached: false, platform, doc: visibleDoc(doc) };
+    return { ok: true, college: collegesFor(doc, platform)[slug], cached: false, platform, doc: visibleDoc(doc) };
   } catch (e) {
     if (e instanceof ScattergramInputError) return fail("full", platform);
     throw e;
   }
 }
 
-/** A college's slug from a slug or name the student or an assistant typed: their list first, then the rankings and catalog. */
+/**
+ * A college's slug from an exact slug, name or alias: the student's list first, then the rankings and
+ * catalog. No partial matches: a guess ("Washington") would fetch and save the wrong college.
+ */
 export function resolveCollegeSlug(query: string, list: { slug: string; name: string }[] = []): string | null {
   const q = query.trim().toLowerCase();
   if (!q) return null;
   const all: { slug: string; name: string; alias?: string }[] = [...list, ...US_NEWS_TOP_250, ...CATALOG];
   const hit =
     all.find((c) => c.slug === q) ||
-    all.find((c) => c.name.toLowerCase() === q || c.alias?.toLowerCase().split(/[,;|]/).some((a) => a.trim() === q)) ||
-    all.find((c) => c.name.toLowerCase().includes(q));
+    all.find((c) => c.name.toLowerCase() === q || c.alias?.toLowerCase().split(/[,;|]/).some((a) => a.trim() === q));
   return hit ? hit.slug : null;
 }
 
 const TOOL_ERRORS: Record<LiveError, string> = {
   not_connected: "Not connected.",
   reconnect: "The student's sign-in expired. Ask them to click the Connect bookmark again on the platform's site (Scattergrams tab has the steps).",
+  not_enabled: "The student's high school doesn't share scattergrams on this platform.",
   busy: "The platform is busy right now; try again in a minute.",
   rate_limited: "Too many lookups at once; try again in a moment.",
   not_found: "The platform has no single match for this college; the student can pick it in the Scattergrams tab.",
-  unknown_college: "College Forge doesn't know this college.",
+  unknown_college: "No college has exactly that name. Call again with the college's full official name (e.g. \"Washington University in St. Louis\").",
   unavailable: "The platform didn't answer; try again later.",
   full: "The saved-colleges limit is reached; the student can delete saved data in the Scattergrams tab.",
 };

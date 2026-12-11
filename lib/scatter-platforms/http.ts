@@ -3,7 +3,8 @@
  * validated ids or encoded names. Errors carry a kind and a fixed message: never the URL, headers,
  * token or the platform's response text, so nothing private can reach logs or clients.
  */
-export type PlatformErrorKind = "expired" | "busy" | "not_found" | "unavailable";
+/** expired: 401, the sign-in is gone. forbidden: 403, signed in but not allowed (e.g. scattergrams off for the school). */
+export type PlatformErrorKind = "expired" | "forbidden" | "busy" | "not_found" | "unavailable";
 
 export class PlatformError extends Error {
   constructor(public readonly kind: PlatformErrorKind) {
@@ -24,7 +25,8 @@ export async function platformFetch(url: string, init: RequestInit, fetchImpl: F
   } catch {
     throw new PlatformError("unavailable");
   }
-  if (res.status === 401 || res.status === 403) throw new PlatformError("expired");
+  if (res.status === 401) throw new PlatformError("expired");
+  if (res.status === 403) throw new PlatformError("forbidden");
   const text = await res.text().catch(() => "");
   if (res.status === 429 || res.status === 503 || (!res.ok && BUSY_TEXT.test(text.slice(0, 400)))) throw new PlatformError("busy");
   if (res.status === 404) throw new PlatformError("not_found");

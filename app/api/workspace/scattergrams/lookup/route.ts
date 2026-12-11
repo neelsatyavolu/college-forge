@@ -24,6 +24,7 @@ function describe(error: LiveError, platform: ScatterPlatform | null, hasCandida
     case "not_connected": return { status: 200, message: "Connect Scoir or Maia first." };
     case "reconnect": return { status: 200, message: `Your ${p} sign-in expired. Click the Connect ${p} bookmark on ${p} to reconnect.` };
     case "not_found": return { status: 200, message: hasCandidates ? `${p} has a few colleges with that name. Which one?` : `${p} doesn't have this college.` };
+    case "not_enabled": return { status: 200, message: `Your school doesn't share scattergrams in ${p}.` };
     case "busy": return { status: 429, message: `${p} is busy right now. Try again in a minute.` };
     case "rate_limited": return { status: 429, message: "Too many lookups at once. Try again in a moment." };
     case "unknown_college": return { status: 400, message: "College Forge doesn't know that college." };

@@ -166,3 +166,22 @@ test('connecting Scoir makes Scoir the shown source', async () => {
   await withFetch(scoirOk, () => route.POST(req('POST', ws, { platform: 'scoir', token: SCOIR_TOKEN })));
   assert.equal(JSON.parse(await store.readScattergramText(ws)).activeSource, 'scoir');
 });
+
+test('Scoir connect fails plainly when the school has scattergrams off (403 on class years)', async () => {
+  const ws = wsId();
+  await withFetch((url) => (url.endsWith('student/profile') ? { HighSchool: { Id: 7 } } : { status: 403, body: 'no' }), async () => {
+    const res = await route.POST(req('POST', ws, { platform: 'scoir', token: SCOIR_TOKEN }));
+    assert.equal(res.status, 409);
+    assert.equal((await res.json()).error, "Your school hasn't turned on scattergrams in Scoir.");
+  });
+  assert.equal(await conn.loadConnection(ws), null);
+});
+
+test('one address cannot probe tokens through many workspaces', async () => {
+  const fromIp = (ws) => new NextRequest('http://localhost/api/workspace/scattergrams/connect', { method: 'POST', headers: { cookie: `cf_workspace=${ws}`, origin: 'http://localhost', 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.9' }, body: JSON.stringify({ platform: 'scoir', token: SCOIR_TOKEN }) });
+  let last;
+  await withFetch(() => ({ status: 401, body: 'no' }), async () => {
+    for (let i = 0; i < 31; i++) last = await route.POST(fromIp(wsId()));
+  });
+  assert.equal(last.status, 429);
+});

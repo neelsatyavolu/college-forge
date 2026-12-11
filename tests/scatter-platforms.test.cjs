@@ -150,3 +150,23 @@ test('Maia scattergram posts the same body as the bookmark', async () => {
   assert.equal(f.calls[0].init.method, 'POST');
   assert.equal(out.points.length, 3);
 });
+
+test('a 403 means scattergrams are off for the school, not an expired sign-in', async () => {
+  const f = recorder(() => ({ status: 403, body: 'Forbidden' }));
+  await assert.rejects(scoir.scoirSearch(TOKEN, 'Cornell', f), (e) => e.kind === 'forbidden');
+});
+
+test('rows Scoir sends in a shape Forge cannot read are an error, not "no applicants"', () => {
+  assert.throws(() => scoir.normalizeScoirPoints([{ foo: 1 }, { bar: 2 }]), (e) => e instanceof PlatformError && e.kind === 'unavailable');
+  assert.throws(() => scoir.normalizeScoirPoints({ weird: { nested: true } }), (e) => e.kind === 'unavailable');
+  assert.deepEqual(scoir.normalizeScoirPoints({ message: 'No historical data' }), []);
+  assert.deepEqual(scoir.normalizeScoirPoints(null), []);
+});
+
+test('class years that fail to load fall back to recent years; an assessments 404 is empty', async () => {
+  const f = recorder((url) => (url.includes('class_years') ? { status: 500, body: 'x' } : url.includes('historical_app_data') ? {} : fixture('scoir-assessments.json')));
+  const out = await scoir.scoirScattergram(TOKEN, '1', '2', f);
+  assert.equal(out.points.length, 6);
+  const missing = recorder((url) => (url.includes('/prospects/assessments') ? { status: 404, body: '' } : url.includes('class_years') ? [2025] : {}));
+  assert.deepEqual((await scoir.scoirScattergram(TOKEN, '1', '2', missing)).points, []);
+});
