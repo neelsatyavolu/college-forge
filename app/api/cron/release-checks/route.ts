@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { getWorkspace } from "@/lib/store";
 import { runChecks } from "@/lib/portal-check";
-import { claimDue, dueEntries, readReleaseIndex, returnEntries, wantedChecks, type ReleaseEntry } from "@/lib/release-checks";
+import { checkedSinceRelease, claimDue, dueEntries, readReleaseIndex, returnEntries, wantedChecks, type ReleaseEntry } from "@/lib/release-checks";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,7 +24,10 @@ async function checkWorkspace(workspaceId: string, entries: ReleaseEntry[]): Pro
   const ws = await getWorkspace(workspaceId);
   const earliest = Math.min(...entries.map((e) => e.at));
   const stillWanted = wantedChecks(workspaceId, ws.tracker, earliest - 1);
-  const appIds = entries.filter((e) => stillWanted.some((w) => w.a === e.a && w.at === e.at)).map((e) => e.a);
+  const appIds = entries
+    .filter((e) => stillWanted.some((w) => w.a === e.a && w.at === e.at))
+    .filter((e) => { const app = ws.tracker.apps.find((a) => a.id === e.a); return !!app && !checkedSinceRelease(app, e); })
+    .map((e) => e.a);
   if (!appIds.length) return 0;
   return (await runChecks(workspaceId, { appIds, automatic: true, concurrency: 4, notify: true })).length;
 }

@@ -87,3 +87,13 @@ test('the minute endpoint needs the cron secret and claims what is due', async (
     assert.deepEqual(left.map((e) => e.w), ['later']);
   });
 });
+
+test('a portal read on screen at the release is not checked again a minute later', () => {
+  const entry = { w: 'ws', a: 'x', at: RELEASE + rc.RELEASE_DELAY_MS };
+  const read = (checkedAt, ok = true) => timed({ portal: { checkedAt, ok, error: '', statusText: '', checklist: [], update: '' } });
+  assert.equal(rc.checkedSinceRelease(timed(), entry), false);
+  assert.equal(rc.checkedSinceRelease(read(RELEASE - 1), entry), false);
+  assert.equal(rc.checkedSinceRelease(read(RELEASE + 2000), entry), true);
+  // A check that failed at release (portals are slow then) still gets the server's.
+  assert.equal(rc.checkedSinceRelease(read(RELEASE + 2000, false), entry), false);
+});
