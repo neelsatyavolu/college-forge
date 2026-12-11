@@ -68,7 +68,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   scattergrams: {
     label: "Scattergrams",
-    what: "Always in the sidebar; before an import it shows the steps to bring in MaiaLearning scattergrams (computer only, bookmarks-bar button). After the import: where past applicants from the student's own high school landed by GPA and SAT, per college, in Ranked list order (best average rank first). Local evidence for chances, never a prediction.",
+    what: "Always in the sidebar. Where past applicants from the student's own high school landed by GPA and SAT, per college, in Ranked list order (best average rank first). Before anything is saved it shows Connect Scoir and Connect Maia: a bookmarks-bar button (computer only) clicked once while signed in, after which College Forge keeps the sign-in encrypted for up to 30 days and the student can look up any college live, or press Refresh my list. When the sign-in expires a banner asks them to click the bookmark again; Disconnect forgets it. An older Maia bookmark import (no connection) is still offered, collapsed. Local evidence for chances, never a prediction.",
     tools: ["get_scattergrams"],
   },
   profile: {

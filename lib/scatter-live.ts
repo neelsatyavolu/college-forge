@@ -11,6 +11,7 @@ import { decodeScattergramDoc, mergeLiveCollege, ScattergramInputError, visibleD
 import { PlatformError } from "./scatter-platforms/http";
 import { pickScoirCollege, scoirScattergram, scoirSearch, type ScoirHit } from "./scatter-platforms/scoir";
 import { maiaNidFor, maiaScattergram } from "./scatter-platforms/maia";
+import { findImported, loadScattergrams, scattergramToolResult } from "./scattergram-summary";
 
 export const FRESH_MS = 7 * 24 * 60 * 60 * 1000;
 const PER_SECOND = 1;
@@ -109,4 +110,43 @@ export async function fetchLive(workspaceId: string, slug: string, opts: { refre
     if (e instanceof ScattergramInputError) return fail("full", platform);
     throw e;
   }
+}
+
+/** A college's slug from a slug or name the student or an assistant typed: their list first, then the rankings and catalog. */
+export function resolveCollegeSlug(query: string, list: { slug: string; name: string }[] = []): string | null {
+  const q = query.trim().toLowerCase();
+  if (!q) return null;
+  const all: { slug: string; name: string; alias?: string }[] = [...list, ...US_NEWS_TOP_250, ...CATALOG];
+  const hit =
+    all.find((c) => c.slug === q) ||
+    all.find((c) => c.name.toLowerCase() === q || c.alias?.toLowerCase().split(/[,;|]/).some((a) => a.trim() === q)) ||
+    all.find((c) => c.name.toLowerCase().includes(q));
+  return hit ? hit.slug : null;
+}
+
+const TOOL_ERRORS: Record<LiveError, string> = {
+  not_connected: "Not connected.",
+  reconnect: "The student's sign-in expired. Ask them to click the Connect bookmark again on the platform's site (Scattergrams tab has the steps).",
+  busy: "The platform is busy right now; try again in a minute.",
+  rate_limited: "Too many lookups at once; try again in a moment.",
+  not_found: "The platform has no single match for this college; the student can pick it in the Scattergrams tab.",
+  unknown_college: "College Forge doesn't know this college.",
+  unavailable: "The platform didn't answer; try again later.",
+  full: "The saved-colleges limit is reached; the student can delete saved data in the Scattergrams tab.",
+};
+
+/**
+ * get_scattergrams for the copilot and MCP: a school that isn't saved yet is looked up live when the
+ * student has connected Scoir or Maia, so the assistant's answer matches what the tab would show.
+ */
+export async function scattergramsForTool(workspaceId: string, school?: string) {
+  const ws = await getWorkspace(workspaceId);
+  const doc = await loadScattergrams(workspaceId);
+  const wanted = school?.trim();
+  if (!wanted || (doc && findImported(doc, wanted))) return scattergramToolResult(doc, ws, school);
+  if (!(await loadConnection(workspaceId))) return scattergramToolResult(doc, ws, school);
+  const slug = resolveCollegeSlug(wanted, ws.colleges);
+  const live = slug ? await fetchLive(workspaceId, slug) : fail("unknown_college", null);
+  if (live.ok) return scattergramToolResult(live.doc, ws, slug!);
+  return { ...scattergramToolResult(doc, ws, school), live_lookup: TOOL_ERRORS[live.error] };
 }

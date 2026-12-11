@@ -19,7 +19,7 @@ import { MAJOR_MAX, setSchoolMajors } from "./school-majors";
 import { TEST_METHODS, TEST_PLANS, studentScores } from "./testing-plan";
 import { INTEREST_TOOLS } from "./interest-tools";
 import { CALENDAR_TOOLS } from "./calendar-tools";
-import { loadScattergrams, scattergramToolResult } from "./scattergram-summary";
+import { scattergramsForTool } from "./scatter-live";
 import { decodeChatHistory, pastChatsResult } from "./copilot-history";
 import {
   TrackerError,
@@ -726,10 +726,10 @@ export const TOOLS: Tool[] = [
     name: "get_scattergrams",
     title: "Get high school scattergrams",
     description:
-      "Where past applicants from the student's own high school landed at each college, by unweighted GPA and SAT (imported from MaiaLearning). Without `school`: a summary per imported school (applicants, results, admit rate, accepted medians, ED/EA results, and how applicants near the student's stats fared). With `school` (slug or name): that school's summary plus every point. Use it for chances, tiers and list balance; samples are small.",
+      "Where past applicants from the student's own high school landed at each college, by unweighted GPA and SAT (from the school's Scoir or MaiaLearning). Without `school`: a summary per saved school (applicants, results, admit rate, accepted medians, ED/EA results, and how applicants near the student's stats fared). With `school` (slug or name): that school's summary plus every point; when the student has connected Scoir or Maia, a school not saved yet is looked up live. Use it for chances, tiers and list balance; samples are small.",
     input: z.object({ school: z.string().max(120).optional() }),
     readOnly: true,
-    run: async (ws, { school }) => scattergramToolResult(await loadScattergrams(ws), await getWorkspace(ws), school),
+    run: async (ws, { school }) => scattergramsForTool(ws, school),
   }),
   tool({
     name: "get_past_chats",
