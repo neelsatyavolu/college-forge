@@ -10,7 +10,7 @@ import { getWorkspace, readScattergramText, writeScattergramText } from "./store
 import { deleteConnection, jwtExpiry, loadConnection, MAX_CONNECTION_MS, saveConnection, type ScatterConnection } from "./scatter-connection";
 import { collegesFor, decodeScattergramDoc, mergeLiveCollege, ScattergramInputError, visibleDoc, type CollegeScattergram, type ScatterPlatform, type ScattergramDoc, type LiveCollege } from "./scattergrams";
 import { PlatformError } from "./scatter-platforms/http";
-import { pickScoirCollege, scoirScattergram, scoirSearch, type ScoirHit } from "./scatter-platforms/scoir";
+import { pickScoirCollege, scoirNameVariants, scoirScattergram, scoirSearch, type ScoirHit } from "./scatter-platforms/scoir";
 import { maiaNidFor, maiaRefresh, maiaScattergram } from "./scatter-platforms/maia";
 import { findImported, loadScattergrams, scattergramToolResult } from "./scattergram-summary";
 
@@ -42,8 +42,15 @@ const fail = (error: LiveError, platform: ScatterPlatform | null, candidates?: S
 async function fetchScoir(c: ScatterConnection, college: CollegeFacts, existing: CollegeScattergram | undefined, scid: string | undefined): Promise<LiveCollege | LiveResult> {
   let id = scid ?? (existing?.source === "scoir" ? existing.platformId ?? undefined : undefined);
   if (!id) {
-    const hits = await scoirSearch(c.token, college.name);
-    const picked = pickScoirCollege(hits, college);
+    // Scoir's search misses U.S. News spellings ("--Ann Arbor"), so shorter names are tried until one matches.
+    let hits: ScoirHit[] = [];
+    let picked: string | null = null;
+    for (const name of scoirNameVariants(college.name)) {
+      const found = await scoirSearch(c.token, name);
+      if (!hits.length) hits = found;
+      picked = pickScoirCollege(found, college);
+      if (picked) break;
+    }
     if (!picked) return fail("not_found", "scoir", hits.slice(0, MAX_CANDIDATES));
     id = picked;
   }

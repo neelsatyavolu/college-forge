@@ -7,7 +7,6 @@ import { gpa, sanitizePoint, sat, type ScatterPoint, type ScatterStats, type Stu
 import { isObject, numericId, platformFetch, PlatformError, type FetchImpl } from "./http";
 
 const BASE = "https://app.scoir.com/api/";
-const APPLICATION_TYPES = ["Early Decision", "Early Decision II", "Regular Decision", "Early Action", "Early Action II", "Rolling"];
 const MAX_NAME = 120;
 
 export type ScoirHit = { scid: string; name: string; state: string | null };
@@ -117,7 +116,7 @@ function hitFrom(item: unknown): ScoirHit | null {
   return { scid, name: name.trim().slice(0, MAX_NAME), state: typeof state === "string" && state.trim() ? state.trim().slice(0, 40) : null };
 }
 
-const listOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : isObject(v) ? ([v.items, v.results, v.data].find(Array.isArray) as unknown[] | undefined) ?? [] : []);
+const listOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : isObject(v) ? ([v.Applications, v.items, v.results, v.data].find(Array.isArray) as unknown[] | undefined) ?? [] : []);
 
 export async function scoirSearch(token: string, name: string, fetchImpl?: FetchImpl): Promise<ScoirHit[]> {
   const q = encodeURIComponent(name.trim().slice(0, MAX_NAME));
@@ -127,13 +126,30 @@ export async function scoirSearch(token: string, name: string, fetchImpl?: Fetch
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
+/**
+ * Forge's names (U.S. News spellings) and the shorter ones Scoir uses, most specific first:
+ * "The University of Texas--Austin" -> "... at Austin", then "The University of Texas"; "Maryland, College Park" -> "Maryland".
+ */
+export function scoirNameVariants(name: string): string[] {
+  const n = name.trim();
+  const out = [n];
+  const dash = n.split("--");
+  if (dash.length === 2) out.push(`${dash[0].trim()} at ${dash[1].trim()}`, dash[0].trim());
+  const comma = n.split(", ");
+  if (comma.length === 2) out.push(`${comma[0]} at ${comma[1]}`, comma[0]);
+  return [...new Set(out.filter(Boolean))];
+}
+
 /** The scid for a college only when the match is unambiguous; otherwise null so the student picks. */
 export function pickScoirCollege(hits: ScoirHit[], college: { name: string; state: string | null }): string | null {
-  const want = norm(college.name);
   const stateOk = (h: ScoirHit) => !college.state || !h.state || h.state.toUpperCase() === college.state.toUpperCase();
+  for (const variant of scoirNameVariants(college.name)) {
+    const exactInState = hits.filter((h) => norm(h.name) === norm(variant) && stateOk(h));
+    if (exactInState.length === 1) return exactInState[0].scid;
+    if (exactInState.length > 1) return null;
+  }
+  const want = norm(college.name);
   const exact = hits.filter((h) => norm(h.name) === want);
-  const exactInState = exact.filter(stateOk);
-  if (exactInState.length === 1) return exactInState[0].scid;
   if (exact.length) return null;
   const close = hits.filter((h) => norm(h.name).includes(want) && stateOk(h));
   return close.length === 1 && college.state ? close[0].scid : null;
@@ -160,8 +176,22 @@ const POINT_KEYS = ["gpa", "gpau", "sat", "systemState", "accepted", "denied"];
  * "unavailable" rather than being saved (and cached) as "no applicants": rows where none has a
  * field Forge knows, or an envelope holding nested data but no list Forge recognises.
  */
+/** One of Scoir's raw Applications rows in the shape its scattergram reads (Scoir's own mapApplications); names are dropped. */
+function fromApi(r: Record<string, unknown>): Record<string, unknown> {
+  if (!("UnweightedGPA" in r || "HighestSAT" in r || "SystemState" in r || "WeightedGPA" in r)) return r;
+  const num = (v: unknown) => (typeof v === "number" && v > 0 ? v : null);
+  return {
+    gpa: r.WeightedGPA, gpau: r.UnweightedGPA,
+    sat: num(r.HighestComboSAT) ?? num(r.HighestSAT),
+    systemState: r.SystemState, accepted: r.Accepted, deferred: r.Deferred, waitlisted: r.WaitListed,
+    rescinded: r.Rescinded, guaranteedTransfer: r.GuaranteedTransfer,
+    displayType: r.Type ?? r.DeadlineClassification,
+  };
+}
+
 export function normalizeScoirPoints(raw: unknown): ScatterPoint[] {
-  const rows = listOf(raw);
+  if (isObject(raw) && "Applications" in raw && (!Array.isArray(raw.Applications) || !raw.Applications.length)) return [];
+  const rows = listOf(raw).map((r) => (isObject(r) ? fromApi(r) : r));
   const known = rows.some((r) => isObject(r) && POINT_KEYS.some((k) => k in r));
   if (rows.length && !known) throw new PlatformError("unavailable");
   if (!rows.length && isObject(raw) && Object.values(raw).some((v) => v !== null && typeof v === "object")) throw new PlatformError("unavailable");
@@ -207,7 +237,8 @@ export async function scoirScattergram(token: string, highSchoolId: string, scid
   }
   const { from, to } = yearRange(years);
   const params = new URLSearchParams({ scid: id, fromYear: String(from), toYear: String(to) });
-  for (const t of APPLICATION_TYPES) params.append("applicationType", t);
+  // An empty applicationType is how Scoir's app asks for every round.
+  params.append("applicationType", "");
   let raw: unknown = null;
   try {
     raw = await get(token, `highschools/${hs}/prospects/assessments?${params}`, fetchImpl);
@@ -218,7 +249,7 @@ export async function scoirScattergram(token: string, highSchoolId: string, scid
   const points = normalizeScoirPoints(raw);
   const avgParams = new URLSearchParams(params);
   avgParams.set("redacted", "true");
-  avgParams.set("isSuper", "false");
+  avgParams.set("isSuper", "true");
   let averages: ScatterStats = { gpa: null, sat: null };
   try {
     averages = averagesOf(await get(token, `high_school_colleges/${hs}/historical_app_data/${id}?${avgParams}`, fetchImpl));

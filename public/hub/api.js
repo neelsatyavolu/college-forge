@@ -71,7 +71,7 @@ window.cfApi = {
       body: JSON.stringify({ slug, ...(opts.refresh ? { refresh: true } : {}), ...(opts.scid ? { scid: opts.scid } : {}) }),
     });
     const j = await res.json().catch(() => null);
-    return j || { success: false, error: "Couldn't reach College Forge." };
+    return j || { success: false, error: `Couldn't reach College Forge (${res.status}). Try again.` };
   },
 
   async deleteScattergrams() {
