@@ -211,3 +211,36 @@ test('a Scoir profile without a school id reports its field names, never values'
   assert.deepEqual(p.shape, ['record', 'record.FirstName', 'record.Nested', 'record.Nested.Email']);
   assert.equal(JSON.stringify(p.shape).includes('Secret'), false);
 });
+
+test('Scoir connect reads the school from /api/user, as Scoir\'s own app does', async () => {
+  const f = recorder((url) => (url.endsWith('/api/user')
+    ? { canSeeScattergrams: true, HighSchool: { Id: 4321, displayScattergrams: true, SchoolName: 'Test HS' } }
+    : { Id: 1, Academics: { UnweightedGPA: 3.72, WeightedGPA: 4.1 } }));
+  const p = await scoir.scoirProfile(TOKEN, f);
+  assert.equal(p.highSchoolId, '4321');
+  assert.equal(p.canSeeScattergrams, true);
+  assert.deepEqual(p.student, { gpa: 3.72, wgpa: 4.1, sat: null });
+  assert.ok(f.calls.some((c) => c.url === 'https://app.scoir.com/api/user'));
+  const off = recorder((url) => (url.endsWith('/api/user') ? { canSeeScattergrams: false, HighSchool: { Id: 4321, displayScattergrams: true } } : {}));
+  assert.equal((await scoir.scoirProfile(TOKEN, off)).canSeeScattergrams, false);
+});
+
+test('Scoir rows use the unweighted GPA and displayType round, and never keep names', () => {
+  const pts = scoir.normalizeScoirPoints([
+    { id: 1, gpa: 4.4, gpau: 3.9, sat: 1500, act: 0, systemState: 'accepted_state', accepted: true, displayType: 'Early Decision', studentName: 'Someone' },
+    { id: 2, gpa: 4.0, gpau: 3.6, sat: 1350, systemState: 'denied_state', displayType: 'Regular Decision', studentName: 'Someone Else' },
+  ]);
+  assert.deepEqual(pts, [
+    { sat: 1500, gpa: 3.9, result: 'Accepted', round: 'Early Decision' },
+    { sat: 1350, gpa: 3.6, result: 'Denied', round: 'Regular Decision' },
+  ]);
+  assert.equal(JSON.stringify(pts).includes('Someone'), false);
+});
+
+test('Scoir averages use the unweighted GPA even when the weighted one comes first', async () => {
+  const f = recorder((url) => (url.includes('class_years') ? [2025] : url.includes('historical_app_data')
+    ? { Years: [], Overall: { Applied: 10, Accepted: 4, AverageSAT: 1480, AverageACT: 33, AverageWeightedGPA: 4.3, AverageUnweightedGPA: 3.85 } }
+    : [{ gpau: 3.9, sat: 1500, systemState: 'accepted_state' }]));
+  const out = await scoir.scoirScattergram(TOKEN, '1', '2', f);
+  assert.deepEqual(out.averages, { gpa: 3.85, sat: 1480 });
+});

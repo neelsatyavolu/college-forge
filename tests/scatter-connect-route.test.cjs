@@ -169,7 +169,7 @@ test('connecting Scoir makes Scoir the shown source', async () => {
 
 test('Scoir connect fails plainly when the school has scattergrams off (403 on class years)', async () => {
   const ws = wsId();
-  await withFetch((url) => (url.endsWith('student/profile') ? { HighSchool: { Id: 7 } } : { status: 403, body: 'no' }), async () => {
+  await withFetch((url) => (url.endsWith('/api/user') ? { HighSchool: { Id: 7 } } : url.endsWith('student/profile') ? {} : { status: 403, body: 'no' }), async () => {
     const res = await route.POST(req('POST', ws, { platform: 'scoir', token: SCOIR_TOKEN }));
     assert.equal(res.status, 409);
     assert.equal((await res.json()).error, "Your school hasn't turned on scattergrams in Scoir.");
