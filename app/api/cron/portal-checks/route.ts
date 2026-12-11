@@ -4,6 +4,7 @@ import { getWorkspace } from "@/lib/store";
 import { runChecks, slotOpen } from "@/lib/portal-check";
 import { loadVault } from "@/lib/token-vault";
 import { sweepConnections } from "@/lib/scatter-connection";
+import { renewMaiaConnections } from "@/lib/scatter-live";
 import { readReleaseIndex, reconcileReleaseChecks } from "@/lib/release-checks";
 
 export const runtime = "nodejs";
@@ -34,6 +35,8 @@ async function sweep(req: Request) {
   }
   // Scattergram connections last at most 30 days; delete expired ones even in workspaces nobody opens.
   await sweepConnections().catch(() => 0);
+  // Maia sign-ins last two hours from their last renewal: renew them so connections last their full period.
+  await renewMaiaConnections().catch(() => null);
   const listed = await listDocs("autocheck/");
   const from = listed.length ? randomInt(listed.length) : 0;
   const keys = [...listed.slice(from), ...listed.slice(0, from)];

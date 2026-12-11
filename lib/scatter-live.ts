@@ -3,6 +3,7 @@
  * it. Used by the Scattergrams tab, the copilot and the MCP get_scattergrams tool, so all three agree.
  */
 import { allow } from "./rate-limit";
+import { listDocs } from "./doc-store";
 import { CATALOG } from "./explore-catalog";
 import { US_NEWS_BY_SLUG, US_NEWS_TOP_250 } from "./us-news-rankings";
 import { getWorkspace, readScattergramText, writeScattergramText } from "./store";
@@ -63,8 +64,7 @@ async function fetchMaia(c: ScatterConnection, college: CollegeFacts, existing: 
 /** Renew Maia's access token when it has under two minutes left (Maia's own app does the same). */
 const RENEW_BEFORE_MS = 2 * 60 * 1000;
 
-async function freshMaia(workspaceId: string, c: ScatterConnection, now: number): Promise<ScatterConnection> {
-  if (!c.refreshToken || (c.accessExpiresAt ?? jwtExpiry(c.token) ?? Infinity) - now > RENEW_BEFORE_MS) return c;
+async function renewMaia(workspaceId: string, c: ScatterConnection & { refreshToken: string }): Promise<ScatterConnection> {
   const renewed = await maiaRefresh(c.refreshToken);
   const next: ScatterConnection = {
     ...c, token: renewed.token, refreshToken: renewed.refreshToken, accessExpiresAt: jwtExpiry(renewed.token),
@@ -72,6 +72,42 @@ async function freshMaia(workspaceId: string, c: ScatterConnection, now: number)
   };
   await saveConnection(workspaceId, next);
   return next;
+}
+
+async function freshMaia(workspaceId: string, c: ScatterConnection, now: number): Promise<ScatterConnection> {
+  if (!c.refreshToken || (c.accessExpiresAt ?? jwtExpiry(c.token) ?? Infinity) - now > RENEW_BEFORE_MS) return c;
+  return renewMaia(workspaceId, { ...c, refreshToken: c.refreshToken });
+}
+
+/** Maia refresh tokens last two hours from their last use; the hourly sweep renews any with less than this left. */
+const KEEP_ALIVE_WITHIN_MS = 90 * 60 * 1000;
+const CONNECTIONS_PREFIX = "scatter-connections/";
+
+/**
+ * Keeps Maia connections alive between lookups (called from the hourly cron). A refused renewal deletes the
+ * connection; a busy or unreachable Maia leaves it for the next hour.
+ */
+export async function renewMaiaConnections(now = Date.now()): Promise<{ renewed: number; dropped: number }> {
+  let renewed = 0;
+  let dropped = 0;
+  for (const key of await listDocs(CONNECTIONS_PREFIX)) {
+    const id = key.slice(CONNECTIONS_PREFIX.length).replace(/\.json$/, "");
+    const c = await loadConnection(id, now).catch(() => null);
+    if (!c || c.platform !== "maia" || !c.refreshToken || c.expiresAt - now > KEEP_ALIVE_WITHIN_MS) continue;
+    if (c.connectedAt + MAX_CONNECTION_MS - now <= 0) continue;
+    try {
+      await renewMaia(id, { ...c, refreshToken: c.refreshToken });
+      renewed++;
+    } catch (e) {
+      if (e instanceof PlatformError && e.kind === "expired") {
+        await deleteConnection(id);
+        dropped++;
+      } else if (!(e instanceof PlatformError)) {
+        console.error("maia keep-alive failed", e instanceof Error ? e.name : "unknown");
+      }
+    }
+  }
+  return { renewed, dropped };
 }
 
 export async function fetchLive(workspaceId: string, slug: string, opts: { refresh?: boolean; scid?: string; now?: number } = {}): Promise<LiveResult> {

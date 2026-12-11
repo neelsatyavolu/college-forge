@@ -41,8 +41,8 @@ export async function POST(req: NextRequest) {
     }
     const result = await connectPlatform(id, body);
     if (!result.ok) return json({ success: false, error: result.error }, result.status, setCookie);
-    const { platform, connectedAt, expiresAt, student } = result.connection;
-    return json({ success: true, data: { platform, connectedAt, expiresAt, student } }, 200, setCookie);
+    const status = connectionStatus(result.connection)!;
+    return json({ success: true, data: { ...status, student: result.connection.student } }, 200, setCookie);
   } catch (error) {
     if (error instanceof ConnectInputError) return json({ success: false, error: error.message }, 400, setCookie);
     console.error("[scattergrams/connect] failed", error instanceof Error ? error.name : "unknown");

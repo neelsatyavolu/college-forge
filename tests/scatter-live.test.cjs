@@ -249,3 +249,36 @@ test('a refused Maia refresh deletes the connection and asks to reconnect', asyn
   });
   assert.equal(await conn.loadConnection(ws, now), null);
 });
+
+test('the hourly keep-alive renews Maia connections close to expiry and drops refused ones', async () => {
+  const now = tick();
+  const soon = wsId(), later = wsId(), dead = wsId(), scoir = wsId();
+  const save = (ws, exp, tag) => conn.saveConnection(ws, { platform: 'maia', token: jwtAt(now + 600e3, tag), refreshToken: jwtAt(exp, tag), accessExpiresAt: now + 600e3, schoolId: '4242', studentUid: '9001', connectedAt: now - 1000, expiresAt: exp, student: null });
+  await save(soon, now + 30 * 60e3, 'soon');
+  await save(later, now + 115 * 60e3, 'later');
+  await save(dead, now + 20 * 60e3, 'dead');
+  await connect(scoir, 'scoir', now);
+  const renewedExp = now + 2 * 3600e3;
+  await withFetch((url, init) => {
+    assert.ok(url.includes('jwt-refresh'), 'only renewals are called');
+    const tag = JSON.parse(Buffer.from(JSON.parse(init.body).refresh_token.split('.')[1], 'base64url')).tag;
+    return tag === 'dead' ? { status: 401, body: 'no' } : { access_token: jwtAt(now + 3600e3, 'a'), refresh_token: jwtAt(renewedExp, 'r') };
+  }, async (calls) => {
+    const out = await live.renewMaiaConnections(now);
+    assert.deepEqual(out, { renewed: 1, dropped: 1 });
+    assert.equal(calls.length, 2, 'the one with plenty of time left is not renewed');
+  });
+  assert.equal((await conn.loadConnection(soon, now)).expiresAt, renewedExp - (renewedExp % 1000));
+  assert.equal(await conn.loadConnection(dead, now), null);
+  assert.ok(await conn.loadConnection(later, now));
+  assert.ok(await conn.loadConnection(scoir, now));
+});
+
+test('renewal never extends a connection past 30 days from connecting', async () => {
+  const now = tick();
+  const ws = wsId();
+  const connectedAt = now - 30 * DAY + 10 * 60e3;
+  await conn.saveConnection(ws, { platform: 'maia', token: jwtAt(now + 600e3), refreshToken: jwtAt(now + 20 * 60e3, 'r'), accessExpiresAt: now + 600e3, schoolId: '4242', studentUid: null, connectedAt, expiresAt: now + 10 * 60e3, student: null });
+  await withFetch(() => ({ access_token: jwtAt(now + 3600e3), refresh_token: jwtAt(now + 7200e3) }), async () => { await live.renewMaiaConnections(now); });
+  assert.equal((await conn.loadConnection(ws, now)).expiresAt, connectedAt + 30 * DAY);
+});

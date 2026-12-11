@@ -194,7 +194,7 @@ test('Maia connect keeps the refresh token encrypted and returns neither token',
     const text = await res.text();
     assert.equal(res.status, 200, text);
     assert.equal(text.includes(REFRESH), false);
-    assert.ok(JSON.parse(text).data.expiresAt > Date.now() + 10 * 24 * 3600 * 1000, 'lasts as long as the refresh token');
+    assert.ok(JSON.parse(text).data.expiresAt > Date.now() + 29 * 24 * 3600 * 1000, 'kept alive for 30 days');
   });
   const raw = fs.readFileSync(path.join(dir, 'scatter-connections', `${ws}.json`), 'utf8');
   assert.equal(raw.includes(REFRESH), false);

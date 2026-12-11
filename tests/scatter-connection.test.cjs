@@ -113,3 +113,9 @@ test('a Maia connection lasts as long as its refresh token, capped at 30 days', 
   assert.equal(conn.connectionExpiry(jwt(NOW + 3600e3), NOW, jwt(NOW + 90 * DAY)), NOW + 30 * DAY);
   assert.equal(conn.connectionExpiry(jwt(NOW + 3600e3), NOW), NOW + 3600e3);
 });
+
+test('a renewing Maia connection reports its 30-day end, not the two-hour window', () => {
+  const base = sample({ platform: 'maia', expiresAt: NOW + 2 * 3600e3, connectedAt: NOW });
+  assert.equal(conn.connectionStatus({ ...base, refreshToken: 'a.b.c' }).expiresAt, NOW + 30 * DAY);
+  assert.equal(conn.connectionStatus(base).expiresAt, NOW + 2 * 3600e3);
+});

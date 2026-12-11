@@ -73,8 +73,14 @@ export async function loadConnection(workspaceId: string, now = Date.now()): Pro
   return c;
 }
 
+/**
+ * What the student sees. A Maia connection with a refresh token is renewed every hour (renewMaiaConnections),
+ * so it shows its planned end, 30 days after connecting, not the current two-hour window.
+ */
 export function connectionStatus(c: ScatterConnection | null): ConnectionStatus | null {
-  return c ? { platform: c.platform, connectedAt: c.connectedAt, expiresAt: c.expiresAt } : null;
+  if (!c) return null;
+  const expiresAt = c.platform === "maia" && c.refreshToken ? c.connectedAt + MAX_CONNECTION_MS : c.expiresAt;
+  return { platform: c.platform, connectedAt: c.connectedAt, expiresAt };
 }
 
 const PREFIX = "scatter-connections/";
