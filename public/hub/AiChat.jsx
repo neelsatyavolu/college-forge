@@ -385,7 +385,12 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
     return () => { clearTimeout(timer); if (previous?.isConnected) previous.focus(); };
   }, [open]);
 
-  React.useEffect(() => { if (initialPrompt) setInput(initialPrompt.text); }, [initialPrompt]);
+  React.useEffect(() => {
+    if (!initialPrompt) return;
+    // A one-click task sends at once, unless a reply is still coming; then it waits in the box.
+    if (initialPrompt.send && !sendingRef.current) send(initialPrompt.text);
+    else setInput(initialPrompt.text);
+  }, [initialPrompt]);
 
   const suggestions = React.useMemo(
     () => cfChatAdaptiveSuggestions(data, view),

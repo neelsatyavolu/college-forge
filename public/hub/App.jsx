@@ -177,11 +177,12 @@ function App() {
     setMenuOpen(false);
     if (window.location.hash !== "#" + id) window.location.hash = id;
   };
-  const openChat = prompt => {
+  // `opts.send`: send the prompt at once (a one-click task) instead of leaving it in the box to edit.
+  const openChat = (prompt, opts) => {
     const launcher = document.activeElement;
     chatReturnFocusRef.current = mobile && sidebarRef.current?.contains(launcher) ? menuButtonRef.current : launcher;
     setMenuOpen(false);
-    if (typeof prompt === "string") setChatPrompt({ text: prompt, id: Date.now() });
+    if (typeof prompt === "string") setChatPrompt({ text: prompt, id: Date.now(), send: Boolean(opts && opts.send) });
     setChatOpen(true);
   };
   // Lets panels outside App's props (the interest log's interview prep) start a copilot chat.

@@ -22,13 +22,14 @@ const SOURCE_NAME = { scoir: "Scoir", maia: "Maia" };
 const sourceName = (doc) => SOURCE_NAME[(doc && doc.activeSource) || "maia"];
 
 // Scoir's own marker only: its points can be on another GPA scale, so the Forge profile isn't mixed in.
+// Each score from the platform when it has one (a junior may not have entered an SAT there), else the profile.
 function studentMarker(doc, applicant) {
   const own = (doc && doc.student) || {};
-  const scoir = doc && doc.activeSource === "scoir";
-  const gpa = own.gpa ?? (scoir ? null : toNumber(applicant.gpaUnweighted));
-  const sat = own.sat ?? (scoir ? null : toNumber(applicant.sat));
-  const fromMaia = own.gpa != null && own.sat != null;
-  return gpa != null && gpa <= 5 && sat != null && sat >= 400 && sat <= 1600 ? { gpa, sat, fromMaia, source: sourceName(doc) } : null;
+  const gpa = own.gpa ?? toNumber(applicant.gpaUnweighted);
+  const sat = own.sat ?? toNumber(applicant.sat);
+  const fromPlatform = own.gpa != null && own.sat != null;
+  const fromProfile = own.gpa == null && own.sat == null;
+  return gpa != null && gpa <= 5 && sat != null && sat >= 400 && sat <= 1600 ? { gpa, sat, fromMaia: fromPlatform, fromProfile, source: sourceName(doc) } : null;
 }
 
 // Draw at the container's real width so labels stay readable on phones.
@@ -438,7 +439,7 @@ function Scattergrams({ data }) {
         : !doc ? null
         : <>
           <Legend hasStudent={Boolean(student)} source={sourceName(doc)} />
-          {student && <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>{`You: SAT ${student.sat}, unweighted GPA ${student.gpa}${student.fromMaia ? ` (from ${student.source})` : " (from your profile)"}. Your school's history is a rough guide, not a prediction.`}</p>}
+          {student && <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>{`You: SAT ${student.sat}, unweighted GPA ${student.gpa}${student.fromMaia ? ` (from ${student.source})` : student.fromProfile ? " (from your profile)" : ` (from ${student.source} and your profile)`}. Your school's history is a rough guide, not a prediction.`}</p>}
           <div style={{ display: "grid", gap: 16 }}>
             {imported.map((c) => <CollegeScatter key={c.slug} college={c} student={student} />)}
           </div>
