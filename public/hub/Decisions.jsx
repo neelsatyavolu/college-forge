@@ -158,13 +158,16 @@ function KnownDecision({ app, fresh, busy, record, onWorkspaceChange }) {
   const meta = statusMeta(app.status);
   const revealed = app.decision.state === "revealed";
   const recorded = app.stage === "admitted" || app.stage === "denied" || app.status === "deferred" || app.status === "waitlisted";
-  const showDetail = fresh || (revealed && (!recorded || app.letter));
+  const awards = !!(app.letter && app.letter.awards && app.letter.awards.length);
+  const showDetail = fresh || (revealed && (!recorded || awards));
   const heading = words || (result ? statusMeta(result).label : "");
   return (
     <li className="cf-decision">
       <SchoolMark name={app.name} logo={app.logo} />
-      <div>
+      <div className="cf-decision__head">
         <h3 className="cf-decision__school">{app.name}</h3>
+        {/* The letter's button sits beside the name; the letter opens full width below it. */}
+        {revealed && app.letter ? <DecisionLetter app={app} school={app.name} /> : null}
         {revealed && !heading && !app.letter && !fresh ? <div className="cf-decision__note">The portal posted a decision. Open the portal to read it.</div> : null}
         {/* A deferral is read again with Regular Decision, so its next date is that one. */}
         {app.status === "deferred" ? <div className="cf-decision__note">Regular Decision · {expectedText(app.decisionDate, fmtDate)}</div> : null}
@@ -175,7 +178,6 @@ function KnownDecision({ app, fresh, busy, record, onWorkspaceChange }) {
           {fresh ? <p className={"cf-decision__words" + (result === "admitted" ? " is-admit" : "")}>{heading || "Your decision is in the portal."}</p> : null}
           {revealed && RESULT_NOTE[result] ? <p className="cf-decision__result">{RESULT_NOTE[result]}</p> : null}
           {revealed ? <LetterAwards app={app} letter={app.letter} onAdded={onWorkspaceChange} /> : null}
-          {revealed && app.letter ? <DecisionLetter app={app} school={app.name} /> : null}
           {revealed && !app.letter && app.portalUrl && !app.portalFromEmail ? <a href={app.portalUrl} target="_blank" rel="noopener noreferrer" className="cf-link-btn">Open {app.portalName || "the portal"} ↗</a> : null}
           {fresh || !recorded ? <RecordButtons app={app} suggested={result} act={record} busy={busy} /> : null}
         </div>

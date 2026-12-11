@@ -48,6 +48,8 @@ test('classifyOutcome reads admits, denials, waitlists and deferrals, negatives 
   assert.equal(letter.classifyOutcome(ADMIT), 'admitted');
   assert.equal(letter.classifyOutcome('Admitted'), 'admitted');
   assert.equal(letter.classifyOutcome('Not admitted'), 'denied');
+  // UGA's deferral wording (made-up sentence in its shape); an admit letter's gap-year deferral stays an admit.
+  assert.equal(letter.classifyOutcome('At this time, we are deferring the decision about your admission so that we may continue the review.'), 'deferred');
   assert.equal(letter.classifyOutcome('After careful review, we are not able to offer you admission this year.'), 'denied');
   assert.equal(letter.classifyOutcome('We regret to inform you that we cannot offer you a place in the class, nor a place on our waitlist.'), 'denied');
   assert.equal(letter.classifyOutcome('We are unable to offer you admission at this time, but we have placed you on our waitlist.'), 'waitlisted');

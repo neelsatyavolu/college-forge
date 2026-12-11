@@ -75,7 +75,7 @@ function DecisionReveal({ app, reveal, heading, result, note, actions, onClose, 
 
         {phase === "shown" ? (
           <div className="cf-reveal__result">
-            <h2 id="cf-reveal-title" className="cf-reveal__words">{words || "Your decision is in the portal."}</h2>
+            <h2 id="cf-reveal-title" className="cf-reveal__words">{words || (opened.letter ? "Your letter is below." : "Your decision is in the portal.")}</h2>
             {note(opened) ? <p className="cf-reveal__lede">{note(opened)}</p> : null}
             {opened.letter ? <LetterAwards app={opened} letter={opened.letter} onAdded={onWorkspaceChange} /> : null}
             {opened.letter ? <DecisionLetter app={opened} school={opened.name} startOpen /> : null}
