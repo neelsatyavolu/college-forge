@@ -162,3 +162,64 @@ test('DELETE and workspace reset both remove imported data', () => isolated(asyn
  await workspace.POST(new NextRequest('http://localhost/api/workspace',{method:'POST',headers:{cookie:'cf_workspace='+WS,'content-type':'application/json'},body:JSON.stringify({action:'reset'})}));
  assert.equal((await (await route.GET(req('GET'))).json()).data, null);
 }));
+
+// ── Sources: Maia (bookmark or connected) and Scoir (connected) ────────────
+const sg = require('../lib/scattergrams.ts');
+const pt = (gpa, sat, result = 'Accepted') => ({ gpa, sat, result, round: 'Regular Decision' });
+const oldDoc = () => ({
+  version: 1, importedAt: 1, classOfYears: '4', student: { gpa: 3.9, wgpa: null, sat: 1500 },
+  colleges: { 'tufts-university': { slug: 'tufts-university', name: 'Tufts University', rank: 37, maiaTitle: null, fetchedAt: 1, n: 1, counts: { Accepted: 1 }, averages: { gpa: null, sat: null }, points: [pt(3.9, 1500)] } },
+});
+const live = (slug, source, points) => ({ slug, name: slug, rank: null, source, platformId: '123', points, averages: { gpa: null, sat: null } });
+
+test('a doc saved before sources existed reads as Maia, unchanged', () => {
+  const doc = oldDoc();
+  assert.equal(sg.activeSource(doc), 'maia');
+  const view = sg.visibleDoc(doc);
+  assert.deepEqual(Object.keys(view.colleges), ['tufts-university']);
+  assert.deepEqual(view.student, doc.student);
+});
+
+test('switching to Scoir hides the Maia colleges without deleting them', () => {
+  const scoir = sg.mergeLiveCollege(sg.setActiveSource(oldDoc(), 'scoir'), live('cornell-university', 'scoir', [pt(4.2, 1520), pt(3.7, 1400, 'Denied')]), { gpa: 4.1, wgpa: null, sat: 1510 }, 5);
+  const view = sg.visibleDoc(scoir);
+  assert.deepEqual(Object.keys(view.colleges), ['cornell-university']);
+  assert.deepEqual(view.student, { gpa: 4.1, wgpa: null, sat: 1510 });
+  assert.equal(view.colleges['cornell-university'].source, 'scoir');
+  assert.equal(view.colleges['cornell-university'].platformId, '123');
+  assert.equal(view.colleges['cornell-university'].gpaMax, 4.33);
+  const back = sg.visibleDoc(sg.setActiveSource(scoir, 'maia'));
+  assert.deepEqual(Object.keys(back.colleges), ['tufts-university']);
+  assert.deepEqual(back.student, oldDoc().student);
+  assert.equal(Object.keys(scoir.colleges).length, 2);
+});
+
+test('gpaMax follows the highest point GPA', () => {
+  const four = sg.mergeLiveCollege(null, live('a', 'scoir', [pt(3.98, 1400)]), null, 1);
+  assert.equal(four.colleges.a.gpaMax, 4);
+  const five = sg.mergeLiveCollege(null, live('a', 'scoir', [pt(4.6, 1400)]), null, 1);
+  assert.equal(five.colleges.a.gpaMax, 5);
+  assert.equal(five.activeSource, 'scoir');
+});
+
+test('a college with no past applicants is stored with n 0', () => {
+  const doc = sg.mergeLiveCollege(null, live('rice-university', 'maia', []), null, 7);
+  assert.equal(doc.colleges['rice-university'].n, 0);
+  assert.equal(doc.colleges['rice-university'].fetchedAt, 7);
+  assert.equal(doc.colleges['rice-university'].gpaMax ?? null, null);
+});
+
+test('live merges respect the stored-colleges cap', () => {
+  const colleges = {};
+  for (let i = 0; i < sg.MAX_STORED_COLLEGES; i++) colleges[`c${i}`] = { ...oldDoc().colleges['tufts-university'], slug: `c${i}` };
+  const full = { ...oldDoc(), colleges };
+  assert.throws(() => sg.mergeLiveCollege(full, live('new-one', 'scoir', []), null, 1), sg.ScattergramInputError);
+  assert.doesNotThrow(() => sg.mergeLiveCollege(full, live('c1', 'scoir', []), null, 1));
+});
+
+test('a bookmark import tags its colleges Maia and shows them', () => {
+  const doc = sg.setActiveSource(oldDoc(), 'scoir');
+  const { doc: after } = sg.applyScattergramImport(doc, { colleges: [{ slug: 'rice-university', points: [{ gpa: 3.9, sat: 1500, result: 'Accepted' }] }] }, [{ slug: 'rice-university', name: 'Rice University' }, { slug: 'tufts-university', name: 'Tufts University' }], 9);
+  assert.equal(after.colleges['rice-university'].source, 'maia');
+  assert.equal(after.activeSource, 'maia');
+});

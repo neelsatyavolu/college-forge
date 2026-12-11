@@ -6,9 +6,9 @@
  */
 import { openJson, sealJson, vaultAvailable } from "./token-vault";
 import { deleteScatterConnectionText, readScatterConnectionText, writeScatterConnectionText } from "./store";
-import type { StudentMarker } from "./scattergrams";
+import type { ScatterPlatform, StudentMarker } from "./scattergrams";
 
-export type ScatterPlatform = "scoir" | "maia";
+export type { ScatterPlatform };
 
 export type ScatterConnection = {
   platform: ScatterPlatform;

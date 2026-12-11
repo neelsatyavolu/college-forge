@@ -7,7 +7,8 @@ import { connectionExpiry, ConnectionUnavailableError, saveConnection, type Scat
 import { isObject, numericId, PlatformError } from "./scatter-platforms/http";
 import { scoirProfile } from "./scatter-platforms/scoir";
 import { maiaNidFor, maiaScattergram } from "./scatter-platforms/maia";
-import type { StudentMarker } from "./scattergrams";
+import { decodeScattergramDoc, setActiveSource, type StudentMarker } from "./scattergrams";
+import { readScattergramText, writeScattergramText } from "./store";
 
 export class ConnectInputError extends Error {}
 
@@ -90,5 +91,8 @@ export async function connectPlatform(workspaceId: string, body: unknown, now = 
     if (e instanceof ConnectionUnavailableError) return { ok: false, status: 503, error: "Connecting isn't available right now." };
     throw e;
   }
+  // Show this platform's colleges from now on; the other platform's stay saved, hidden.
+  const doc = decodeScattergramDoc(await readScattergramText(workspaceId));
+  await writeScattergramText(workspaceId, JSON.stringify(setActiveSource(doc, input.platform, now)));
   return { ok: true, connection };
 }

@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { deleteScattergramText, getWorkspace, readScattergramText, writeScattergramText } from "@/lib/store";
 import { getWorkspaceId } from "@/lib/workspace-cookie";
 import { sameOrigin, sameSite } from "@/lib/same-site";
-import { applyScattergramImport, decodeScattergramDoc, ScattergramInputError, type ImportableCollege } from "@/lib/scattergrams";
+import { applyScattergramImport, decodeScattergramDoc, ScattergramInputError, visibleDoc, type ImportableCollege } from "@/lib/scattergrams";
 import { US_NEWS_BY_SLUG, US_NEWS_TOP_250 } from "@/lib/us-news-rankings";
 import { CATALOG } from "@/lib/explore-catalog";
 
@@ -24,7 +24,7 @@ function importable(list: { slug: string; name: string }[]): ImportableCollege[]
 export async function GET(req: NextRequest) {
   const { id, setCookie } = await getWorkspaceId(req);
   const doc = decodeScattergramDoc(await readScattergramText(id));
-  return json({ success: true, data: doc }, 200, setCookie);
+  return json({ success: true, data: doc ? visibleDoc(doc) : null }, 200, setCookie);
 }
 
 /** POST: merge an import (from the Maia bookmarklet popup) into the stored scattergrams. */
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
     const existing = decodeScattergramDoc(await readScattergramText(id));
     const { doc, skipped } = applyScattergramImport(existing, body, importable(ws.colleges));
     await writeScattergramText(id, JSON.stringify(doc));
-    return json({ success: true, data: { scattergrams: doc, skipped } }, 200, setCookie);
+    return json({ success: true, data: { scattergrams: visibleDoc(doc), skipped } }, 200, setCookie);
   } catch (error) {
     if (error instanceof ScattergramInputError) return json({ success: false, error: error.message }, 400, setCookie);
     console.error("[scattergrams] save failed", error instanceof Error ? error.name : "unknown");

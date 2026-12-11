@@ -158,3 +158,11 @@ test('DELETE disconnects; cross-site requests are refused', async () => {
   const status = await (await route.GET(req('GET', ws))).json();
   assert.equal(status.data, null);
 });
+
+test('connecting Scoir makes Scoir the shown source', async () => {
+  const ws = wsId();
+  const store = require('../lib/store.ts');
+  await store.writeScattergramText(ws, JSON.stringify({ version: 1, importedAt: 1, classOfYears: null, student: null, colleges: {} }));
+  await withFetch(scoirOk, () => route.POST(req('POST', ws, { platform: 'scoir', token: SCOIR_TOKEN })));
+  assert.equal(JSON.parse(await store.readScattergramText(ws)).activeSource, 'scoir');
+});

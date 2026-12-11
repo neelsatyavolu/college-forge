@@ -3,7 +3,7 @@
 // own GPA and SAT fared. Points are anonymous (no names), but they describe real
 // classmates, so this stays out of share links and exports like the raw file does.
 import type { Workspace } from "./store";
-import { decodeScattergramDoc, type CollegeScattergram, type ScatterPoint, type ScattergramDoc } from "./scattergrams";
+import { decodeScattergramDoc, visibleDoc, type CollegeScattergram, type ScatterPoint, type ScattergramDoc } from "./scattergrams";
 import { readScattergramText } from "./store";
 
 /** "Near you": within this much unweighted GPA and SAT of the student. */
@@ -29,7 +29,8 @@ export type ScatterSummary = {
 
 export async function loadScattergrams(workspaceId: string): Promise<ScattergramDoc | null> {
   try {
-    return decodeScattergramDoc(await readScattergramText(workspaceId));
+    const doc = decodeScattergramDoc(await readScattergramText(workspaceId));
+    return doc ? visibleDoc(doc) : null;
   } catch {
     return null;
   }
