@@ -275,8 +275,13 @@ export interface NextDate {
 }
 
 /** cycleShift: years the student's cycle is after the current one (lib/cycle-dates.ts); estimates move with it. */
+/** The round a decision comes in: a deferred application is read again with Regular Decision. */
+export const decisionRound = (app: TrackedApp): string => (app.status === "deferred" ? "RD" : effectiveRound(app));
+
 export function decisionDateOf(app: TrackedApp, today: string, cycleShift = 0): NextDate | null {
-  const exact = app.decisionDate || app.portal?.decisionDate || "";
+  const saved = app.decisionDate || app.portal?.decisionDate || "";
+  // After a deferral the early round's date has passed; the Regular Decision date (saved later, or estimated) is next.
+  const exact = app.status === "deferred" && saved <= today ? "" : saved;
   if (exact) {
     const release = releaseFor(app.decisionRelease, exact);
     return {
@@ -287,7 +292,7 @@ export function decisionDateOf(app: TrackedApp, today: string, cycleShift = 0): 
   }
   const asOf = new Date(`${today}T12:00:00`);
   asOf.setFullYear(asOf.getFullYear() + cycleShift);
-  const estimate = expectedDecision(app.collegeId ? collegeById(app.collegeId) : undefined, effectiveRound(app), asOf);
+  const estimate = expectedDecision(app.collegeId ? collegeById(app.collegeId) : undefined, decisionRound(app), asOf);
   return estimate ? { date: estimate, kind: "Decision", estimated: true } : null;
 }
 

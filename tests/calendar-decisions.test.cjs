@@ -88,3 +88,16 @@ test('stored prefs are validated, and bad stored values fall back to defaults', 
   assert.equal(calendarPrefsOf({ titles: 'sideways' }).titles, 'school-first');
   assert.equal(calendarPrefsOf(undefined).include.decisions, true);
 });
+
+test('a deferred application waits on its Regular Decision date, not the early date that passed', () => {
+  const early = withDecisionRelease(app({ name: 'University of Georgia', collegeId: 'uga', round: 'EA' }), { date: '2026-12-11', time: '13:00', tz: 'America/Los_Angeles' });
+  assert.equal(decisionDateOf(early, '2026-12-11').date, '2026-12-11');
+  const deferred = { ...early, status: 'deferred' };
+  const rd = decisionDateOf(deferred, '2026-12-11');
+  assert.equal(rd.date, '2027-03-15'); // the catalog's RD date, moved to this cycle
+  assert.equal(rd.estimated, true);
+  // Once its Regular Decision release is saved, that is the date.
+  const saved = withDecisionRelease(deferred, { date: '2027-03-20', time: '16:00', tz: 'America/New_York' });
+  assert.equal(decisionDateOf(saved, '2026-12-11').date, '2027-03-20');
+  assert.equal(decisionDateOf(saved, '2026-12-11').time, '16:00');
+});

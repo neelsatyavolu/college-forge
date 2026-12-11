@@ -27,7 +27,7 @@ async function decisionDates(workspaceId: string) {
         const release = a.decisionRelease && d && a.decisionRelease.date === d.date ? a.decisionRelease : undefined;
         return {
           school: a.name,
-          round: a.round || a.portal?.round || "",
+          round: a.status === "deferred" ? `RD (deferred from ${a.round || a.portal?.round || "early"})` : a.round || a.portal?.round || "",
           status: statusInfo(a.status).label,
           decision_date: d?.date ?? null,
           basis: !d ? "unknown" : d.estimated ? "Forge's estimate from last year" : d.projected ? "projected by research" : a.decisionDate ? "saved" : "portal",
@@ -63,7 +63,7 @@ export const CALENDAR_TOOLS = [
     name: "get_decision_dates",
     title: "Decision dates to research",
     description:
-      "Lists the schools still waiting on a decision with their round, the decision date Forge has (and whether it was saved, posted by the portal, projected by research or estimated from last year), the release time and time zone if known, and the source. Use it before researching decision dates.",
+      "Lists the schools still waiting on a decision with their round (a deferred school waits on its Regular Decision date), the decision date Forge has (and whether it was saved, posted by the portal, projected by research or estimated from last year), the release time and time zone if known, and the source. Use it before researching decision dates.",
     input: z.object({}),
     readOnly: true,
     run: async (ws: string) => decisionDates(ws),
