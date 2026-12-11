@@ -4,7 +4,7 @@
  */
 import { allow } from "./rate-limit";
 import { listDocs } from "./doc-store";
-import { CATALOG } from "./explore-catalog";
+import { CATALOG, searchCatalog } from "./explore-catalog";
 import { US_NEWS_BY_SLUG, US_NEWS_TOP_250 } from "./us-news-rankings";
 import { getWorkspace, readScattergramText, writeScattergramText } from "./store";
 import { deleteConnection, jwtExpiry, loadConnection, MAX_CONNECTION_MS, saveConnection, type ScatterConnection } from "./scatter-connection";
@@ -199,7 +199,13 @@ export async function scattergramsForTool(workspaceId: string, school?: string) 
   const wanted = school?.trim();
   if (!wanted || (doc && findImported(doc, wanted))) return scattergramToolResult(doc, ws, school);
   if (!(await loadConnection(workspaceId))) return scattergramToolResult(doc, ws, school);
-  const slug = resolveCollegeSlug(wanted, ws.colleges);
+  let slug = resolveCollegeSlug(wanted, ws.colleges);
+  if (!slug) {
+    // A short name ("Rice") resolves when only one college matches; otherwise the copilot gets the choices.
+    const matches = searchCatalog(wanted, MAX_CANDIDATES);
+    if (matches.length === 1) slug = matches[0].slug;
+    else if (matches.length) return { ...scattergramToolResult(doc, ws, school), found: false, candidates: matches.map((c) => c.name), live_lookup: "Several colleges match. Call again with one of these exact names." };
+  }
   const live = slug ? await fetchLive(workspaceId, slug) : fail("unknown_college", null);
   if (live.ok) return scattergramToolResult(live.doc, ws, slug!);
   return { ...scattergramToolResult(doc, ws, school), live_lookup: TOOL_ERRORS[live.error] };

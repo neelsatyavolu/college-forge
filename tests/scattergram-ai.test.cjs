@@ -120,6 +120,7 @@ test('Scoir data is labeled Scoir everywhere and never borrows the Forge profile
   assert.match(digest, /Scoir/);
   assert.doesNotMatch(digest, /Maia/);
   assert.match(buildHubSystemPrompt(w, digest), /Scoir/);
+  assert.match(buildHubSystemPrompt(w, digest), /not on their list/);
   assert.match(summary.scattergramToolResult(view, w).note, /Scoir/);
   const plan = oddsPlan({ ...w, colleges: [{ slug: 'cornell-university', name: 'Cornell University', short: 'Cornell' }] }, view);
   assert.ok(plan.schools.every((s) => !/Maia scattergram/.test(s.prompt)));
@@ -155,6 +156,42 @@ test('get_scattergrams looks a missing school up live when Scoir is connected, w
     assert.equal(res.structuredContent.found, true);
     assert.equal(res.structuredContent.summary.applicants, 1);
     assert.match(res.structuredContent.note, /Scoir/);
+  } finally {
+    globalThis.fetch = realFetch;
+    if (prev === undefined) delete process.env.CF_DATA_DIR; else process.env.CF_DATA_DIR = prev;
+    if (blob !== undefined) process.env.BLOB_READ_WRITE_TOKEN = blob;
+    if (key === undefined) delete process.env.FORGE_TOKEN_KEY; else process.env.FORGE_TOKEN_KEY = key;
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('the copilot can look up any college by a short name; an ambiguous one returns choices and fetches nothing', async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'forge-scatter-ai-any-'));
+  const prev = process.env.CF_DATA_DIR, blob = process.env.BLOB_READ_WRITE_TOKEN, key = process.env.FORGE_TOKEN_KEY;
+  process.env.CF_DATA_DIR = dir; delete process.env.BLOB_READ_WRITE_TOKEN;
+  process.env.FORGE_TOKEN_KEY = Buffer.alloc(32, 6).toString('base64');
+  const realFetch = globalThis.fetch;
+  try {
+    const conn = require('../lib/scatter-connection.ts');
+    const ws = 'scatter-ai-any-ws';
+    await store.updateWorkspace(ws, () => workspace());
+    await conn.saveConnection(ws, { platform: 'scoir', token: 'scoir-ai-token-0123456789abcdef', schoolId: '4242', studentUid: null, connectedAt: Date.now(), expiresAt: Date.now() + 86400000, student: null });
+    const urls = [];
+    globalThis.fetch = async (url) => {
+      const u = String(url); urls.push(u);
+      const body = u.includes('/search/name/') ? [{ value: 2200, tokens: { name: 'Rice University', state: 'TX' } }]
+        : u.includes('class_years') ? [2025, 2026] : u.includes('historical_app_data') ? {}
+        : [{ gpa: 3.9, sat: 1530, systemState: 'accepted_state', round: 'Regular Decision' }];
+      return new Response(JSON.stringify(body), { status: 200 });
+    };
+    const rice = (await mcp.callTool(ws, 'get_scattergrams', { school: 'Rice' })).structuredContent;
+    assert.equal(rice.found, true, 'a college not on the list, by its short name');
+    assert.equal(rice.summary.applicants, 1);
+    urls.length = 0;
+    const cornell = (await mcp.callTool(ws, 'get_scattergrams', { school: 'Cornell' })).structuredContent;
+    assert.equal(cornell.found, false);
+    assert.ok(cornell.candidates.includes('Cornell University') && cornell.candidates.includes('Cornell College'));
+    assert.equal(urls.length, 0, 'nothing fetched for an ambiguous name');
   } finally {
     globalThis.fetch = realFetch;
     if (prev === undefined) delete process.env.CF_DATA_DIR; else process.env.CF_DATA_DIR = prev;
