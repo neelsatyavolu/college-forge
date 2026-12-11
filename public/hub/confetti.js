@@ -1,5 +1,6 @@
 /* A short confetti burst for an admit, drawn on a temporary full-window canvas. No dependencies.
-   Skipped entirely under prefers-reduced-motion. Usage: window.cfConfetti(). */
+   Skipped entirely under prefers-reduced-motion. Usage: window.cfConfetti(), or window.cfConfetti(dialog) to draw
+   inside an open modal dialog, which sits above everything else on the page. */
 (function () {
   var PIECES = 120;
   var DURATION = 1600;
@@ -10,7 +11,7 @@
     return [read("--coral", "#cc785c"), read("--success", "#5db872"), read("--accent-amber", "#e8a55a"), read("--accent-teal", "#5db8a6"), read("--ink", "#141413")];
   }
 
-  function cfConfetti() {
+  function cfConfetti(host) {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var canvas = document.createElement("canvas");
     var ratio = window.devicePixelRatio || 1;
@@ -20,7 +21,7 @@
     canvas.height = h * ratio;
     canvas.setAttribute("aria-hidden", "true");
     canvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999";
-    document.body.appendChild(canvas);
+    (host && host.isConnected ? host : document.body).appendChild(canvas);
     var ctx = canvas.getContext("2d");
     if (!ctx) { canvas.remove(); return; }
     ctx.scale(ratio, ratio);
