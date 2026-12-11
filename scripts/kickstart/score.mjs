@@ -62,15 +62,18 @@ export function usableOutcome(f) {
 }
 
 /**
- * Any published outcome rate. One that misses a rule (no stated knowledge rate, an unstated or at-graduation window,
- * an older class) is kept as `partial`: its weight toward its own value is the knowledge rate (assumed 0.5 when
- * unstated) times PARTIAL_FACTOR, so it is pulled further toward the mean than a figure that meets every rule.
+ * Any published outcome rate measured after graduation. One that misses a rule (no stated knowledge rate, an unstated
+ * window, an older class) is kept as `partial`; a rate of plans at graduation (window 0) is not used at all. A partial's
+ * weight toward its own value is the knowledge rate (assumed 0.5 when unstated) times PARTIAL_FACTOR, so it is pulled
+ * further toward the mean than a figure that meets every rule.
  */
 export function publishedOutcome(f) {
   const full = usableOutcome(f);
   if (full) return full;
   const r = (f && f.report) || {}, o = f && f.outcome;
   if (!o || !isRate(o.value) || !r.url) return null;
+  // Plans at graduation (window 0) are not comparable: many graduates are still searching then. Estimate instead.
+  if (r.windowMonths === 0) return null;
   const kr = r.knowledgeRate > 0 && r.knowledgeRate <= 1 ? r.knowledgeRate : ASSUMED_KNOWLEDGE_RATE;
   return { value: o.value, kr: kr * PARTIAL_FACTOR, n: reportN(r), url: o.url || r.url, quote: o.quote ?? null, classYear: r.classYear, windowMonths: r.windowMonths, partial: true };
 }

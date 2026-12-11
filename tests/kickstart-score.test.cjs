@@ -175,9 +175,11 @@ test('isOfficial accepts subdomains only', async () => {
 
 test('a published rate that misses a rule is kept as partial and pulled harder to the mean', async () => {
   const { scoreAll, publishedOutcome } = await load();
-  const p = publishedOutcome({ report: report({ knowledgeRate: undefined, windowMonths: 0 }), outcome: { value: 0.95, quote: 'x' } });
+  const p = publishedOutcome({ report: report({ knowledgeRate: undefined, windowMonths: undefined }), outcome: { value: 0.95, quote: 'x' } });
   assert.equal(p.partial, true);
   assert.equal(p.kr, 0.25);
+  // Plans at graduation are not comparable, so the college is estimated instead.
+  assert.equal(publishedOutcome({ report: report({ windowMonths: 0 }), outcome: { value: 0.68, quote: 'x' } }), null);
   const { universe, facts } = fixture();
   delete facts.colleges.c3.report.knowledgeRate;
   const c3 = scoreAll(universe, facts, opts).colleges.find((c) => c.key === 'c3');

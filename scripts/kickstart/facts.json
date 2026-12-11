@@ -1,13 +1,28 @@
 {
- "generated": "2026-12-10",
+ "generated": "2026-12-11",
  "colleges": {
   "massachusetts-institute-of-technology": {
    "method": "ai-assisted",
    "retrievedAt": "2026-12-10",
    "report": {
-    "url": "https://facts.mit.edu/alumni/",
+    "url": "https://ir.mit.edu/projects/student-placement",
     "classYear": 2025,
-    "windowMonths": 0
+    "windowMonths": 0,
+    "knowledgeRate": 0.499,
+    "n": 495
+   },
+   "outcome": {
+    "value": 0.927,
+    "quote": "Employed full-time, including self-employment, returning to previous employment, internship, starting a company. Full time is on average 30 hours or more per week. 45.9% | Employed part-time ... 2.2% | Military service 0.4% | Attending graduate or professional school 41.2% | Enrolled in another educational program (e.g., second bachelor’s degree, post baccalaureate premedical program) 2.0% | Service (e.g., Peace Corps, AmeriCorps) 0.0% | Distinguished fellowship (e.g., Marshall, Rhodes) 1.0%",
+    "parts": [
+     45.9,
+     2.2,
+     0.4,
+     41.2,
+     2,
+     0,
+     1
+    ]
    },
    "internship": {
     "value": 0.75,
@@ -25,15 +40,7 @@
     "url": "https://misti.mit.edu/types-programs/internships",
     "quote": "MISTI Internships are designed to be cost-neutral, meaning your experience is being fully funded by generous MISTI donors, your host company, or a combination of both."
    },
-   "notes": "MIT Graduating Student Survey (plans at graduation, not 6 months out). Outcome = grad school 42% + work 48% for bachelor's; categories assumed mutually exclusive, so this may under- or over-state. facts.mit.edu is an mit.edu subdomain (batch domain is web.mit.edu). Page also says 56% of bachelor's had an internship/externship that led to an accepted job offer (not an internship participation rate). No internship rate, co-op or funding checked. Gap pass: no survey response rate found on facts.mit.edu or ir.mit.edu; no internship participation rate or co-op page found. Funding is MISTI international internships (competitive matching), level 0.5. | GAP2: Switched report to MIT IR Student Placement page (2025 Graduating Student Survey, bachelor's): knowledge rate quote \"Answered survey, at least partially Yes 49.9% ... Number of Responses 955\" (955 = bachelor's surveyed); principal-activity question n=495. Outcome 0.927 = sum of employed FT/PT, military, grad school, other educational program, service, distinguished fellowship (excludes undecided 3.2% and other activity 4.0%); still plans at graduation (window 0). facts.mit.edu 42%+48% is the same survey rounded. Internship: news.mit.edu Class of 2023 (75%); a CAPD parent-orientation PDF on cdn.uconnectlabs.com says Class of 2025 78% completed an internship but no linking capd.mit.edu page was confirmed, so not used. Co-op 0: April 2026 provost letter forms a committee to assess establishing an Institute-level co-op (none exists). EECS 6-A is a selective department internship/MEng program (35-45 students/yr), not counted as 0.5.",
-   "outcome": {
-    "value": 0.9,
-    "quote": "2025 Graduating Students’ Post-Graduation Plans Plan Bachelor’s Master’s Doctoral Graduate school 42% 11% — Work 48% 82% 97%",
-    "parts": [
-     42,
-     48
-    ]
-   }
+   "notes": "MIT Graduating Student Survey (plans at graduation, not 6 months out). Outcome = grad school 42% + work 48% for bachelor's; categories assumed mutually exclusive, so this may under- or over-state. facts.mit.edu is an mit.edu subdomain (batch domain is web.mit.edu). Page also says 56% of bachelor's had an internship/externship that led to an accepted job offer (not an internship participation rate). No internship rate, co-op or funding checked. Gap pass: no survey response rate found on facts.mit.edu or ir.mit.edu; no internship participation rate or co-op page found. Funding is MISTI international internships (competitive matching), level 0.5. | GAP2: Switched report to MIT IR Student Placement page (2025 Graduating Student Survey, bachelor's): knowledge rate quote \"Answered survey, at least partially Yes 49.9% ... Number of Responses 955\" (955 = bachelor's surveyed); principal-activity question n=495. Outcome 0.927 = sum of employed FT/PT, military, grad school, other educational program, service, distinguished fellowship (excludes undecided 3.2% and other activity 4.0%); still plans at graduation (window 0). facts.mit.edu 42%+48% is the same survey rounded. Internship: news.mit.edu Class of 2023 (75%); a CAPD parent-orientation PDF on cdn.uconnectlabs.com says Class of 2025 78% completed an internship but no linking capd.mit.edu page was confirmed, so not used. Co-op 0: April 2026 provost letter forms a committee to assess establishing an Institute-level co-op (none exists). EECS 6-A is a selective department internship/MEng program (35-45 students/yr), not counted as 0.5."
   },
   "princeton-university": {
    "method": "ai-assisted",
@@ -783,6 +790,12 @@
   "university-of-california-berkeley": {
    "method": "ai-assisted",
    "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://career.berkeley.edu/start-exploring/where-do-cal-grads-go/",
+    "classYear": 2025,
+    "windowMonths": 6,
+    "n": 5806
+   },
    "coop": {
     "level": 0,
     "url": "https://career.berkeley.edu/find-opportunities/internships/",
@@ -812,11 +825,19 @@
      }
     }
    ],
-   "notes": "No outcome rate found. Career Center page https://career.berkeley.edu/start-exploring/bear-destinations/ is a dashboard/survey prompt with no text figures; opa.berkeley.edu first-destination page only links to it. Web search budget ran out before funding/coop could be checked, so 0 means not found, not confirmed absent. | GAP PASS: Outcomes only in Handshake/Tableau dashboard (no text). Career center internships page lists no co-op or funding; funding page not found, so funding omitted. | GAP2: Outcome still open: university-wide figures only in the Where Do Cal Grads Go? Tableau dashboard (calviz.berkeley.edu), which does not render as text. Funding: Social Sciences Career Readiness Internship Program (SSCRIP) pays a stipend (up to $6,000) to program participants for unpaid/low-paid summer internships; application-based and limited to its cohort, so 0.5. Haas undergrad Class of 2025: 90% within 3 months (school-level)."
+   "notes": "No outcome rate found. Career Center page https://career.berkeley.edu/start-exploring/bear-destinations/ is a dashboard/survey prompt with no text figures; opa.berkeley.edu first-destination page only links to it. Web search budget ran out before funding/coop could be checked, so 0 means not found, not confirmed absent. | GAP PASS: Outcomes only in Handshake/Tableau dashboard (no text). Career center internships page lists no co-op or funding; funding page not found, so funding omitted. | GAP2: Outcome still open: university-wide figures only in the Where Do Cal Grads Go? Tableau dashboard (calviz.berkeley.edu), which does not render as text. Funding: Social Sciences Career Readiness Internship Program (SSCRIP) pays a stipend (up to $6,000) to program participants for unpaid/low-paid summer internships; application-based and limited to its cohort, so 0.5. Haas undergrad Class of 2025: 90% within 3 months (school-level). | GAP3: Read the Tableau dashboard calviz.berkeley.edu/t/SAPublic/views/FirstDestinations2025/Overview (embedded on career.berkeley.edu/start-exploring/where-do-cal-grads-go/) with Graduation Term = 2025, all colleges. Pie labels: Working 64%, Grad/Prof School 26%, Still Looking - Employment 15%, Still Looking - Grad/Prof School 3%, Other 2%. These sum to 110% because each is a % of distinct students and some students hold more than one outcome record (responses are updated for 6 months), so 64% + 26% = 90% would overstate. Instead the dashboard's own count was used: setting the Outcome filter to Working, Grad/Prof School, Military and Volunteering gives 'Responses n = 5,016' against 'Responses n = 5,806' with all outcomes, so outcome = 5,016 / 5,806 = 86.4%. FLAG FOR REVIEW: the rate is computed from two on-screen counts, so the quote has no single % figure for it. 'Working' includes paid/unpaid internships, fellowships, volunteer and self-employment. About tab: Aug/Dec/May cohorts, responses updatable for 6 months after degree; combined response rate stated as 52% (34% survey + 18% knowledge) but labelled 'in 2026', so knowledgeRate not recorded."
   },
   "university-of-california-los-angeles": {
    "method": "ai-assisted",
    "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://sairo.ucla.edu/updated-first-destination-survey-data",
+    "classYear": 2023,
+    "windowMonths": 0,
+    "knowledgeRate": 0.768,
+    "n": 6982,
+    "classSize": 9094
+   },
    "internship": {
     "value": 0.572,
     "quote": "Internship participation among graduating seniors is more common than research engagement, with 57.2% of students report completing one or more internships.",
@@ -833,7 +854,7 @@
     "url": "https://communityengagement.ucla.edu/programs/internship-scholarship-awards/",
     "quote": "The Center for Community Engagement offers the Summer Internship Scholarship to increase student access to internships, support career preparation, and help offset potential financial hardships associated with a summer unpaid internship. Scholarships in the amount of $1,700 each will be awarded."
    },
-   "notes": "UCLA First Destination Survey results are only in SAIRO interactive dashboard (sairo.ucla.edu/updated-first-destination-survey-data); sairo FDS pages hold only survey instruments, admission.ucla.edu student-outcomes gives no placement rate. No static numbers found. Coop/funding pages on career.ucla.edu not found, so not recorded. | GAP2: Internship 57.2% is from the 2025 UCLA Senior Survey (Teaching & Learning Center), graduating seniors in six of nine schools (L&S, Arts & Architecture, Ed & IS, Music, Luskin, TFT; >85% of undergrads; excludes Engineering and Nursing). 2025-26 Undergraduate Profile says only Nearly two-thirds of the class of 2025 completed at least one internship (no exact number). Outcome still only in SAIRO FDS dashboard (2023 data); no static rate found. Funding 0.5: limited $1,700 Summer Internship Scholarships (plus other small competitive awards). Co-op 0: searched ucla.edu for a co-op program and found none."
+   "notes": "UCLA First Destination Survey results are only in SAIRO interactive dashboard (sairo.ucla.edu/updated-first-destination-survey-data); sairo FDS pages hold only survey instruments, admission.ucla.edu student-outcomes gives no placement rate. No static numbers found. Coop/funding pages on career.ucla.edu not found, so not recorded. | GAP2: Internship 57.2% is from the 2025 UCLA Senior Survey (Teaching & Learning Center), graduating seniors in six of nine schools (L&S, Arts & Architecture, Ed & IS, Music, Luskin, TFT; >85% of undergrads; excludes Engineering and Nursing). 2025-26 Undergraduate Profile says only Nearly two-thirds of the class of 2025 completed at least one internship (no exact number). Outcome still only in SAIRO FDS dashboard (2023 data); no static rate found. Funding 0.5: limited $1,700 Summer Internship Scholarships (plus other small competitive awards). Co-op 0: searched ucla.edu for a co-op program and found none. | GAP3: SAIRO First Destination Survey Tableau dashboard (embedded at sairo.ucla.edu/updated-first-destination-survey-data from public.tableau.ucla.edu), newest year 2022-23, all schools: 'Out of the 9094 UCLA undergraduate degree recipients, 6982 (76.8%) have verifiable postgraduation information from at least one source' (Senior Survey 64.7%, NSC 16.3%, FDS 17.4%). Outcome 0.34 = sum of 5 parts (10.6+20.9+1.3+0.8+0.4); also shown: Seeking Employment 43.1%, Planning grad school not yet enrolled 19.5%, Not seeking 0.3%, Other 3.2%. CAVEAT: the dashboard says it 'represents students' plans at the time they completed the survey' (mostly the end-of-spring Senior Survey, i.e. before graduation) and 'jobs secured later are not included', so this is a plans-at-graduation rate (windowMonths 0), not comparable with six-month rates; reviewer may prefer to leave it unscored. Newer class (2024) not in the dashboard."
   },
   "university-of-notre-dame": {
    "method": "ai-assisted",
@@ -1003,13 +1024,54 @@
       "value": 0.78,
       "quote": "Over 78% of 2025 LSA graduates accepted job offers or went on to pursue graduate school."
      }
+    },
+    {
+     "name": "College of Engineering",
+     "match": [
+      "engineering",
+      "computer science",
+      "data science",
+      "robotics",
+      "meteorology",
+      "space science",
+      "engineering physics"
+     ],
+     "report": {
+      "url": "https://career.engin.umich.edu/students/michigan-engineering-student-salary-information/",
+      "classYear": 2025,
+      "windowMonths": 6
+     },
+     "outcome": {
+      "value": 0.8874,
+      "quote": "Bachelors Employed ... 2025 54.21% ... Continuing Education ... 34.53%",
+      "parts": [
+       54.21,
+       34.53
+      ]
+     }
     }
    ],
-   "notes": "No university-wide first-destination report found. LSA figure is 'over 78%' (lower bound, LSA only). Funding is LSA's competitive internship scholarship program (0.5). University Career Center First Destination Profile (careercenter.umich.edu/node/2484) shows LSA 89.8% employed or continuing education and 73.6% with an internship but gives no class year, so not used. | GAP2: Co-op: College of Engineering runs a Cooperative Education Program (ENGR 400, alternating school/work terms), so 0.5. Outcome and internship still open: no university-wide first-destination rate found; UCC First Destination Profile covers only LSA/Policy/SMTD with no class year; Engineering data is in an interactive dashboard. Parallel search hit its rate limit during this pass."
+   "notes": "No university-wide first-destination report found. LSA figure is 'over 78%' (lower bound, LSA only). Funding is LSA's competitive internship scholarship program (0.5). University Career Center First Destination Profile (careercenter.umich.edu/node/2484) shows LSA 89.8% employed or continuing education and 73.6% with an internship but gives no class year, so not used. | GAP2: Co-op: College of Engineering runs a Cooperative Education Program (ENGR 400, alternating school/work terms), so 0.5. Outcome and internship still open: no university-wide first-destination rate found; UCC First Destination Profile covers only LSA/Policy/SMTD with no class year; Engineering data is in an interactive dashboard. Parallel search hit its rate limit during this pass. | GAP3: Still no university-wide rate. Added College of Engineering from the ECRC Career Outcomes Dashboard (Tableau tableau.dsc.umich.edu/t/UM/views/ECRCCareerandSalaryOutcomesforPublicUse, embedded on career.engin.umich.edu salary-information page, which says 'Data reflects post-graduation plans within six months of graduation'). Bachelors, Academic Year 2025: Employed 54.21%, Continuing Education 34.53%, Other 2.01%, Seeking 9.24%; outcome = Employed + Continuing Education = 88.74%. Academic Year 2025 = Aug 2024, Dec 2024 and May 2025 graduates. UCC First Destination Profile (careercenter.umich.edu/article/first-destination-profile) still has no class year, so not used. Top-level outcome left unset."
   },
   "university-of-virginia": {
    "method": "ai-assisted",
    "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://career.virginia.edu/outcomes/",
+    "classYear": 2025
+   },
+   "outcome": {
+    "value": 0.952,
+    "parts": [
+     81.2,
+     12.5,
+     0.5,
+     0.4,
+     0.3,
+     0.3
+    ],
+    "quote": "Employed Full Time 81.2% Continuing Education 12.5% Seeking Employment 3.1% Seeking Continuing Education 0.8% Not Seeking 0.8% Military Service 0.5% Volunteer Service 0.4% Fellowship 0.3% Employed Part Time 0.3%"
+   },
    "coop": {
     "level": 0,
     "url": "https://career.virginia.edu/",
@@ -1021,7 +1083,7 @@
     "url": "https://career.virginia.edu/resources/need-funding",
     "quote": "Student Affairs Internship Grants are awarded in the spring of each academic year and are intended to provide funds that support students who have secured unpaid public service internships."
    },
-   "notes": "Only an interactive 12twenty dashboard at https://career.virginia.edu/outcomes/ (no static class-year figures). Economics-department 2024 destinations report exists but is department-level. coop/funding not verified. | GAP1: No university-wide static outcome or internship rate found (12twenty dashboard only). Funding is limited to public-service/unpaid internships via grants (Student Affairs Internship Grant, IPE, Larry Simpson scholarship), single application. coop 0: no co-op program found on the career center site. | GAP2: Searched again: career.virginia.edu/outcomes is a 12twenty dashboard (no static undergrad rate; the page text gives only a graduate-student figure, 86%). Only school/department reports exist (McIntire B.S. Commerce 95% of Class of 2025; Batten B.A. 98%; Economics). A data-science student capstone says ~66% of students had an internship, but it is a student project, not an official report, so not used. Outcome and internship remain open."
+   "notes": "Only an interactive 12twenty dashboard at https://career.virginia.edu/outcomes/ (no static class-year figures). Economics-department 2024 destinations report exists but is department-level. coop/funding not verified. | GAP1: No university-wide static outcome or internship rate found (12twenty dashboard only). Funding is limited to public-service/unpaid internships via grants (Student Affairs Internship Grant, IPE, Larry Simpson scholarship), single application. coop 0: no co-op program found on the career center site. | GAP2: Searched again: career.virginia.edu/outcomes is a 12twenty dashboard (no static undergrad rate; the page text gives only a graduate-student figure, 86%). Only school/department reports exist (McIntire B.S. Commerce 95% of Class of 2025; Batten B.A. 98%; Economics). A data-science student capstone says ~66% of students had an internship, but it is a student project, not an official report, so not used. Outcome and internship remain open. | GAP3: Read the 12twenty-powered dashboard on career.virginia.edu/outcomes in a browser with Year = Class of 2025, All Colleges & Schools, All Majors. Its 'Outcomes by percentage of students' table (undergraduate first destinations): Employed Full Time 81.2%, Continuing Education 12.5%, Military 0.5%, Volunteer 0.4%, Fellowship 0.3%, Employed Part Time 0.3% (sum 95.2%); Seeking Employment 3.1%, Seeking Continuing Education 0.8%, Not Seeking 0.8%. Six parts (more than 4) because all are small positive outcomes; FT+CE alone = 93.7%. Measurement window, knowledge rate and counts not shown. Class of 2024 shows a different split (largest slices 61.7%, 15.9%, 14.5%), so the newer class may still be filling in."
   },
   "university-of-north-carolina-chapel-hill": {
    "method": "ai-assisted",
@@ -1051,6 +1113,21 @@
   "university-of-southern-california": {
    "method": "ai-assisted",
    "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careers.usc.edu/outcomes/#!eWVhcj0yMDI1",
+    "classYear": 2025,
+    "windowMonths": 6
+   },
+   "outcome": {
+    "value": 0.919,
+    "quote": "First Destination Percentage of Students Employed 65.8% Continuing Education 22.8% Start a Business 2.5% Military Service 0.8%",
+    "parts": [
+     65.8,
+     22.8,
+     2.5,
+     0.8
+    ]
+   },
    "coop": {
     "level": 0,
     "url": "https://careers.usc.edu/channels/internship-guide",
@@ -1062,7 +1139,7 @@
     "url": "https://careers.usc.edu/resources/summer-internship-scholarships",
     "quote": "This scholarship provides $2,500 to selected, continuing undergraduate students pursuing unpaid summer internships (minimum 6 weeks)."
    },
-   "notes": "USC's outcomes tool https://careers.usc.edu/outcomes/ (also aftergradoutcomes.usc.edu) is an interactive dashboard (class years 2017-2025) with no data in text; first-destination = 6 months after graduation. No outcome rate extracted. Marshall claims 97% employed/continuing/venture in six months (undated, school-level, not used). Search budget ran out; coop/funding not checked, 0 = not found. | GAP PASS: Impact Scholarship is selective (needs financial need, first internship, or nonprofit/government placement). Outcomes dashboard not extractable. | GAP2: Still no university-wide outcome rate in text: careers.usc.edu/outcomes is a JS dashboard (Class of 2017-2025, 6-month window) and Parallel fetch returned only labels. School-level only: Annenberg Class of 2025 '97% of students who graduated were employed within 12 months' at 82% data (12-month window, includes grad programs); Viterbi Class of 2025 '67% ... employment at the time of graduation ... about 23% planned to continue their education'. Not recorded as university outcome. Internship: Summer Experience Survey 2025 '60% of Trojans had an internship' covers one summer for continuing sophomores-seniors (2,538 respondents), not a graduating-class rate, so not recorded."
+   "notes": "USC's outcomes tool https://careers.usc.edu/outcomes/ (also aftergradoutcomes.usc.edu) is an interactive dashboard (class years 2017-2025) with no data in text; first-destination = 6 months after graduation. No outcome rate extracted. Marshall claims 97% employed/continuing/venture in six months (undated, school-level, not used). Search budget ran out; coop/funding not checked, 0 = not found. | GAP PASS: Impact Scholarship is selective (needs financial need, first internship, or nonprofit/government placement). Outcomes dashboard not extractable. | GAP2: Still no university-wide outcome rate in text: careers.usc.edu/outcomes is a JS dashboard (Class of 2017-2025, 6-month window) and Parallel fetch returned only labels. School-level only: Annenberg Class of 2025 '97% of students who graduated were employed within 12 months' at 82% data (12-month window, includes grad programs); Viterbi Class of 2025 '67% ... employment at the time of graduation ... about 23% planned to continue their education'. Not recorded as university outcome. Internship: Summer Experience Survey 2025 '60% of Trojans had an internship' covers one summer for continuing sophomores-seniors (2,538 respondents), not a graduating-class rate, so not recorded. | GAP3: Read careers.usc.edu/outcomes/ in a browser with the year selector set to 'Class of 2025' (URL hash #!eWVhcj0yMDI1 = year=2025). The page says 'First Destination refers to the postgraduate plans of USC undergraduate students 6 months after graduation.' Class of 2025 table: Employed 65.8%, Continuing Education 22.8%, Seeking Employment 5.8%, Start a Business 2.5%, Seeking Education 0.9%, Military Service 0.8%, Fellowship/Residency or Appt 0.6%, Not Seeking 0.6%, Volunteer Service 0.4%. Outcome = four largest positive parts 65.8 + 22.8 + 2.5 + 0.8 = 91.9% (rule allows 2-4 parts); including Fellowship 0.6% and Volunteer 0.4% the full positive rate is 92.9%. No knowledge rate or n shown. (The default 'All Years' view shows Employed 66.1% / Continuing Education 17.2%, which is not the 2025 class.)"
   },
   "georgia-institute-of-technology": {
    "method": "ai-assisted",
@@ -1078,7 +1155,7 @@
     "quote": null,
     "verified": true
    },
-   "notes": "Official 2024-25 Career & Salary Employment Report (career.gatech.edu/files/2026/07/Career-Center-Outcomes-Report-2024-2025.pdf): bachelor job accepts 73%, response rate 34.92% (1,700 responses) but no further-education share, so no combined outcome rate recorded. Internship counts are registered placements only, not a share of graduates. Co-op is a formal program open to students; not required. No internship funding program found in career.gatech.edu sitemap. | GAP2: Rechecked with Parallel search: the 2024-25 Career & Salary Employment Report (1,700 undergrad responses, 35%) and finaid ROI page ('72.9% of undergraduate students had been offered a job') report only job offers/accepts at graduation, no further-education share, so still no combined outcome rate. Internship: co-op/internship counts are registrations, not a share of graduates; the QEP report gives only NSSE differences vs AAU. The 75% 'participated in co-op and internships' figure is from the 2019-20 graduating survey (too old). Both left out; OAE survey tables need GT login."
+   "notes": "Official 2024-25 Career & Salary Employment Report (career.gatech.edu/files/2026/07/Career-Center-Outcomes-Report-2024-2025.pdf): bachelor job accepts 73%, response rate 34.92% (1,700 responses) but no further-education share, so no combined outcome rate recorded. Internship counts are registered placements only, not a share of graduates. Co-op is a formal program open to students; not required. No internship funding program found in career.gatech.edu sitemap. | GAP2: Rechecked with Parallel search: the 2024-25 Career & Salary Employment Report (1,700 undergrad responses, 35%) and finaid ROI page ('72.9% of undergraduate students had been offered a job') report only job offers/accepts at graduation, no further-education share, so still no combined outcome rate. Internship: co-op/internship counts are registrations, not a share of graduates; the QEP report gives only NSSE differences vs AAU. The 75% 'participated in co-op and internships' figure is from the 2019-20 graduating survey (too old). Both left out; OAE survey tables need GT login. | GAP3: Checked the browser-only sources. The 2024-25 Career & Salary Employment Report PDF (career.gatech.edu/employer-recruiting-guide/) still shows only 'Job Accepts Bachelor's 73%' at graduation (1,700 responses, 34.92%), no further-education share. The OAE public Tableau (academiceffectiveness.gatech.edu/surveys/reports/georgia-tech-career-survey-salary-report-ay-2024-2025-public -> tableau.gatech.edu CareerandSalary2024-2025PUBLIC) has only salary tabs (Salary by Degree Program / State / Category); the post-graduation-plans tables are in the 'Georgia Tech View' that needs GT login with FERPA clearance. No public outcome rate."
   },
   "university-of-california-san-diego": {
    "method": "ai-assisted",
@@ -1094,7 +1171,7 @@
     "url": "https://extendedstudies.ucsd.edu/educational-programs/degree-plus/degree-plus-internships",
     "quote": "If a non-profit organization, government agency, or international-based internship cannot participate in the Degree Plus Internship Network, students may apply for a Degree Plus Internship Grant."
    },
-   "notes": "UCSD has a First Destination Survey infographic (career.ucsd.edu/_files/UCSD-FDS-Info-Graphic-2022-2023-2023-2024-FINAL.pdf) but it returned 404 and no outcome rate was readable. Nothing recorded; funding and co-op not verified. Gap pass: the corrected FDS PDF (https://career.ucsd.edu/_files/impact/UCSD-FDS-Info-Graphic-2022-2023-2023-2024-FINAL.pdf) reports only status at graduation (28% employed full-time, 27% continuing education for 2023-24; HC 839, not generalizable), not a six-month outcome rate, so not used. Funding/co-op not verified. | GAP2: Funding: Degree Plus Internship Grant (UCSD Extended Studies) covers unpaid internships but is an application-based pilot for eligible juniors/seniors in Arts & Humanities and Social Sciences ('Internships are not guaranteed'), so 0.5. No co-op program found on career.ucsd.edu. Still no six-month outcome rate or internship rate; career.ucsd.edu map has no outcomes/destination pages."
+   "notes": "UCSD has a First Destination Survey infographic (career.ucsd.edu/_files/UCSD-FDS-Info-Graphic-2022-2023-2023-2024-FINAL.pdf) but it returned 404 and no outcome rate was readable. Nothing recorded; funding and co-op not verified. Gap pass: the corrected FDS PDF (https://career.ucsd.edu/_files/impact/UCSD-FDS-Info-Graphic-2022-2023-2023-2024-FINAL.pdf) reports only status at graduation (28% employed full-time, 27% continuing education for 2023-24; HC 839, not generalizable), not a six-month outcome rate, so not used. Funding/co-op not verified. | GAP2: Funding: Degree Plus Internship Grant (UCSD Extended Studies) covers unpaid internships but is an application-based pilot for eligible juniors/seniors in Arts & Humanities and Social Sciences ('Internships are not guaranteed'), so 0.5. No co-op program found on career.ucsd.edu. Still no six-month outcome rate or internship rate; career.ucsd.edu map has no outcomes/destination pages. | GAP3: Rechecked career.ucsd.edu/about/impact (the only Employment Data page): it links only the 2022-24 FDS infographic (at-graduation status: 28% employed full-time and 27% continuing education for 2023-24, HC 839, \"cannot be generalized\"), a UC-wide Lightcast alumni pathways page and career fair outcomes. No dashboard and no six-month outcome rate published, so outcome stays unset."
   },
   "boston-college": {
    "method": "ai-assisted",
@@ -1263,7 +1340,7 @@
     "url": "https://careercenter.ucdavis.edu/job-and-internship-search/types-opportunities/awards/experiential-learning-award",
     "quote": "The Experiential Learning Award provides money for UC Davis undergraduate students participating in unpaid experiential learning opportunities (internships, undergraduate research, many forms of community service, etc.)."
    },
-   "notes": "No campus first-destination report or outcome rate found on careercenter.ucdavis.edu (outcomes pages 404/empty). Web search budget ran out before checking UCOP/UC Davis institutional research sources. ELA is approx $4,500 total funding, competitive ('Preference will be given to the strongest applicants'). Internships/co-op are optional (academic credit or transcript notation). | GAP2: Co-op 0.5: internships required in most majors of the College of Agricultural and Environmental Sciences (Chancellor's letter, March 2026; same letter says '71% of graduates complete one or more internships' for CAES only, not campus-wide). No campus first-destination outcome rate found: the Budget & Institutional Analysis 'College Exit Survey' page describes the survey but publishes no results (Aggie Data dashboards are interactive). Campus-wide internship figures conflict ('80 percent of our undergraduates participate in internships' on an undated ucdavis.edu campus-life page vs. 'Over half of our students take part in meaningful internships, lead campus organizations...' in the 2026 letter), so no internship rate recorded."
+   "notes": "No campus first-destination report or outcome rate found on careercenter.ucdavis.edu (outcomes pages 404/empty). Web search budget ran out before checking UCOP/UC Davis institutional research sources. ELA is approx $4,500 total funding, competitive ('Preference will be given to the strongest applicants'). Internships/co-op are optional (academic credit or transcript notation). | GAP2: Co-op 0.5: internships required in most majors of the College of Agricultural and Environmental Sciences (Chancellor's letter, March 2026; same letter says '71% of graduates complete one or more internships' for CAES only, not campus-wide). No campus first-destination outcome rate found: the Budget & Institutional Analysis 'College Exit Survey' page describes the survey but publishes no results (Aggie Data dashboards are interactive). Campus-wide internship figures conflict ('80 percent of our undergraduates participate in internships' on an undated ucdavis.edu campus-life page vs. 'Over half of our students take part in meaningful internships, lead campus organizations...' in the 2026 letter), so no internship rate recorded. | GAP3: AggieData's StudentOutcomes workbooks (aggiedash.ucdavis.edu/workbooks?tag=StudentOutcomes) redirect to UC Davis Microsoft login, so they are login-only. careercenter.ucdavis.edu blocks the browser with a Cloudflare 403; its homepage (via fetch) has no outcomes link and a site map found no outcomes/destination page. No public outcome rate."
   },
   "university-of-california-irvine": {
    "method": "ai-assisted",
@@ -1279,7 +1356,7 @@
     "url": "https://career.uci.edu/undergraduate/internship-pathways",
     "quote": "Here are some programs at UCI that offer stipends or funding for internships and opportunities:"
    },
-   "notes": "No first-destination outcome rate found: UCI's destinations page (https://career.uci.edu/faculty-staff/uci-graduate-destinations) points to Steppingblocks/UC alumni dashboards, not a six-month report. The 2024-25 DCP annual report PDF (https://career.uci.edu/wp-content/uploads/2025/10/2024-2025-DCP-Annual-Report-8.5x11-3.pdf) has an internship chart (sources: UCI Survey of Graduating Seniors and UCUES; values 55%/58%/66%/69% appear but the text extraction was garbled) so no internship value was recorded. Search budget ran out; coop/funding not checked, 0 = not found. | GAP PASS: irap.uci.edu/alumni-outcomes requires login; no outcome text found. Funding not found, omitted. | GAP2: Funding: only program-specific stipends (CALIT2 MADO, DREAM Project Fellowship, Art History SFIAH, English internship program), so 0.5. Outcome: a Lightcast EMBARK dashboard (surveys.lightcast.io) shows UCI Grad Term 2023 'Career Outcomes Rate: 76.80%' with 45.03% knowledge, but no uci.edu page linking to it was found and the degree level filter is unset, so not used. Internship: the 2024-25 and 2025-26 DCP annual reports cite the Survey of Graduating Seniors for '% of undergraduates completing an internship' but the PDF text pairs two charts with 55%/58% and 66%/69% without clear labels; not recorded."
+   "notes": "No first-destination outcome rate found: UCI's destinations page (https://career.uci.edu/faculty-staff/uci-graduate-destinations) points to Steppingblocks/UC alumni dashboards, not a six-month report. The 2024-25 DCP annual report PDF (https://career.uci.edu/wp-content/uploads/2025/10/2024-2025-DCP-Annual-Report-8.5x11-3.pdf) has an internship chart (sources: UCI Survey of Graduating Seniors and UCUES; values 55%/58%/66%/69% appear but the text extraction was garbled) so no internship value was recorded. Search budget ran out; coop/funding not checked, 0 = not found. | GAP PASS: irap.uci.edu/alumni-outcomes requires login; no outcome text found. Funding not found, omitted. | GAP2: Funding: only program-specific stipends (CALIT2 MADO, DREAM Project Fellowship, Art History SFIAH, English internship program), so 0.5. Outcome: a Lightcast EMBARK dashboard (surveys.lightcast.io) shows UCI Grad Term 2023 'Career Outcomes Rate: 76.80%' with 45.03% knowledge, but no uci.edu page linking to it was found and the degree level filter is unset, so not used. Internship: the 2024-25 and 2025-26 DCP annual reports cite the Survey of Graduating Seniors for '% of undergraduates completing an internship' but the PDF text pairs two charts with 55%/58% and 66%/69% without clear labels; not recorded. | GAP3: Rechecked career.uci.edu/faculty-staff/uci-graduate-destinations (the Post-Graduation Outcomes page): it links only Steppingblocks (login), irap.uci.edu/alumni-outcomes (login) and UCOP alumni pathways/grad-degree dashboards (2, 5, 10 years out). No uci.edu page links the Lightcast EMBARK dashboard, and the 2024-25 DCP annual report points to those same sources with no outcome rate. Outcome stays unset."
   },
   "university-of-florida": {
    "method": "ai-assisted",
@@ -1301,7 +1378,7 @@
     "quote": null,
     "verified": true
    },
-   "notes": "Internship figure is undergraduates in the 2023-2024 UF Graduation Survey (self-reported, class of 2024), from the C3 annual report. Report also gives 73% employed at graduation (of those interested in employment) and 51% accepted to grad school (of those interested), which are not combinable into an outcome rate. No outcome recorded. | GAP2: Checked career.ufl.edu (no outcomes/destination pages in sitemap) and accreditation.aa.ufl.edu/student-achievement-data (points to the Board of Governors MyFloridaFuture tool, no UF-wide rate). Warrington College of Business reports 89% for 2024-25 bachelor graduates but that is one college only; no university-wide outcome recorded."
+   "notes": "Internship figure is undergraduates in the 2023-2024 UF Graduation Survey (self-reported, class of 2024), from the C3 annual report. Report also gives 73% employed at graduation (of those interested in employment) and 51% accepted to grad school (of those interested), which are not combinable into an outcome rate. No outcome recorded. | GAP2: Checked career.ufl.edu (no outcomes/destination pages in sitemap) and accreditation.aa.ufl.edu/student-achievement-data (points to the Board of Governors MyFloridaFuture tool, no UF-wide rate). Warrington College of Business reports 89% for 2024-25 bachelor graduates but that is one college only; no university-wide outcome recorded. | GAP3: Opened the 2024/25 UF Graduation Survey Tableau linked from career.ufl.edu/gain-experience/student-outcomes/ (public.tableau.com/views/GraduationSurvey2024-2025/Story1; the page embeds GraduationSurvey2025-2026). It is an exit survey taken from two weeks before to seven weeks after graduation, covering all degree levels. 'Post-Graduate Plans' is multi-select (Employment(Full-Time) 66%, Employment(Part-Time) 18%, Graduate or Professional School(Full-Time) 43%, ... Travel 19%), so the bars sum well over 100% and cannot be added into an outcome rate. 'Full-Time Employment Transitions' (51% / 35% / 13%) and 'Graduate Studies Acceptance (Full-time)' 73% Accepted cover only students seeking each path. No overall bachelor's outcome rate is published, so none recorded."
   },
   "university-of-illinois-urbana-champaign": {
    "method": "ai-assisted",
@@ -1347,7 +1424,7 @@
     "url": "https://liberalarts.utexas.edu/career-services/students/internship-scholarships/",
     "quote": "Scholarship for unpaid nonprofit internships distributed by Liberal Arts Career Services"
    },
-   "notes": "No university-wide first-destination report found; only individual schools (iSchool, McCombs MBA, Law, mostly graduate). A Career Success Internship Fund exists (need-based, limited, reported $20/hr up to $2,400) but the page text could not be quoted, so funding left 0 for reviewer follow-up. University Co-op paid College-to-Career internship exists, not verified from official page. Gap pass: web search budget exhausted and the official pages tried (career centers, outcomes pages) returned no new readable data; nothing added. | GAP2: Co-op 0.5: Cockrell School Cooperative Engineering Education Program (optional, engineering only). Funding 0.5: limited, need-prioritized programs (Career Success Internship Fund, careersuccess.utexas.edu/?p=2024, page body did not render; Liberal Arts nonprofit and pre-law unpaid internship scholarships quoted instead). Outcome/internship: careersuccess.utexas.edu has no university-wide outcomes page (site map checked); only school-level reports (iSchool, McCombs, etc.). Still open."
+   "notes": "No university-wide first-destination report found; only individual schools (iSchool, McCombs MBA, Law, mostly graduate). A Career Success Internship Fund exists (need-based, limited, reported $20/hr up to $2,400) but the page text could not be quoted, so funding left 0 for reviewer follow-up. University Co-op paid College-to-Career internship exists, not verified from official page. Gap pass: web search budget exhausted and the official pages tried (career centers, outcomes pages) returned no new readable data; nothing added. | GAP2: Co-op 0.5: Cockrell School Cooperative Engineering Education Program (optional, engineering only). Funding 0.5: limited, need-prioritized programs (Career Success Internship Fund, careersuccess.utexas.edu/?p=2024, page body did not render; Liberal Arts nonprofit and pre-law unpaid internship scholarships quoted instead). Outcome/internship: careersuccess.utexas.edu has no university-wide outcomes page (site map checked); only school-level reports (iSchool, McCombs, etc.). Still open. | GAP3: Re-checked careersuccess.utexas.edu (full site map, Families page) and admissions/www/news/college sites with firecrawl-local map: no university-wide outcomes page or dashboard. UT Austin publishes only school-level reports. Outcome left open."
   },
   "university-of-wisconsin-madison": {
    "method": "ai-assisted",
@@ -1679,7 +1756,7 @@
     "url": "https://asccareersuccess.osu.edu/sites/default/files/2025-07/Annual%20Report24-25%20Horiz%20v6.pdf",
     "quote": "The Career Accelerator Fund (CAF) empowers Arts and Sciences students at The Ohio State University to pursue unpaid or minimally paid internships and career-building experiences.."
    },
-   "notes": "No university-wide undergraduate first-destination rate found. OSU's Graduation Survey reports (cssl.osu.edu, 2023-2024 all-university report) are the likely source, but the PDF URL returned 404 and could not be read. Funding and co-op not verified. Gap pass: no outcome rate found (careers.osu.edu/outcomes and cssl graduation-survey pages 404/empty). careers.osu.edu has an Internship Catalyst Grant for units creating paid internships, not student funding. Not verified. | GAP2: CAVEAT: OSU publishes no six-month first-destination rate. Outcome is from the 2022-2023 All-University Graduation Survey (Summer 2022, Autumn 2022, Spring 2023 bachelor's recipients, all campuses), plans reported AT GRADUATION (windowMonths 0): accepted employment 31.9% + continuing with current employer 6.3% + graduate/professional school 23.3% + military 1.0% + service 0.4% = 62.9% (chart order mapped to labels; the executive summary gives 38.2% employment and 25.2% graduate school). Response rate 57.0% (6,511 of 11,424 invited; 6,112 answered the plans question). Quote is a reconstruction of a chart, verify. Newer 2023-2024 report and trend report linked from cssl.osu.edu/reports-and-data/by-project return 404. Internship 65.7% = internship, co-op, practicum, apprenticeship or other major-related work experience, same 2022-23 cohort (n = 5,880). Co-op: Engineering Career Services says OSU 'does not have a required co-op or internship program' but runs the Professional Experience Program for co-ops/internships (0.5). Funding: Arts & Sciences Career Accelerator Fund and Engineering Co-op/Intern Expense Scholarship, both application-based (0.5)."
+   "notes": "No university-wide undergraduate first-destination rate found. OSU's Graduation Survey reports (cssl.osu.edu, 2023-2024 all-university report) are the likely source, but the PDF URL returned 404 and could not be read. Funding and co-op not verified. Gap pass: no outcome rate found (careers.osu.edu/outcomes and cssl graduation-survey pages 404/empty). careers.osu.edu has an Internship Catalyst Grant for units creating paid internships, not student funding. Not verified. | GAP2: CAVEAT: OSU publishes no six-month first-destination rate. Outcome is from the 2022-2023 All-University Graduation Survey (Summer 2022, Autumn 2022, Spring 2023 bachelor's recipients, all campuses), plans reported AT GRADUATION (windowMonths 0): accepted employment 31.9% + continuing with current employer 6.3% + graduate/professional school 23.3% + military 1.0% + service 0.4% = 62.9% (chart order mapped to labels; the executive summary gives 38.2% employment and 25.2% graduate school). Response rate 57.0% (6,511 of 11,424 invited; 6,112 answered the plans question). Quote is a reconstruction of a chart, verify. Newer 2023-2024 report and trend report linked from cssl.osu.edu/reports-and-data/by-project return 404. Internship 65.7% = internship, co-op, practicum, apprenticeship or other major-related work experience, same 2022-23 cohort (n = 5,880). Co-op: Engineering Career Services says OSU 'does not have a required co-op or internship program' but runs the Professional Experience Program for co-ops/internships (0.5). Funding: Arts & Sciences Career Accelerator Fund and Engineering Co-op/Intern Expense Scholarship, both application-based (0.5). | GAP3: No outcome rate recorded. The 2022-23 All-University Graduation Survey PDF in report.url now returns 404 (Page Not Found), so the earlier chart reconstruction cannot be re-checked or quoted. cssl.osu.edu no longer lists the graduation survey under Findings by Project. IRP's SB 135 metrics (irp.osu.edu/sites/default/files/documents/2026/03/SB-135-OSU-Institutional%20Profile-March-2026.pdf, March 2025 version too) give Baccalaureate 'Employment One Year Out' 65% (Census PSEO / Workforce Success Measures) next to 'Plans for Graduate or Professional School (Class of 2023)' 23.3% (graduation survey); different sources and windows, so not summed. irp.osu.edu/student-outcomes embeds a retention/graduation benchmarking Tableau, not career outcomes. careers.osu.edu/outcomes is 404. Ohio State publishes no current undergraduate career outcome rate that could be found."
   },
   "rutgers-university-new-brunswick": {
    "method": "ai-assisted",
@@ -1744,6 +1821,16 @@
     "knowledgeRate": 0.13,
     "n": 615
    },
+   "outcome": {
+    "value": 0.89,
+    "quote": "Employment, full-time 322 (52%) Graduate or professional school, full-time 149 (24%) Employment, part-time 72 (12%) Volunteer activity (e.g., Peace Corps) 7 (1%)",
+    "parts": [
+     52,
+     24,
+     12,
+     1
+    ]
+   },
    "internship": {
     "value": 0.67,
     "quote": "~67% of UCSB students graduate having completed at least one internship",
@@ -1760,7 +1847,7 @@
     "url": "https://career.ucsb.edu/gain-experience/programs",
     "quote": "Help fund an unpaid summer internship by applying for the Internship Scholarship Program."
    },
-   "notes": "No UCSB first-destination report found (searches exhausted; career.ucsb.edu has none public). Coop/funding not verified; omitted rather than guessed. | GAP2: No first-destination report; outcome is from UCSB Institutional Research's Undergraduate Alumni Survey, Class of Spring/Summer 2024, surveyed about one year after graduation (fall 2025), 615 respondents, 13% response rate (report says the results represent 13% of the target population). Outcome = employed full/part-time + graduate school full/part-time + volunteer + military = 556/615 = 0.904 of respondents (8% looking for work). Treat as low-knowledge. Internship ~67% is from the 2022 admissions viewbook (approximate, undated cohort)."
+   "notes": "No UCSB first-destination report found (searches exhausted; career.ucsb.edu has none public). Coop/funding not verified; omitted rather than guessed. | GAP2: No first-destination report; outcome is from UCSB Institutional Research's Undergraduate Alumni Survey, Class of Spring/Summer 2024, surveyed about one year after graduation (fall 2025), 615 respondents, 13% response rate (report says the results represent 13% of the target population). Outcome = employed full/part-time + graduate school full/part-time + volunteer + military = 556/615 = 0.904 of respondents (8% looking for work). Treat as low-knowledge. Internship ~67% is from the 2022 admissions viewbook (approximate, undated cohort). | GAP3: Outcome fixed with a quote showing the parts, from the 2024 Undergraduate Alumni Summary Report (Google Drive PDF linked from bap.ucsb.edu/institutional-research/student-survey-results), 'Activities after graduation' chart: 52% + 24% + 12% + 1% = 89% (550/615). Two smaller categories not added: 'Graduate or professional school, part-time 4 (1%)' and 'Military service 2 (0%)' (with them 556/615 = 90.4%). 'Looking for work 50 (8%)'. Surveyed about one year after graduation (windowMonths 12), 13% response rate, so low-knowledge."
   },
   "university-of-maryland-college-park": {
    "method": "ai-assisted",
@@ -1796,6 +1883,15 @@
   "university-of-rochester": {
    "method": "ai-assisted",
    "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careereducation.rochester.edu/outcomes/",
+    "classYear": 2025,
+    "knowledgeRate": 0.82
+   },
+   "outcome": {
+    "value": 0.93,
+    "quote": "93% POSITIVE OUTCOME RATE"
+   },
    "coop": {
     "level": 0,
     "url": "https://careereducation.rochester.edu/funding",
@@ -1807,7 +1903,7 @@
     "url": "https://careereducation.rochester.edu/experiences/summer-internship-funding/",
     "quote": "Summer Internship Funding provides monetary support for undergraduates who obtain a summer internship to investigate career options, develop skills, and link classroom learning to the world of work."
    },
-   "notes": "Outcomes only in interactive dashboard (careereducation.rochester.edu/outcomes/). rochester.edu/academics says '95% of undergraduates report a positive career outcome' with no class year or definition, so not recorded. coop/funding not verified. | GAP1: Outcome rate still only in dashboard; rochester.edu/academics says '95% of undergraduates reporting a positive career outcome' with no class year, so not recorded. The same page says 'About 95% of undergraduate students participate in experiential learning ... internships, research, or study abroad' (too broad for internship). Funding requires documented financial need beyond wages. coop 0: none found on Greene Center site. | GAP2: Rechecked: careereducation.rochester.edu/outcomes is still a dashboard (text has only pre-med/pre-law stats); rochester.edu/academics repeats 95% of undergraduates report a positive career outcome and About 95% of undergraduate students participate in experiential learning (internships, research or study abroad) with no class year or internship-only share, so neither used. Web search budget exhausted; outcome and internship remain open."
+   "notes": "Outcomes only in interactive dashboard (careereducation.rochester.edu/outcomes/). rochester.edu/academics says '95% of undergraduates report a positive career outcome' with no class year or definition, so not recorded. coop/funding not verified. | GAP1: Outcome rate still only in dashboard; rochester.edu/academics says '95% of undergraduates reporting a positive career outcome' with no class year, so not recorded. The same page says 'About 95% of undergraduate students participate in experiential learning ... internships, research, or study abroad' (too broad for internship). Funding requires documented financial need beyond wages. coop 0: none found on Greene Center site. | GAP2: Rechecked: careereducation.rochester.edu/outcomes is still a dashboard (text has only pre-med/pre-law stats); rochester.edu/academics repeats 95% of undergraduates report a positive career outcome and About 95% of undergraduate students participate in experiential learning (internships, research or study abroad) with no class year or internship-only share, so neither used. Web search budget exhausted; outcome and internship remain open. | GAP3: Read from the Tableau Public dashboard embedded on careereducation.rochester.edu/outcomes (public.tableau.com/views/CareerOutcomes-PublicNew), filters Grad Year 2025, Degree Level Bachelors, School (All): 93% Positive Outcome Rate, 82% Knowledge Rate; donut shows Working 47.1%, Continuing Education 44.5%. Covers Arts & Sciences and Hajim Engineering. The dashboard does not state the survey window, so windowMonths is omitted."
   },
   "university-of-washington": {
    "method": "ai-assisted",
@@ -1881,6 +1977,15 @@
     "n": 5565,
     "classSize": 7260
    },
+   "outcome": {
+    "value": 0.87,
+    "quote": "3435 62% Working 156 3% Military 8 0% Volunteering 1248 22% Continuing Education",
+    "parts": [
+     62,
+     3,
+     22
+    ]
+   },
    "coop": {
     "level": 0.5,
     "url": "https://www.vt.edu/content/dam/career_vt_edu/assets/docs/career-planning-guide/2024-2025-career-planning-guide.pdf",
@@ -1891,7 +1996,7 @@
     "url": "https://career.vt.edu/resources/ut-prosim-fund",
     "quote": "Students may receive financial assistance for up to $5,000. Students must demonstrate that their ability to participate in the work-based learning experience is highly contingent upon receiving financial support."
    },
-   "notes": "Outcomes are in an interactive Handshake dashboard (fds.career.vt.edu); career.vt.edu/outcomes gives no static percentages. Class of 2024-25 includes LinkedIn-sourced outcomes and is not comparable to earlier classes. No values recorded. Funding: Ut Prosim Internship Support Fund, competitive, needs-based, internships within Virginia. No formal co-op program found on career.vt.edu (not checked in College of Engineering). | GAP2: 2024-25 whole-university FDS (7,260 graduates, 5,565 reported = 77%). Outcome computed NACE-style: (3435+156+8+1248)/(5565-16 not seeking) = 4847/5549 = 0.873. Includes LinkedIn/Handshake sourced outcomes. Internship not recorded: 2,044 (37%) said yes, 420 (8%) no, 55% did not answer. Coop changed from 0 to 0.5: Career and Professional Development runs a Cooperative Education & Internship Program open to all majors."
+   "notes": "Outcomes are in an interactive Handshake dashboard (fds.career.vt.edu); career.vt.edu/outcomes gives no static percentages. Class of 2024-25 includes LinkedIn-sourced outcomes and is not comparable to earlier classes. No values recorded. Funding: Ut Prosim Internship Support Fund, competitive, needs-based, internships within Virginia. No formal co-op program found on career.vt.edu (not checked in College of Engineering). | GAP2: 2024-25 whole-university FDS (7,260 graduates, 5,565 reported = 77%). Outcome computed NACE-style: (3435+156+8+1248)/(5565-16 not seeking) = 4847/5549 = 0.873. Includes LinkedIn/Handshake sourced outcomes. Internship not recorded: 2,044 (37%) said yes, 420 (8%) no, 55% did not answer. Coop changed from 0 to 0.5: Career and Professional Development runs a Cooperative Education & Internship Program open to all majors. | GAP3: Read the Handshake FDS dashboard (First Destination Report: 2024-2025 Undergraduate Degree Recipients, Whole University) in a browser. Outcome = sum of stated parts Working 62% + Military 3% + Continuing Education 22% = 87% of 5,565 respondents (Volunteering 0%, Fellowship 0%; Still Seeking Employment 10%, Still Seeking Continuing Education 2%)."
   },
   "william-and-mary": {
    "method": "ai-assisted",
@@ -1923,17 +2028,30 @@
   "the-pennsylvania-state-university-university-park": {
    "method": "ai-assisted",
    "retrievedAt": "2026-12-10",
-   "notes": "University-wide first-destination dashboard is restricted to Penn State employees; only college-level reports found (Smeal, IST), not included. No outcome or internship rate recorded. Co-op/funding not verified (engineering co-op page did not load), so 0. Gap pass: studentaffairs.psu.edu career pages and admissions outcomes page read; no outcome rate found. | GAP2: Engineering co-op and career pages could not be located without search (guessed engr.psu.edu URLs 404; site map search empty). Still open; Parallel search rate-limited and WebSearch budget exhausted."
+   "notes": "University-wide first-destination dashboard is restricted to Penn State employees; only college-level reports found (Smeal, IST), not included. No outcome or internship rate recorded. Co-op/funding not verified (engineering co-op page did not load), so 0. Gap pass: studentaffairs.psu.edu career pages and admissions outcomes page read; no outcome rate found. | GAP2: Engineering co-op and career pages could not be located without search (guessed engr.psu.edu URLs 404; site map search empty). Still open; Parallel search rate-limited and WebSearch budget exhausted. | GAP3: studentaffairs.psu.edu/career-readiness (Career Services) links to no outcomes page, report or public dashboard; firecrawl-local map of studentaffairs, careerservices, admissions, www and opair psu.edu for outcome/destination found nothing. University-wide first-destination data remains employee-only. Outcome left open."
   },
   "purdue-university-main-campus": {
    "method": "ai-assisted",
    "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://www.cco.purdue.edu/data",
+    "classYear": 2025,
+    "n": 6445
+   },
+   "outcome": {
+    "value": 0.8735,
+    "quote": "Plan: Employed Year: 2025 Percent of Students: 61.41% ... Plan: Continuing Education Year: 2025 Percent of Students: 25.94%",
+    "parts": [
+     61.41,
+     25.94
+    ]
+   },
    "coop": {
     "level": 0.5,
     "url": "https://engineering.purdue.edu/ProPractice",
     "quote": "Whether establishing the first-of-its-kind Global Engineering Alliance for Research and Education (GEARE), continuing the 70+ year history of the Co-op Program or expanding industry partnerships to provide more options for internships, OPP has been a foundational office at Purdue University."
    },
-   "notes": "Purdue First Destination dashboard (cco.purdue.edu/data) is an embedded dashboard with no readable text; only Daniels School of Business major-level data seen. Nothing recorded. Coop/funding not verified; omitted rather than guessed. Gap pass: no additional data found (web search budget exhausted; site pages unreadable). | GAP2: Co-op 0.5: Office of Professional Practice runs a formal (optional) Co-op Program, mainly engineering (FAQ: https://engineering.purdue.edu/OPP/students/co-op-and-geare-faq). cco.purdue.edu/data renders no text; no static outcome or internship rate found; web search budget exhausted and Parallel rate-limited. Funding not found (no CCO funding page in site map); left unset."
+   "notes": "Purdue First Destination dashboard (cco.purdue.edu/data) is an embedded dashboard with no readable text; only Daniels School of Business major-level data seen. Nothing recorded. Coop/funding not verified; omitted rather than guessed. Gap pass: no additional data found (web search budget exhausted; site pages unreadable). | GAP2: Co-op 0.5: Office of Professional Practice runs a formal (optional) Co-op Program, mainly engineering (FAQ: https://engineering.purdue.edu/OPP/students/co-op-and-geare-faq). cco.purdue.edu/data renders no text; no static outcome or internship rate found; web search budget exhausted and Parallel rate-limited. Funding not found (no CCO funding page in site map); left unset. | GAP3: Read from the Tableau dashboard embedded on cco.purdue.edu/data (tableau.it.purdue.edu/t/public/views/Spring2020_Prod_July_Final, Plans After Graduation Five-Year Trend tab; Spring bachelor and professional degree earners, West Lafayette). 2025 tooltips: Employed 61.41% (3958), Continuing Education 25.94% (1672), Seeking Employment 8.60% (554), Seeking Education 1.10% (71), Other 2.95% (190); Total Responses 6445. Outcome = Employed + Continuing Education; Other not counted because its content is not defined. No survey window or knowledge rate shown, so windowMonths omitted."
   },
   "santa-clara-university": {
    "method": "ai-assisted",
@@ -1976,7 +2094,7 @@
      }
     }
    ],
-   "notes": "Not found: SCU First Destination Survey dashboard (Class of 2024: 75% undergrad response rate per careercenter May 2025 newsletter) is an interactive Tableau and not extractable. Career Center page lists Class of 2025 undergrad average starting salary only. Gap pass: still not found (JHU ILLD/outcomes pages carry no figures; others not located). | GAP2: Still no university-wide undergraduate outcome rate: Career Center page shows only the Class of 2025 average starting salary; the FDS dashboard is not public text. Leavey School of Business page reports its Class of 2025 (from SCU's First Destination Survey): 90% employed within 6 months (employment only, grad school not added, so a floor for the outcome rate) and 84% complete one or more internships; recorded under schools. Funding: CAS REAL Program stipends (apply, CAS only) plus Provost student funding list, so 0.5. No co-op program found."
+   "notes": "Not found: SCU First Destination Survey dashboard (Class of 2024: 75% undergrad response rate per careercenter May 2025 newsletter) is an interactive Tableau and not extractable. Career Center page lists Class of 2025 undergrad average starting salary only. Gap pass: still not found (JHU ILLD/outcomes pages carry no figures; others not located). | GAP2: Still no university-wide undergraduate outcome rate: Career Center page shows only the Class of 2025 average starting salary; the FDS dashboard is not public text. Leavey School of Business page reports its Class of 2025 (from SCU's First Destination Survey): 90% employed within 6 months (employment only, grad school not added, so a floor for the outcome rate) and 84% complete one or more internships; recorded under schools. Funding: CAS REAL Program stipends (apply, CAS only) plus Provost student funding list, so 0.5. No co-op program found. | GAP3: The university-wide FDS dashboard is login-only: the May 2025 Career Center newsletter's 'Explore Outcomes for Class of 2024' link goes to scu.edu/institutional-research/administered-surveys/first-destination-fds/, which redirects to SCU single sign-on (login.scu.edu). careercenter/outcomes redirects to the Provost's 'Survey of Recent Graduates' page, which offers only 'Class of 2022 Overall Results' (too old), and its PDFs now return NoSuchKey. No public university-wide outcome rate; the Leavey school-level figure stays."
   },
   "university-of-miami": {
    "method": "ai-assisted",
@@ -2059,7 +2177,7 @@
     "url": "https://career.fsu.edu/students/jobs-internships-experience",
     "quote": "FSU offers 50+ scholarships to support those students engaging in hands-on, real world, career building experiences that give students a chance to learn by engaging in internships, service learning, research, international study, and more."
    },
-   "notes": "No FSU first-destination / career outcomes report for class of 2023+ found. career.fsu.edu has a research page with no outcome numbers; the FSU Strategic Plan only says a Graduating Senior Survey is planned. Web search budget ran out before coop/funding could be checked. | GAP PASS: Still no outcome report found; career.fsu.edu/outcomes is under construction. | GAP2: career.fsu.edu/stats lists the Graduating Senior Survey (at graduation plus a three-month follow-up): the 2022-2023 summary PDF gives 64.1% seeking employment (82.7% of them with offers) and 31.5% pursuing further education (84.2% with admission offers), which do not combine into a career outcome rate; 75.2% completed a Formative Experience (internship, research, and leadership), not internship-specific. The 2024-25 GSS dashboard on ir.fsu.edu did not render. Nothing new recorded."
+   "notes": "No FSU first-destination / career outcomes report for class of 2023+ found. career.fsu.edu has a research page with no outcome numbers; the FSU Strategic Plan only says a Graduating Senior Survey is planned. Web search budget ran out before coop/funding could be checked. | GAP PASS: Still no outcome report found; career.fsu.edu/outcomes is under construction. | GAP2: career.fsu.edu/stats lists the Graduating Senior Survey (at graduation plus a three-month follow-up): the 2022-2023 summary PDF gives 64.1% seeking employment (82.7% of them with offers) and 31.5% pursuing further education (84.2% with admission offers), which do not combine into a career outcome rate; 75.2% completed a Formative Experience (internship, research, and leadership), not internship-specific. The 2024-25 GSS dashboard on ir.fsu.edu did not render. Nothing new recorded. | GAP3: Opened the 2024-25 Graduating Senior Survey Power BI dashboard (ir.fsu.edu/postgrad_outcomes/gss/gss_2425.aspx, linked from career.fsu.edu Salary and Hiring Data). It shows only conditional funnels at graduation: Employment Applied 5,314, Offers 79.4%, Secured 75.4%; Education Applied 2,588, Admitted 84.4%, Enrolled 82.9%; Primary Plan bar chart has no labelled percentages; response rate 96.5% (9,319 of 9,656 incl. knowledge-rate search). No overall outcome rate is stated and the two funnels have different denominators, so they cannot be summed; outcome left unset."
   },
   "george-washington-university": {
    "method": "ai-assisted",
@@ -2154,6 +2272,16 @@
   "tulane-university-of-louisiana": {
    "method": "ai-assisted",
    "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://careerengagement.tulane.edu/graduating-student-survey-outcomes-data/",
+    "classYear": 2025,
+    "knowledgeRate": 0.83,
+    "classSize": 2128
+   },
+   "outcome": {
+    "value": 0.91,
+    "quote": "91% Success Rate ... Success Rate by Outcomes: Working 67%, Continuing Education 23%, Military & Volunteering 1%"
+   },
    "coop": {
     "level": 0,
     "url": "https://careerengagement.tulane.edu/the-mussafer-internship-initiative",
@@ -2165,7 +2293,7 @@
     "url": "https://careerengagement.tulane.edu/resources/ntc-internship-fund/",
     "quote": "Newcomb-Tulane College Career Services has established NTC Career Services Internship Grants to fund full-time Newcomb-Tulane College undergraduate students for underpaid or unpaid internships that they would otherwise not be able to participate in due to financial limitations."
    },
-   "notes": "Not found: no university-wide undergraduate first-destination rate located; only school-level graduate reports (public health, Freeman grad programs) and an undated 35% graduate-school enrollment figure on oair.tulane.edu. Gap pass: still not found (JHU ILLD/outcomes pages carry no figures; others not located). | GAP2: Undergraduate first-destination outcomes are only in Power BI dashboards on careerengagement.tulane.edu/graduating-student-survey-outcomes-data (not extractable); no static figure or news release found. Funding: NTC internship grants are application-based with caps (travel up to $1000, housing up to $2000), so 0.5; the new Mussafer Internship Initiative aims to support every student but does not guarantee funding. No co-op program found on the career site (map search for co-op returned nothing)."
+   "notes": "Not found: no university-wide undergraduate first-destination rate located; only school-level graduate reports (public health, Freeman grad programs) and an undated 35% graduate-school enrollment figure on oair.tulane.edu. Gap pass: still not found (JHU ILLD/outcomes pages carry no figures; others not located). | GAP2: Undergraduate first-destination outcomes are only in Power BI dashboards on careerengagement.tulane.edu/graduating-student-survey-outcomes-data (not extractable); no static figure or news release found. Funding: NTC internship grants are application-based with caps (travel up to $1000, housing up to $2000), so 0.5; the new Mussafer Internship Initiative aims to support every student but does not guarantee funding. No co-op program found on the career site (map search for co-op returned nothing). | GAP3: Read the Power BI dashboard embedded on careerengagement.tulane.edu/graduating-student-survey-outcomes-data/ (app.powerbi.com public view). First Destination Outcomes page, all undergraduate schools and majors: 'Knowledge Rate 83%', 'Success Rate 91%', 'Total Graduating Students 2,128'; Success Rate by Outcomes: Working 67%, Continuing Education 23%, Military & Volunteering 1%. The page carries no year label; the Year over Year Comparison page shows 2025: Knowledge 83%, Success 91%, Working Outcomes 67%, Continuing Education 23% (2024: 86%, 90%, 62%, 25%), so it is the Class of 2025. Measurement window is not stated on the dashboard (no 'six months' wording found), so windowMonths is omitted. classSize 2,128 is the dashboard's 'Total Graduating Students' (undergraduate)."
   },
   "university-of-massachusetts-amherst": {
    "method": "ai-assisted",
@@ -2197,6 +2325,17 @@
   "university-of-minnesota-twin-cities": {
    "method": "ai-assisted",
    "retrievedAt": "2026-12-10",
+   "report": {
+    "url": "https://idr.umn.edu/reports-by-topic-student-outcomes/undergraduate-outcomes-by-major-program",
+    "classYear": 2024,
+    "windowMonths": 12,
+    "knowledgeRate": 0.719,
+    "n": 15789
+   },
+   "outcome": {
+    "value": 0.933,
+    "quote": "93.3% of students are employed or continuing education after graduation"
+   },
    "coop": {
     "level": 0.5,
     "url": "https://cse.umn.edu/college/career/jobs-and-internships",
@@ -2207,7 +2346,7 @@
     "url": "https://careerhelp.umn.edu/your-next-opportunity/internship-funding",
     "quote": "Undergraduate internship grants ($500-$1,000) are available in our partner colleges."
    },
-   "notes": "No outcome rate captured: UMN's Office of Institutional Research publishes an interactive 'Undergraduate Outcomes by Major Program' dashboard (idr.umn.edu/node/5141; Career Success Outcomes rate, up to 1 year post-graduation) whose figures are not extractable as text, and idr.umn.edu/careerhelp.umn.edu are not on twin-cities.umn.edu (no linkedFrom verified). Carlson School reports 88.8% of Class of 2024 with at least one internship (carlsonschool.umn.edu), school-level only. Funding level is limited to partner colleges (CCAPS, CDes, CFANS). | GAP2: Outcome still not found as text: idr.umn.edu Post Graduation Survey page defines the Career Success Outcomes rate and knowledge rate but the figures are only in Tableau; undergrad.umn.edu Student Success Metrics and career.umn.edu outcomes pages carry no rate. No university-wide internship rate. Co-op = College of Science and Engineering formal co-op program (school-level), so 0.5."
+   "notes": "No outcome rate captured: UMN's Office of Institutional Research publishes an interactive 'Undergraduate Outcomes by Major Program' dashboard (idr.umn.edu/node/5141; Career Success Outcomes rate, up to 1 year post-graduation) whose figures are not extractable as text, and idr.umn.edu/careerhelp.umn.edu are not on twin-cities.umn.edu (no linkedFrom verified). Carlson School reports 88.8% of Class of 2024 with at least one internship (carlsonschool.umn.edu), school-level only. Funding level is limited to partner colleges (CCAPS, CDes, CFANS). | GAP2: Outcome still not found as text: idr.umn.edu Post Graduation Survey page defines the Career Success Outcomes rate and knowledge rate but the figures are only in Tableau; undergrad.umn.edu Student Success Metrics and career.umn.edu outcomes pages carry no rate. No university-wide internship rate. Co-op = College of Science and Engineering formal co-op program (school-level), so 0.5. | GAP3: Read the 'Undergraduate Outcomes by Major Program' Tableau (tableau.umn.edu/t/UDIR/views/UndergraduateOutcomesbyMajorProgram_17649533173500/OutcomesbyProgram, embedded on the idr.umn.edu page in report.url) with Campus = Twin Cities, College and Program = (All). On screen: 'Career Success Outcomes Rate 93.3%'; tooltip '93.3% of students are employed or continuing education after graduation'; 'Knowledge rate is 71.9% (Primary status known for 15,789 of 21,954 students)'. First destination treemap: Employed by a company or organization 64.0%, accepted to or enrolled in a program 24.8%. Caveats: (1) the dashboard pools 'the last three years' of baccalaureate classes, so n/knowledge are three-class totals; the years are not shown on screen, and classYear 2024 is inferred (annual October update, outcomes up to 1 year after graduation), so treat it as approximate. (2) IDR defines the rate as (Employed + Continuing education) / (Employed + Continuing education + Seeking employment + Seeking continuing education), leaving out students not seeking. (3) Window is up to 1 year post-graduation (12)."
   },
   "university-of-pittsburgh": {
    "method": "ai-assisted",
@@ -3244,16 +3383,6 @@
   "bowdoin-college": {
    "method": "ai-assisted",
    "retrievedAt": "2026-12-10",
-   "report": {
-    "url": "https://www.bowdoin.edu/ir/data/student-outcomes.html",
-    "classYear": 2023,
-    "windowMonths": 12,
-    "knowledgeRate": 0.3
-   },
-   "outcome": {
-    "value": 0.98,
-    "quote": "Based on survey responses collected in the fall of 2024 (response rate of 30%), 98% of Bowdoin's Class of 2023 reported that they were employed, attending graduate school, or engaged with a fellowship or personal project."
-   },
    "coop": {
     "level": 0,
     "url": "https://www.bowdoin.edu/cxd/",
@@ -3402,7 +3531,7 @@
     "url": "https://www.hmc.edu/community-engagement/summer-funding-sources/",
     "quote": "Harvey Mudd College offers funding—made possible through the generosity of alumni, parents, and foundations—to participate in an unpaid or low-paying summer internship."
    },
-   "notes": "Senior survey (193 valid responses of 205 students, 94%) reports PLANS for fall 2024 at graduation: 52.8% employment (of whom 61.8% had accepted a position and 38.2% were still seeking), 28.0% graduate school, 7.3% gap year, 6.7% don't know. This does not give a clean outcome rate (employment figure includes those still seeking), so outcome left null. Fast Facts page cites the same 52.8%/28% figures. Funding is application-based and competitive (not guaranteed). The required HMC Clinic is a sponsored team project, not an internship, so coop 0. | GAP2: Newest report is the Class of 2026 Senior Outcomes (222 valid responses/227 students, 97% response rate), still plans at graduation: 59.5% full-time employment (69.7% accepted, 30.3% still seeking), 22.5% graduate school, 6.8% don't know. The employment share includes those still seeking, so no clean outcome rate; outcome left out. No internship participation rate published (OCS Annual Impact Report 2025-26 lists only $109,000 awarded in internship and conference funding). knowledgeRate computed 222/227."
+   "notes": "Senior survey (193 valid responses of 205 students, 94%) reports PLANS for fall 2024 at graduation: 52.8% employment (of whom 61.8% had accepted a position and 38.2% were still seeking), 28.0% graduate school, 7.3% gap year, 6.7% don't know. This does not give a clean outcome rate (employment figure includes those still seeking), so outcome left null. Fast Facts page cites the same 52.8%/28% figures. Funding is application-based and competitive (not guaranteed). The required HMC Clinic is a sponsored team project, not an internship, so coop 0. | GAP2: Newest report is the Class of 2026 Senior Outcomes (222 valid responses/227 students, 97% response rate), still plans at graduation: 59.5% full-time employment (69.7% accepted, 30.3% still seeking), 22.5% graduate school, 6.8% don't know. The employment share includes those still seeking, so no clean outcome rate; outcome left out. No internship participation rate published (OCS Annual Impact Report 2025-26 lists only $109,000 awarded in internship and conference funding). knowledgeRate computed 222/227. | GAP3: hmc.edu/career-services/senior-outcomes lists only Senior Outcomes PDFs (newest 2025-2026), all plans at graduation; no dashboard and no six-month survey. The 2026 PDF still gives 59.5% Full-time Employment (69.7% accepted / 30.3% still seeking) and 22.5% Graduate School, so no stated rate of graduates with a confirmed next step. Outcome left open."
   },
   "united-states-military-academy-at-west-point": {
    "method": "ai-assisted",
@@ -3783,7 +3912,7 @@
     "url": "https://www.richmond.edu/guarantee/index.html",
     "quote": "Every continuing undergraduate student in the School of Arts & Sciences, Jepson School of Leadership Studies, and the Robins School of Business is eligible to receive one fellowship of up to $5,500 for a summer internship or faculty-mentored research project that might be unpaid or underpaid."
    },
-   "notes": "No overall outcome rate: page only says 94% of graduates seeking employment were employed within one year (excluded per rules). Richmond Guarantee: every continuing undergraduate in the three schools is eligible for one fellowship. | GAP2: Outcome still open: outcomes page gives only '94% of our recent graduates seeking employment upon graduation were employed within one year'; IFX One-Year-Out surveys (Class of 2024: 30% response; Class of 2023: 44%) give six-month/one-year employment rates (89%/94% for 2024) that appear to be among respondents seeking work, plus 24% grad enrollment, with no combined outcome rate. No co-op program found (outcomes page, Richmond Guarantee and career services pages list internships/fellowships only), so coop 0."
+   "notes": "No overall outcome rate: page only says 94% of graduates seeking employment were employed within one year (excluded per rules). Richmond Guarantee: every continuing undergraduate in the three schools is eligible for one fellowship. | GAP2: Outcome still open: outcomes page gives only '94% of our recent graduates seeking employment upon graduation were employed within one year'; IFX One-Year-Out surveys (Class of 2024: 30% response; Class of 2023: 44%) give six-month/one-year employment rates (89%/94% for 2024) that appear to be among respondents seeking work, plus 24% grad enrollment, with no combined outcome rate. No co-op program found (outcomes page, Richmond Guarantee and career services pages list internships/fellowships only), so coop 0. | GAP3: ifx.richmond.edu lists One-Year-Out Employment Survey PDFs through the 2025 graduates (Survey2026_1YrOutAlumniCLass2025.pdf, 32% response rate): 93%/94% six-month and one-year employment rates (with no stated basis, apparently of those seeking work), 31% graduate degree enrollment/completion; no combined outcome rate, and parts can't be summed because employment is not a share of all graduates. The Alumni Outcomes Survey is five years out. Outcome left open."
   },
   "colby-college": {
    "method": "ai-assisted",
@@ -3961,7 +4090,7 @@
     "url": "https://haverford.edu/sites/default/files/Center/CCPA/CCPA%202023-2024%20Annual%20Report_1.pdf",
     "quote": "CCPA provided funding for summer experiences (internships or research projects) for 33 students during summer 2023."
    },
-   "notes": "Outcome 94% = employed 58 + grad school 32 + fellowship/gap year 4 (excludes 'Other' 1% and 'still seeking' 5%); percentages are of 345 known of 394. No internship rate found. Gap pass: web search budget exhausted and the official pages tried (career centers, outcomes pages) returned no new readable data; nothing added. | GAP2: Outcome 0.94 = sum of the Class of 2025 'Career Plans' table on the CCPA alumni outcomes page (Employed 58 + Graduate/Professional School 32 + Fellowship/Gap Year Program 4; percentages of the 345 known of 394), excluding Other 1 and Still seeking 5. Page text: 'the post-graduation plans for 345 of the 394 members of the Class of 2025 were confirmed, representing an 87.5% knowledge rate.' Funding stays 0.5: the Robinson Summer Fellows fund backs a strategic goal ('to fund at least one paid summer internship ... for each student who wants one'), not a stated guarantee; CCPA funded 33 students in summer 2023. No co-op program; no internship participation rate found (CCPA 2023-24 annual report has none)."
+   "notes": "Outcome 94% = employed 58 + grad school 32 + fellowship/gap year 4 (excludes 'Other' 1% and 'still seeking' 5%); percentages are of 345 known of 394. No internship rate found. Gap pass: web search budget exhausted and the official pages tried (career centers, outcomes pages) returned no new readable data; nothing added. | GAP2: Outcome 0.94 = sum of the Class of 2025 'Career Plans' table on the CCPA alumni outcomes page (Employed 58 + Graduate/Professional School 32 + Fellowship/Gap Year Program 4; percentages of the 345 known of 394), excluding Other 1 and Still seeking 5. Page text: 'the post-graduation plans for 345 of the 394 members of the Class of 2025 were confirmed, representing an 87.5% knowledge rate.' Funding stays 0.5: the Robinson Summer Fellows fund backs a strategic goal ('to fund at least one paid summer internship ... for each student who wants one'), not a stated guarantee; CCPA funded 33 students in summer 2023. No co-op program; no internship participation rate found (CCPA 2023-24 annual report has none). | GAP3: Still no %-signed quote. The CCPA page (now https://www.haverford.edu/career-and-professional-advising/alumni-outcomes) shows the Class of 2025 'Career Plans' as a Highcharts pie whose table and tooltip give bare numbers under a 'Percentage' column header (Employed 58, Graduate/Professional School 32, Fellowship/Gap Year Program 4, Still seeking 5, Other 1); no on-page text shows those with % signs. Candidate rate for a reviewer: 58 + 32 + 4 = 94% of 345 known (87.5% knowledge rate). Other Haverford pages were behind a Cloudflare check. Outcome left empty. Also checked https://www.haverford.edu/beyond-haverford (Class of 2025 Outcomes, 'representing an 87.5% knowledge rate as of 12/31/25'): same bare-number 'Career Plans | Percentage' table (Employed 58, Continuing Education 32, Fellowship/Gap Year Program 4, Still seeking 5, Other 1); the only %-signed outcome sentence is 'Roughly 32% of the Class of 2025 is currently pursuing a masters or professional degree', which is one part only. If a reviewer accepts a 'Percentage' column header as the % sign, outcome would be 0.94 (58 + 32 + 4)."
   },
   "macalester-college": {
    "method": "ai-assisted",
@@ -4185,15 +4314,6 @@
   "franklin-and-marshall-college": {
    "method": "ai-assisted",
    "retrievedAt": "2026-12-10",
-   "report": {
-    "url": "https://www.fandm.edu/success-beyond-fandm/graduate-outcomes/index.html",
-    "classYear": 2025,
-    "windowMonths": 6
-   },
-   "outcome": {
-    "value": 0.92,
-    "quote": "Within six months after graduation, 92% of the Class of 2025 were either employed or furthering their education."
-   },
    "coop": {
     "level": 0,
     "url": "https://www.fandm.edu/career-and-professional-development/",
