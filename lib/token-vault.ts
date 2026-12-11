@@ -44,26 +44,36 @@ export function boundTo(entry: VaultEntry, cookie: string | undefined): boolean 
 
 export const vaultAvailable = (): boolean => key() !== null;
 
-export function sealVault(entry: VaultEntry, k: Buffer | null = key()): string {
+/** Encrypt any JSON value under its own subkey label (AES-256-GCM). Throws without FORGE_TOKEN_KEY. */
+export function sealJson(value: unknown, label: string, k: Buffer | null = key()): string {
   if (!k) throw new Error("FORGE_TOKEN_KEY is not set.");
   const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", subkey(k, "enc"), iv);
-  const body = Buffer.concat([cipher.update(JSON.stringify(entry), "utf8"), cipher.final()]);
+  const cipher = createCipheriv("aes-256-gcm", subkey(k, label), iv);
+  const body = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
   return JSON.stringify({ v: 1, iv: iv.toString("base64"), tag: cipher.getAuthTag().toString("base64"), body: body.toString("base64") });
 }
 
-export function openVault(text: string, k: Buffer | null = key()): VaultEntry | null {
+/** The value sealJson stored under `label`, or null when it can't be read. */
+export function openJson<T>(text: string, label: string, k: Buffer | null = key()): T | null {
   if (!k) return null;
   try {
     const box = JSON.parse(text);
-    const decipher = createDecipheriv("aes-256-gcm", subkey(k, "enc"), Buffer.from(box.iv, "base64"));
+    const decipher = createDecipheriv("aes-256-gcm", subkey(k, label), Buffer.from(box.iv, "base64"));
     decipher.setAuthTag(Buffer.from(box.tag, "base64"));
     const plain = Buffer.concat([decipher.update(Buffer.from(box.body, "base64")), decipher.final()]).toString("utf8");
-    const entry = JSON.parse(plain) as VaultEntry;
-    return entry.provider === "codex" || entry.provider === "grok" ? entry : null;
+    return JSON.parse(plain) as T;
   } catch {
     return null;
   }
+}
+
+export function sealVault(entry: VaultEntry, k: Buffer | null = key()): string {
+  return sealJson(entry, "enc", k);
+}
+
+export function openVault(text: string, k: Buffer | null = key()): VaultEntry | null {
+  const entry = openJson<VaultEntry>(text, "enc", k);
+  return entry && (entry.provider === "codex" || entry.provider === "grok") ? entry : null;
 }
 
 export async function saveVault(workspaceId: string, entry: VaultEntry): Promise<void> {

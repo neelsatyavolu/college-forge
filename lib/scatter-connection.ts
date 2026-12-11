@@ -1,0 +1,71 @@
+/**
+ * The student's Scoir or Maia sign-in, kept so Forge can look up any college's scattergram for them.
+ * Encrypted under its own FORGE_TOKEN_KEY subkey, stored apart from the workspace document (never in
+ * exports, share links or AI context), and deleted at the earliest of the token's own expiry, 30 days
+ * after connecting, a rejected call, Disconnect, or workspace reset. The token is never returned.
+ */
+import { openJson, sealJson, vaultAvailable } from "./token-vault";
+import { deleteScatterConnectionText, readScatterConnectionText, writeScatterConnectionText } from "./store";
+import type { StudentMarker } from "./scattergrams";
+
+export type ScatterPlatform = "scoir" | "maia";
+
+export type ScatterConnection = {
+  platform: ScatterPlatform;
+  token: string;
+  schoolId: string;
+  studentUid: string | null;
+  connectedAt: number;
+  expiresAt: number;
+  student: StudentMarker | null;
+};
+
+export type ConnectionStatus = { platform: ScatterPlatform; connectedAt: number; expiresAt: number };
+
+export const MAX_CONNECTION_MS = 30 * 24 * 60 * 60 * 1000;
+const LABEL = "scatter";
+
+export class ConnectionUnavailableError extends Error {}
+
+/** The JWT `exp` claim in ms, if the token is a JWT that carries one. Nothing else is read or trusted. */
+function jwtExpiry(token: string): number | null {
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const exp = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"))?.exp;
+    return typeof exp === "number" && Number.isFinite(exp) ? exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
+export function connectionExpiry(token: string, connectedAt: number): number {
+  const cap = connectedAt + MAX_CONNECTION_MS;
+  const exp = jwtExpiry(token);
+  return exp === null ? cap : Math.min(exp, cap);
+}
+
+export async function saveConnection(workspaceId: string, c: ScatterConnection): Promise<void> {
+  if (!vaultAvailable()) throw new ConnectionUnavailableError("Connecting isn't available right now.");
+  await writeScatterConnectionText(workspaceId, sealJson(c, LABEL));
+}
+
+export async function deleteConnection(workspaceId: string): Promise<void> {
+  await deleteScatterConnectionText(workspaceId).catch(() => undefined);
+}
+
+/** The stored connection, or null; an expired or unreadable one is deleted on sight. */
+export async function loadConnection(workspaceId: string, now = Date.now()): Promise<ScatterConnection | null> {
+  const text = await readScatterConnectionText(workspaceId);
+  if (!text) return null;
+  const c = openJson<ScatterConnection>(text, LABEL);
+  if (!c || (c.platform !== "scoir" && c.platform !== "maia") || typeof c.token !== "string" || !(now < c.expiresAt)) {
+    await deleteConnection(workspaceId);
+    return null;
+  }
+  return c;
+}
+
+export function connectionStatus(c: ScatterConnection | null): ConnectionStatus | null {
+  return c ? { platform: c.platform, connectedAt: c.connectedAt, expiresAt: c.expiresAt } : null;
+}
