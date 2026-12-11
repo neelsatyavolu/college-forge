@@ -71,18 +71,31 @@ function shapeOf(v: unknown, prefix = "", depth = 0, out: string[] = []): string
   return out;
 }
 
+/**
+ * The student's record. Scoir's own app reads the high school (HighSchool.Id) and the scattergram flags
+ * from GET /api/user; grades come from GET /api/student/profile (Academics.UnweightedGPA).
+ */
 export async function scoirProfile(token: string, fetchImpl?: FetchImpl): Promise<ScoirProfile> {
-  const p = await get(token, "student/profile", fetchImpl);
+  const user = await get(token, "user", fetchImpl);
+  let academics: unknown = null;
+  try {
+    academics = await get(token, "student/profile", fetchImpl);
+  } catch (e) {
+    if (e instanceof PlatformError && e.kind === "expired") throw e;
+  }
+  const p = { user, academics };
   const school = pickObject(p, ["HighSchool"]);
   const highSchoolId = numericId(pick(p, ["highSchoolId", "hsId"]) ?? (school ? school.Id ?? school.id ?? pick(school, ["highSchoolId"]) : undefined));
-  const allowed = pick(p, ["canSeeScattergrams"]) ?? (school ? pick(school, ["displayScattergrams"]) : undefined);
+  const userAllowed = pick(user, ["canSeeScattergrams"]);
+  const schoolAllowed = school ? pick(school, ["displayScattergrams"]) : undefined;
+  const allowed = userAllowed === false || schoolAllowed === false ? false : userAllowed ?? schoolAllowed;
   return {
     highSchoolId,
-    shape: highSchoolId ? [] : shapeOf(p),
+    shape: highSchoolId ? [] : shapeOf(user),
     canSeeScattergrams: allowed !== false,
     student: {
-      gpa: gpa(pick(p, ["studentUnweightedGpa"])),
-      wgpa: gpa(pick(p, ["studentWeightedGpa"])),
+      gpa: gpa(pick(p, ["studentUnweightedGpa", "UnweightedGPA"])),
+      wgpa: gpa(pick(p, ["studentWeightedGpa", "WeightedGPA"])),
       sat: sat(pick(p, ["studentHighestSat", "studentSat"])),
     },
   };
@@ -133,7 +146,8 @@ function resultOf(r: Record<string, unknown>): string {
   return "Other";
 }
 
-const POINT_KEYS = ["gpa", "sat", "systemState", "accepted", "denied"];
+// Scoir's rows: gpa (weighted), gpau (unweighted), sat, act, systemState, accepted/deferred/waitlisted, displayType (round).
+const POINT_KEYS = ["gpa", "gpau", "sat", "systemState", "accepted", "denied"];
 
 /**
  * Scoir's rows as points. Response shapes were inferred, so an answer Forge can't read throws
@@ -146,7 +160,7 @@ export function normalizeScoirPoints(raw: unknown): ScatterPoint[] {
   if (rows.length && !known) throw new PlatformError("unavailable");
   if (!rows.length && isObject(raw) && Object.values(raw).some((v) => v !== null && typeof v === "object")) throw new PlatformError("unavailable");
   return rows
-    .map((r) => (isObject(r) ? sanitizePoint({ gpa: r.gpa, sat: r.sat, result: resultOf(r), round: r.round }) : null))
+    .map((r) => (isObject(r) ? sanitizePoint({ gpa: r.gpau ?? r.gpa, sat: r.sat, result: resultOf(r), round: r.displayType ?? r.applicationType ?? r.round }) : null))
     .filter((p): p is ScatterPoint => p !== null);
 }
 
@@ -167,7 +181,8 @@ function averagesOf(raw: unknown): ScatterStats {
     }
     return undefined;
   };
-  return { gpa: gpa(find(/^(avg|average).*gpa$/i)), sat: sat(find(/^(avg|average).*sat$/i)) };
+  const unweighted = find(/^(avg|average)_?unweighted_?gpa$/i);
+  return { gpa: gpa(unweighted ?? find(/^(avg|average)(?!.*weighted).*gpa$/i)), sat: sat(find(/^(avg|average).*sat$/i)) };
 }
 
 /** The class years Scoir offers the school: the cheapest call that needs scattergram access. */
