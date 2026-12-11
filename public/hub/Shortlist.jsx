@@ -443,6 +443,14 @@ function ListTools({ ambition, preview, warnings, gaps, busy, error, onShift, on
   );
 }
 
+// The copilot reads the list, preferences and profile from its context and the scattergrams through get_scattergrams.
+const SCATTER_AUDIT_PROMPT = `Audit my shortlist using my high school's scattergrams.
+1. Call get_scattergrams without a school for my saved schools. Look up each school on my list that has no data yet, and any school you suggest adding, with get_scattergrams and its exact name.
+2. Place every school as a reach, target or likely for me from how applicants near my GPA and SAT fared there (accepted of those with a final decision), my school's overall admit rate there, and its early-round results. Say when the sample is too small to tell, and fall back on the published admit rate.
+3. Check the list against my list preferences (size, how ambitious, places, majors, cost) and say whether the balance of reaches, targets and likelies is right.
+4. Recommend where I should apply Early Decision (and ED II or EA if they help), from my school's early-round results and my preferences, with the tradeoff.
+5. Give a concrete plan: which schools to cut, which to swap and for what, and which to add, each backed by my school's scattergram. Don't change my list yet: show me the plan and ask before adding or removing anything.`;
+
 function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorkspaceChange, onRevisit }) {
   const [filter, setFilter] = React.useState("all");
   const [busy, setBusy] = React.useState(false);
@@ -596,6 +604,7 @@ function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorksp
         <div className="cf-row-actions">
           {data.colleges.length > 0 ? <a className="cf-link-btn" href="#list" style={{ display: "inline-flex", alignItems: "center" }}>See them ranked →</a> : null}
           <Button variant="secondary" size="sm" onClick={onAsk}>Ask copilot to adjust ✱</Button>
+          {data.colleges.length > 0 ? <Button variant="secondary" size="sm" onClick={() => onAsk(SCATTER_AUDIT_PROMPT, { send: true })}>Audit shortlist via scattergrams</Button> : null}
           {onRevisit ? <Button variant="secondary" size="sm" onClick={onRevisit}>Rework my list</Button> : null}
         </div>
       </header>
