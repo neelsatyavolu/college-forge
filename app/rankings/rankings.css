@@ -265,7 +265,9 @@ button.rk-row:hover { background: var(--surface-soft); }
 }
 
 /* Kickstart: job quality, outcomes and federal measures */
-.rk-metrics--kick { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.rk-metrics--kick { grid-template-columns: repeat(var(--kick-cards, 3), minmax(0, 1fr)); }
+@media (max-width: 1180px) { .rk-metrics--kick { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
+@media (max-width: 700px) { .rk-metrics--kick { grid-template-columns: 1fr; } }
 .rk-kick__src { font-size: 11px; color: var(--muted); margin: 0; }
 a.rk-kick__src { color: var(--workspace-accent); }
 .rk-kick__empty { padding: 14px 18px; margin: 0; }

@@ -92,9 +92,10 @@ function notes(c: KickstartData["colleges"][number]): string[] {
 
 function Measures({ data, measures }: { data: KickstartData; measures: KickSchool["measures"] }) {
   const tot = Object.values(data.weights).reduce((a, b) => a + (b ?? 0), 0) || 100;
+  const cards = MEASURES.filter((k) => data.used.includes(k) || (data.shown?.includes(k) && measures[k]));
   return (
-    <div className="rk-metrics rk-metrics--kick">
-      {MEASURES.filter((k) => data.used.includes(k) || (data.shown?.includes(k) && measures[k])).map((k) => {
+    <div className="rk-metrics rk-metrics--kick" style={{ "--kick-cards": cards.length } as React.CSSProperties}>
+      {cards.map((k) => {
         const f = measures[k];
         const scored = data.used.includes(k);
         return (
