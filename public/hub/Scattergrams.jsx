@@ -135,12 +135,14 @@ function CollegeScatter({ college, student }) {
   const accepted = college.counts.Accepted || 0;
   const unplotted = college.points.filter((p) => p.sat == null || p.gpa == null).length;
   const rounds = roundSummary(college.points);
+  const near = window.cfNearYou(college.points, student);
+  const nearText = !near ? "" : near.percent != null ? ` · near you: ${near.accepted} of ${near.decided} accepted (${near.percent}%)` : near.near ? "" : " · no one near you";
   return (
     <section style={{ border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", padding: 16, background: "var(--canvas)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, flexWrap: "wrap", marginBottom: 8 }}>
         <h3 className="cf-display" style={{ margin: 0, fontSize: 20, color: "var(--ink)" }}>{college.rank ? <span style={{ color: "var(--muted)", marginRight: 8 }}>{`#${college.rank}`}</span> : null}{college.name}</h3>
-        <span style={{ fontSize: 13, color: "var(--muted)" }}>
-          {college.n === 0 ? "No applicants from your school" : `${college.n} applicants · ${accepted} accepted (${Math.round((accepted / college.n) * 100)}%)${rounds ? " · " + rounds : ""}`}
+        <span style={{ fontSize: 13, color: "var(--muted)" }} title={near ? "Near you: past applicants within 0.1 GPA and 50 SAT of you. Deferrals and unknown results aren't counted." : undefined}>
+          {college.n === 0 ? "No applicants from your school" : `${college.n} applicants · ${accepted} accepted (${Math.round((accepted / college.n) * 100)}%)${nearText}${rounds ? " · " + rounds : ""}`}
         </span>
       </div>
       {college.n === 0
@@ -161,6 +163,50 @@ function readQueue() {
 }
 function writeQueue(q) {
   try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch { /* private mode */ }
+}
+
+/**
+ * Connected: list schools with no data yet. Each one can be looked up on its own (picking from the platform's
+ * matches when it has several), or all of them in one pass, a little over a second apart like Refresh my list.
+ */
+function MissingSchools({ schools, onLive, live }) {
+  const [state, setState] = React.useState({}); // slug -> { loading } | { error, candidates }
+  const [running, setRunning] = React.useState(false);
+  const one = async (c, scid) => {
+    setState((s) => ({ ...s, [c.slug]: { loading: true } }));
+    const r = await onLive(c.slug, scid ? { scid } : {});
+    setState((s) => ({ ...s, [c.slug]: r.success ? null : { error: r.error, candidates: r.candidates || [] } }));
+    return r;
+  };
+  const all = async () => {
+    setRunning(true);
+    for (let i = 0; i < schools.length; i++) {
+      const r = await one(schools[i]);
+      if (!r.success && ["reconnect", "not_connected", "not_enabled", "busy", "rate_limited", "full"].includes(r.code)) break;
+      if (i < schools.length - 1) await new Promise((done) => setTimeout(done, 1100));
+    }
+    setRunning(false);
+  };
+  const link = { border: 0, background: "transparent", padding: 0, font: "inherit", color: "var(--ink)", textDecoration: "underline", cursor: "pointer" };
+  return (
+    <section style={{ marginTop: 16, border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", padding: 16 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, flexWrap: "wrap", marginBottom: 8 }}>
+        <span style={{ fontSize: 14, color: "var(--ink)" }}>{`${schools.length} on your list ${schools.length === 1 ? "has" : "have"} no ${live} data yet`}</span>
+        <Button size="sm" variant="secondary" disabled={running} onClick={all}>{running ? "Looking up…" : schools.length === 1 ? "Look it up" : `Look up these ${schools.length}`}</Button>
+      </div>
+      <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>
+        {schools.map((c) => {
+          const s = state[c.slug];
+          return <li key={c.slug} style={{ fontSize: 13, color: "var(--body)" }}>
+            <button type="button" style={link} disabled={running || (s && s.loading)} onClick={() => one(c)}>{c.short || c.name}</button>
+            {s && s.loading && <span style={{ color: "var(--muted)" }}> · looking up…</span>}
+            {s && s.error && <span style={{ color: "var(--muted)" }}>{` · ${s.error}`}</span>}
+            {s && s.candidates && s.candidates.length > 0 && <span>{" "}{s.candidates.map((m, i) => <React.Fragment key={m.scid}>{i ? " · " : ""}<button type="button" style={link} onClick={() => one(c, m.scid)}>{`${m.name}${m.state ? ` (${m.state})` : ""}`}</button></React.Fragment>)}</span>}
+          </li>;
+        })}
+      </ul>
+    </section>
+  );
 }
 
 /** Imported schools that aren't on the student's list: looked up one at a time, or from an older top-N import. */
@@ -366,15 +412,12 @@ function Scattergrams({ data }) {
   };
 
   const student = studentMarker(doc, data.applicant || {});
-  // Charts follow the Ranked list's order (its weighted average rank, best first) once the rankings load.
-  const ranking = window.cfUseRankingSchools();
-  const order = ranking.schools
-    ? window.cfRankList.rankList(data.colleges.map((c) => ({ name: c.name, slug: c.slug })), ranking.schools, ranking.official, ranking.extra, ranking.career, ranking.kickstart).map((r) => r.app.slug)
-    : data.colleges.map((c) => c.slug);
-  const imported = doc ? order.map((slug) => doc.colleges[slug]).filter(Boolean) : [];
+  // Best rank first (the #N on each chart); unranked schools last, by name.
+  const byRank = (a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.name.localeCompare(b.name);
+  const imported = doc ? data.colleges.map((c) => doc.colleges[c.slug]).filter(Boolean).sort(byRank) : [];
   const notImported = doc ? data.colleges.filter((c) => !doc.colleges[c.slug]) : [];
   const onList = new Set(data.colleges.map((c) => c.slug));
-  const others = doc ? Object.values(doc.colleges).filter((c) => !onList.has(c.slug)).sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.name.localeCompare(b.name)) : [];
+  const others = doc ? Object.values(doc.colleges).filter((c) => !onList.has(c.slug)).sort(byRank) : [];
 
   return (
     <div className="cf-page">
@@ -399,7 +442,8 @@ function Scattergrams({ data }) {
           <div style={{ display: "grid", gap: 16 }}>
             {imported.map((c) => <CollegeScatter key={c.slug} college={c} student={student} />)}
           </div>
-          {notImported.length > 0 && <p style={{ marginTop: 16, fontSize: 13, color: "var(--muted)" }}>{`Not looked up yet: ${notImported.map((c) => c.short || c.name).join(", ")}. ${connection ? "Use Refresh my list to add them." : "Click the bookmark in Maia again to add them."}`}</p>}
+          {notImported.length > 0 && connection && <MissingSchools schools={notImported} onLive={lookupLive} live={SOURCE_NAME[connection.platform]} />}
+          {notImported.length > 0 && !connection && <p style={{ marginTop: 16, fontSize: 13, color: "var(--muted)" }}>{`Not looked up yet: ${notImported.map((c) => c.short || c.name).join(", ")}. Click the bookmark in Maia again to add them.`}</p>}
           <OtherScatters colleges={others} student={student} />
         </>}
     </div>
