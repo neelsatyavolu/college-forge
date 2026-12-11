@@ -381,9 +381,11 @@ function Scattergrams({ data }) {
   };
 
   // Every school on the list, one at a time and a little over a second apart (the server allows one a second).
+  // Schools looked up in the last hour are skipped: their data hasn't changed, and it saves the hourly limit.
   const refreshList = async () => {
     setBusy(true); setError("");
-    const list = data.colleges;
+    const recent = (slug) => { const c = doc && doc.colleges[slug]; return Boolean(c && c.fetchedAt && Date.now() - c.fetchedAt < 60 * 60 * 1000); };
+    const list = data.colleges.filter((c) => !recent(c.slug));
     let failed = 0;
     for (let i = 0; i < list.length; i++) {
       setProgress(`Refreshing ${i + 1} of ${list.length}`);
@@ -394,7 +396,7 @@ function Scattergrams({ data }) {
       }
       if (i < list.length - 1) await new Promise((done) => setTimeout(done, 1100));
     }
-    setProgress(failed ? `${failed} couldn’t be found` : "");
+    setProgress(failed ? `${failed} couldn’t be found` : list.length ? "" : "All refreshed in the last hour");
     setBusy(false);
   };
   // The import finishes in a popup, so re-read when the student comes back to this tab.

@@ -332,3 +332,14 @@ test('a Scoir lookup returns the student\'s own marker from /api/user, superscor
   const none = recorder((url) => (url.endsWith('/api/user') ? { HighSchool: { Id: 'abc12345' } } : url.includes('class_years') ? [2024] : { Applications: [] }));
   assert.equal((await scoir.scoirScattergram(TOKEN, 'abc12345', '1100516', none)).student, null);
 });
+
+test('a busy Scoir answer is retried once after a short pause', async () => {
+  let n = 0;
+  const f = recorder(() => (n++ === 0 ? { status: 429, body: 'Too many' } : [{ value: '1100516', tokens: ['Cornell University', 'Ithaca', 'NY'] }]));
+  const hits = await scoir.scoirSearch(TOKEN, 'Cornell University', f);
+  assert.equal(hits.length, 1);
+  assert.equal(f.calls.length, 2);
+  const always = recorder(() => ({ status: 503, body: 'down' }));
+  await assert.rejects(scoir.scoirSearch(TOKEN, 'Cornell University', always), (e) => e.kind === 'busy');
+  assert.equal(always.calls.length, 2);
+});
