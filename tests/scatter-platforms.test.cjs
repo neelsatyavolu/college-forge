@@ -323,3 +323,12 @@ test('Scoir class years follow Scoir\'s own rule: ScatterStartYear up to the cur
   assert.equal(u.searchParams.get('fromYear'), '2024');
   assert.equal(u.searchParams.get('toYear'), '2026');
 });
+
+test('a Scoir lookup returns the student\'s own marker from /api/user, superscored like Scoir\'s chart', async () => {
+  const user = { HighestSAT: 1430, HighestComboSAT: 1450, Profile: { Academics: { UnweightedGPA: 3.97, WeightedGPA: 4.3 } }, HighSchool: { Id: 'abc12345', ScatterStartYear: 2024, CurrentSeniorYear: 2027 } };
+  const f = recorder((url) => (url.endsWith('/api/user') ? user : url.includes('class_years') ? [2024] : { Applications: [] }));
+  const out = await scoir.scoirScattergram(TOKEN, 'abc12345', '1100516', f);
+  assert.deepEqual(out.student, { gpa: 3.97, wgpa: 4.3, sat: 1450 });
+  const none = recorder((url) => (url.endsWith('/api/user') ? { HighSchool: { Id: 'abc12345' } } : url.includes('class_years') ? [2024] : { Applications: [] }));
+  assert.equal((await scoir.scoirScattergram(TOKEN, 'abc12345', '1100516', none)).student, null);
+});

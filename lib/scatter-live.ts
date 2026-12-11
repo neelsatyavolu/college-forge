@@ -39,7 +39,7 @@ export function collegeFacts(slug: string, list: { slug: string; name: string }[
 
 const fail = (error: LiveError, platform: ScatterPlatform | null, candidates?: ScoirHit[]): LiveResult => ({ ok: false, error, platform, ...(candidates ? { candidates } : {}) });
 
-async function fetchScoir(c: ScatterConnection, college: CollegeFacts, existing: CollegeScattergram | undefined, scid: string | undefined): Promise<LiveCollege | LiveResult> {
+async function fetchScoir(c: ScatterConnection, college: CollegeFacts, existing: CollegeScattergram | undefined, scid: string | undefined): Promise<{ entry: LiveCollege; student: ScatterConnection["student"] } | LiveResult> {
   let id = scid ?? (existing?.source === "scoir" ? existing.platformId ?? undefined : undefined);
   if (!id) {
     // Scoir's search misses U.S. News spellings ("--Ann Arbor"), so shorter names are tried until one matches.
@@ -55,7 +55,10 @@ async function fetchScoir(c: ScatterConnection, college: CollegeFacts, existing:
     id = picked;
   }
   const out = await scoirScattergram(c.token, c.schoolId, id);
-  return { slug: college.slug, name: college.name, rank: college.rank, source: "scoir", platformId: id, points: out.points, averages: out.averages };
+  return {
+    entry: { slug: college.slug, name: college.name, rank: college.rank, source: "scoir", platformId: id, points: out.points, averages: out.averages },
+    student: out.student ?? c.student,
+  };
 }
 
 async function fetchMaia(c: ScatterConnection, college: CollegeFacts, existing: CollegeScattergram | undefined): Promise<{ entry: LiveCollege; student: ScatterConnection["student"] } | LiveResult> {
@@ -141,7 +144,8 @@ export async function fetchLive(workspaceId: string, slug: string, opts: { refre
     if (platform === "scoir") {
       const out = await fetchScoir(connection, college, existing, opts.scid);
       if ("ok" in out) return out;
-      entry = out;
+      entry = out.entry;
+      student = out.student;
     } else {
       const out = await fetchMaia(await freshMaia(workspaceId, connection, now), college, existing);
       if ("ok" in out) return out;
