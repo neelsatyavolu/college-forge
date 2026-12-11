@@ -18,8 +18,14 @@ function get(token: string, path: string, fetchImpl?: FetchImpl): Promise<unknow
   return platformFetch(BASE + path, { method: "GET", headers: { Authentication: `Bearer ${token}`, accept: "application/json" } }, fetchImpl);
 }
 
+/** Scoir ids are numbers or hex/UUID strings; only those characters ever reach a URL path. */
+function scoirId(v: unknown): string | null {
+  const s = typeof v === "string" ? v.trim() : "";
+  return numericId(v) ?? (/^[0-9a-f][0-9a-f-]{7,63}$/i.test(s) ? s : null);
+}
+
 function requireId(v: unknown): string {
-  const id = numericId(v);
+  const id = scoirId(v);
   if (!id) throw new PlatformError("not_found");
   return id;
 }
@@ -85,7 +91,7 @@ export async function scoirProfile(token: string, fetchImpl?: FetchImpl): Promis
   }
   const p = { user, academics };
   const school = pickObject(p, ["HighSchool"]);
-  const highSchoolId = numericId(pick(p, ["highSchoolId", "hsId"]) ?? (school ? school.Id ?? school.id ?? pick(school, ["highSchoolId"]) : undefined));
+  const highSchoolId = scoirId(pick(p, ["highSchoolId", "hsId"]) ?? (school ? school.Id ?? school.id ?? pick(school, ["highSchoolId"]) : undefined));
   const userAllowed = pick(user, ["canSeeScattergrams"]);
   const schoolAllowed = school ? pick(school, ["displayScattergrams"]) : undefined;
   const allowed = userAllowed === false || schoolAllowed === false ? false : userAllowed ?? schoolAllowed;
