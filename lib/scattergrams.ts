@@ -48,11 +48,11 @@ function numberIn(value: unknown, min: number, max: number): number | null {
   return Number.isFinite(n) && n >= min && n <= max ? n : null;
 }
 
-const sat = (v: unknown) => {
+export const sat = (v: unknown) => {
   const n = numberIn(v, 400, 1600);
   return n === null ? null : Math.round(n);
 };
-const gpa = (v: unknown) => numberIn(v, 0, 5);
+export const gpa = (v: unknown) => numberIn(v, 0, 5);
 const maiaNid = (v: unknown) => {
   const n = numberIn(v, 1, 9_999_999_999);
   return n === null ? null : Math.round(n);
@@ -70,7 +70,7 @@ function result(value: unknown): string {
   return RESULTS.find((r) => r.toLowerCase() === text) || "Other";
 }
 
-function sanitizePoint(value: unknown): ScatterPoint | null {
+export function sanitizePoint(value: unknown): ScatterPoint | null {
   if (!isObject(value)) return null;
   const point = { sat: sat(value.sat), gpa: gpa(value.gpa), result: result(value.result), round: label(value.round, MAX_ROUND) };
   return point.sat === null && point.gpa === null ? null : point;
@@ -82,7 +82,7 @@ function countResults(points: ScatterPoint[]): Record<string, number> {
   return Object.fromEntries(counts);
 }
 
-function sanitizeStudent(value: unknown): StudentMarker | null {
+export function sanitizeStudent(value: unknown): StudentMarker | null {
   if (!isObject(value)) return null;
   const marker = { gpa: gpa(value.gpa), wgpa: numberIn(value.wgpa, 0, 6), sat: sat(value.sat) };
   return marker.gpa === null && marker.wgpa === null && marker.sat === null ? null : marker;

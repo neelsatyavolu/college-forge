@@ -1,0 +1,9 @@
+[
+  { "gpa": 3.95, "sat": 1520, "act": null, "systemState": "accepted_state", "accepted": true, "denied": false, "waitlisted": false, "deferred": false, "rescinded": false, "guaranteedTransfer": false, "round": "Early Decision", "year": 2025 },
+  { "gpa": 3.81, "sat": 1450, "act": 32, "systemState": "denied_state", "accepted": false, "denied": true, "round": "Regular Decision", "year": 2025 },
+  { "gpa": 3.9, "sat": null, "act": 34, "systemState": "waitlisted_state", "waitlisted": true, "round": "Regular Decision", "year": 2024 },
+  { "gpa": 4.1, "sat": 1490, "systemState": "deferred_state", "deferred": true, "round": "Early Decision II", "year": 2026 },
+  { "gpa": 3.7, "sat": 1400, "systemState": "rescinded_state", "rescinded": true, "round": "Regular Decision", "year": 2024 },
+  { "gpa": 3.88, "sat": 1500, "accepted": true, "round": "Early Action", "year": 2026 },
+  { "gpa": null, "sat": null, "systemState": "accepted_state", "round": "Regular Decision", "year": 2026 }
+]
