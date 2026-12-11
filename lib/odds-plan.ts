@@ -153,13 +153,14 @@ Call set_admission_odds once per school, passing its key:
 - summary: one or two plain sentences.
 The server holds every estimate within a fixed range of the published rate; an estimate outside it is pulled back. Never use race or ethnicity. Reply in one or two sentences with what you saved.`;
 
-/** Targets still worth estimating: no decision known yet (recorded or opened), not withdrawn. */
+/** Targets still worth estimating: no decision known yet (recorded or opened), or deferred to Regular Decision; not withdrawn. */
 export function openTargets(ws: Workspace): OddsTarget[] {
   return oddsTargets(ws).filter(({ app }) => {
     if (!app) return true;
     const stage = statusInfo(app.status).stage;
     const d = decisionOf(app).state;
-    return (stage === "working" || stage === "waiting") && d !== "recorded" && d !== "revealed";
+    // A deferral isn't a final decision: the application is read again with Regular Decision.
+    return (stage === "working" || stage === "waiting") && (app.status === "deferred" || (d !== "recorded" && d !== "revealed"));
   });
 }
 
@@ -213,7 +214,9 @@ export function oddsPlan(ws: Workspace, scattergrams: ScattergramDoc | null = nu
     const lines = batch.map((target) => {
       const { key, college: c, app } = target;
       const base = baselineFor(c, ws, undefined, app, localRecord(scattergrams, ws, target));
-      const round = chosenRound(c, ws, app) || "round not chosen";
+      const round = app?.status === "deferred"
+        ? `deferred from ${app.round || app.portal?.round || "an early round"} to Regular Decision (estimate the chance of admission in RD for a deferred applicant; weigh the school's deferral outcomes if published)`
+        : chosenRound(c, ws, app) || "round not chosen";
       if (!base) return `- ${c.name} [${key}], ${round}: no admission rate saved; find its published rate and pass it as published_rate with its source. If the school publishes none (many schools outside the U.S.), estimate from what you found and save anyway; the range is kept wide.${local(c.slug)}`;
       const { min, max } = boundsFor(base.percent);
       return `- ${c.name} [${key}], ${round}: starting point ${base.percent}% (${base.source}); estimates are held between ${min}% and ${max}%.${residencyHint(ws, c, base.source)}${local(c.slug)}`;

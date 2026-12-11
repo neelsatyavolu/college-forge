@@ -180,6 +180,17 @@ test('a school whose decision was opened on the portal is not estimated', () => 
   assert.equal(oddsPlan(w).schools.length, 0);
 });
 
+test('a deferred school is estimated again, for Regular Decision', () => {
+  const a = { slug: 'a', name: 'A U', short: 'A', admit: '20%' };
+  const w = ws([a]);
+  w.tracker = { ...w.tracker, apps: [{ id: '1', name: 'A U', slug: 'a', status: 'deferred', round: 'EA' }] };
+  const plan = oddsPlan(w);
+  assert.equal(plan.schools.length, 1);
+  assert.match(plan.schools[0].prompt, /A U \[a\], deferred from EA to Regular Decision/);
+  w.tracker = { ...w.tracker, apps: [{ id: '1', name: 'A U', slug: 'a', status: 'denied', round: 'EA' }] };
+  assert.equal(oddsPlan(w).schools.length, 0, 'a final decision is not estimated');
+});
+
 test('tracked schools not on the shortlist are estimated by tracker id with their Scorecard numbers', () => {
   const listed = { slug: 'a', name: 'A U', short: 'A', admit: '20%' };
   const w = ws([listed]);
