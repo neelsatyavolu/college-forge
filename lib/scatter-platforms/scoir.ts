@@ -108,7 +108,7 @@ export async function scoirProfile(token: string, fetchImpl?: FetchImpl): Promis
     student: {
       gpa: gpa(pick(p, ["studentUnweightedGpa", "UnweightedGPA"])),
       wgpa: gpa(pick(p, ["studentWeightedGpa", "WeightedGPA"])),
-      sat: sat(pick(p, ["studentHighestSat", "studentSat"])),
+      sat: sat(pick(p, ["HighestComboSAT", "HighestSAT", "studentHighestSat", "studentSat"])),
     },
   };
 }
@@ -251,7 +251,16 @@ export async function scoirClassYears(token: string, highSchoolId: string, fetch
   return get(token, `high_school/${requireId(highSchoolId)}/class_years`, fetchImpl);
 }
 
-export async function scoirScattergram(token: string, highSchoolId: string, scid: string, fetchImpl?: FetchImpl): Promise<{ points: ScatterPoint[]; averages: ScatterStats }> {
+/** The student's own scores on /api/user, as Scoir's chart draws them (superscored SAT); null when there's no GPA or SAT. */
+function studentFromUser(user: unknown): StudentMarker | null {
+  if (!isObject(user)) return null;
+  const academics = isObject(user.Profile) && isObject(user.Profile.Academics) ? user.Profile.Academics : {};
+  const positive = (v: unknown) => (typeof v === "number" && v > 0 ? v : null);
+  const marker = { gpa: gpa(academics.UnweightedGPA), wgpa: gpa(academics.WeightedGPA), sat: sat(positive(user.HighestComboSAT) ?? positive(user.HighestSAT)) };
+  return marker.gpa != null || marker.sat != null ? marker : null;
+}
+
+export async function scoirScattergram(token: string, highSchoolId: string, scid: string, fetchImpl?: FetchImpl): Promise<{ points: ScatterPoint[]; averages: ScatterStats; student: StudentMarker | null }> {
   const hs = requireId(highSchoolId);
   const id = requireId(scid);
   let years: unknown = null;
@@ -261,14 +270,16 @@ export async function scoirScattergram(token: string, highSchoolId: string, scid
     if (e instanceof PlatformError && e.kind !== "not_found" && e.kind !== "unavailable") throw e;
   }
   let school: unknown = null;
+  let student: StudentMarker | null = null;
   try {
     const user = await get(token, "user", fetchImpl);
     school = isObject(user) ? user.HighSchool : null;
+    student = studentFromUser(user);
   } catch (e) {
     if (e instanceof PlatformError && e.kind === "expired") throw e;
   }
   const range = scoirYears(school, years);
-  if (range === null) return { points: [], averages: { gpa: null, sat: null } };
+  if (range === null) return { points: [], averages: { gpa: null, sat: null }, student };
   const { from, to } = range ?? yearRange(years);
   const params = new URLSearchParams({ scid: id, fromYear: String(from), toYear: String(to) });
   // An empty applicationType is how Scoir's app asks for every round.
@@ -290,5 +301,5 @@ export async function scoirScattergram(token: string, highSchoolId: string, scid
   } catch (e) {
     if (e instanceof PlatformError && e.kind === "expired") throw e;
   }
-  return { points, averages };
+  return { points, averages, student };
 }
