@@ -7,9 +7,18 @@
  * internships level). Weights are fixed here and never tuned to results.
  */
 
-/** Outcomes 2/3 (25 + 12½ + 16⅔ + 12½), pipeline 1/3 (16⅔ + 16⅔). Within outcomes, job quality counts double. */
-export const WEIGHTS = { quality: 25, outcome: 12.5, internship: 50 / 3, launch: 12.5, coop: 50 / 3, funding: 50 / 3 };
-export const GROUPS = { outcomes: ["quality", "outcome", "internship", "launch"], pipeline: ["coop", "funding"] };
+/**
+ * Scored measures; job quality counts double. Renormalized to 100 over the measures in use (with internship below
+ * coverage: quality 50, outcome 25, launch 25).
+ */
+export const WEIGHTS = { quality: 25, outcome: 12.5, internship: 50 / 3, launch: 12.5 };
+export const GROUPS = { outcomes: ["quality", "outcome", "internship", "launch"] };
+/**
+ * Programs shown with their sources but not scored (user decision, 2026-12-10): the 0 / ½ / 1 levels are too coarse
+ * to rank on (½ covers both a university-wide co-op and one major's internship requirement), and they are inputs to
+ * the outcomes already scored.
+ */
+export const SHOWN = ["coop", "funding"];
 /** Measures from federal records: every college with federal data has them, so they need no coverage check. */
 const FEDERAL = ["quality", "launch"];
 export const MIN_COVERAGE = 0.7;
@@ -18,7 +27,7 @@ export const MAX_WINDOW_MONTHS = 12;
 export const MIN_KNOWLEDGE_RATE = 0.5;
 /** Reporting graduates assumed when a report states neither n nor class size. */
 export const FALLBACK_N = 300;
-const MEASURES = Object.keys(WEIGHTS);
+const MEASURES = [...Object.keys(WEIGHTS), ...SHOWN];
 
 /** True when the URL's host is `domain` (a string, or a list of a college's domains) or one of its subdomains. */
 export function isOfficial(url, domain) {
@@ -176,7 +185,7 @@ export function scoreAll(universe, facts, { draws = 2000, seed = 1 } = {}) {
   // Coverage is measured among colleges that publish a usable outcomes report.
   const reporters = base.filter((b) => b.m.outcome || b.m.internship);
   const coverage = (k) => reporters.filter((b) => b.m[k]).length / (reporters.length || 1);
-  const used = MEASURES.filter((k) => FEDERAL.includes(k) ? base.some((b) => b.m[k]) : reporters.length > 0 && coverage(k) >= MIN_COVERAGE);
+  const used = Object.keys(WEIGHTS).filter((k) => FEDERAL.includes(k) ? base.some((b) => b.m[k]) : reporters.length > 0 && coverage(k) >= MIN_COVERAGE);
   const weights = effectiveWeights(used);
 
   const outcomeVals = base.filter((b) => b.m.outcome).map((b) => b.m.outcome.value);
@@ -243,11 +252,12 @@ export function scoreAll(universe, facts, { draws = 2000, seed = 1 } = {}) {
     const q = (p) => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
     return [Math.min(q(0.1), rank), Math.max(q(0.9), rank)];
   };
-  const show = (m) => Object.fromEntries(used.filter((k) => m[k]).map((k) => {
+  const scored = (m) => Object.fromEntries(used.filter((k) => m[k]).map((k) => {
     const { n, kr, se, programs, ...rest } = m[k];
     const adjusted = adjust(k, m[k].value, m[k]);
     return [k, { ...rest, ...(k === "outcome" && !m[k].estimated ? { adjusted, knowledgeRate: m[k].partial ? null : kr } : {}), z: (adjusted - stats[k].mu) / stats[k].sd }];
   }));
+  const show = (m) => ({ ...scored(m), ...Object.fromEntries(SHOWN.filter((k) => m[k]).map((k) => [k, { value: m[k].value, url: m[k].url, quote: m[k].quote }])) });
   const round1 = (x) => Math.round(x * 10) / 10;
 
   const colleges = base.map((b, i) => {
@@ -265,7 +275,7 @@ export function scoreAll(universe, facts, { draws = 2000, seed = 1 } = {}) {
 
   return {
     generated: new Date().toISOString().slice(0, 10),
-    weights, used,
+    weights, used, shown: SHOWN,
     coverage: Object.fromEntries(MEASURES.map((k) => [k, Math.round(coverage(k) * 1000) / 1000])),
     reporters: reporters.length,
     fits: Object.fromEntries(Object.entries(fits).map(([k, f]) => [k, f && { a: f.a, b: f.b, sd: f.sd }])),

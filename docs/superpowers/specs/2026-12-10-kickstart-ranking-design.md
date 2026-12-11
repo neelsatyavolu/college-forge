@@ -1,5 +1,7 @@
 # Kickstart Ranking — design
 
+> **Superseded in parts.** This is the original design. During the build the user changed four things: job quality against the same major nationally now carries half the score; every college is ranked (missing figures are estimated and flagged); the Ranked list averages U.S. News, Forbes, WSJ, career and Kickstart equally (Niche and Princeton Review dropped); and the federal check uses both the 1-year and 3-year rates. The current method is `docs/kickstart/METHODOLOGY.md`.
+
 Date: 2026-12-10. Status: draft for approval.
 
 ## Intent

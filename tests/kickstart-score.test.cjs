@@ -34,15 +34,28 @@ test('weights sum to 100 and every measure is used at full coverage', async () =
   assert.equal(r.colleges[0].score, 100);
 });
 
-test('a measure below 70% coverage is dropped and its weight stays in its group', async () => {
-  const { scoreAll, WEIGHTS } = await load();
+test('a measure below 70% coverage is dropped and the rest are renormalized', async () => {
+  const { scoreAll } = await load();
   const { universe, facts } = fixture();
-  Object.values(facts.colleges).slice(0, 4).forEach((f) => { delete f.funding; });
+  Object.values(facts.colleges).slice(0, 4).forEach((f) => { delete f.internship; });
   const r = scoreAll(universe, facts, opts);
-  assert.ok(!r.used.includes('funding'));
-  assert.equal(r.weights.funding, undefined);
-  assert.ok(Math.abs(r.weights.coop - (WEIGHTS.coop + WEIGHTS.funding)) < 0.01);
-  assert.ok(Math.abs(r.weights.outcome - WEIGHTS.outcome) < 0.01);
+  assert.ok(!r.used.includes('internship'));
+  assert.equal(r.weights.internship, undefined);
+  assert.deepEqual(r.weights, { quality: 50, outcome: 25, launch: 25 });
+});
+
+test('co-op and funding are shown with sources but never scored', async () => {
+  const { scoreAll } = await load();
+  const a = fixture(), b = fixture();
+  Object.values(b.facts.colleges).forEach((f, i) => { f.coop = lvl(i % 2 ? 1 : 0); f.funding = lvl(1); });
+  const ra = scoreAll(a.universe, a.facts, opts), rb = scoreAll(b.universe, b.facts, opts);
+  assert.ok(!ra.used.includes('coop') && !ra.used.includes('funding'));
+  assert.deepEqual(ra.shown, ['coop', 'funding']);
+  assert.deepEqual(rb.colleges.map((c) => [c.key, c.score, c.rank]), ra.colleges.map((c) => [c.key, c.score, c.rank]));
+  const c2 = rb.colleges.find((c) => c.key === 'c2');
+  assert.equal(c2.measures.coop.value, 1);
+  assert.equal(c2.measures.coop.url, 'https://x.edu/p');
+  assert.equal(c2.measures.coop.z, undefined);
 });
 
 test('filters stale and at-graduation figures', async () => {
@@ -64,7 +77,7 @@ test('every college is ranked; missing figures are estimated and flagged', async
   assert.equal(r.colleges.length, 12);
   assert.deepEqual(r.unranked, []);
   const c11 = r.colleges.find((c) => c.key === 'c11');
-  assert.deepEqual(c11.estimated.sort(), ['coop', 'funding', 'internship', 'outcome']);
+  assert.deepEqual(c11.estimated.sort(), ['internship', 'outcome']);
   assert.equal(c11.measures.outcome.estimated, true);
   assert.equal(c11.measures.outcome.url, undefined);
   const c12 = r.colleges.find((c) => c.key === 'c12');
@@ -89,7 +102,7 @@ test('colleges without a report do not count against a measure’s coverage', as
   const { universe, facts } = fixture();
   for (let i = 11; i <= 30; i++) universe.colleges.push(college(i));
   const r = scoreAll(universe, facts, opts);
-  assert.ok(r.used.includes('outcome') && r.used.includes('internship') && r.used.includes('funding'));
+  assert.ok(r.used.includes('outcome') && r.used.includes('internship'));
   assert.equal(r.reporters, 10);
   assert.equal(r.colleges.length, 30);
 });

@@ -21,9 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      # College Scorecard institution file; update when the Department of Education posts a new release.
-      SCORECARD_URL: https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Institution_06102026.zip
-      FOS_URL: https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Field-of-Study_06102026.zip
+      # The Department of Education renames its files with each release, so the current links are read from this page.
+      SCORECARD_PAGE: https://collegescorecard.ed.gov/data/
     steps:
       - uses: actions/checkout@v4
 
@@ -36,8 +35,12 @@ jobs:
 
       - name: Rebuild federal data
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/scorecard.zip" "$SCORECARD_URL"
-          curl -fsSL -o "$RUNNER_TEMP/fos.zip" "$FOS_URL"
+          page="$(curl -fsSL "$SCORECARD_PAGE")"
+          link() { grep -oE "https://ed-public-download\.scorecard\.network/downloads/Most-Recent-Cohorts-$1_[0-9]+\.zip" <<<"$page" | head -1; }
+          inst="$(link Institution)"; fos="$(link Field-of-Study)"
+          test -n "$inst" && test -n "$fos" || { echo "Scorecard download links not found on $SCORECARD_PAGE" >&2; exit 1; }
+          curl -fsSL -o "$RUNNER_TEMP/scorecard.zip" "$inst"
+          curl -fsSL -o "$RUNNER_TEMP/fos.zip" "$fos"
           unzip -o -q "$RUNNER_TEMP/scorecard.zip" -d "$RUNNER_TEMP/scorecard"
           unzip -o -q "$RUNNER_TEMP/fos.zip" -d "$RUNNER_TEMP/scorecard"
           node scripts/kickstart/build-universe.mjs \

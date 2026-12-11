@@ -94,13 +94,14 @@ function Measures({ data, measures }: { data: KickstartData; measures: KickSchoo
   const tot = Object.values(data.weights).reduce((a, b) => a + (b ?? 0), 0) || 100;
   return (
     <div className="rk-metrics rk-metrics--kick">
-      {MEASURES.filter((k) => data.used.includes(k)).map((k) => {
+      {MEASURES.filter((k) => data.used.includes(k) || (data.shown?.includes(k) && measures[k])).map((k) => {
         const f = measures[k];
+        const scored = data.used.includes(k);
         return (
           <div className="rk-metric" key={k}>
             <div className="rk-metric__top">
               <span>{KICK_LABELS[k][0]}</span>
-              <span className="rk-metric__weight">{Math.round((100 * (data.weights[k] ?? 0)) / tot)}% of score</span>
+              <span className="rk-metric__weight">{scored ? `${Math.round((100 * (data.weights[k] ?? 0)) / tot)}% of score` : "Not scored"}</span>
             </div>
             <div className="rk-metric__value">{show(k, f)}</div>
             <p>{KICK_LABELS[k][1]}</p>
@@ -108,7 +109,7 @@ function Measures({ data, measures }: { data: KickstartData; measures: KickSchoo
             {f && f.partial && <p className="rk-kick__src">Published, but without a stated reporting rate or a 1–12 month window, so it counts for less.</p>}
             {f && f.classYear && <p className="rk-kick__src">Class of {f.classYear}{f.windowMonths ? `, ${f.windowMonths} months out` : ""}{f.knowledgeRate ? `, ${pct(f.knowledgeRate)} reporting` : ""}</p>}
             {f && f.url && <a className="rk-kick__src" href={f.url} target="_blank" rel="noopener noreferrer" title={f.quote ?? undefined}>Source</a>}
-            {f && !f.estimated && <div className="rk-meter" title={`Better than about ${percentile(f.z)}% of the colleges here`}><span style={{ width: `${percentile(f.z)}%` }} /></div>}
+            {f && scored && !f.estimated && <div className="rk-meter" title={`Better than about ${percentile(f.z)}% of the colleges here`}><span style={{ width: `${percentile(f.z)}%` }} /></div>}
             {!f && <p className="rk-kick__src">No figure that meets the rules, so this counts toward the score only through the other measures.</p>}
           </div>
         );

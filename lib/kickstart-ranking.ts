@@ -45,6 +45,8 @@ export type KickstartData = {
   version: string;
   weights: Partial<Record<KickMeasure, number>>;
   used: KickMeasure[];
+  /** Measures shown on each college with their sources but not scored (co-op and funded internships). */
+  shown?: KickMeasure[];
   coverage: Record<KickMeasure, number>;
   /** Colleges that publish a usable outcome or internship rate. */
   reporters: number;

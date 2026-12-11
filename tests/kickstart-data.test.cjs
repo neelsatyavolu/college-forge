@@ -47,6 +47,10 @@ test('quote and rate checks', async () => {
   assert.equal(quoteHasRate('93% of the class', 0.93), true);
   assert.equal(quoteHasRate('93.4% of the class', 0.934), true);
   assert.equal(quoteHasRate('83% of the class', 0.93), false);
+  assert.equal(quoteHasRate('Ninety-five percent of graduates', 0.95), true);
+  assert.equal(quoteHasRate('Eighty-seven percent of students', 0.87), true);
+  assert.equal(quoteHasRate('Seventy percent of students', 0.7), true);
+  assert.equal(quoteHasRate('Ninety-five percent of graduates', 0.9), false);
   assert.deepEqual(rateParts('72% were employed 24% were in graduate school', 0.96), [72, 24]);
   assert.deepEqual(rateParts('Seeking: 2%', 0.98), [100, -2]);
   assert.equal(rateBacked({ value: 0.96, quote: '72% employed, 24% grad school', parts: [72, 24] }), true);

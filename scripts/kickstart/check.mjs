@@ -12,15 +12,29 @@ export function normText(s) {
     .replace(/\s+/g, " ").trim().toLowerCase();
 }
 
+const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+  "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+/** "Ninety-five percent" → "95 percent", so a spelled-out rate counts like a written one. */
+export function spelledPercents(text) {
+  const word = `(${TENS.slice(2).join("|")})(?:[- ](${ONES.slice(1, 10).join("|")}))?|(${ONES.join("|")})|(one hundred)`;
+  return String(text || "").replace(new RegExp(`\\b(?:${word})\\s+percent\\b`, "gi"), (m, tens, one, small, hundred) => {
+    const n = hundred ? 100 : small ? ONES.indexOf(small.toLowerCase()) : TENS.indexOf(tens.toLowerCase()) * 10 + (one ? ONES.indexOf(one.toLowerCase()) : 0);
+    return `${n} percent`;
+  });
+}
+
+/** Every percent the quote states, written (93%, 93.4 percent) or spelled out (ninety-three percent). */
+const percents = (quote) => [...spelledPercents(quote).matchAll(/(\d{1,3}(?:\.\d+)?)\s*(?:%|percent)/gi)].map((m) => Number(m[1]));
+
 /** True when the quote shows the rate as a percent (93% or 93.4%), allowing for rounding to whole or tenths. */
 export function quoteHasRate(quote, value) {
   if (!quote || typeof value !== "number") return false;
-  const nums = [...String(quote).matchAll(/(\d{1,3}(?:\.\d+)?)\s*(?:%|percent)/gi)].map((m) => Number(m[1]));
+  const nums = percents(quote);
   const p = value * 100;
   return nums.some((n) => Math.abs(n - p) < 0.051 || Math.round(n) === Math.round(p) && Math.abs(n - p) < 0.51);
 }
 
-const percents = (quote) => [...String(quote || "").matchAll(/(\d{1,3}(?:\.\d+)?)\s*(?:%|percent)/gi)].map((m) => Number(m[1]));
 
 /**
  * When a quote gives a rate as parts (employed 72% + grad school 24%), the 2–4 quoted percents that add up to it
