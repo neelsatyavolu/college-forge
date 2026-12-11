@@ -49,6 +49,7 @@ export async function POST(req: NextRequest) {
     const r = await fetchLive(id, body.slug, { refresh: body.refresh === true, scid: body.scid as string | undefined });
     if (r.ok) return json({ success: true, data: { slug: body.slug, cached: r.cached, platform: r.platform, scattergrams: r.doc } }, 200, setCookie);
     const { status, message } = describe(r.error, r.platform, Boolean(r.candidates?.length));
+    if (r.error !== "not_connected") console.warn("[scattergrams/lookup]", r.platform ?? "none", r.error);
     const candidates = r.candidates?.map((c) => ({ scid: c.scid, name: c.name, state: c.state }));
     return json({ success: false, error: message, code: r.error, platform: r.platform, ...(candidates?.length ? { candidates } : {}) }, status, setCookie);
   } catch (error) {

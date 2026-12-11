@@ -80,7 +80,7 @@ test('Scoir calls send the Authentication header, never Authorization', async ()
   const pts = f.calls.find((c) => c.url.includes('/prospects/assessments'));
   assert.match(pts.url, /^https:\/\/app\.scoir\.com\/api\/highschools\/12345\/prospects\/assessments\?/);
   assert.match(pts.url, /fromYear=2024&toYear=2026/);
-  assert.equal(new URL(pts.url).searchParams.getAll('applicationType').length, 6);
+  assert.deepEqual(new URL(pts.url).searchParams.getAll('applicationType'), ['']);
   assert.equal(out.points.length, 6);
   assert.deepEqual(out.averages, { gpa: 3.9, sat: 1510 });
 });
@@ -257,4 +257,37 @@ test('Scoir school ids can be hex or UUID strings, and anything path-unsafe is r
   const f = recorder((url) => (url.includes('class_years') ? [2025] : []));
   await scoir.scoirScattergram(TOKEN, '5f2a9c0e1b3d4e5f6a7b8c9d', '1100516', f);
   assert.ok(f.calls.some((c) => c.url.includes('/api/highschools/5f2a9c0e1b3d4e5f6a7b8c9d/prospects/assessments')));
+});
+
+test('Scoir points come from the Applications envelope with Scoir\'s own field names', () => {
+  const raw = { Total: 3, ResultsUnderThreshold: false, Applications: [
+    { Id: 'a', FirstName: 'Some', LastName: 'One', UnweightedGPA: 3.9, WeightedGPA: 4.4, HighestSAT: 1480, HighestComboSAT: 1500, HighestACT: 0, SystemState: 'accepted_state', Accepted: true, Type: 'Early Decision' },
+    { Id: 'b', UnweightedGPA: 3.6, WeightedGPA: 4.0, HighestSAT: 1350, HighestComboSAT: 0, SystemState: 'denied_state', Type: 'Regular Decision' },
+    { Id: 'c', UnweightedGPA: 3.8, HighestSAT: 1400, SystemState: 'waitlisted_state', WaitListed: true, DeadlineClassification: 'Regular Decision' },
+  ] };
+  const pts = scoir.normalizeScoirPoints(raw);
+  assert.deepEqual(pts, [
+    { sat: 1500, gpa: 3.9, result: 'Accepted', round: 'Early Decision' },
+    { sat: 1350, gpa: 3.6, result: 'Denied', round: 'Regular Decision' },
+    { sat: 1400, gpa: 3.8, result: 'Waitlisted', round: 'Regular Decision' },
+  ]);
+  assert.equal(JSON.stringify(pts).includes('Some'), false);
+  assert.deepEqual(scoir.normalizeScoirPoints({ Total: 0, ResultsUnderThreshold: true, Applications: [] }), []);
+  assert.deepEqual(scoir.normalizeScoirPoints({ Total: 0, Applications: null }), []);
+});
+
+test('Scoir points ask for every application type, the way Scoir\'s app does', async () => {
+  const f = recorder((url) => (url.includes('class_years') ? [2024, 2026] : { Applications: [] }));
+  await scoir.scoirScattergram(TOKEN, '5f2a9c0e1b3d4e5f6a7b8c9d', '1100516', f);
+  const u = new URL(f.calls.find((c) => c.url.includes('/prospects/assessments')).url);
+  assert.deepEqual(u.searchParams.getAll('applicationType'), ['']);
+  assert.equal(u.searchParams.get('fromYear'), '2024');
+});
+
+test('Scoir names match through Forge spellings like "--Ann Arbor" and ", College Park"', () => {
+  const hit = (scid, name, state) => ({ scid, name, state });
+  assert.equal(scoir.pickScoirCollege([hit('1', 'University of Michigan', 'MI'), hit('2', 'Michigan State University', 'MI')], { name: 'University of Michigan--Ann Arbor', state: 'MI' }), '1');
+  assert.equal(scoir.pickScoirCollege([hit('3', 'University of Maryland', 'MD')], { name: 'University of Maryland, College Park', state: 'MD' }), '3');
+  assert.equal(scoir.pickScoirCollege([hit('4', 'The University of Texas at Austin', 'TX')], { name: 'The University of Texas--Austin', state: 'TX' }), '4');
+  assert.equal(scoir.pickScoirCollege([hit('5', 'Purdue University', 'IN'), hit('6', 'Purdue University Northwest', 'IN')], { name: 'Purdue University--Main Campus', state: 'IN' }), '5');
 });
