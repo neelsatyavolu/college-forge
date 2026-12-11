@@ -60,7 +60,7 @@
    the meta then grows into the rest of the name's line, and the hint shows in whatever room is left. */
 .cf-app-row--compact .cf-app-row__meta { flex: 1 1 auto; }
 
-.cf-school-mark { width: 36px; height: 36px; border-radius: var(--radius-sm); display: grid; place-items: center; overflow: hidden; background: var(--surface-soft); font: 600 11px/1 var(--font-sans); letter-spacing: 0.02em; flex-shrink: 0; }
+.cf-school-mark { width: 36px; height: 36px; border-radius: var(--radius-sm); display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; background: var(--surface-soft); font: 600 11px/1 var(--font-sans); letter-spacing: 0.02em; flex-shrink: 0; }
 .cf-school-mark img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 3px; box-sizing: border-box; }
 
 .cf-status { position: relative; display: inline-flex; align-items: center; }
@@ -707,8 +707,8 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 
 /* Decision reveal: a full-screen moment that waits, builds up, then shows the outcome (DecisionReveal.jsx). */
 .cf-reveal { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); overflow-y: auto; }
-.cf-reveal::backdrop { background: color-mix(in srgb, #0e0e0d 72%, transparent); backdrop-filter: blur(6px); transition: background 1.2s; }
-.cf-reveal--opening::backdrop { background: color-mix(in srgb, #0e0e0d 92%, transparent); }
+.cf-reveal::backdrop { background: color-mix(in srgb, #0e0e0d 88%, transparent); backdrop-filter: blur(14px); }
+.cf-reveal--opening::backdrop, .cf-reveal--shown::backdrop { background: color-mix(in srgb, #0e0e0d 96%, transparent); }
 .cf-reveal__stage { box-sizing: border-box; min-height: 100%; width: min(720px, 100%); margin: 0 auto; padding: 12vh 24px 48px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; color: #f7f5ef; animation: cf-reveal-in 520ms cubic-bezier(.16, 1, .3, 1) both; }
 .cf-reveal--shown .cf-reveal__stage { padding-top: 8vh; }
 .cf-reveal__mark { position: relative; display: grid; place-items: center; width: 96px; height: 96px; margin-bottom: 10px; }
@@ -729,11 +729,23 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 .cf-reveal__result { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .cf-reveal__words { margin: 0; font: 500 clamp(40px, 7vw, 76px)/1.02 var(--font-display); letter-spacing: -1px; color: #f7f5ef; text-wrap: balance; animation: cf-reveal 900ms cubic-bezier(.16, 1, .3, 1) both; }
 .cf-reveal.is-good .cf-reveal__words { color: #b0d3bf; }
-.cf-reveal__result .cf-decision__letter, .cf-reveal__result .cf-awards { width: 100%; text-align: left; }
-.cf-reveal__result .cf-decision__letter > button { display: none; }
-.cf-reveal__result .cf-letter .cf-help, .cf-reveal__result .cf-row-actions .cf-help { color: color-mix(in srgb, #f7f5ef 60%, transparent); }
-.cf-reveal__result .cf-row-actions { justify-content: center; flex-wrap: wrap; }
+.cf-reveal__result .cf-awards { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; }
+.cf-reveal__result .cf-award { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; padding: 10px 10px 10px 18px; border: 1px solid color-mix(in srgb, #f7f5ef 16%, transparent); border-radius: 999px; background: color-mix(in srgb, #f7f5ef 5%, transparent); }
+.cf-reveal__result .cf-award__name { color: #f7f5ef; font-size: 15px; }
+.cf-reveal__result .cf-award__amount { color: #b0d3bf; }
+.cf-reveal__result .cf-decision__letter { width: 100%; margin-top: 6px; text-align: left; }
+.cf-reveal__result .cf-decision__letter > :not(.cf-letter) { display: none !important; }
+@media (max-width: 600px) { .cf-reveal__result .cf-award { border-radius: 14px; padding: 12px 14px; } }
+.cf-reveal__result .cf-letter { gap: 10px; }
+.cf-reveal__result .cf-letter__frame { height: min(46vh, 460px) !important; border: 0; border-radius: 10px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .06); resize: none; }
+.cf-reveal__result .cf-letter .cf-help { text-align: center; font-size: 12px; color: color-mix(in srgb, #f7f5ef 45%, transparent); }
 .cf-reveal__result .cf-link-btn { color: #f7f5ef; }
+.cf-reveal__result .cf-row-actions { justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.cf-reveal__result .cf-row-actions .cf-help { color: color-mix(in srgb, #f7f5ef 50%, transparent); font-size: 13px; }
+.cf-reveal__result .cf-row-actions button { background: transparent !important; color: color-mix(in srgb, #f7f5ef 80%, transparent) !important; border: 1px solid color-mix(in srgb, #f7f5ef 22%, transparent) !important; box-shadow: none !important; }
+.cf-reveal__result .cf-row-actions button:hover { background: color-mix(in srgb, #f7f5ef 8%, transparent); color: #f7f5ef; }
+.cf-reveal__result > .cf-reveal__actions { margin-top: 18px; }
+.cf-reveal__result > .cf-reveal__actions button { min-width: 140px; }
 @keyframes cf-reveal-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes cf-reveal-ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
 @keyframes cf-reveal-beat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.07); } 28% { transform: scale(1); } 42% { transform: scale(1.04); } }

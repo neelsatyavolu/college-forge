@@ -201,7 +201,8 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
   const [revealing, setRevealing] = React.useState(null); // the app whose reveal pop-up is open
   const apps = tracker.apps;
   const hidden = apps.filter((a) => a.decision.state === "hidden");
-  const known = apps.filter((a) => a.decision.state === "revealed" || a.decision.state === "recorded");
+  // The decision being revealed stays off the page behind the pop-up, so nothing gives it away.
+  const known = apps.filter((a) => (a.decision.state === "revealed" || a.decision.state === "recorded") && !(revealing && a.id === revealing.id));
   // Soonest expected decision first; schools with no date yet go last.
   const dateOf = (a) => (a.decisionDate && a.decisionDate.date) || "9999";
   const waiting = apps.filter((a) => a.decision.state === "none" && a.stage === "waiting")
@@ -222,7 +223,6 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
   const reveal = async (app) => {
     const j = await run({ action: "reveal", id: app.id });
     if (!j) return null;
-    setJustRevealed(app.id);
     return j.data.apps.find((a) => a.id === app.id) || j.app || null;
   };
   const heading = (app) => app.decision.portalText || (resultOf(app) ? window.cfApp.statusMeta(resultOf(app)).label : "");
@@ -250,7 +250,7 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
       <ReleaseCountdown waiting={waiting} onTrackerChange={onTrackerChange} onFound={(app) => setRevealing((open) => open || app)} />
       {revealing ? (
         <window.DecisionReveal app={revealing} reveal={() => reveal(revealing)} heading={heading} result={resultOf}
-          note={(app) => RESULT_NOTE[resultOf(app)] || ""} onWorkspaceChange={onWorkspaceChange} onClose={() => setRevealing(null)}
+          note={(app) => RESULT_NOTE[resultOf(app)] || ""} onWorkspaceChange={onWorkspaceChange} onClose={() => { if (apps.some((a) => a.id === revealing.id && a.decision.state !== "hidden")) setJustRevealed(revealing.id); setRevealing(null); }}
           actions={(app) => <RecordButtons app={app} suggested={resultOf(app)} act={record} busy={busy} />} />
       ) : null}
 
