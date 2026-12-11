@@ -308,3 +308,18 @@ test('Scoir failures say which step and status for the logs, never ids, names or
     return true;
   });
 });
+
+test('Scoir class years follow Scoir\'s own rule: ScatterStartYear up to the current seniors, seniors only when included', async () => {
+  assert.deepEqual(scoir.scoirYears({ ScatterStartYear: 2024, CurrentSeniorYear: 2027, IncludeSeniorsInScattergram: false }, [2019, 2020, 2027, 2028]), { from: 2024, to: 2026 });
+  assert.deepEqual(scoir.scoirYears({ ScatterStartYear: 2024, CurrentSeniorYear: 2027, IncludeSeniorsInScattergram: true }, []), { from: 2024, to: 2027 });
+  assert.deepEqual(scoir.scoirYears({ ScatterStartYear: 0, CurrentSeniorYear: 2027 }, [2021, 2022]), { from: 2021, to: 2026 });
+  assert.equal(scoir.scoirYears({ ScatterStartYear: 2027, CurrentSeniorYear: 2027 }, []), null);
+  assert.equal(scoir.scoirYears(null, [2024]), undefined);
+
+  const f = recorder((url) => (url.endsWith('/api/user') ? { HighSchool: { Id: 'abc12345', ScatterStartYear: 2024, CurrentSeniorYear: 2027, IncludeSeniorsInScattergram: false } }
+    : url.includes('class_years') ? [2019, 2027, 2028] : { Applications: [] }));
+  await scoir.scoirScattergram(TOKEN, 'abc12345', '1100516', f);
+  const u = new URL(f.calls.find((c) => c.url.includes('/prospects/assessments')).url);
+  assert.equal(u.searchParams.get('fromYear'), '2024');
+  assert.equal(u.searchParams.get('toYear'), '2026');
+});

@@ -208,6 +208,23 @@ export function normalizeScoirPoints(raw: unknown): ScatterPoint[] {
     .filter((p): p is ScatterPoint => p !== null);
 }
 
+/**
+ * The class years Scoir's own app asks for: from HighSchool.ScatterStartYear (else the first class year) up to,
+ * but not including, CurrentSeniorYear (+1 when IncludeSeniorsInScattergram). Null when that range is empty;
+ * undefined when the school record lacks the fields, so the caller falls back to the class years alone.
+ */
+export function scoirYears(school: unknown, classYears: unknown): { from: number; to: number } | null | undefined {
+  if (!isObject(school)) return undefined;
+  const senior = Number(school.CurrentSeniorYear);
+  if (!Number.isInteger(senior) || senior < 2000) return undefined;
+  const end = school.IncludeSeniorsInScattergram === true ? senior + 1 : senior;
+  const startYear = Number(school.ScatterStartYear);
+  const first = Array.isArray(classYears) ? Number(classYears[0]) : NaN;
+  const start = Number.isInteger(startYear) && startYear > 0 ? startYear : first;
+  if (!Number.isInteger(start) || start < 2000) return undefined;
+  return start < end ? { from: start, to: end - 1 } : null;
+}
+
 /** Class years Scoir offers this school, as a from..to range; the last four years when unreadable. */
 function yearRange(raw: unknown, now = new Date()): { from: number; to: number } {
   const years = JSON.stringify(raw ?? null).match(/\b(19|20)\d{2}\b/g)?.map(Number).filter((y) => y >= 2000 && y <= 2100) ?? [];
@@ -243,7 +260,16 @@ export async function scoirScattergram(token: string, highSchoolId: string, scid
   } catch (e) {
     if (e instanceof PlatformError && e.kind !== "not_found" && e.kind !== "unavailable") throw e;
   }
-  const { from, to } = yearRange(years);
+  let school: unknown = null;
+  try {
+    const user = await get(token, "user", fetchImpl);
+    school = isObject(user) ? user.HighSchool : null;
+  } catch (e) {
+    if (e instanceof PlatformError && e.kind === "expired") throw e;
+  }
+  const range = scoirYears(school, years);
+  if (range === null) return { points: [], averages: { gpa: null, sat: null } };
+  const { from, to } = range ?? yearRange(years);
   const params = new URLSearchParams({ scid: id, fromYear: String(from), toYear: String(to) });
   // An empty applicationType is how Scoir's app asks for every round.
   params.append("applicationType", "");
