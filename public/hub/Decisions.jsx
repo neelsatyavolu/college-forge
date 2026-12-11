@@ -209,11 +209,10 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
   const known = apps.filter((a) => (a.decision.state === "revealed" || a.decision.state === "recorded") && !(revealing && a.id === revealing.id));
   // Soonest expected decision first; schools with no date yet go last.
   const dateOf = (a) => (a.decisionDate && a.decisionDate.date) || "9999";
-  const waiting = apps.filter((a) => a.decision.state === "none" && a.stage === "waiting")
+  // A deferred school waits again, on its Regular Decision date, so it is listed here too.
+  const waiting = apps.filter((a) => (a.decision.state === "none" && a.stage === "waiting") || a.status === "deferred")
     .sort((x, y) => dateOf(x).localeCompare(dateOf(y)) || x.name.localeCompare(y.name));
-  // Deferred schools wait again, on their Regular Decision date.
-  const deferred = known.filter((a) => a.status === "deferred");
-  const researchable = deferred.length > 0 || apps.some((a) => a.decision.state === "none" && (a.stage === "waiting" || a.stage === "working"));
+  const researchable = apps.some((a) => a.status === "deferred") || apps.some((a) => a.decision.state === "none" && (a.stage === "waiting" || a.stage === "working"));
   const ask = typeof window.cfAsk === "function" ? window.cfAsk : null;
 
   const run = async (body) => {
@@ -253,7 +252,7 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
       {error ? <div role="alert" className="cf-notice">{error}</div> : null}
       {apps.filter((a) => a.stage === "admitted").length >= 1 ? <p className="cf-help" style={{ marginBottom: 20 }}><a href="#board">See your offers on the Decision board →</a></p> : null}
 
-      <ReleaseCountdown waiting={[...waiting, ...deferred]} onTrackerChange={onTrackerChange} onFound={(app) => setRevealing((open) => open || app)} />
+      <ReleaseCountdown waiting={waiting} onTrackerChange={onTrackerChange} onFound={(app) => setRevealing((open) => open || app)} />
       {revealing ? (
         <window.DecisionReveal app={revealing} reveal={() => reveal(revealing)} heading={heading} result={resultOf}
           note={(app) => RESULT_NOTE[resultOf(app)] || ""} onWorkspaceChange={onWorkspaceChange} onClose={() => { if (apps.some((a) => a.id === revealing.id && a.decision.state !== "hidden")) setJustRevealed(revealing.id); setRevealing(null); }}
@@ -293,7 +292,7 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
                 <SchoolMark name={a.name} logo={a.logo} />
                 <div>
                   <h3 className="cf-decision__school">{a.name}</h3>
-                  <div className="cf-decision__note">{expectedText(a.decisionDate, fmtDate)}</div>
+                  <div className="cf-decision__note">{a.status === "deferred" ? `Deferred to Regular Decision · ${expectedText(a.decisionDate, fmtDate)}` : expectedText(a.decisionDate, fmtDate)}</div>
                 </div>
                 {/* A decision that came by email or mail, which the portal check can't see. */}
                 <button type="button" className="cf-link-btn" aria-expanded={recording === a.id} onClick={() => setRecording(recording === a.id ? null : a.id)}>{recording === a.id ? "Cancel" : "Record a decision"}</button>

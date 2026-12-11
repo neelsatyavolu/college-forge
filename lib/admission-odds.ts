@@ -8,7 +8,7 @@
 
 import type { College, Workspace } from "./store";
 import { collegeGpa } from "./dual-enrollment";
-import { decisionOf, effectiveRound, findApp, statusInfo, type TrackedApp } from "./tracker";
+import { decisionOf, decisionRound, effectiveRound, findApp, statusInfo, type TrackedApp } from "./tracker";
 import { academicPosition, adjustForEarlyDecision, adjustForPosition, blendLocal, researchEarlyRate, residencyRate, ED_ODDS_RATIO, type LocalRecord } from "./odds-model";
 
 export type OddsFactor = { label: string; effect: "up" | "down" | "neutral"; detail: string };
@@ -135,7 +135,8 @@ export function trackedFor(ws: Workspace, college: College): TrackedApp | undefi
 /** The round the student is applying in: the tracker's (or its portal's), else the shortlist's chosen deadline. */
 export function chosenRound(college: College, ws: Workspace, tracked?: TrackedApp): string {
   const app = tracked ?? trackedFor(ws, college);
-  return roundKey(app ? effectiveRound(app) : "") || roundKey(college.deadline);
+  // A deferred application is estimated for Regular Decision, the round it is read in now.
+  return roundKey(app ? decisionRound(app) : "") || roundKey(college.deadline);
 }
 
 /**
