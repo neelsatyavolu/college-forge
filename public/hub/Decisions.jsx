@@ -74,7 +74,12 @@ function ReleaseCountdown({ waiting, onTrackerChange }) {
       if (!ids.length) continue;
       setRuns((r) => ({ ...r, [g.at]: "checking" }));
       window.cfApi.applications({ action: "check", ids })
-        .then((j) => { onTrackerChange(j.data); setRuns((r) => ({ ...r, [g.at]: "done" })); })
+        .then((j) => {
+          onTrackerChange(j.data);
+          // With automatic checks on, the server retries a failed one a minute after the release.
+          const failed = (j.checked || []).filter((a) => !(a.portal && a.portal.ok) || (a.lastFailure && a.lastFailure.at > a.portal.checkedAt)).map((a) => a.name);
+          setRuns((r) => ({ ...r, [g.at]: failed.length ? `Couldn't read ${failed.join(" and ")} yet. Forge tries again on its next check.` : "done" }));
+        })
         .catch((e) => setRuns((r) => ({ ...r, [g.at]: e.message || "The check didn't go through." })));
     }
   });

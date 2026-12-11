@@ -254,8 +254,7 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 @media (prefers-reduced-motion: reduce) { .cf-decision__words { animation: none; } .cf-more-btn svg { transition: none; } }
 .cf-countdowns { display: grid; gap: 12px; margin-bottom: 32px; }
 .cf-countdown { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 18px; align-items: center; padding: 20px 22px; border: 1px solid color-mix(in srgb, var(--workspace-accent) 40%, var(--hairline)); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--workspace-accent-soft) 55%, var(--canvas)); }
-.cf-countdown__marks { display: flex; }
-.cf-countdown__marks > * + * { margin-left: -10px; }
+.cf-countdown__marks { display: flex; gap: 6px; }
 .cf-countdown__school { margin: 0; font: 500 19px/1.3 var(--font-display); color: var(--ink); }
 .cf-countdown__note { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 .cf-countdown__clock { font: 500 clamp(28px, 4vw, 40px)/1 var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; letter-spacing: -0.5px; color: var(--workspace-accent); }
