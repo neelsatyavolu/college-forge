@@ -77,7 +77,7 @@ function ConnectedBar({ connection, onDisconnect, onRefreshList, progress, busy 
   const p = PLATFORMS[connection.platform];
   const until = new Date(connection.expiresAt).toLocaleDateString(undefined, { month: "short", day: "numeric" });
   return (
-    <section style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderTop: "1px solid var(--hairline)", borderBottom: "1px solid var(--hairline)", padding: "10px 0", marginBottom: 24 }}>
+    <section style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderBottom: "1px solid var(--hairline)", padding: "0 0 12px", marginBottom: 24 }}>
       <span style={{ fontSize: 14, color: "var(--body)" }}>
         {`Connected to ${p.name} until ${until}`}
         {progress ? <span style={{ color: "var(--muted)" }}>{` · ${progress}`}</span> : null}

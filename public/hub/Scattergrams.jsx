@@ -111,14 +111,14 @@ function ScatterChart({ college, student }) {
           ? <path key={i} d={shape(x(p.sat), y(p.gpa), dot * 0.9)} fill={colorFor(p.result)} fillOpacity="0.8">{title}</path>
           : <circle key={i} cx={x(p.sat)} cy={y(p.gpa)} r={dot} fill={colorFor(p.result)} fillOpacity="0.8">{title}</circle>;
       })}
-      {college.averages.sat != null && college.averages.gpa != null && <path d={`M${x(college.averages.sat) - 7} ${y(college.averages.gpa)}h14M${x(college.averages.sat)} ${y(college.averages.gpa) - 7}v14`} stroke="var(--ink)" strokeWidth="1.8"><title>{`Maia average — SAT ${college.averages.sat}, GPA ${college.averages.gpa}`}</title></path>}
+      {college.averages.sat != null && college.averages.gpa != null && <path d={`M${x(college.averages.sat) - 7} ${y(college.averages.gpa)}h14M${x(college.averages.sat)} ${y(college.averages.gpa) - 7}v14`} stroke="var(--ink)" strokeWidth="1.8"><title>{`${SOURCE_NAME[college.source || "maia"]} average: SAT ${college.averages.sat}, GPA ${college.averages.gpa}`}</title></path>}
       {student && <path d={diamond(x(student.sat), y(student.gpa), 8)} fill="var(--coral)" stroke="var(--canvas)" strokeWidth="2"><title>{`You — SAT ${student.sat}, GPA ${student.gpa}`}</title></path>}
     </svg>
     </div>
   );
 }
 
-function Legend({ hasStudent }) {
+function Legend({ hasStudent, source = "Maia" }) {
   const items = [["Accepted", RESULT_COLOR.Accepted], ["Denied", RESULT_COLOR.Denied], ["Waitlisted", RESULT_COLOR.Waitlisted], ["Deferred", RESULT_COLOR.Deferred]];
   const item = { display: "inline-flex", alignItems: "center", gap: 6 };
   return <ul style={{ display: "flex", flexWrap: "wrap", gap: 14, listStyle: "none", padding: 0, margin: "0 0 16px", fontSize: 12, color: "var(--muted)" }}>
@@ -127,7 +127,7 @@ function Legend({ hasStudent }) {
     <li style={item}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d={triangle(6, 6.5, 4.5)} fill="var(--muted)" /></svg>Early Action</li>
     <li style={item}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="var(--muted)" /></svg>Regular / other</li>
     {hasStudent && <li style={item}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d={diamond(6, 6, 5)} fill="var(--coral)" /></svg>You</li>}
-    <li style={item}><span aria-hidden="true" style={{ color: "var(--ink)", fontWeight: 600 }}>+</span>Maia average</li>
+    <li style={item}><span aria-hidden="true" style={{ color: "var(--ink)", fontWeight: 600 }}>+</span>{`${source} average`}</li>
   </ul>;
 }
 
@@ -269,8 +269,8 @@ function LookupSchool({ doc, student, onList, live, onLive }) {
 function ImportSetup({ imported, onDelete, busy }) {
   const linkRef = React.useRef(null);
   const [copied, setCopied] = React.useState(false);
-  // Once data is imported, the setup steps only matter for a refresh, so they start collapsed.
-  const [open, setOpen] = React.useState(!imported);
+  // Connecting (the cards above) is the main path now, so these steps start collapsed.
+  const [open, setOpen] = React.useState(false);
   const code = bookmarkletCode(window.location.origin);
   // React warns on javascript: hrefs in JSX, so the bookmarklet link is set directly.
   React.useEffect(() => { if (linkRef.current) linkRef.current.setAttribute("href", code); }, [code]);
@@ -280,7 +280,7 @@ function ImportSetup({ imported, onDelete, busy }) {
   return (
     <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} style={{ border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", padding: open ? 20 : "12px 20px", background: "var(--surface-soft)", marginBottom: 24 }}>
       <summary style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, cursor: "pointer", listStyle: "none", marginBottom: open ? 8 : 0 }}>
-        <h2 className="cf-display" style={{ margin: 0, fontSize: 22, color: "var(--ink)" }}>{imported ? "Refresh from Maia" : "Import from Maia Learning"}</h2>
+        <h2 className="cf-display" style={{ margin: 0, fontSize: 22, color: "var(--ink)" }}>{imported ? "Refresh from Maia without connecting" : "Or import from Maia without connecting"}</h2>
         <span style={{ fontSize: 13, color: "var(--coral)", whiteSpace: "nowrap" }}>{open ? "Hide ▴" : "Show steps ▾"}</span>
       </summary>
       <p style={{ margin: "0 0 12px", fontSize: 14, color: "var(--body)" }}>If your high school uses Maia Learning, you can bring in its scattergrams: where past applicants from your school landed, by GPA and SAT. Every college on your list comes in automatically, and you can look up any other school.</p>
@@ -383,7 +383,7 @@ function Scattergrams({ data }) {
           <h1 className="cf-page-title">Scattergrams</h1>
           <p className="cf-page-lede">Where past applicants from your high school landed, by GPA and SAT: every college on your list, and any other school you look up.</p>
         </div>
-        {doc && <Badge variant="cream" uppercase>{`Imported ${new Date(doc.importedAt).toLocaleDateString()}${doc.classOfYears ? ` · last ${doc.classOfYears} classes` : ""}`}</Badge>}
+        {doc && <Badge variant="cream" uppercase>{`${doc.activeSource === "scoir" ? "Updated" : "Imported"} ${new Date(doc.importedAt).toLocaleDateString()}${doc.classOfYears ? ` · last ${doc.classOfYears} classes` : ""}`}</Badge>}
       </header>
       {error && <p role="alert" style={{ color: "var(--error)", fontSize: 14 }}>{error}</p>}
       {!loading && reconnect && !connection && <ReconnectBanner platform={reconnect.platform} message={reconnect.message} />}
@@ -394,7 +394,7 @@ function Scattergrams({ data }) {
       {loading ? <p style={{ color: "var(--muted)", fontSize: 14 }}>Loading…</p>
         : !doc ? null
         : <>
-          <Legend hasStudent={Boolean(student)} />
+          <Legend hasStudent={Boolean(student)} source={sourceName(doc)} />
           {student && <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>{`You: SAT ${student.sat}, unweighted GPA ${student.gpa}${student.fromMaia ? ` (from ${student.source})` : " (from your profile)"}. Your school's history is a rough guide, not a prediction.`}</p>}
           <div style={{ display: "grid", gap: 16 }}>
             {imported.map((c) => <CollegeScatter key={c.slug} college={c} student={student} />)}
