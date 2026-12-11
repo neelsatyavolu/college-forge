@@ -13,7 +13,7 @@ const resultOf = (app) => (app.decision.result !== undefined ? app.decision.resu
 // Inside the reveal pop-up when it's open: a modal dialog covers anything drawn on the page.
 const celebrate = () => { if (window.cfConfetti) window.cfConfetti(document.querySelector("dialog.cf-reveal[open]")); };
 
-const RESEARCH_PROMPT = "Research when my decisions come out. Call get_decision_dates, then for each school still waiting (skip ones already saved with a source unless the date is only an estimate), search the school's admissions site and reliable news for this cycle's release date and time for my round. If it isn't announced, project it from the last two or three cycles and save it with projected: true. Give a time and its IANA time zone only when the school or a reliable report states one; if you're unsure of the time, save just the day. Save each with set_decision_release and its source_url, then list what you found in a short table: school, date, time, and whether it's announced or projected.";
+const RESEARCH_PROMPT = "Research when my decisions come out. Call get_decision_dates, then for each school still waiting (skip ones already saved with a source unless the date is only an estimate; a deferred school waits on its Regular Decision date, so research that one), search the school's admissions site and reliable news for this cycle's release date and time for my round. If it isn't announced, project it from the last two or three cycles and save it with projected: true. Give a time and its IANA time zone only when the school or a reliable report states one; if you're unsure of the time, save just the day. Save each with set_decision_release and its source_url, then list what you found in a short table: school, date, time, and whether it's announced or projected.";
 
 /** "Expected Mar 26, 4:00 PM PDT" in the student's own zone when the release time is known. */
 function expectedText(d, fmtDate) {
@@ -151,7 +151,7 @@ function RecordButtons({ app, suggested, act, busy }) {
 }
 
 function KnownDecision({ app, fresh, busy, record, onWorkspaceChange }) {
-  const { SchoolMark, statusMeta } = window.cfApp;
+  const { SchoolMark, statusMeta, fmtDate } = window.cfApp;
   const { DecisionLetter, LetterAwards } = window;
   const words = app.decision.portalText;
   const result = resultOf(app);
@@ -166,6 +166,8 @@ function KnownDecision({ app, fresh, busy, record, onWorkspaceChange }) {
       <div>
         <h3 className="cf-decision__school">{app.name}</h3>
         {revealed && !heading && !app.letter && !fresh ? <div className="cf-decision__note">The portal posted a decision. Open the portal to read it.</div> : null}
+        {/* A deferral is read again with Regular Decision, so its next date is that one. */}
+        {app.status === "deferred" ? <div className="cf-decision__note">Regular Decision · {expectedText(app.decisionDate, fmtDate)}</div> : null}
       </div>
       {recorded ? <span className="cf-outcome" style={{ "--tone": meta.tone }}>{meta.label}</span> : <span />}
       {showDetail ? (
@@ -207,7 +209,9 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
   const dateOf = (a) => (a.decisionDate && a.decisionDate.date) || "9999";
   const waiting = apps.filter((a) => a.decision.state === "none" && a.stage === "waiting")
     .sort((x, y) => dateOf(x).localeCompare(dateOf(y)) || x.name.localeCompare(y.name));
-  const researchable = apps.some((a) => a.decision.state === "none" && (a.stage === "waiting" || a.stage === "working"));
+  // Deferred schools wait again, on their Regular Decision date.
+  const deferred = known.filter((a) => a.status === "deferred");
+  const researchable = deferred.length > 0 || apps.some((a) => a.decision.state === "none" && (a.stage === "waiting" || a.stage === "working"));
   const ask = typeof window.cfAsk === "function" ? window.cfAsk : null;
 
   const run = async (body) => {
@@ -247,7 +251,7 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
       {error ? <div role="alert" className="cf-notice">{error}</div> : null}
       {apps.filter((a) => a.stage === "admitted").length >= 1 ? <p className="cf-help" style={{ marginBottom: 20 }}><a href="#board">See your offers on the Decision board →</a></p> : null}
 
-      <ReleaseCountdown waiting={waiting} onTrackerChange={onTrackerChange} onFound={(app) => setRevealing((open) => open || app)} />
+      <ReleaseCountdown waiting={[...waiting, ...deferred]} onTrackerChange={onTrackerChange} onFound={(app) => setRevealing((open) => open || app)} />
       {revealing ? (
         <window.DecisionReveal app={revealing} reveal={() => reveal(revealing)} heading={heading} result={resultOf}
           note={(app) => RESULT_NOTE[resultOf(app)] || ""} onWorkspaceChange={onWorkspaceChange} onClose={() => { if (apps.some((a) => a.id === revealing.id && a.decision.state !== "hidden")) setJustRevealed(revealing.id); setRevealing(null); }}
