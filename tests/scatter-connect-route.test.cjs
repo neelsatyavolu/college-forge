@@ -185,3 +185,23 @@ test('one address cannot probe tokens through many workspaces', async () => {
   });
   assert.equal(last.status, 429);
 });
+
+test('Maia connect keeps the refresh token encrypted and returns neither token', async () => {
+  const ws = wsId();
+  const REFRESH = `${b64({ alg: 'HS256' })}.${b64({ exp: Math.floor(Date.now() / 1000) + 3600 * 24 * 14, token_type: 'refresh' })}.cmVm`;
+  await withFetch((url) => (url.includes('college_nid_by_unitid/166027') ? { nid: 31 } : { 0: { sat: 1500, gpa: 3.9, result: 'Accepted', type: 'Regular Decision' } }), async () => {
+    const res = await route.POST(req('POST', ws, { platform: 'maia', token: MAIA_TOKEN, refreshToken: REFRESH, schoolIds: ['22'], studentUid: '9001' }));
+    const text = await res.text();
+    assert.equal(res.status, 200, text);
+    assert.equal(text.includes(REFRESH), false);
+    assert.ok(JSON.parse(text).data.expiresAt > Date.now() + 10 * 24 * 3600 * 1000, 'lasts as long as the refresh token');
+  });
+  const raw = fs.readFileSync(path.join(dir, 'scatter-connections', `${ws}.json`), 'utf8');
+  assert.equal(raw.includes(REFRESH), false);
+  assert.equal((await conn.loadConnection(ws)).refreshToken, REFRESH);
+});
+
+test('a refresh token that is not a JWT is refused', async () => {
+  const res = await route.POST(req('POST', wsId(), { platform: 'maia', token: MAIA_TOKEN, refreshToken: 'not-a-jwt-but-long-enough', schoolIds: ['22'] }));
+  assert.equal(res.status, 400);
+});

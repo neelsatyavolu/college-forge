@@ -75,7 +75,9 @@ function ConnectCards() {
 
 function ConnectedBar({ connection, onDisconnect, onRefreshList, progress, busy }) {
   const p = PLATFORMS[connection.platform];
-  const until = new Date(connection.expiresAt).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const end = new Date(connection.expiresAt);
+  // Within a day, the time says more than the date.
+  const until = end - Date.now() < 864e5 ? end.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : end.toLocaleDateString(undefined, { month: "short", day: "numeric" });
   return (
     <section style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderBottom: "1px solid var(--hairline)", padding: "0 0 12px", marginBottom: 24 }}>
       <span style={{ fontSize: 14, color: "var(--body)" }}>

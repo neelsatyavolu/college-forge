@@ -160,7 +160,8 @@ The user picked **A** for Scoir and asked for the same model for Maia. B stays a
 
 - **Rollout:** open to every student from the start, with no allowlist or feature flag. The private-API and terms-of-service risk is accepted.
   - The Maia card's promise "College Forge never sees your Maia password or session" is rewritten. It now says Forge stores the Maia session encrypted, to look up schools, and never the password.
-- **Token lifetime:** Maia's refresh token is not kept. Every connection is deleted 30 days after it's made, whatever the token itself allows, so the student reconnects at least monthly.
+- **Token lifetime:** Every connection is deleted 30 days after it's made, whatever the token itself allows, so the student reconnects at least monthly.
+- **Maia refresh token (changed after the live check, 2026-12-10):** Maia's access tokens last one hour, so a connection without renewal would end within the hour. The decision was to keep Maia's refresh token, encrypted with the rest of the connection. Forge renews the access token two minutes before it expires (`POST ajs-services/user/jwt-refresh?skipAuthorization=true`, the call Maia's own app makes) and saves the rotated refresh token. The connection ends at the refresh token's expiry, capped at 30 days; a refused renewal deletes it.
 
 ## Calls made after the builder check (open to correction)
 

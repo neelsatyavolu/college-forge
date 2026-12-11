@@ -6,11 +6,11 @@ import { allow } from "./rate-limit";
 import { CATALOG } from "./explore-catalog";
 import { US_NEWS_BY_SLUG, US_NEWS_TOP_250 } from "./us-news-rankings";
 import { getWorkspace, readScattergramText, writeScattergramText } from "./store";
-import { deleteConnection, loadConnection, type ScatterConnection } from "./scatter-connection";
+import { deleteConnection, jwtExpiry, loadConnection, MAX_CONNECTION_MS, saveConnection, type ScatterConnection } from "./scatter-connection";
 import { collegesFor, decodeScattergramDoc, mergeLiveCollege, ScattergramInputError, visibleDoc, type CollegeScattergram, type ScatterPlatform, type ScattergramDoc, type LiveCollege } from "./scattergrams";
 import { PlatformError } from "./scatter-platforms/http";
 import { pickScoirCollege, scoirScattergram, scoirSearch, type ScoirHit } from "./scatter-platforms/scoir";
-import { maiaNidFor, maiaScattergram } from "./scatter-platforms/maia";
+import { maiaNidFor, maiaRefresh, maiaScattergram } from "./scatter-platforms/maia";
 import { findImported, loadScattergrams, scattergramToolResult } from "./scattergram-summary";
 
 export const FRESH_MS = 7 * 24 * 60 * 60 * 1000;
@@ -60,6 +60,20 @@ async function fetchMaia(c: ScatterConnection, college: CollegeFacts, existing: 
   };
 }
 
+/** Renew Maia's access token when it has under two minutes left (Maia's own app does the same). */
+const RENEW_BEFORE_MS = 2 * 60 * 1000;
+
+async function freshMaia(workspaceId: string, c: ScatterConnection, now: number): Promise<ScatterConnection> {
+  if (!c.refreshToken || (c.accessExpiresAt ?? jwtExpiry(c.token) ?? Infinity) - now > RENEW_BEFORE_MS) return c;
+  const renewed = await maiaRefresh(c.refreshToken);
+  const next: ScatterConnection = {
+    ...c, token: renewed.token, refreshToken: renewed.refreshToken, accessExpiresAt: jwtExpiry(renewed.token),
+    expiresAt: Math.min(c.connectedAt + MAX_CONNECTION_MS, jwtExpiry(renewed.refreshToken) ?? c.expiresAt),
+  };
+  await saveConnection(workspaceId, next);
+  return next;
+}
+
 export async function fetchLive(workspaceId: string, slug: string, opts: { refresh?: boolean; scid?: string; now?: number } = {}): Promise<LiveResult> {
   const now = opts.now ?? Date.now();
   const connection = await loadConnection(workspaceId, now);
@@ -86,7 +100,7 @@ export async function fetchLive(workspaceId: string, slug: string, opts: { refre
       if ("ok" in out) return out;
       entry = out;
     } else {
-      const out = await fetchMaia(connection, college, existing);
+      const out = await fetchMaia(await freshMaia(workspaceId, connection, now), college, existing);
       if ("ok" in out) return out;
       entry = out.entry;
       student = out.student;

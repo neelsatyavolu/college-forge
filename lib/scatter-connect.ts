@@ -3,7 +3,7 @@
  * own tab hands over the student's session; Forge checks it with one read from its own server before
  * storing it, so a token the platform won't accept from a server is never kept.
  */
-import { connectionExpiry, ConnectionUnavailableError, saveConnection, type ScatterConnection, type ScatterPlatform } from "./scatter-connection";
+import { connectionExpiry, ConnectionUnavailableError, jwtExpiry, saveConnection, type ScatterConnection, type ScatterPlatform } from "./scatter-connection";
 import { isObject, numericId, PlatformError } from "./scatter-platforms/http";
 import { scoirClassYears, scoirProfile } from "./scatter-platforms/scoir";
 import { maiaNidFor, maiaScattergram } from "./scatter-platforms/maia";
@@ -25,7 +25,7 @@ const MAIA_PROBE = { scorecardId: 166027, name: "Harvard University" };
 
 const NAMES: Record<ScatterPlatform, string> = { scoir: "Scoir", maia: "Maia" };
 
-type Parsed = { platform: ScatterPlatform; token: string; schoolIds: string[]; studentUid: string | null };
+type Parsed = { platform: ScatterPlatform; token: string; refreshToken: string | null; schoolIds: string[]; studentUid: string | null };
 
 export function parseConnectBody(body: unknown): Parsed {
   if (!isObject(body)) throw new ConnectInputError("A JSON object is required.");
@@ -33,6 +33,8 @@ export function parseConnectBody(body: unknown): Parsed {
   if (platform !== "scoir" && platform !== "maia") throw new ConnectInputError("Unknown platform.");
   const token = body.token;
   if (typeof token !== "string" || !TOKEN.test(token) || (platform === "maia" && !JWT.test(token))) throw new ConnectInputError("That sign-in couldn't be read. Reload the page and click the bookmark again.");
+  const refreshToken = platform === "maia" && body.refreshToken != null ? body.refreshToken : null;
+  if (refreshToken !== null && (typeof refreshToken !== "string" || !TOKEN.test(refreshToken) || !JWT.test(refreshToken))) throw new ConnectInputError("That sign-in couldn't be read. Reload the page and click the bookmark again.");
   const rawIds = Array.isArray(body.schoolIds) ? body.schoolIds : body.schoolId === undefined || body.schoolId === null ? [] : [body.schoolId];
   if (rawIds.length > MAX_SCHOOL_IDS) throw new ConnectInputError("Too many school ids.");
   const schoolIds = rawIds.map(numericId);
@@ -40,7 +42,7 @@ export function parseConnectBody(body: unknown): Parsed {
   const studentUid = body.studentUid === undefined || body.studentUid === null ? null : numericId(body.studentUid);
   if (body.studentUid != null && !studentUid) throw new ConnectInputError("Invalid student id.");
   if (platform === "maia" && !schoolIds.length) throw new ConnectInputError("Maia didn't say which school you're at. Reload Maia and click the bookmark again.");
-  return { platform, token, schoolIds: schoolIds as string[], studentUid };
+  return { platform, token, refreshToken: refreshToken as string | null, schoolIds: schoolIds as string[], studentUid };
 }
 
 const refused = (p: ScatterPlatform): ConnectResult => ({ ok: false, status: 502, error: `${NAMES[p]} didn't accept the connection from Forge's server.` });
@@ -88,10 +90,10 @@ export async function connectPlatform(workspaceId: string, body: unknown, now = 
     throw e;
   }
   if ("ok" in checked) return checked;
-  const expiresAt = connectionExpiry(input.token, now);
+  const expiresAt = connectionExpiry(input.token, now, input.refreshToken);
   if (!(expiresAt > now)) return { ok: false, status: 400, error: `That ${NAMES[input.platform]} sign-in has already expired. Reload the page and click the bookmark again.` };
   const connection: ScatterConnection = {
-    platform: input.platform, token: input.token, schoolId: checked.schoolId, studentUid: input.studentUid,
+    platform: input.platform, token: input.token, refreshToken: input.refreshToken, accessExpiresAt: jwtExpiry(input.token), schoolId: checked.schoolId, studentUid: input.studentUid,
     connectedAt: now, expiresAt, student: checked.student,
   };
   try {

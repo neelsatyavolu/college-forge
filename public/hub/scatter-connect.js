@@ -32,11 +32,13 @@
         method: "POST",
         credentials: "same-origin",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ platform: platform, token: message.token, schoolIds: message.schoolIds, studentUid: message.studentUid }),
+        body: JSON.stringify({ platform: platform, token: message.token, refreshToken: message.refreshToken || null, schoolIds: message.schoolIds, studentUid: message.studentUid }),
       });
       var json = await res.json().catch(function () { return null; });
       if (!res.ok || !json || !json.success) { setStatus((json && json.error) || "Couldn't connect. Try again.", true); return; }
-      var until = new Date(json.data.expiresAt).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      var end = new Date(json.data.expiresAt);
+      // Within a day, the time says more than the date.
+      var until = end - Date.now() < 864e5 ? end.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : end.toLocaleDateString(undefined, { month: "short", day: "numeric" });
       setStatus("Connected to " + info.name + " until " + until + ". You can look up any college now.");
       el("open").hidden = false;
       try { localStorage.setItem("cf.scatterConnected", String(Date.now())); } catch (e) { /* the tab refreshes on focus anyway */ }

@@ -27,7 +27,7 @@
   - Never returned by any route, never logged, never in the workspace doc, exports, share links or copilot context.
   - Encrypted with an HKDF subkey of `FORGE_TOKEN_KEY` under the label `forge-token-vault:scatter`.
   - Without `FORGE_TOKEN_KEY`, connecting is refused with a plain message.
-- **Connection lifetime:** deleted at the earliest of the JWT `exp`, `connectedAt + 30 days`, a 401/403, Disconnect, workspace reset or retire. Maia's refresh token is never read or stored.
+- **Connection lifetime:** deleted at the earliest of the JWT `exp`, `connectedAt + 30 days`, a 401/403, Disconnect, workspace reset or retire. Maia's refresh token was later kept (see the spec's Maia refresh token note) because Maia access tokens last one hour.
 - **Read-only:** only these platform calls are allowed:
   - Scoir: `GET student/profile`, `GET university/search/name/{name}`, `GET high_school/{hs}/class_years`, `GET highschools/{hs}/prospects/assessments`, `GET high_school_colleges/{hs}/historical_app_data/{scid}`.
   - Maia: `GET college_nid_by_unitid/{id}`, `POST college_search_for_add`, `POST scattergram-colleges-by-name`.

@@ -68,3 +68,30 @@ export async function maiaScattergram(token: string, schoolId: string, studentUi
   }, fetchImpl);
   return normalizeMaia(raw);
 }
+
+const REFRESH_URL = BASE + "user/jwt-refresh?skipAuthorization=true";
+const JWT = /^[\w-]+\.[\w-]+\.[\w-]+$/;
+
+/**
+ * A new access token (Maia's last one hour) from the student's refresh token, the way Maia's own web app
+ * renews it. Maia rotates refresh tokens, so the new one replaces the old. A refusal, or an answer
+ * without two tokens, means the sign-in is gone.
+ */
+export async function maiaRefresh(refreshToken: string, fetchImpl?: FetchImpl): Promise<{ token: string; refreshToken: string }> {
+  let raw: unknown;
+  try {
+    raw = await platformFetch(
+      REFRESH_URL,
+      { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify({ refresh_token: refreshToken }) },
+      fetchImpl
+    );
+  } catch (e) {
+    if (e instanceof PlatformError && e.kind === "busy") throw e;
+    throw new PlatformError("expired");
+  }
+  const body = isObject(raw) && isObject(raw.data) ? raw.data : raw;
+  const token = isObject(body) ? body.access_token : null;
+  const next = isObject(body) ? body.refresh_token : null;
+  if (typeof token !== "string" || typeof next !== "string" || !JWT.test(token) || !JWT.test(next)) throw new PlatformError("expired");
+  return { token, refreshToken: next };
+}

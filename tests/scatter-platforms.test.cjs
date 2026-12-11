@@ -170,3 +170,23 @@ test('class years that fail to load fall back to recent years; an assessments 40
   const missing = recorder((url) => (url.includes('/prospects/assessments') ? { status: 404, body: '' } : url.includes('class_years') ? [2025] : {}));
   assert.deepEqual((await scoir.scoirScattergram(TOKEN, '1', '2', missing)).points, []);
 });
+
+test('Maia refresh posts the refresh token to the fixed jwt-refresh URL and returns both new tokens', async () => {
+  const jwt = (n) => `aaa.${n}bb.ccc`;
+  const f = recorder(() => ({ access_token: jwt('new'), refresh_token: jwt('next') }));
+  const out = await maia.maiaRefresh(jwt('old'), f);
+  assert.deepEqual(out, { token: jwt('new'), refreshToken: jwt('next') });
+  assert.equal(f.calls[0].url, 'https://app-www-maia.maialearning.com/ajs-services/user/jwt-refresh?skipAuthorization=true');
+  assert.equal(f.calls[0].init.method, 'POST');
+  assert.deepEqual(JSON.parse(f.calls[0].init.body), { refresh_token: jwt('old') });
+  assert.equal(JSON.stringify(f.calls[0].init.headers).toLowerCase().includes('authorization'), false);
+  const wrapped = recorder(() => ({ data: { access_token: jwt('w'), refresh_token: jwt('x') } }));
+  assert.deepEqual(await maia.maiaRefresh(jwt('old'), wrapped), { token: jwt('w'), refreshToken: jwt('x') });
+});
+
+test('a Maia refresh that is refused or unreadable means the sign-in is gone', async () => {
+  await assert.rejects(maia.maiaRefresh('aaa.bbb.ccc', recorder(() => ({ status: 401, body: 'no' }))), (e) => e.kind === 'expired');
+  await assert.rejects(maia.maiaRefresh('aaa.bbb.ccc', recorder(() => ({ status: 400, body: 'bad token' }))), (e) => e.kind === 'expired');
+  await assert.rejects(maia.maiaRefresh('aaa.bbb.ccc', recorder(() => ({ access_token: 'not a jwt' }))), (e) => e.kind === 'expired');
+  await assert.rejects(maia.maiaRefresh('aaa.bbb.ccc', recorder(() => ({ status: 503, body: 'down' }))), (e) => e.kind === 'busy');
+});

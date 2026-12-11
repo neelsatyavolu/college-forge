@@ -1,7 +1,8 @@
 // College Forge ← Maia connect.
 // Loaded by the "Connect Maia" bookmark while the student is signed in to app.maialearning.com. It reads
 // the student's own Maia session (with readSession from import.js) and hands it only to the College
-// Forge popup this bookmark opened. Maia's refresh token is never read.
+// Forge popup this bookmark opened, with Maia's refresh token: Maia's access tokens last an hour, and the
+// refresh token lets Forge keep looking up colleges until the connection ends (at most 30 days).
 (function () {
   "use strict";
   var script = document.currentScript;
@@ -33,8 +34,11 @@
     if (!session || !session.token) {
       message = { type: "cf-connect:error", error: "You're not signed in to Maia in this tab. Sign in, then click the bookmark again." };
     } else {
+      var refreshToken = null;
+      var rawRefresh = localStorage.getItem("userRefreshKey");
+      try { refreshToken = helpers.findJwt(JSON.parse(rawRefresh)); } catch (e) { refreshToken = helpers.findJwt(rawRefresh); }
       message = {
-        type: "cf-connect", platform: "maia", token: session.token,
+        type: "cf-connect", platform: "maia", token: session.token, refreshToken: refreshToken || null,
         schoolIds: session.schools.map(function (c) { return c.id; }).slice(0, 5), studentUid: session.studentUid || null,
       };
     }

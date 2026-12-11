@@ -105,3 +105,11 @@ test('the connect popup loads no third-party or analytics scripts', () => {
   const srcs = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(srcs, ['./scatter-connect.js']);
 });
+
+test('a Maia connection lasts as long as its refresh token, capped at 30 days', () => {
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const jwt = (exp) => `${b64({ alg: 'HS256' })}.${b64({ exp: Math.floor(exp / 1000) })}.sig`;
+  assert.equal(conn.connectionExpiry(jwt(NOW + 3600e3), NOW, jwt(NOW + 7 * DAY)), NOW + 7 * DAY);
+  assert.equal(conn.connectionExpiry(jwt(NOW + 3600e3), NOW, jwt(NOW + 90 * DAY)), NOW + 30 * DAY);
+  assert.equal(conn.connectionExpiry(jwt(NOW + 3600e3), NOW), NOW + 3600e3);
+});

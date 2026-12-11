@@ -2,7 +2,8 @@
  * The student's Scoir or Maia sign-in, kept so Forge can look up any college's scattergram for them.
  * Encrypted under its own FORGE_TOKEN_KEY subkey, stored apart from the workspace document (never in
  * exports, share links or AI context), and deleted at the earliest of the token's own expiry, 30 days
- * after connecting, a rejected call, Disconnect, or workspace reset. The token is never returned.
+ * after connecting, a rejected call, Disconnect, or workspace reset. Neither token is ever returned. For
+ * Maia, whose access tokens last an hour, the refresh token is kept too so lookups work for the whole period.
  */
 import { openJson, sealJson, vaultAvailable } from "./token-vault";
 import { listDocs } from "./doc-store";
@@ -14,6 +15,10 @@ export type { ScatterPlatform };
 export type ScatterConnection = {
   platform: ScatterPlatform;
   token: string;
+  /** Maia only: renews the one-hour access token. Rotated on every renewal. */
+  refreshToken?: string | null;
+  /** When `token` itself stops working (Maia renews just before). */
+  accessExpiresAt?: number | null;
   schoolId: string;
   studentUid: string | null;
   connectedAt: number;
@@ -29,7 +34,7 @@ const LABEL = "scatter";
 export class ConnectionUnavailableError extends Error {}
 
 /** The JWT `exp` claim in ms, if the token is a JWT that carries one. Nothing else is read or trusted. */
-function jwtExpiry(token: string): number | null {
+export function jwtExpiry(token: string): number | null {
   const parts = token.split(".");
   if (parts.length !== 3) return null;
   try {
@@ -40,9 +45,10 @@ function jwtExpiry(token: string): number | null {
   }
 }
 
-export function connectionExpiry(token: string, connectedAt: number): number {
+/** When the connection ends: the refresh token's expiry when there is one, else the token's, capped at 30 days. */
+export function connectionExpiry(token: string, connectedAt: number, refreshToken?: string | null): number {
   const cap = connectedAt + MAX_CONNECTION_MS;
-  const exp = jwtExpiry(token);
+  const exp = jwtExpiry(refreshToken || token);
   return exp === null ? cap : Math.min(exp, cap);
 }
 

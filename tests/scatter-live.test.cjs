@@ -213,3 +213,39 @@ test('the copilot only resolves exact college names', () => {
   assert.equal(live.resolveCollegeSlug('cornell university'), 'cornell-university');
   assert.equal(live.resolveCollegeSlug('cornell-university'), 'cornell-university');
 });
+
+const jwtAt = (expMs, tag = 'x') => `${Buffer.from('{"alg":"HS256"}').toString('base64url')}.${Buffer.from(JSON.stringify({ exp: Math.floor(expMs / 1000), tag })).toString('base64url')}.sig`;
+
+test('a Maia lookup renews an access token about to expire and saves the rotated refresh token', async () => {
+  const ws = wsId();
+  const now = tick();
+  const oldRefresh = jwtAt(now + 20 * DAY, 'r0');
+  await conn.saveConnection(ws, { platform: 'maia', token: jwtAt(now + 60 * 1000, 'a0'), refreshToken: oldRefresh, accessExpiresAt: now + 60 * 1000, schoolId: '4242', studentUid: '9001', connectedAt: now - 1000, expiresAt: now + 20 * DAY, student: null });
+  const newAccess = jwtAt(now + 3600 * 1000, 'a1');
+  const newRefresh = jwtAt(now + 25 * DAY, 'r1');
+  await withFetch((url, init) => {
+    if (url.includes('jwt-refresh')) return { access_token: newAccess, refresh_token: newRefresh };
+    assert.equal(init.headers.authorization, `Bearer ${newAccess}`, 'uses the renewed token');
+    if (url.includes('college_nid_by_unitid/')) return { nid: 31 };
+    return { 0: { sat: 1500, gpa: 3.9, result: 'Accepted', type: 'Regular Decision' } };
+  }, async (calls) => {
+    const r = await live.fetchLive(ws, 'cornell-university', { now });
+    assert.equal(r.ok, true);
+    assert.equal(calls.filter((c) => c.url.includes('jwt-refresh')).length, 1);
+  });
+  const saved = await conn.loadConnection(ws, now);
+  assert.equal(saved.token, newAccess);
+  assert.equal(saved.refreshToken, newRefresh);
+  assert.equal(saved.accessExpiresAt, now + 3600 * 1000 - ((now + 3600 * 1000) % 1000));
+});
+
+test('a refused Maia refresh deletes the connection and asks to reconnect', async () => {
+  const ws = wsId();
+  const now = tick();
+  await conn.saveConnection(ws, { platform: 'maia', token: jwtAt(now - 1000), refreshToken: jwtAt(now + DAY), accessExpiresAt: now - 1000, schoolId: '4242', studentUid: '9001', connectedAt: now - 5000, expiresAt: now + DAY, student: null });
+  await withFetch(() => ({ status: 401, body: 'no' }), async () => {
+    const r = await live.fetchLive(ws, 'cornell-university', { now });
+    assert.equal(r.error, 'reconnect');
+  });
+  assert.equal(await conn.loadConnection(ws, now), null);
+});

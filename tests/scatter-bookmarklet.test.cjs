@@ -65,3 +65,34 @@ test('the Maia bookmark opens the popup and loads Forge’s connect script', () 
   assert.equal(page.win.opened, `${FORGE}/hub/scatter-connect.html?platform=maia`);
   assert.equal(page.win.__cfConnectPopup, page.popup);
 });
+
+test('the Maia connect script sends the refresh token with the session, only to the Forge popup', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'maia', 'connect.js'), 'utf8');
+  const posted = [];
+  const listeners = [];
+  const popup = { closed: false, postMessage: (msg, origin) => posted.push({ msg, origin }) };
+  let loaded = null;
+  const store = { userRefreshKey: JSON.stringify('rrr.sss.ttt'), userAccessKey: '"aaa.bbb.ccc"' };
+  const helpers = {
+    readSession: () => ({ token: 'aaa.bbb.ccc', schools: [{ id: '22' }], studentUid: '9001' }),
+    findJwt: (v) => (typeof v === 'string' && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(v) ? v : null),
+  };
+  const window = { __cfConnectPopup: popup, addEventListener: (t, fn) => listeners.push(fn), removeEventListener: (t, fn) => listeners.splice(listeners.indexOf(fn), 1) };
+  const document = { currentScript: { src: `${FORGE}/maia/connect.js?v=1` }, createElement: () => ({}), body: { appendChild: (s) => { loaded = s; } } };
+  const localStorage = { getItem: (k) => (k in store ? store[k] : null) };
+  vm.runInNewContext(src, { window, document, localStorage, location: { hostname: 'app.maialearning.com' }, alert() {}, URL });
+  window.__CF_MAIA_HELPERS__ = helpers;
+  loaded.onload();
+  [...listeners].forEach((fn) => fn({ origin: 'https://evil.example', source: popup, data: { type: 'cf-connect:ready' } }));
+  assert.equal(posted.length, 0);
+  [...listeners].forEach((fn) => fn({ origin: FORGE, source: popup, data: { type: 'cf-connect:ready' } }));
+  assert.equal(posted.length, 1);
+  assert.equal(posted[0].origin, FORGE);
+  assert.equal(posted[0].msg.refreshToken, 'rrr.sss.ttt');
+  assert.equal(posted[0].msg.token, 'aaa.bbb.ccc');
+});
+
+test('the popup forwards the refresh token to the connect route', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'hub', 'scatter-connect.js'), 'utf8');
+  assert.match(src, /refreshToken:\s*message\.refreshToken/);
+});
