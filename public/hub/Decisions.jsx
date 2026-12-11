@@ -24,6 +24,91 @@ function expectedText(d, fmtDate) {
   return `Expected ${when}${basis}`;
 }
 
+/** Releases this close get a live countdown, and the portals are checked the moment it ends. */
+const COUNTDOWN_MS = 12 * 60 * 60 * 1000;
+/** How long a finished countdown stays up to say what the check found. */
+const AFTER_MS = 30 * 60 * 1000;
+const pad = (n) => String(n).padStart(2, "0");
+const clock = (ms) => {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
+};
+
+/** Waiting schools with a release time in the next 12 hours (or just past), grouped by that moment. */
+function releaseGroups(waiting, now) {
+  const groups = new Map();
+  for (const a of waiting) {
+    const at = a.decisionDate && a.decisionDate.at ? Date.parse(a.decisionDate.at) : NaN;
+    if (!(at - now <= COUNTDOWN_MS && now - at < AFTER_MS)) continue;
+    groups.set(at, [...(groups.get(at) || []), a]);
+  }
+  return [...groups].sort(([x], [y]) => x - y).map(([at, apps]) => ({ at, apps }));
+}
+
+/**
+ * Counts down to each release and checks those schools' portals when it reaches zero, while the page is on
+ * screen. The server's own check a minute after the release skips a school checked since then
+ * (lib/release-checks.ts), so it only runs when nobody was watching.
+ */
+function ReleaseCountdown({ waiting, onTrackerChange }) {
+  const { SchoolMark } = window.cfApp;
+  const [now, setNow] = React.useState(Date.now);
+  const [runs, setRuns] = React.useState({}); // release ms -> "checking" | "done" | error text
+  const watched = React.useRef(new Set()); // releases this page counted down to
+  const groups = releaseGroups(waiting, now);
+  const live = groups.length > 0;
+
+  React.useEffect(() => {
+    if (!live) return undefined;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [live]);
+
+  React.useEffect(() => {
+    for (const g of groups) {
+      if (g.at > now) { watched.current.add(g.at); continue; }
+      // Only a countdown that ended on screen checks; a page opened later leaves it to the server.
+      if (!watched.current.has(g.at) || runs[g.at] || document.visibilityState !== "visible") continue;
+      const ids = g.apps.filter((a) => a.login).map((a) => a.id);
+      watched.current.delete(g.at);
+      if (!ids.length) continue;
+      setRuns((r) => ({ ...r, [g.at]: "checking" }));
+      window.cfApi.applications({ action: "check", ids })
+        .then((j) => { onTrackerChange(j.data); setRuns((r) => ({ ...r, [g.at]: "done" })); })
+        .catch((e) => setRuns((r) => ({ ...r, [g.at]: e.message || "The check didn't go through." })));
+    }
+  });
+
+  if (!live) return null;
+  return (
+    <section className="cf-countdowns" aria-label="Decisions coming out soon">
+      {groups.map((g) => {
+        const left = g.at - now;
+        const run = runs[g.at];
+        const names = g.apps.map((a) => a.name);
+        const when = new Date(g.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+        const checkable = g.apps.some((a) => a.login);
+        const status = left > 0
+          ? (checkable ? `Out at ${when}. Forge checks ${g.apps.length > 1 ? "these portals" : "the portal"} the moment it ends.` : `Out at ${when}. Save a portal login to have Forge check it then.`)
+          : run === "checking" ? "Checking the portals…"
+          : run === "done" ? "Checked. Anything posted is above; if not, Forge keeps checking."
+          : run ? run
+          : checkable ? "Out now. Forge checks the portals within a minute." : "Out now. Open the portal to see it.";
+        return (
+          <div key={g.at} className="cf-countdown">
+            <div className="cf-countdown__marks">{g.apps.map((a) => <SchoolMark key={a.id} name={a.name} logo={a.logo} />)}</div>
+            <div className="cf-countdown__body">
+              <h3 className="cf-countdown__school">{names.length > 2 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names.join(" and ")}</h3>
+              <p className="cf-countdown__note" role="status">{status}</p>
+            </div>
+            <time className="cf-countdown__clock" dateTime={new Date(g.at).toISOString()}>{clock(left)}</time>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
 const RESULT_NOTE = {
   deferred: "Your application moves to Regular Decision and gets read again with that pool. Send any new grades or news through the portal.",
   waitlisted: "You're on the waitlist. Most schools ask you to opt in through the portal to stay on it.",
@@ -135,6 +220,8 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
       </header>
       {error ? <div role="alert" className="cf-notice">{error}</div> : null}
       {apps.filter((a) => a.stage === "admitted").length >= 1 ? <p className="cf-help" style={{ marginBottom: 20 }}><a href="#board">See your offers on the Decision board →</a></p> : null}
+
+      <ReleaseCountdown waiting={waiting} onTrackerChange={onTrackerChange} />
 
       {hidden.length ? (
         <section className="cf-apps-group" aria-labelledby="dec-new">

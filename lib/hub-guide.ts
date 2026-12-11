@@ -8,7 +8,7 @@
 export const HUB_TABS: Record<string, { label: string; what: string; tools: string[] }> = {
   applications: {
     label: "Portals",
-    what: "Every applicant portal: what each school's portal says, missing items, the expected decision date and each application's status. Opening a school shows its full portal checklist (missing items first, each with its status and date), its portal link, saved login and checks. Mid-year items (mid-year report, BU's \"Senior Grades\") aren't counted as missing before Jan 5; they show as \"not due until Jan 5\" instead. Schools with no portal login yet are listed under \"No portal yet\". Forge signs in on the student's check schedule, and when automatic checks are on and a school's decision has a release time (set_decision_release), it also checks that school one minute after the release. A posted decision only shows as \"posted\" here. A \"Find a school\" box narrows every section to the schools whose name or initials match.",
+    what: "Every applicant portal: what each school's portal says, missing items, the expected decision date and each application's status. Opening a school shows its full portal checklist (missing items first, each with its status and date), its portal link, saved login and checks. Mid-year items (mid-year report, BU's \"Senior Grades\") aren't counted as missing before Jan 5; they show as \"not due until Jan 5\" instead. Schools with no portal login yet are listed under \"No portal yet\". Forge signs in on the student's check schedule, and when automatic checks are on and a school's decision has a release time (set_decision_release), it also checks that school one minute after the release, unless the Decisions page already checked it on screen. A posted decision only shows as \"posted\" here. A \"Find a school\" box narrows every section to the schools whose name or initials match.",
     tools: ["list_applications", "get_application", "check_portals", "set_portal_settings"],
   },
   progress: {
@@ -23,7 +23,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   decisions: {
     label: "Decisions",
-    what: "Posted decisions stay covered until the student opens them; below them, the schools still waiting, soonest expected decision first, with the release time when one is known. \"Research decisions\" asks the copilot to find each school's release date and time (or project it from past cycles) and save it; with a time a decision goes on the calendar as a 15-minute free block, without one as an all-day event, either way with the portal link as location and the school's Forge page in the description.",
+    what: "Posted decisions stay covered until the student opens them; below them, the schools still waiting, soonest expected decision first, with the release time when one is known. A release with a known time in the next 12 hours gets a live countdown at the top (schools sharing a moment together); when it reaches zero with the page on screen, Forge checks those portals right away. \"Research decisions\" asks the copilot to find each school's release date and time (or project it from past cycles) and save it; with a time a decision goes on the calendar as a 15-minute free block, without one as an all-day event, either way with the portal link as location and the school's Forge page in the description.",
     tools: ["list_applications", "get_decision_dates", "set_decision_release", "record_decision", "reveal_decision (only when the student asks to see it)"],
   },
   board: {

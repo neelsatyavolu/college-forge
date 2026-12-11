@@ -46,6 +46,15 @@ export function wantedChecks(workspaceId: string, tracker: Tracker, now = Date.n
   return out;
 }
 
+/**
+ * Whether a release check still has work to do: the Decisions page checks the portal itself when its
+ * countdown ends on screen, so a portal read successfully since the release isn't checked again. A check
+ * that failed (portals are slow at release time) still gets this one.
+ */
+export function checkedSinceRelease(app: Tracker["apps"][number], entry: ReleaseEntry): boolean {
+  return !!app.portal?.ok && app.portal.checkedAt >= entry.at - RELEASE_DELAY_MS;
+}
+
 const sameEntries = (x: ReleaseEntry[], y: ReleaseEntry[]) =>
   x.length === y.length && x.every((e) => y.some((f) => f.a === e.a && f.at === e.at));
 
