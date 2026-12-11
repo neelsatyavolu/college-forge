@@ -1,0 +1,170 @@
+/**
+ * Scoir's private student API, called with the student's own session (header `Authentication`, not
+ * `Authorization`). Field names come from reading Scoir's web client; shapes are parsed loosely and
+ * anything unexpected yields no data rather than an error.
+ */
+import { gpa, sanitizePoint, sat, type ScatterPoint, type ScatterStats, type StudentMarker } from "../scattergrams";
+import { isObject, numericId, platformFetch, PlatformError, type FetchImpl } from "./http";
+
+const BASE = "https://app.scoir.com/api/";
+const APPLICATION_TYPES = ["Early Decision", "Early Decision II", "Regular Decision", "Early Action", "Early Action II", "Rolling"];
+const MAX_NAME = 120;
+
+export type ScoirHit = { scid: string; name: string; state: string | null };
+export type ScoirProfile = { highSchoolId: string | null; canSeeScattergrams: boolean; student: StudentMarker };
+
+function get(token: string, path: string, fetchImpl?: FetchImpl): Promise<unknown> {
+  return platformFetch(BASE + path, { method: "GET", headers: { Authentication: `Bearer ${token}`, accept: "application/json" } }, fetchImpl);
+}
+
+function requireId(v: unknown): string {
+  const id = numericId(v);
+  if (!id) throw new PlatformError("not_found");
+  return id;
+}
+
+/** First value found under any of `keys`, looking in the object and one level of nested objects. */
+function pick(obj: unknown, keys: string[]): unknown {
+  if (!isObject(obj)) return undefined;
+  for (const k of keys) if (obj[k] !== undefined && obj[k] !== null) return obj[k];
+  for (const v of Object.values(obj)) {
+    if (!isObject(v)) continue;
+    for (const k of keys) if (v[k] !== undefined && v[k] !== null) return v[k];
+  }
+  return undefined;
+}
+
+export async function scoirProfile(token: string, fetchImpl?: FetchImpl): Promise<ScoirProfile> {
+  const p = await get(token, "student/profile", fetchImpl);
+  const school = isObject(p) ? p.HighSchool ?? p.highSchool : undefined;
+  const highSchoolId = numericId(pick(p, ["highSchoolId", "HighSchoolId"]) ?? pick(school, ["Id", "id", "HighSchoolId"]));
+  const allowed = pick(p, ["canSeeScattergrams", "CanSeeScattergrams"]) ?? pick(school, ["displayScattergrams", "DisplayScattergrams"]);
+  return {
+    highSchoolId,
+    canSeeScattergrams: allowed !== false,
+    student: {
+      gpa: gpa(pick(p, ["studentUnweightedGpa"])),
+      wgpa: gpa(pick(p, ["studentWeightedGpa"])),
+      sat: sat(pick(p, ["studentHighestSat", "studentSat"])),
+    },
+  };
+}
+
+function hitFrom(item: unknown): ScoirHit | null {
+  if (!isObject(item)) return null;
+  const scid = numericId(item.value ?? item.scid);
+  const t = item.tokens;
+  const name = Array.isArray(t) ? t[0] : isObject(t) ? t.name : item.name ?? item.label;
+  const state = Array.isArray(t) ? t[2] : isObject(t) ? t.state : item.state;
+  if (!scid || typeof name !== "string" || !name.trim()) return null;
+  return { scid, name: name.trim().slice(0, MAX_NAME), state: typeof state === "string" && state.trim() ? state.trim().slice(0, 40) : null };
+}
+
+const listOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : isObject(v) ? ([v.items, v.results, v.data].find(Array.isArray) as unknown[] | undefined) ?? [] : []);
+
+export async function scoirSearch(token: string, name: string, fetchImpl?: FetchImpl): Promise<ScoirHit[]> {
+  const q = encodeURIComponent(name.trim().slice(0, MAX_NAME));
+  const data = await get(token, `university/search/name/${q}?limit=50&exclude2year=false`, fetchImpl);
+  return listOf(data).map(hitFrom).filter((h): h is ScoirHit => h !== null);
+}
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** The scid for a college only when the match is unambiguous; otherwise null so the student picks. */
+export function pickScoirCollege(hits: ScoirHit[], college: { name: string; state: string | null }): string | null {
+  const want = norm(college.name);
+  const stateOk = (h: ScoirHit) => !college.state || !h.state || h.state.toUpperCase() === college.state.toUpperCase();
+  const exact = hits.filter((h) => norm(h.name) === want);
+  const exactInState = exact.filter(stateOk);
+  if (exactInState.length === 1) return exactInState[0].scid;
+  if (exact.length) return null;
+  const close = hits.filter((h) => norm(h.name).includes(want) && stateOk(h));
+  return close.length === 1 && college.state ? close[0].scid : null;
+}
+
+const RESULT_BY_STATE: Record<string, string> = { accepted_state: "Accepted", denied_state: "Denied", waitlisted_state: "Waitlisted", deferred_state: "Deferred" };
+
+function resultOf(r: Record<string, unknown>): string {
+  const state = typeof r.systemState === "string" ? r.systemState.toLowerCase() : "";
+  if (r.rescinded === true || r.guaranteedTransfer === true || state === "rescinded_state") return "Other";
+  if (RESULT_BY_STATE[state]) return RESULT_BY_STATE[state];
+  if (r.accepted === true) return "Accepted";
+  if (r.denied === true) return "Denied";
+  if (r.waitlisted === true) return "Waitlisted";
+  if (r.deferred === true) return "Deferred";
+  return "Other";
+}
+
+const POINT_KEYS = ["gpa", "sat", "systemState", "accepted", "denied"];
+
+/**
+ * Scoir's rows as points. Response shapes were inferred, so an answer Forge can't read throws
+ * "unavailable" rather than being saved (and cached) as "no applicants": rows where none has a
+ * field Forge knows, or an envelope holding nested data but no list Forge recognises.
+ */
+export function normalizeScoirPoints(raw: unknown): ScatterPoint[] {
+  const rows = listOf(raw);
+  const known = rows.some((r) => isObject(r) && POINT_KEYS.some((k) => k in r));
+  if (rows.length && !known) throw new PlatformError("unavailable");
+  if (!rows.length && isObject(raw) && Object.values(raw).some((v) => v !== null && typeof v === "object")) throw new PlatformError("unavailable");
+  return rows
+    .map((r) => (isObject(r) ? sanitizePoint({ gpa: r.gpa, sat: r.sat, result: resultOf(r), round: r.round }) : null))
+    .filter((p): p is ScatterPoint => p !== null);
+}
+
+/** Class years Scoir offers this school, as a from..to range; the last four years when unreadable. */
+function yearRange(raw: unknown, now = new Date()): { from: number; to: number } {
+  const years = JSON.stringify(raw ?? null).match(/\b(19|20)\d{2}\b/g)?.map(Number).filter((y) => y >= 2000 && y <= 2100) ?? [];
+  if (!years.length) return { from: now.getUTCFullYear() - 3, to: now.getUTCFullYear() };
+  return { from: Math.min(...years), to: Math.max(...years) };
+}
+
+function averagesOf(raw: unknown): ScatterStats {
+  const find = (re: RegExp, depth = 0, v: unknown = raw): unknown => {
+    if (!isObject(v) || depth > 2) return undefined;
+    for (const [k, val] of Object.entries(v)) if (re.test(k) && (typeof val === "number" || typeof val === "string")) return val;
+    for (const val of Object.values(v)) {
+      const hit = find(re, depth + 1, val);
+      if (hit !== undefined) return hit;
+    }
+    return undefined;
+  };
+  return { gpa: gpa(find(/^(avg|average).*gpa$/i)), sat: sat(find(/^(avg|average).*sat$/i)) };
+}
+
+/** The class years Scoir offers the school: the cheapest call that needs scattergram access. */
+export async function scoirClassYears(token: string, highSchoolId: string, fetchImpl?: FetchImpl): Promise<unknown> {
+  return get(token, `high_school/${requireId(highSchoolId)}/class_years`, fetchImpl);
+}
+
+export async function scoirScattergram(token: string, highSchoolId: string, scid: string, fetchImpl?: FetchImpl): Promise<{ points: ScatterPoint[]; averages: ScatterStats }> {
+  const hs = requireId(highSchoolId);
+  const id = requireId(scid);
+  let years: unknown = null;
+  try {
+    years = await scoirClassYears(token, hs, fetchImpl);
+  } catch (e) {
+    if (e instanceof PlatformError && e.kind !== "not_found" && e.kind !== "unavailable") throw e;
+  }
+  const { from, to } = yearRange(years);
+  const params = new URLSearchParams({ scid: id, fromYear: String(from), toYear: String(to) });
+  for (const t of APPLICATION_TYPES) params.append("applicationType", t);
+  let raw: unknown = null;
+  try {
+    raw = await get(token, `highschools/${hs}/prospects/assessments?${params}`, fetchImpl);
+  } catch (e) {
+    // The scid came from Scoir's own search, so a 404 here means no past applicants.
+    if (!(e instanceof PlatformError && e.kind === "not_found")) throw e;
+  }
+  const points = normalizeScoirPoints(raw);
+  const avgParams = new URLSearchParams(params);
+  avgParams.set("redacted", "true");
+  avgParams.set("isSuper", "false");
+  let averages: ScatterStats = { gpa: null, sat: null };
+  try {
+    averages = averagesOf(await get(token, `high_school_colleges/${hs}/historical_app_data/${id}?${avgParams}`, fetchImpl));
+  } catch (e) {
+    if (e instanceof PlatformError && e.kind === "expired") throw e;
+  }
+  return { points, averages };
+}

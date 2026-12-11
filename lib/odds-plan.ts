@@ -203,7 +203,8 @@ export function oddsPlan(ws: Workspace, scattergrams: ScattergramDoc | null = nu
   const student = scattergrams ? studentPoint(scattergrams, ws) : null;
   const local = (slug: string) => {
     const c = scattergrams?.colleges[slug];
-    return c ? ` Your high school's past applicants (Maia scattergram): ${summaryLine(summarizeCollege(c, student)).replace(/^[^:]+: /, "")}.` : "";
+    const label = scattergrams?.activeSource === "scoir" ? "Scoir" : "Maia";
+    return c ? ` Your high school's past applicants (${label} scattergram): ${summaryLine(summarizeCollege(c, student)).replace(/^[^:]+: /, "")}.` : "";
   };
   const decided = knownDecisions(ws).slice(0, MAX_DECISIONS_LISTED);
   const schools: OddsStep[] = [];

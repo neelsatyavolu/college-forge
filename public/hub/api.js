@@ -51,6 +51,29 @@ window.cfApi = {
     return j.data;
   },
 
+  /** Which scattergram platform is connected and until when, or null. Never the sign-in itself. */
+  async getScatterConnection() {
+    const res = await fetch("/api/workspace/scattergrams/connect", { credentials: "same-origin", cache: "no-store" });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || j.success === false) throw new Error((j && j.error) || "Couldn't check the connection.");
+    return j.data;
+  },
+
+  async disconnectScatter() {
+    const res = await fetch("/api/workspace/scattergrams/connect", { method: "DELETE", credentials: "same-origin" });
+    if (!res.ok) throw new Error("Disconnect failed");
+  },
+
+  /** One college from the connected platform. Resolves with the server's JSON, including errors and candidates. */
+  async lookupScattergram(slug, opts = {}) {
+    const res = await fetch("/api/workspace/scattergrams/lookup", {
+      method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ slug, ...(opts.refresh ? { refresh: true } : {}), ...(opts.scid ? { scid: opts.scid } : {}) }),
+    });
+    const j = await res.json().catch(() => null);
+    return j || { success: false, error: "Couldn't reach College Forge." };
+  },
+
   async deleteScattergrams() {
     const res = await fetch("/api/workspace/scattergrams", { method: "DELETE", credentials: "same-origin" });
     if (!res.ok) throw new Error("Delete failed");

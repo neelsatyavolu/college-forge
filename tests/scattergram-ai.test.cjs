@@ -102,3 +102,64 @@ test('get_scattergrams is an MCP tool the copilot also gets, read-only and allow
     await fs.promises.rm(dir, { recursive: true, force: true });
   }
 });
+
+// ── Connected Scoir or Maia: live lookups and source-aware wording ─────────
+const scoirDoc = () => ({
+  ...doc, activeSource: 'scoir', student: null, students: { scoir: { gpa: 3.95, wgpa: null, sat: 1510 } },
+  scoirColleges: { 'cornell-university': { slug: 'cornell-university', name: 'Cornell University', rank: 12, maiaTitle: null, fetchedAt: 1, source: 'scoir', platformId: '1100516', n: 1, counts: { Accepted: 1 }, averages: { gpa: null, sat: null }, points: [{ sat: 1520, gpa: 3.95, result: 'Accepted', round: 'Early Decision' }] } },
+});
+
+test('Scoir data is labeled Scoir everywhere and never borrows the Forge profile', () => {
+  const sg = require('../lib/scattergrams.ts');
+  const view = sg.visibleDoc(scoirDoc());
+  const w = workspace();
+  w.applicant = { ...w.applicant, gpaUnweighted: '3.80', sat: '1450' };
+  assert.deepEqual(summary.studentPoint(view, w), { gpa: 3.95, sat: 1510, from: 'scoir' });
+  assert.equal(summary.studentPoint({ ...view, students: {} , student: null }, w), null);
+  const digest = summary.scattergramDigest(view, w);
+  assert.match(digest, /Scoir/);
+  assert.doesNotMatch(digest, /Maia/);
+  assert.match(buildHubSystemPrompt(w, digest), /Scoir/);
+  assert.match(summary.scattergramToolResult(view, w).note, /Scoir/);
+  const plan = oddsPlan({ ...w, colleges: [{ slug: 'cornell-university', name: 'Cornell University', short: 'Cornell' }] }, view);
+  assert.ok(plan.schools.every((s) => !/Maia scattergram/.test(s.prompt)));
+});
+
+test('with nothing imported, the copilot hears about connecting Scoir or Maia', () => {
+  assert.match(buildHubSystemPrompt(workspace(), ''), /Scoir/);
+});
+
+test('get_scattergrams looks a missing school up live when Scoir is connected, without leaking the token', async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'forge-scatter-ai-live-'));
+  const prev = process.env.CF_DATA_DIR, blob = process.env.BLOB_READ_WRITE_TOKEN, key = process.env.FORGE_TOKEN_KEY;
+  process.env.CF_DATA_DIR = dir; delete process.env.BLOB_READ_WRITE_TOKEN;
+  process.env.FORGE_TOKEN_KEY = Buffer.alloc(32, 4).toString('base64');
+  const realFetch = globalThis.fetch;
+  const TOKEN = 'scoir-ai-token-0123456789abcdef';
+  try {
+    const conn = require('../lib/scatter-connection.ts');
+    const ws = 'scatter-ai-live-ws';
+    await store.updateWorkspace(ws, () => workspace());
+    const none = (await mcp.callTool(ws, 'get_scattergrams', { school: 'Cornell University' })).structuredContent;
+    assert.notEqual(none.found, true, 'no connection, no live lookup');
+    await conn.saveConnection(ws, { platform: 'scoir', token: TOKEN, schoolId: '4242', studentUid: null, connectedAt: Date.now(), expiresAt: Date.now() + 86400000, student: { gpa: 3.9, wgpa: null, sat: 1500 } });
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      const body = u.includes('/search/name/') ? [{ value: 1100516, tokens: { name: 'Cornell University', state: 'NY' } }]
+        : u.includes('class_years') ? [2025, 2026] : u.includes('historical_app_data') ? {}
+        : [{ gpa: 3.95, sat: 1520, systemState: 'accepted_state', round: 'Early Decision' }];
+      return new Response(JSON.stringify(body), { status: 200 });
+    };
+    const res = await mcp.callTool(ws, 'get_scattergrams', { school: 'Cornell University' });
+    assert.equal(JSON.stringify(res).includes(TOKEN), false);
+    assert.equal(res.structuredContent.found, true);
+    assert.equal(res.structuredContent.summary.applicants, 1);
+    assert.match(res.structuredContent.note, /Scoir/);
+  } finally {
+    globalThis.fetch = realFetch;
+    if (prev === undefined) delete process.env.CF_DATA_DIR; else process.env.CF_DATA_DIR = prev;
+    if (blob !== undefined) process.env.BLOB_READ_WRITE_TOKEN = blob;
+    if (key === undefined) delete process.env.FORGE_TOKEN_KEY; else process.env.FORGE_TOKEN_KEY = key;
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
+});

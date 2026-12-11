@@ -1,4 +1,5 @@
 const { Badge, Button } = window.CollegeForgeDesignSystem_e95e63;
+const { ConnectCards, ConnectedBar, ReconnectBanner } = window.cfScatterConnect;
 
 // Waitlisted uses a fixed blue: the theme's teal is too close to the success green.
 const RESULT_COLOR = { Accepted: "var(--success)", Denied: "var(--error)", Waitlisted: "#5b7fd6", Deferred: "var(--warning)" };
@@ -17,12 +18,17 @@ function toNumber(value) {
   return match ? parseFloat(match[0]) : null;
 }
 
+const SOURCE_NAME = { scoir: "Scoir", maia: "Maia" };
+const sourceName = (doc) => SOURCE_NAME[(doc && doc.activeSource) || "maia"];
+
+// Scoir's own marker only: its points can be on another GPA scale, so the Forge profile isn't mixed in.
 function studentMarker(doc, applicant) {
-  const maia = (doc && doc.student) || {};
-  const gpa = maia.gpa ?? toNumber(applicant.gpaUnweighted);
-  const sat = maia.sat ?? toNumber(applicant.sat);
-  const fromMaia = maia.gpa != null && maia.sat != null;
-  return gpa != null && gpa <= 5 && sat != null && sat >= 400 && sat <= 1600 ? { gpa, sat, fromMaia } : null;
+  const own = (doc && doc.student) || {};
+  const scoir = doc && doc.activeSource === "scoir";
+  const gpa = own.gpa ?? (scoir ? null : toNumber(applicant.gpaUnweighted));
+  const sat = own.sat ?? (scoir ? null : toNumber(applicant.sat));
+  const fromMaia = own.gpa != null && own.sat != null;
+  return gpa != null && gpa <= 5 && sat != null && sat >= 400 && sat <= 1600 ? { gpa, sat, fromMaia, source: sourceName(doc) } : null;
 }
 
 // Draw at the container's real width so labels stay readable on phones.
@@ -71,7 +77,7 @@ function ScatterChart({ college, student }) {
   // Fit the axes to the points (with a minimum span) so the plot isn't mostly empty.
   const maxSat = 1600;
   const minSat = Math.min(maxSat - 300, Math.floor((Math.min(...sats) - 20) / 100) * 100);
-  const maxGpa = Math.max(4, Math.ceil(Math.max(...gpas, 0) * 4) / 4);
+  const maxGpa = Math.max(college.gpaMax || 4, Math.ceil(Math.max(...gpas, 0) * 4) / 4);
   const minGpa = Math.min(maxGpa - 0.5, Math.floor((Math.min(...gpas) - 0.05) * 4) / 4);
   const x = (s) => pad.l + ((s - minSat) / (maxSat - minSat)) * (W - pad.l - pad.r);
   const y = (g) => pad.t + (1 - (g - minGpa) / (maxGpa - minGpa)) * (H - pad.t - pad.b);
@@ -105,14 +111,14 @@ function ScatterChart({ college, student }) {
           ? <path key={i} d={shape(x(p.sat), y(p.gpa), dot * 0.9)} fill={colorFor(p.result)} fillOpacity="0.8">{title}</path>
           : <circle key={i} cx={x(p.sat)} cy={y(p.gpa)} r={dot} fill={colorFor(p.result)} fillOpacity="0.8">{title}</circle>;
       })}
-      {college.averages.sat != null && college.averages.gpa != null && <path d={`M${x(college.averages.sat) - 7} ${y(college.averages.gpa)}h14M${x(college.averages.sat)} ${y(college.averages.gpa) - 7}v14`} stroke="var(--ink)" strokeWidth="1.8"><title>{`Maia average — SAT ${college.averages.sat}, GPA ${college.averages.gpa}`}</title></path>}
+      {college.averages.sat != null && college.averages.gpa != null && <path d={`M${x(college.averages.sat) - 7} ${y(college.averages.gpa)}h14M${x(college.averages.sat)} ${y(college.averages.gpa) - 7}v14`} stroke="var(--ink)" strokeWidth="1.8"><title>{`${SOURCE_NAME[college.source || "maia"]} average: SAT ${college.averages.sat}, GPA ${college.averages.gpa}`}</title></path>}
       {student && <path d={diamond(x(student.sat), y(student.gpa), 8)} fill="var(--coral)" stroke="var(--canvas)" strokeWidth="2"><title>{`You — SAT ${student.sat}, GPA ${student.gpa}`}</title></path>}
     </svg>
     </div>
   );
 }
 
-function Legend({ hasStudent }) {
+function Legend({ hasStudent, source = "Maia" }) {
   const items = [["Accepted", RESULT_COLOR.Accepted], ["Denied", RESULT_COLOR.Denied], ["Waitlisted", RESULT_COLOR.Waitlisted], ["Deferred", RESULT_COLOR.Deferred]];
   const item = { display: "inline-flex", alignItems: "center", gap: 6 };
   return <ul style={{ display: "flex", flexWrap: "wrap", gap: 14, listStyle: "none", padding: 0, margin: "0 0 16px", fontSize: 12, color: "var(--muted)" }}>
@@ -121,7 +127,7 @@ function Legend({ hasStudent }) {
     <li style={item}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d={triangle(6, 6.5, 4.5)} fill="var(--muted)" /></svg>Early Action</li>
     <li style={item}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="var(--muted)" /></svg>Regular / other</li>
     {hasStudent && <li style={item}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d={diamond(6, 6, 5)} fill="var(--coral)" /></svg>You</li>}
-    <li style={item}><span aria-hidden="true" style={{ color: "var(--ink)", fontWeight: 600 }}>+</span>Maia average</li>
+    <li style={item}><span aria-hidden="true" style={{ color: "var(--ink)", fontWeight: 600 }}>+</span>{`${source} average`}</li>
   </ul>;
 }
 
@@ -138,7 +144,7 @@ function CollegeScatter({ college, student }) {
         </span>
       </div>
       {college.n === 0
-        ? <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>Maia has no past applicants from your school for this college.</p>
+        ? <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>{`${SOURCE_NAME[college.source || "maia"]} has no past applicants from your school for this college.`}</p>
         : <>
           <ScatterChart college={college} student={student} />
           {unplotted > 0 && <p style={{ margin: "6px 0 0", fontSize: 12, color: "var(--muted)" }}>{unplotted} applicant{unplotted === 1 ? "" : "s"} without both SAT and GPA aren’t plotted.</p>}
@@ -177,11 +183,13 @@ function OtherScatters({ colleges, student }) {
  * Find any school. One already imported opens its chart here; any other goes on a
  * queue that the next bookmark run imports along with the list.
  */
-function LookupSchool({ doc, student, onList }) {
+function LookupSchool({ doc, student, onList, live, onLive }) {
   const [query, setQuery] = React.useState("");
   const [results, setResults] = React.useState([]);
   const [picked, setPicked] = React.useState(null);
   const [queue, setQueue] = React.useState(readQueue);
+  // Connected: what the live lookup is doing for the picked school (loading, or its error and candidates).
+  const [lookup, setLookup] = React.useState(null);
   // The popup empties the queue as it imports, so re-read it when the student comes back.
   React.useEffect(() => {
     const sync = () => setQueue(readQueue());
@@ -203,7 +211,13 @@ function LookupSchool({ doc, student, onList }) {
   }, [query]);
 
   const queued = new Set(queue.map((c) => c.slug));
-  const pick = (c) => { setPicked(c); setQuery(""); setResults([]); };
+  const pick = async (c, scid) => {
+    setPicked(c); setQuery(""); setResults([]);
+    if (!live) return;
+    setLookup({ loading: true });
+    const r = await onLive(c.slug, scid ? { scid } : {});
+    setLookup(r.success ? null : { error: r.error, candidates: r.candidates || [] });
+  };
   const enqueue = (c) => {
     const next = [...queue.filter((q) => q.slug !== c.slug), { slug: c.slug, name: c.name, scorecardId: c.scorecardId || null }].slice(-100);
     writeQueue(next); setQueue(next);
@@ -222,7 +236,19 @@ function LookupSchool({ doc, student, onList }) {
           {doc && doc.colleges[c.slug] ? <span style={{ color: "var(--muted)" }}> · imported</span> : null}
         </button></li>)}
       </ul>}
-      {picked && <div style={{ marginTop: 16 }}>
+      {picked && live && <div style={{ marginTop: 16 }}>
+        {lookup && lookup.loading ? <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>{`Loading ${picked.name} from ${live}…`}</p>
+          : lookup && lookup.error ? <div>
+            <p style={{ margin: "0 0 8px", fontSize: 14, color: "var(--body)" }}>{lookup.error}</p>
+            {lookup.candidates.length > 0 && <ul style={{ listStyle: "none", padding: 0, margin: 0, maxWidth: 480 }}>
+              {lookup.candidates.map((c) => <li key={c.scid}><button type="button" onClick={() => pick(picked, c.scid)} style={{ display: "block", width: "100%", textAlign: "left", border: 0, borderBottom: "1px solid var(--hairline)", background: "transparent", padding: "8px 2px", fontSize: 13, color: "var(--ink)", cursor: "pointer" }}>
+                {c.name}{c.state ? <span style={{ color: "var(--muted)" }}>{" · " + c.state}</span> : null}
+              </button></li>)}
+            </ul>}
+          </div>
+          : pickedData ? <CollegeScatter college={pickedData} student={student} /> : null}
+      </div>}
+      {picked && !live && <div style={{ marginTop: 16 }}>
         {pickedData
           ? <CollegeScatter college={pickedData} student={student} />
           : <div style={{ border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", padding: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
@@ -232,7 +258,7 @@ function LookupSchool({ doc, student, onList }) {
             {!onList.has(picked.slug) && !queued.has(picked.slug) && <Button size="sm" onClick={() => enqueue(picked)}>Import on next Maia run</Button>}
           </div>}
       </div>}
-      {queue.length > 0 && <p style={{ margin: "12px 0 0", fontSize: 13, color: "var(--muted)" }}>
+      {!live && queue.length > 0 && <p style={{ margin: "12px 0 0", fontSize: 13, color: "var(--muted)" }}>
         {"Waiting for the next Maia run: "}
         {queue.map((c, i) => <React.Fragment key={c.slug}>{i > 0 ? ", " : ""}{c.name} <button type="button" aria-label={`Remove ${c.name}`} onClick={() => dequeue(c.slug)} style={{ border: 0, background: "transparent", color: "var(--coral)", cursor: "pointer", padding: 0, fontSize: 13 }}>×</button></React.Fragment>)}
       </p>}
@@ -243,8 +269,8 @@ function LookupSchool({ doc, student, onList }) {
 function ImportSetup({ imported, onDelete, busy }) {
   const linkRef = React.useRef(null);
   const [copied, setCopied] = React.useState(false);
-  // Once data is imported, the setup steps only matter for a refresh, so they start collapsed.
-  const [open, setOpen] = React.useState(!imported);
+  // Connecting (the cards above) is the main path now, so these steps start collapsed.
+  const [open, setOpen] = React.useState(false);
   const code = bookmarkletCode(window.location.origin);
   // React warns on javascript: hrefs in JSX, so the bookmarklet link is set directly.
   React.useEffect(() => { if (linkRef.current) linkRef.current.setAttribute("href", code); }, [code]);
@@ -254,7 +280,7 @@ function ImportSetup({ imported, onDelete, busy }) {
   return (
     <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} style={{ border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", padding: open ? 20 : "12px 20px", background: "var(--surface-soft)", marginBottom: 24 }}>
       <summary style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, cursor: "pointer", listStyle: "none", marginBottom: open ? 8 : 0 }}>
-        <h2 className="cf-display" style={{ margin: 0, fontSize: 22, color: "var(--ink)" }}>{imported ? "Refresh from Maia" : "Import from Maia Learning"}</h2>
+        <h2 className="cf-display" style={{ margin: 0, fontSize: 22, color: "var(--ink)" }}>{imported ? "Refresh from Maia without connecting" : "Or import from Maia without connecting"}</h2>
         <span style={{ fontSize: 13, color: "var(--coral)", whiteSpace: "nowrap" }}>{open ? "Hide ▴" : "Show steps ▾"}</span>
       </summary>
       <p style={{ margin: "0 0 12px", fontSize: 14, color: "var(--body)" }}>If your high school uses Maia Learning, you can bring in its scattergrams: where past applicants from your school landed, by GPA and SAT. Every college on your list comes in automatically, and you can look up any other school.</p>
@@ -274,12 +300,56 @@ function Scattergrams({ data }) {
   const [loading, setLoading] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState("");
+  const [connection, setConnection] = React.useState(null);
+  const [reconnect, setReconnect] = React.useState(null); // { platform, message } after an expired sign-in
+  const [progress, setProgress] = React.useState("");
 
   const load = React.useCallback(async () => {
-    try { setDoc(await window.cfApi.getScattergrams()); setError(""); }
+    try {
+      const [nextDoc, nextConnection] = await Promise.all([window.cfApi.getScattergrams(), window.cfApi.getScatterConnection().catch(() => null)]);
+      setDoc(nextDoc); setConnection(nextConnection); setError("");
+      if (nextConnection) setReconnect(null);
+    }
     catch (e) { setError(e.message || "Couldn’t load scattergrams."); }
     finally { setLoading(false); }
   }, []);
+
+  /** One live lookup; keeps the page's data and connection state in step with the answer. */
+  const lookupLive = React.useCallback(async (slug, opts) => {
+    const r = await window.cfApi.lookupScattergram(slug, opts);
+    if (r.success) setDoc(r.data.scattergrams);
+    else if (r.code === "reconnect" || r.code === "not_connected") {
+      setConnection(null);
+      if (r.code === "reconnect" && r.platform) setReconnect({ platform: r.platform, message: r.error });
+    }
+    return r;
+  }, []);
+
+  const disconnect = async () => {
+    if (!window.confirm("Disconnect? College Forge forgets your sign-in. Schools you already looked up stay saved.")) return;
+    setBusy(true);
+    try { await window.cfApi.disconnectScatter(); setConnection(null); }
+    catch (e) { setError(e.message || "Disconnect failed."); }
+    finally { setBusy(false); }
+  };
+
+  // Every school on the list, one at a time and a little over a second apart (the server allows one a second).
+  const refreshList = async () => {
+    setBusy(true); setError("");
+    const list = data.colleges;
+    let failed = 0;
+    for (let i = 0; i < list.length; i++) {
+      setProgress(`Refreshing ${i + 1} of ${list.length}`);
+      const r = await lookupLive(list[i].slug, { refresh: true });
+      if (!r.success) {
+        if (["reconnect", "not_connected", "not_enabled", "busy", "rate_limited", "full"].includes(r.code)) { setError(r.error); break; }
+        failed++;
+      }
+      if (i < list.length - 1) await new Promise((done) => setTimeout(done, 1100));
+    }
+    setProgress(failed ? `${failed} couldn’t be found` : "");
+    setBusy(false);
+  };
   // The import finishes in a popup, so re-read when the student comes back to this tab.
   React.useEffect(() => {
     load();
@@ -313,20 +383,23 @@ function Scattergrams({ data }) {
           <h1 className="cf-page-title">Scattergrams</h1>
           <p className="cf-page-lede">Where past applicants from your high school landed, by GPA and SAT: every college on your list, and any other school you look up.</p>
         </div>
-        {doc && <Badge variant="cream" uppercase>{`Imported ${new Date(doc.importedAt).toLocaleDateString()}${doc.classOfYears ? ` · last ${doc.classOfYears} classes` : ""}`}</Badge>}
+        {doc && <Badge variant="cream" uppercase>{`${doc.activeSource === "scoir" ? "Updated" : "Imported"} ${new Date(doc.importedAt).toLocaleDateString()}${doc.classOfYears ? ` · last ${doc.classOfYears} classes` : ""}`}</Badge>}
       </header>
       {error && <p role="alert" style={{ color: "var(--error)", fontSize: 14 }}>{error}</p>}
-      {!loading && <ImportSetup key={doc ? "refresh" : "import"} imported={Boolean(doc)} onDelete={remove} busy={busy} />}
-      {!loading && <LookupSchool doc={doc} student={student} onList={onList} />}
+      {!loading && reconnect && !connection && <ReconnectBanner platform={reconnect.platform} message={reconnect.message} />}
+      {!loading && connection && <ConnectedBar connection={connection} onDisconnect={disconnect} onRefreshList={refreshList} progress={progress} busy={busy} />}
+      {!loading && !connection && !reconnect && <ConnectCards />}
+      {!loading && !connection && <ImportSetup key={doc ? "refresh" : "import"} imported={Boolean(doc)} onDelete={remove} busy={busy} />}
+      {!loading && <LookupSchool key={connection ? connection.platform : "queue"} doc={doc} student={student} onList={onList} live={connection ? SOURCE_NAME[connection.platform] : null} onLive={lookupLive} />}
       {loading ? <p style={{ color: "var(--muted)", fontSize: 14 }}>Loading…</p>
         : !doc ? null
         : <>
-          <Legend hasStudent={Boolean(student)} />
-          {student && <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>{`You: SAT ${student.sat}, unweighted GPA ${student.gpa}${student.fromMaia ? " (from Maia)" : " (from your profile)"}. Your school's history is a rough guide, not a prediction.`}</p>}
+          <Legend hasStudent={Boolean(student)} source={sourceName(doc)} />
+          {student && <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>{`You: SAT ${student.sat}, unweighted GPA ${student.gpa}${student.fromMaia ? ` (from ${student.source})` : " (from your profile)"}. Your school's history is a rough guide, not a prediction.`}</p>}
           <div style={{ display: "grid", gap: 16 }}>
             {imported.map((c) => <CollegeScatter key={c.slug} college={c} student={student} />)}
           </div>
-          {notImported.length > 0 && <p style={{ marginTop: 16, fontSize: 13, color: "var(--muted)" }}>{`Not imported yet: ${notImported.map((c) => c.short || c.name).join(", ")}. Click the bookmark in Maia again to add them.`}</p>}
+          {notImported.length > 0 && <p style={{ marginTop: 16, fontSize: 13, color: "var(--muted)" }}>{`Not looked up yet: ${notImported.map((c) => c.short || c.name).join(", ")}. ${connection ? "Use Refresh my list to add them." : "Click the bookmark in Maia again to add them."}`}</p>}
           <OtherScatters colleges={others} student={student} />
         </>}
     </div>

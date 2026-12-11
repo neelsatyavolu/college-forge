@@ -1,0 +1,9 @@
+{
+  "0": { "sat": "1510", "gpa": "3.92", "result": "Accepted", "type": "Early Decision" },
+  "1": { "sat": 1430, "gpa": 3.78, "result": "Denied", "type": "Regular Decision" },
+  "2": { "sat": null, "gpa": 3.85, "result": "Waitlisted", "type": "Regular Decision" },
+  "avg_gpa": "3.88",
+  "avg_sat": "1490",
+  "college_table_data": { "gpa": 3.9, "sat": 1500 },
+  "student": { "gpa": "3.90", "wgpa": "4.30", "sat": "1500" }
+}

@@ -5,6 +5,8 @@
 export type ScatterPoint = { sat: number | null; gpa: number | null; result: string; round: string | null };
 export type ScatterStats = { gpa: number | null; sat: number | null };
 export type StudentMarker = { gpa: number | null; wgpa: number | null; sat: number | null };
+/** Where a college's points came from: Maia (bookmark import or connected) or Scoir (connected). */
+export type ScatterPlatform = "scoir" | "maia";
 
 export type CollegeScattergram = {
   slug: string;
@@ -15,6 +17,12 @@ export type CollegeScattergram = {
   /** Maia's id for the college, so a later run skips the name lookup Maia rate-limits. */
   maiaNid?: number | null;
   fetchedAt: number;
+  /** Missing on data saved before Scoir support: read as "maia". */
+  source?: ScatterPlatform;
+  /** The platform's own college id when it isn't Maia's (Scoir's scid). */
+  platformId?: string | null;
+  /** Top of the GPA axis for these points: 4, 4.33 or 5. */
+  gpaMax?: number | null;
   n: number;
   counts: Record<string, number>;
   averages: ScatterStats;
@@ -25,8 +33,16 @@ export type ScattergramDoc = {
   version: 1;
   importedAt: number;
   classOfYears: string | null;
+  /** Maia's marker (bookmark imports); kept for data saved before `students`. */
   student: StudentMarker | null;
+  /** Which platform's colleges the student sees; missing means "maia". */
+  activeSource?: ScatterPlatform;
+  /** The student's own marker per platform, from connected lookups. */
+  students?: Partial<Record<ScatterPlatform, StudentMarker>>;
+  /** Maia's colleges (bookmark import or connected Maia). */
   colleges: Record<string, CollegeScattergram>;
+  /** Scoir's colleges, kept apart so one platform never overwrites the other's data for a college. */
+  scoirColleges?: Record<string, CollegeScattergram>;
 };
 
 export const MAX_IMPORT_COLLEGES = 300;
@@ -48,11 +64,11 @@ function numberIn(value: unknown, min: number, max: number): number | null {
   return Number.isFinite(n) && n >= min && n <= max ? n : null;
 }
 
-const sat = (v: unknown) => {
+export const sat = (v: unknown) => {
   const n = numberIn(v, 400, 1600);
   return n === null ? null : Math.round(n);
 };
-const gpa = (v: unknown) => numberIn(v, 0, 5);
+export const gpa = (v: unknown) => numberIn(v, 0, 5);
 const maiaNid = (v: unknown) => {
   const n = numberIn(v, 1, 9_999_999_999);
   return n === null ? null : Math.round(n);
@@ -70,7 +86,7 @@ function result(value: unknown): string {
   return RESULTS.find((r) => r.toLowerCase() === text) || "Other";
 }
 
-function sanitizePoint(value: unknown): ScatterPoint | null {
+export function sanitizePoint(value: unknown): ScatterPoint | null {
   if (!isObject(value)) return null;
   const point = { sat: sat(value.sat), gpa: gpa(value.gpa), result: result(value.result), round: label(value.round, MAX_ROUND) };
   return point.sat === null && point.gpa === null ? null : point;
@@ -82,7 +98,7 @@ function countResults(points: ScatterPoint[]): Record<string, number> {
   return Object.fromEntries(counts);
 }
 
-function sanitizeStudent(value: unknown): StudentMarker | null {
+export function sanitizeStudent(value: unknown): StudentMarker | null {
   if (!isObject(value)) return null;
   const marker = { gpa: gpa(value.gpa), wgpa: numberIn(value.wgpa, 0, 6), sat: sat(value.sat) };
   return marker.gpa === null && marker.wgpa === null && marker.sat === null ? null : marker;
@@ -132,6 +148,8 @@ export function applyScattergramImport(
       maiaTitle: label(entry.maiaTitle, 160),
       maiaNid: maiaNid(entry.nid),
       fetchedAt: now,
+      source: "maia",
+      gpaMax: gpaMaxOf(clean),
       n: clean.length,
       counts: countResults(clean),
       averages,
@@ -149,12 +167,87 @@ export function applyScattergramImport(
   return {
     skipped,
     doc: {
+      ...existing,
       version: 1,
+      activeSource: "maia",
       importedAt: now,
       classOfYears: classOfYears ?? existing?.classOfYears ?? null,
       student: sanitizeStudent(body.student) ?? existing?.student ?? null,
       colleges,
     },
+  };
+}
+
+export const activeSource = (doc: ScattergramDoc | null): ScatterPlatform => doc?.activeSource ?? "maia";
+
+/** One platform's saved colleges. */
+export function collegesFor(doc: ScattergramDoc | null, source: ScatterPlatform): Record<string, CollegeScattergram> {
+  if (!doc) return {};
+  return source === "scoir" ? doc.scoirColleges ?? {} : doc.colleges;
+}
+
+/** Top of the GPA axis: 4 when every point fits, else 4.33, else 5. Null without GPAs. */
+function gpaMaxOf(points: ScatterPoint[]): number | null {
+  const top = Math.max(-Infinity, ...points.map((p) => p.gpa ?? -Infinity));
+  if (!Number.isFinite(top)) return null;
+  return top <= 4 ? 4 : top <= 4.33 ? 4.33 : 5;
+}
+
+/** What the student sees: only the active platform's colleges, with that platform's marker. */
+export function visibleDoc(doc: ScattergramDoc): ScattergramDoc {
+  const active = activeSource(doc);
+  const colleges = collegesFor(doc, active);
+  const student = doc.students?.[active] ?? (active === "maia" ? doc.student : null);
+  return { ...doc, colleges, student };
+}
+
+export function setActiveSource(doc: ScattergramDoc | null, source: ScatterPlatform, now = Date.now()): ScattergramDoc {
+  const base: ScattergramDoc = doc ?? { version: 1, importedAt: now, classOfYears: null, student: null, colleges: {} };
+  return { ...base, activeSource: source };
+}
+
+export type LiveCollege = {
+  slug: string;
+  name: string;
+  rank: number | null;
+  source: ScatterPlatform;
+  platformId: string | null;
+  maiaNid?: number | null;
+  points: ScatterPoint[];
+  averages: ScatterStats;
+};
+
+/** Save one college fetched live from a connected platform; that platform becomes the one shown. */
+export function mergeLiveCollege(doc: ScattergramDoc | null, entry: LiveCollege, student: StudentMarker | null, now = Date.now()): ScattergramDoc {
+  const base = setActiveSource(doc, entry.source, now);
+  const current = collegesFor(base, entry.source);
+  if (!current[entry.slug] && Object.keys(current).length >= MAX_STORED_COLLEGES) {
+    throw new ScattergramInputError(`At most ${MAX_STORED_COLLEGES} colleges can be saved. Delete the saved data and look schools up again.`);
+  }
+  const points = entry.points.slice(0, MAX_POINTS_PER_COLLEGE);
+  const college: CollegeScattergram = {
+    slug: entry.slug,
+    name: entry.name,
+    rank: entry.rank,
+    maiaTitle: null,
+    maiaNid: entry.maiaNid ?? null,
+    fetchedAt: now,
+    source: entry.source,
+    platformId: entry.platformId,
+    gpaMax: gpaMaxOf(points),
+    n: points.length,
+    counts: countResults(points),
+    averages: entry.averages,
+    points,
+  };
+  const marker = sanitizeStudent(student);
+  return {
+    ...base,
+    importedAt: now,
+    students: marker ? { ...base.students, [entry.source]: marker } : base.students,
+    ...(entry.source === "scoir"
+      ? { scoirColleges: { ...current, [entry.slug]: college } }
+      : { colleges: { ...base.colleges, [entry.slug]: college } }),
   };
 }
 

@@ -209,6 +209,8 @@
 
   var helpers = { readSession: readSession, describeStorage: describeStorage, normalizeScatter: normalizeScatter, pickSearchHit: pickSearchHit, findJwt: findJwt, findId: findId };
   if (typeof window !== "undefined" && window.__CF_MAIA_TEST__) { window.__CF_MAIA_TEST__ = helpers; return; }
+  // The Maia connect bookmark (public/maia/connect.js) loads this file only for readSession.
+  if (typeof window !== "undefined" && window.__CF_MAIA_HELPERS__ === true) { window.__CF_MAIA_HELPERS__ = helpers; return; }
 
   // ── Run in the browser ─────────────────────────────────────────────────
   var script = document.currentScript;

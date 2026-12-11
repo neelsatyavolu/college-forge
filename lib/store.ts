@@ -555,6 +555,8 @@ const careerAiKey = (id: string) => `career-ai/${safeId(id)}.json`;
 const copilotChatsKey = (id: string) => `copilot-chats/${safeId(id)}.json`;
 /** The student's encrypted AI sign-in, held only while background research runs (lib/token-vault.ts). */
 const aiVaultKey = (id: string) => `ai-vault/${safeId(id)}.json`;
+/** The student's encrypted Scoir or Maia sign-in for live scattergram lookups (lib/scatter-connection.ts). */
+const scatterConnectionKey = (id: string) => `scatter-connections/${safeId(id)}.json`;
 
 export function newWorkspaceId(): string {
   return randomUUID();
@@ -778,6 +780,8 @@ export async function copyWorkspace(anonymousId: string, newId: string): Promise
   if (scatter !== null && (await readText(scattergramKey(newId))) === null) await writeText(scattergramKey(newId), scatter, "application/json");
   const chats = await readText(copilotChatsKey(anonymousId));
   if (chats !== null && (await readText(copilotChatsKey(newId))) === null) await writeText(copilotChatsKey(newId), chats, "application/json");
+  const connection = await readText(scatterConnectionKey(anonymousId));
+  if (connection !== null && (await readText(scatterConnectionKey(newId))) === null) await writeText(scatterConnectionKey(newId), connection, "application/json");
   return true;
 }
 
@@ -788,6 +792,7 @@ export async function retireWorkspace(anonymousId: string): Promise<void> {
   await deleteText(workspaceKey(anonymousId));
   await deleteText(scattergramKey(anonymousId)).catch(() => undefined);
   await deleteText(copilotChatsKey(anonymousId)).catch(() => undefined);
+  await deleteText(scatterConnectionKey(anonymousId)).catch(() => undefined);
 }
 
 /** Read only: null when no workspace is stored under this id. Migrations apply in memory and are never written. */
@@ -810,12 +815,25 @@ export async function updateWorkspace(id: string, mutate: WorkspaceMutation): Pr
 export async function resetWorkspace(id: string): Promise<Workspace> {
   await deleteScattergramText(id);
   await deleteAiVaultText(id).catch(() => undefined);
+  await deleteScatterConnectionText(id).catch(() => undefined);
   await deleteCareerAiText(id).catch(() => undefined);
   await deleteCopilotChatsText(id);
   return updateWorkspace(id, () => emptyWorkspace());
 }
 
 /** Encrypted AI sign-in for background research (lib/token-vault.ts); never part of the workspace document. */
+export async function readScatterConnectionText(id: string): Promise<string | null> {
+  return readText(scatterConnectionKey(id));
+}
+
+export async function writeScatterConnectionText(id: string, text: string): Promise<void> {
+  await writeText(scatterConnectionKey(id), text, "application/json");
+}
+
+export async function deleteScatterConnectionText(id: string): Promise<void> {
+  await deleteText(scatterConnectionKey(id));
+}
+
 export async function readAiVaultText(id: string): Promise<string | null> {
   return readText(aiVaultKey(id));
 }

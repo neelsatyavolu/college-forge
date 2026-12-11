@@ -3,7 +3,7 @@
 // own GPA and SAT fared. Points are anonymous (no names), but they describe real
 // classmates, so this stays out of share links and exports like the raw file does.
 import type { Workspace } from "./store";
-import { decodeScattergramDoc, type CollegeScattergram, type ScatterPoint, type ScattergramDoc } from "./scattergrams";
+import { activeSource, decodeScattergramDoc, visibleDoc, type CollegeScattergram, type ScatterPoint, type ScattergramDoc } from "./scattergrams";
 import { readScattergramText } from "./store";
 
 /** "Near you": within this much unweighted GPA and SAT of the student. */
@@ -12,7 +12,10 @@ const NEAR_SAT = 50;
 const MAX_DIGEST_SCHOOLS = 40;
 const MAX_POINTS_RETURNED = 400;
 
-export type StudentPoint = { gpa: number; sat: number; from: "maia" | "profile" };
+export type StudentPoint = { gpa: number; sat: number; from: "maia" | "scoir" | "profile" };
+
+/** The platform the scattergrams came from, as the student knows it. */
+export const SOURCE_LABEL = { maia: "MaiaLearning", scoir: "Scoir" } as const;
 
 export type ScatterSummary = {
   slug: string;
@@ -29,7 +32,8 @@ export type ScatterSummary = {
 
 export async function loadScattergrams(workspaceId: string): Promise<ScattergramDoc | null> {
   try {
-    return decodeScattergramDoc(await readScattergramText(workspaceId));
+    const doc = decodeScattergramDoc(await readScattergramText(workspaceId));
+    return doc ? visibleDoc(doc) : null;
   } catch {
     return null;
   }
@@ -41,10 +45,15 @@ function firstNumber(value: unknown): number | null {
   return m ? parseFloat(m[0]) : null;
 }
 
-/** The student's own point: Maia's marker when it has both numbers, else the Forge profile. */
+/**
+ * The student's own point: the platform's marker when it has both numbers, else (Maia only) the Forge
+ * profile. Scoir's points can be on another GPA scale, so its data never borrows the profile's GPA.
+ */
 export function studentPoint(doc: ScattergramDoc | null, ws: Workspace): StudentPoint | null {
   const m = doc?.student;
-  if (m?.gpa != null && m?.sat != null) return { gpa: m.gpa, sat: m.sat, from: "maia" };
+  const source = activeSource(doc);
+  if (m?.gpa != null && m?.sat != null) return { gpa: m.gpa, sat: m.sat, from: source };
+  if (source === "scoir") return null;
   const gpa = firstNumber(ws.applicant?.gpaUnweighted);
   // Empty fields hold "—", so take the first one that has a number.
   const sat = firstNumber(ws.profile?.testing?.sat) ?? firstNumber(ws.applicant?.sat);
@@ -121,8 +130,8 @@ export function scattergramDigest(doc: ScattergramDoc | null, ws: Workspace): st
   const lines = ordered.slice(0, MAX_DIGEST_SCHOOLS).map((c) => `- ${onList.has(c.slug) ? "" : "(not on list) "}${summaryLine(summarizeCollege(c, student))}`);
   const missing = ws.colleges.filter((c) => !doc.colleges[c.slug]).map((c) => c.short || c.name);
   return [
-    `Imported ${new Date(doc.importedAt).toISOString().slice(0, 10)}${doc.classOfYears ? `, last ${doc.classOfYears} graduating classes` : ""}; ${all.length} schools.` +
-      (student ? ` The student's point: GPA ${student.gpa} unweighted, SAT ${student.sat} (from ${student.from === "maia" ? "Maia" : "the Forge profile"}).` : ""),
+    `From ${SOURCE_LABEL[activeSource(doc)]}. Updated ${new Date(doc.importedAt).toISOString().slice(0, 10)}${doc.classOfYears ? `, last ${doc.classOfYears} graduating classes` : ""}; ${all.length} schools.` +
+      (student ? ` The student's point: GPA ${student.gpa} unweighted, SAT ${student.sat} (from ${student.from === "profile" ? "the Forge profile" : SOURCE_LABEL[student.from]}).` : ""),
     ...lines,
     ...(ordered.length > MAX_DIGEST_SCHOOLS ? [`- …and ${ordered.length - MAX_DIGEST_SCHOOLS} more; call get_scattergrams.`] : []),
     ...(missing.length ? [`List schools not imported yet: ${missing.join(", ")}.`] : []),
@@ -139,7 +148,7 @@ export function findImported(doc: ScattergramDoc, school: string): CollegeScatte
 /** The get_scattergrams tool's answer. */
 export function scattergramToolResult(doc: ScattergramDoc | null, ws: Workspace, school?: string) {
   if (!doc) {
-    return { imported: false, note: "No scattergrams imported. The student can import their high school's MaiaLearning scattergrams from the Scattergrams tab (a bookmark run while signed in to Maia)." };
+    return { imported: false, note: "No scattergrams yet. If the student's high school uses Scoir or MaiaLearning, they can connect it from the Scattergrams tab (a bookmark clicked once while signed in); then any college can be looked up." };
   }
   const student = studentPoint(doc, ws);
   const base = {
@@ -147,7 +156,8 @@ export function scattergramToolResult(doc: ScattergramDoc | null, ws: Workspace,
     imported_at: new Date(doc.importedAt).toISOString().slice(0, 10),
     class_years: doc.classOfYears,
     student,
-    note: "Past applicants from the student's own high school (MaiaLearning). Small samples; a rough guide, not a prediction. Unweighted GPA.",
+    source: SOURCE_LABEL[activeSource(doc)],
+    note: `Past applicants from the student's own high school (${SOURCE_LABEL[activeSource(doc)]}). Small samples; a rough guide, not a prediction. Unweighted GPA.`,
   };
   if (school && school.trim()) {
     const c = findImported(doc, school);
