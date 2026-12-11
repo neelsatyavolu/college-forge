@@ -3,7 +3,7 @@
 // The plan itself comes from writing-schedule.js; this file only lays it out.
 const TLV = window.cfTimelinePlan;
 const STEP_NAMES = { outline: "Outline", draft: "Draft", final: "Final pass" };
-const STEP_ORDER = { outline: 0, draft: 1, final: 2 };
+const { planSteps } = window.cfTodayPlan;
 const EVENT_NAMES = { deadline: "Deadline", related: "Also due", aid: "Aid form", scholarship: "Scholarship", milestone: "Milestone", decision: "Decision", task: "To-do" };
 
 const isoOf = (d) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
@@ -16,15 +16,6 @@ const dayHeading = (iso, today) => {
 const limitText = (s) => (s.limit ? `${s.limit} ${/character/i.test(s.unit || "") ? "characters" : "words"}` : "");
 const essayLink = (id) => "#essays/" + encodeURIComponent(id);
 const mondayOf = (iso) => { const d = dateOf(iso); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return isoOf(d); };
-
-/** Every remaining writing step, soonest first: [{date, step, id, label, school, limit, unit, behind}]. */
-function planSteps(schedule) {
-  return schedule.groups
-    .flatMap((g) => g.essays.flatMap((e) => ["outline", "draft", "final"].filter((s) => e.targets[s]).map((s) => ({
-      date: e.targets[s], step: s, id: e.id, label: e.label, school: g.title, limit: e.limit, unit: e.unit, behind: !!e.behind,
-    }))))
-    .sort((a, b) => a.date.localeCompare(b.date) || STEP_ORDER[a.step] - STEP_ORDER[b.step] || a.school.localeCompare(b.school));
-}
 
 function StepRow({ s, today }) {
   const late = s.date < today;

@@ -2,8 +2,7 @@ const { Button } = window.CollegeForgeDesignSystem_e95e63;
 const Onboarding = window.Onboarding;
 const OnboardingChat = window.OnboardingChat;
 
-// The sidebar's views, groups, page links and icons live in nav.js, shared with the full pages outside the hub.
-const { NAV, GROUPS: NAV_GROUPS, PAGE_LINKS, ICONS: NAV_ICONS } = window.cfNav;
+const { NAV, PAGE_LINKS, ICONS: NAV_ICONS } = window.cfNav;
 // Tabs that were folded into others keep working as links.
 const VIEW_ALIASES = { portals: "applications", overview: "applications", planner: "timeline", compare: "shortlist" };
 
@@ -11,19 +10,20 @@ function NavIcon({ name }) {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={NAV_ICONS[name] || NAV_ICONS.home} /></svg>;
 }
 
-// The hash's view, or null for none (the hub then opens defaultView).
+// The hash's view, or null for none (the hub then opens Today).
 function readView() {
   // "#explore/<slug>" opens a school inside Explore; the view is the part before "/".
   const raw = window.location.hash.slice(1).split("/")[0];
   const h = VIEW_ALIASES[raw] || raw;
   return NAV.some(n => n.id === h) ? h : null;
 }
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-// With no hash: the Timeline once any school has a dated deadline, else the shortlist.
-function defaultView(data, tracker) {
-  const dated = (data.colleges || []).some(c => (c.deadlines || []).some(d => d && ISO_DATE.test(d.date || "")))
-    || tracker.apps.some(a => ISO_DATE.test(a.deadline || ""));
-  return dated ? "timeline" : "shortlist";
+function ForgeBrand() {
+  return <a href="#today" className="cf-brand quad-brand" aria-label="Forge home">
+    <svg viewBox="0 0 32 32" width="32" height="32" fill="currentColor" aria-hidden="true">
+      <path d="M1 9 16 1l15 8v2H1zm3 4h5v13H4zm9 0h6v13h-6zm10 0h5v13h-5zM1 28h30v3H1z"/>
+      <circle cx="16" cy="7" r="1.8" fill="var(--canvas)"/>
+    </svg>Forge
+  </a>;
 }
 
 function App() {
@@ -41,12 +41,12 @@ function App() {
   const [chatOpen, setChatOpen] = React.useState(false);
   const [chatPrompt, setChatPrompt] = React.useState(null);
   const [menuOpen, setMenuOpen] = React.useState(false);
-  const [mobile, setMobile] = React.useState(() => window.matchMedia("(max-width: 850px)").matches);
-  const sidebarRef = React.useRef(null);
+  const [width, setWidth] = React.useState(window.innerWidth);
   const menuButtonRef = React.useRef(null);
   const chatReturnFocusRef = React.useRef(null);
-  const home = defaultView(data, tracker);
-  const view = hashView || home;
+  const view = hashView || "today";
+  const student = data.applicant?.name || account?.user?.name || "";
+  const initials = student.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
   const [theme, setTheme] = React.useState(() => document.documentElement.getAttribute("data-theme") || "light");
   const [runOnboarding, setRunOnboarding] = React.useState(false);
   // Opens the wizard by itself once per page load, so "Return to workspace" is not undone by the next refresh.
@@ -113,16 +113,12 @@ function App() {
   React.useEffect(() => { refresh(); }, [refresh]);
   React.useEffect(() => { setChatOpen(false); setChatPrompt(null); }, [data?.draftStorageKey]);
   React.useEffect(() => {
-    const media = window.matchMedia("(max-width: 850px)");
-    const change = () => { setMobile(media.matches); setMenuOpen(false); };
-    media.addEventListener("change", change);
-    return () => media.removeEventListener("change", change);
+    const resize = () => setWidth(window.innerWidth);
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
   }, []);
   React.useEffect(() => {
-    if (!menuOpen || !sidebarRef.current) return;
-    // Some views (a school's page) have no current link; fall back to the first one.
-    const target = sidebarRef.current.querySelector('[aria-current="page"]') || sidebarRef.current.querySelector("a, button");
-    if (target) target.focus();
+    if (menuOpen) return window.cfNav.dismissMore(menuButtonRef.current, () => setMenuOpen(false));
   }, [menuOpen]);
   React.useEffect(() => {
     const onHash = () => {
@@ -157,16 +153,7 @@ function App() {
   }, [view, hash, loading]);
   React.useEffect(() => {
     const escape = e => {
-      if (e.key === "Escape") {
-        if (menuOpen) menuButtonRef.current?.focus();
-        setMenuOpen(false); setChatOpen(false);
-      }
-      if (e.key === "Tab" && menuOpen && sidebarRef.current) {
-        const items = sidebarRef.current.querySelectorAll('a[href], button:not([disabled])');
-        const first = items[0], last = items[items.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
+      if (e.key === "Escape" && !menuOpen) setChatOpen(false);
     };
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
@@ -179,8 +166,7 @@ function App() {
   };
   // `opts.send`: send the prompt at once (a one-click task) instead of leaving it in the box to edit.
   const openChat = (prompt, opts) => {
-    const launcher = document.activeElement;
-    chatReturnFocusRef.current = mobile && sidebarRef.current?.contains(launcher) ? menuButtonRef.current : launcher;
+    chatReturnFocusRef.current = document.activeElement;
     setMenuOpen(false);
     if (typeof prompt === "string") setChatPrompt({ text: prompt, id: Date.now(), send: Boolean(opts && opts.send) });
     setChatOpen(true);
@@ -218,7 +204,12 @@ function App() {
   };
   const hiddenDecisions = tracker.apps.filter(a => a.decision && a.decision.state === "hidden").length;
   const admits = tracker.apps.filter(a => a.stage === "admitted").length;
-  const portalCount = tracker.apps.filter(a => a.stage !== "working" || (a.login && a.login.hasPassword)).length;
+  const links = window.cfNav.navigation(width, admits > 0 || view === "board");
+  const menuLink = n => (
+    <a key={n.id} href={"#" + n.id} className="cf-nav-link" aria-current={view === n.id ? "page" : undefined}>
+      <NavIcon name={n.icon} />{n.label}
+    </a>
+  );
   if (loading) return <div className="cf-loading-screen" role="status"><span className="cf-loading-mark">✱</span>Opening your workspace…</div>;
   if (account && !account.signedIn) return <SignIn />;
   if (parentMode) return <ParentDashboard account={account} />;
@@ -226,37 +217,55 @@ function App() {
   if (runOnboarding) return <OnboardingChat data={data} revisit={runOnboarding === "revisit"} onComplete={completeOnboarding} onCancel={async () => { await refresh(); setRunOnboarding(false); }} />;
 
   return (
-    <div className="cf-workspace" onClickCapture={e => {
+    <div className="cf-workspace quad-shell" onClickCapture={e => {
       const a = e.target.closest && e.target.closest("a[href^='#']");
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const id = a.getAttribute("href").slice(1);
       if (NAV.some(n => n.id === id)) { e.preventDefault(); navigate(id); }
     }}>
       <a className="cf-skip-link" href="#workspace-main">Skip to content</a>
-      <header className="cf-mobile-bar">
-        <a href={"#" + home} className="cf-brand"><span>✱</span>College Forge</a>
-        <button ref={menuButtonRef} className="cf-icon-btn" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="workspace-sidebar" onClick={() => setMenuOpen(v => !v)}>{menuOpen ? "×" : "☰"}</button>
-      </header>
-      {menuOpen && <button className="cf-sidebar-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
-      <aside ref={sidebarRef} aria-hidden={mobile && !menuOpen ? true : undefined} {...(mobile && !menuOpen ? { inert: "" } : {})} id="workspace-sidebar" className={"cf-sidebar" + (menuOpen ? " is-open" : "")}>
-        <a href={"#" + home} className="cf-brand"><span aria-hidden="true">✱</span>College Forge</a>
-        <div className="cf-workspace-label">A little clarity for what’s next.</div>
-        <nav aria-label="Workspace">
-          {NAV_GROUPS.map(group => <div className="cf-nav-group" key={group}>
-            <div className="cf-nav-group-label">{group}</div>
-            {NAV.filter(n => n.group === group && (view === n.id || (!n.needsAdmit || admits > 0))).map(n => <a key={n.id} href={"#" + n.id} className="cf-nav-link" aria-current={view === n.id ? "page" : undefined}>
-              <NavIcon name={n.icon} /><span>{n.label}</span>{n.id === "shortlist" && data.colleges.length > 0 && <span className="cf-nav-count">{data.colleges.length}</span>}{n.id === "applications" && portalCount > 0 && <span className="cf-nav-count">{portalCount}</span>}{n.id === "progress" && tracker.apps.length > 0 && <span className="cf-nav-count">{tracker.apps.length}</span>}{n.id === "decisions" && hiddenDecisions > 0 && <span className="cf-nav-count" style={{ background: "var(--coral)", color: "var(--on-primary)" }} aria-label={`${hiddenDecisions} new`}>{hiddenDecisions}</span>}
+      <header className="quad-header">
+        <div className="quad-header-inner">
+          <ForgeBrand />
+          <nav aria-label="Quick access" className="quad-links">
+            {links.tabs.map(n => <a key={n.id} href={"#" + n.id} aria-current={view === n.id ? "page" : undefined}>
+              {n.id === "shortlist" ? "Shortlist" : n.label}{n.id === "decisions" && hiddenDecisions > 0 && <span className="quad-new" aria-label={hiddenDecisions + " new"}>{hiddenDecisions}</span>}
             </a>)}
-            {PAGE_LINKS.filter(n => n.group === group).map(n => <a key={n.href} href={n.href} className="cf-nav-link"><NavIcon name={n.icon} /><span>{n.label}</span></a>)}
-          </div>)}
-        </nav>
-        <div className="cf-sidebar-bottom">
-          <button className="cf-copilot-launch" onClick={openChat}><span aria-hidden="true">✱</span><span>Talk it through<small>Your AI college copilot</small></span><span aria-hidden="true">↗</span></button>
-          <div className="cf-sidebar-tools"><a href="/rankings/methodology">Our ranking methodology ↗</a><button className="cf-icon-btn" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>{theme === "dark" ? "☀" : "☾"}</button></div>
+            <div className="quad-more">
+              <button type="button" ref={menuButtonRef} aria-expanded={menuOpen} aria-controls="quad-menu" onClick={() => setMenuOpen(v => !v)}
+                className={links.tabs.some(n => n.id === view) ? "" : "quad-current"}>
+                More <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+              </button>
+              <div id="quad-menu" hidden={!menuOpen}>
+                <div>
+                  <div className="cf-nav-group-label">Applications</div>
+                  {links.work.map(menuLink)}
+                  <div className="cf-nav-group-label">You</div>
+                  {links.account.map(menuLink)}
+                  {account?.parent?.students > 0 && <a className="cf-nav-link" href="/hub/index.html?view=parent"><NavIcon name="user" />Parent dashboard</a>}
+                </div>
+                <div>
+                  <div className="cf-nav-group-label">Find colleges</div>
+                  {links.colleges.map(menuLink)}
+                  {PAGE_LINKS.map(n => <a key={n.href} href={n.href} className="cf-nav-link"><NavIcon name={n.icon} />{n.label}</a>)}
+                </div>
+                <div className="quad-menu-footer">
+                  <a href="/rankings/methodology">Ranking methodology</a>
+                  <button type="button" onClick={toggleTheme}>{theme === "dark" ? "Light theme" : "Dark theme"}</button>
+                </div>
+              </div>
+            </div>
+          </nav>
+          <nav aria-label="Account" className="quad-account">
+            <button type="button" className="quad-ask cf-copilot-launch" onClick={openChat}>
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M10 2Q11 12 20 13Q11 14 10 24Q9 14 0 13Q9 12 10 2M19 0Q19 5 24 5Q19 6 19 10Q18 6 14 5Q18 5 19 0"/></svg>
+              Ask Forge
+            </button>
+            <a href="#profile" className="quad-avatar" aria-label="Your profile" title={account?.user?.email || student || "Your profile"}>{initials || <NavIcon name="user" />}</a>
+          </nav>
         </div>
-      </aside>
+      </header>
       <div className="cf-workspace-body">
-        <div className="cf-workspace-topline"><span>MY COLLEGE WORKSPACE</span><span>{account && account.parent && account.parent.students > 0 ? <a href="/hub/index.html?view=parent" style={{ color: "inherit", marginRight: 14 }}>Parent dashboard</a> : null}{account && account.user ? account.user.email : data.applicant.cycle || "Your next chapter starts here"}</span></div>
         <main id="workspace-main" className="cf-hub-main" ref={mainRef} tabIndex={-1}>
           {!data.onboarding?.completed && !setupBannerHidden && <div className="cf-setup-banner" role="note" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", margin: "24px 0 0", padding: "12px 16px", borderRadius: 8, border: "1px solid var(--hairline)", background: "var(--surface-soft)", color: "var(--body)", fontSize: 14 }}>
             <span>Setup isn't finished. Answer a few questions to get a starting college list.</span>
@@ -265,6 +274,7 @@ function App() {
               <Button size="sm" onClick={() => setRunOnboarding(true)}>Finish setup</Button>
             </span>
           </div>}
+          {view === "today" && <Today data={data} tracker={tracker} onTrackerChange={setTracker} onWorkspaceChange={applyWorkspace} onNavigate={navigate} />}
           {view === "applications" && <Applications data={data} tracker={tracker} onTrackerChange={setTrackerAndList} onWorkspaceChange={applyWorkspace} />}
           {view === "progress" && <Progress data={data} tracker={tracker} onTrackerChange={setTrackerAndList} onWorkspaceChange={applyWorkspaceAndTracker} />}
           {view === "timeline" && <Timeline data={data} tracker={tracker} hash={hash} onWorkspaceChange={applyWorkspace} />}
@@ -277,17 +287,13 @@ function App() {
           {view === "explore" && <Explore data={data} onWorkspaceChange={refresh} />}
           {view === "scattergrams" && <Scattergrams data={data} />}
           {view === "shortlist" && <Shortlist data={data} tracker={tracker} detailSlug={window.cfSchoolDetail.slugFromHash(hash)} onTrackerChange={setTrackerAndList} onAsk={openChat} onWorkspaceChange={applyWorkspaceAndTracker} onRevisit={() => setRunOnboarding("revisit")} />}
-          {view === "essays" && <Essays data={data} onAsk={openChat} onWorkspaceChange={applyWorkspace} />}
+          {view === "essays" && <Essays data={data} tracker={tracker} onAsk={openChat} onWorkspaceChange={applyWorkspace} />}
           {view === "track" && <Track data={data} tracker={tracker} onAsk={openChat} onWorkspaceChange={applyWorkspace} />}
           {view === "share" && <ShareExport data={data} onWorkspaceChange={applyWorkspace} onWorkspaceSwitch={switchWorkspace} />}
           {view === "settings" && <Settings theme={theme} account={account} onToggleTheme={toggleTheme} onStartOnboarding={() => setRunOnboarding(true)} onRevisit={() => setRunOnboarding("revisit")} onWorkspaceChange={switchWorkspace} />}
         </main>
-        <footer className="cf-workspace-footer"><span>College Forge · Room to find your own path.</span><a href="/rankings">Explore the data ↗</a></footer>
+        <footer className="cf-workspace-footer"><span>College Forge</span><a href="/rankings">Explore the data ↗</a></footer>
       </div>
-      {/* Stays mounted while hidden so closing the chat can return focus here. */}
-      <button type="button" className="cf-fab cf-chat-fab" hidden={chatOpen || menuOpen} aria-label="Open AI copilot chat" onClick={openChat}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
-      </button>
       {planTask && <div className="cf-plan-pill" role="status" style={{ position: "fixed", left: 16, bottom: 16, zIndex: 55, maxWidth: "min(420px, calc(100vw - 96px))", display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", borderRadius: 16, border: "1px solid var(--hairline)", background: "var(--canvas)", color: planTask.state === "error" ? "var(--error)" : "var(--body)", fontSize: 13, boxShadow: "0 4px 16px rgba(0,0,0,0.08)" }}>
         {planTask.state === "running" ? <span className="cf-onboard-spinner" aria-hidden="true" /> : <span aria-hidden="true">{planTask.state === "done" ? "✓" : "!"}</span>}
         <span style={{ minWidth: 0, lineHeight: 1.4 }}>{planTask.message}</span>

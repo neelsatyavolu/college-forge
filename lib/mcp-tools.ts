@@ -1,4 +1,5 @@
 import { z } from "zod";
+import daily from "../public/hub/today-plan.js";
 import { RANKING_LISTS, kickstartResult, officialRankingsResult, rankedListResult } from "./ranking-tools";
 import { cycleShift } from "./cycle-dates";
 import { runChecks } from "./portal-check";
@@ -30,6 +31,7 @@ import {
   updateApp,
   upcoming,
   viewApp,
+  viewTracker,
   addFollowUpTo,
   updateFollowUp,
   flag,
@@ -233,6 +235,13 @@ type Tool = {
   run: (ws: string, args: never) => Promise<unknown>;
 };
 
+function todaysPlan(ws: Workspace) {
+  const today = todayIso();
+  const { apps } = viewTracker(ws.tracker, today, ws.revision, studentScores(ws), ws.colleges, ws.onboarding.listPrefs?.needAid, cycleShift(ws));
+  const { tasks, events, applications } = daily.todayPlan(ws, apps, today);
+  return { today, tasks, applications, upcoming: daily.nextEvents(events, today) };
+}
+
 const tool = <S extends z.ZodObject>(t: { name: string; title: string; description: string; input: S; readOnly: boolean; run: (ws: string, args: z.infer<S>) => Promise<unknown> }) =>
   t as unknown as Tool;
 
@@ -343,6 +352,30 @@ export const TOOLS: Tool[] = [
     input: z.object({ flag_id: z.string().min(1) }),
     readOnly: false,
     run: async (ws, { flag_id }) => ({ flags: (await unflag(ws, flag_id)).flags }),
+  }),
+  tool({
+    name: "get_today_plan",
+    title: "Read Today",
+    description: "Read Today’s writing steps, outstanding follow-ups, next three calendar entries, submission count and application preview. Use complete_follow_up for school follow-ups.",
+    input: z.object({}),
+    readOnly: true,
+    run: async (ws) => todaysPlan(await getWorkspace(ws)),
+  }),
+  tool({
+    name: "set_writing_step",
+    title: "Check or uncheck a writing step",
+    description: "Only when asked, check or uncheck a writing task from get_today_plan. Leaves the draft and final status untouched.",
+    input: z.object({ key: z.string().startsWith("writing:").max(500), done: z.boolean() }),
+    readOnly: false,
+    run: async (id, { key, done }) => {
+      await updateWorkspace(id, (ws) => {
+        if (!todaysPlan(ws).tasks.some((task: { key: string }) => task.key === key)) {
+          throw new ProfileInputError("That step is no longer in Today. Refresh with get_today_plan.");
+        }
+        return applyWorkspacePatch(ws, { plannerToggle: { key, done } });
+      });
+      return { key, done };
+    },
   }),
   tool({
     name: "upcoming_dates",

@@ -6,6 +6,11 @@
  * When you add or change a tab, update its entry (see AGENTS.md "Keep the copilot informed").
  */
 export const HUB_TABS: Record<string, { label: string; what: string; tools: string[] }> = {
+  today: {
+    label: "Today",
+    what: "The home page shows submission progress, school follow-ups, writing steps, upcoming dates and applications. Adding a task creates a follow-up in Progress. The top bar links to Today, Progress, Portals, Timeline, Decisions, Essays and Shortlist. More lists the remaining tools and any tabs that do not fit on a smaller screen.",
+    tools: ["get_today_plan", "set_writing_step", "list_applications", "add_follow_up", "complete_follow_up", "upcoming_dates", "list_essays"],
+  },
   applications: {
     label: "Portals",
     what: "Every applicant portal: what each school's portal says, missing items, the expected decision date and each application's status. Opening a school shows its full portal checklist (missing items first, each with its status and date), its portal link, saved login and checks. Mid-year items (mid-year report, BU's \"Senior Grades\") aren't counted as missing before Jan 5; they show as \"not due until Jan 5\" instead. Schools with no portal login yet are listed under \"No portal yet\". Forge signs in on the student's check schedule, and when automatic checks are on and a school's decision has a release time (set_decision_release), it also checks that school one minute after the release, unless the Decisions page already checked it on screen. A posted decision only shows as \"posted\" here. A \"Find a school\" box narrows every section to the schools whose name or initials match.",
@@ -33,7 +38,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   essays: {
     label: "Essays",
-    what: "Common App personal statement prompts and each school's supplements (UC PIQs under uc-application), with drafts, draft/final marks and hidden prompts. Under each prompt, an AI writing check runs the saved draft through the student's own GPTZero or Pangram account (connected in Settings; it spends that account's words or credits), shows the verdict with AI / mixed (Pangram: AI-assisted) / human shares and can highlight the flagged sentences or passages. The student runs it themselves; the copilot can't run or read it.",
+    what: "Common App personal statement prompts and each school's supplements (UC PIQs under uc-application), with drafts, draft/final marks and hidden prompts. Focus mode hides the prompt list and writing help until the student exits focus. Under each prompt, an AI writing check runs the saved draft through the student's own GPTZero or Pangram account (connected in Settings; it spends that account's words or credits), shows the verdict with AI / mixed (Pangram: AI-assisted) / human shares and can highlight the flagged sentences or passages. The student runs it themselves; the copilot can't run or read it.",
     tools: ["list_essays", "get_essay", "set_essays", "suggest_essay_edit", "set_essay_status", "set_essay_visibility"],
   },
   track: {
@@ -68,7 +73,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   scattergrams: {
     label: "Scattergrams",
-    what: "Always in the sidebar. Where past applicants from the student's own high school landed by GPA and SAT, per college, best U.S. News rank first (the #N on each chart; unranked last). Before anything is saved it shows Connect Scoir and Connect Maia: a bookmarks-bar button (computer only) clicked once while signed in, after which College Forge keeps the sign-in encrypted for up to 30 days and the student can look up any college live, or press Refresh my list. When the sign-in expires a banner asks them to click the bookmark again; Disconnect forgets it. An older Maia bookmark import (no connection) is still offered, collapsed. Each college's header shows applicants, accepted %, \"near you\" (past applicants within 0.1 GPA and 50 SAT of the student: accepted of those with a final decision, deferrals not counted) and early-round results. Schools on the list with no data yet are listed under the charts; the student can look up one (picking from the platform's matches when there are several) or all of them. Lookups are limited to 300 an hour; back-to-back ones wait their turn instead of failing, and Refresh my list skips schools looked up in the last hour. Local evidence for chances, never a prediction.",
+    what: "In More under Find colleges. Where past applicants from the student's own high school landed by GPA and SAT, per college, best U.S. News rank first (the #N on each chart; unranked last). Before anything is saved it shows Connect Scoir and Connect Maia: a bookmarks-bar button (computer only) clicked once while signed in, after which College Forge keeps the sign-in encrypted for up to 30 days and the student can look up any college live, or press Refresh my list. When the sign-in expires a banner asks them to click the bookmark again; Disconnect forgets it. An older Maia bookmark import (no connection) is still offered, collapsed. Each college's header shows applicants, accepted %, \"near you\" (past applicants within 0.1 GPA and 50 SAT of the student: accepted of those with a final decision, deferrals not counted) and early-round results. Schools on the list with no data yet are listed under the charts; the student can look up one (picking from the platform's matches when there are several) or all of them. Lookups are limited to 300 an hour; back-to-back ones wait their turn instead of failing, and Refresh my list skips schools looked up in the last hour. Local evidence for chances, never a prediction.",
     tools: ["get_scattergrams"],
   },
   profile: {

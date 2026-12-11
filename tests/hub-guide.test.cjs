@@ -14,7 +14,7 @@ Module._resolveFilename = function (request, ...args) {
 };
 const { NAV, PAGE_LINKS } = require('../public/hub/nav.js');
 const { HUB_TABS, HUB_PAGES, hubGuide } = require('../lib/hub-guide.ts');
-const { emptyWorkspace, updateWorkspace } = require('../lib/store.ts');
+const { emptyWorkspace, getWorkspace, updateWorkspace } = require('../lib/store.ts');
 const { makeHubTools } = require('../lib/hub-tools.ts');
 const { buildHubSystemPrompt } = require('../lib/hub-context.ts');
 
@@ -81,4 +81,49 @@ test('the MCP server exposes the Ranked list and official rankings', () => withS
   const text = JSON.stringify(await callTool(id, 'get_ranked_list', {}));
   assert.ok(text.indexOf('Northwestern University') < text.indexOf('Northeastern University'));
   assert.match(JSON.stringify(await callTool(id, 'get_official_rankings', { schools: ['Cornell University'] })), /Cornell/);
+}));
+
+test('Today offers the same writing steps to the copilot and MCP and only accepts visible writing keys', () => withStore(async id => {
+  const { callTool } = require('../lib/mcp-tools.ts');
+  const hub = makeHubTools(id);
+  const ws = emptyWorkspace();
+  ws.commonAppPrompt = 'ca-ps-5';
+  const date = require('../public/hub/timeline-plan.js').addDays(require('../lib/tracker.ts').todayIso(), 10);
+  ws.colleges = [{ slug: 'sample', name: 'Sample College', deadlines: [{ plan: 'RD', date }] }];
+  await updateWorkspace(id, () => ws);
+  const read = async () => JSON.parse(await hub.executeTool('get_today_plan', '{}'));
+  const plan = await read();
+  assert.deepEqual(plan, JSON.parse((await callTool(id, 'get_today_plan', {})).content[0].text));
+  const task = plan.tasks.find(t => t.key.startsWith('writing:'));
+  assert.ok(task);
+  const toggle = key => callTool(id, 'set_writing_step', { key, done: true });
+  const before = (await getWorkspace(id)).plannerDone;
+  assert.ok((await toggle('writing:outline:missing')).isError);
+  assert.deepEqual((await getWorkspace(id)).plannerDone, before);
+  assert.ok(!(await toggle(task.key)).isError);
+  assert.equal((await read()).tasks.find(t => t.key === task.key).done, true);
+}));
+
+test('Today previews four applications in deadline order without revealing portal data', () => withStore(async id => {
+  const { newApp, todayIso } = require('../lib/tracker.ts');
+  const { addDays } = require('../public/hub/timeline-plan.js');
+  const ws = emptyWorkspace();
+  const today = todayIso();
+  ws.criticalDates = [-1, 6].map(days => ({ date: addDays(today, days), label: 'Meet counselor' }));
+  const school = (name, days) => ({ ...newApp({ name }), offList: true, deadline: addDays(today, days) });
+  const hidden = {
+    ...school('Hidden College', 1), status: 'submitted', login: { username: 'private-user', hasPassword: true },
+    portal: { checkedAt: 1, ok: true, error: '', statusText: 'Admitted', update: 'Decision posted', checklist: [] },
+  };
+  ws.tracker.apps = [hidden, school('Later College', 4), school('Soon College', 2), school('Middle College', 3),
+    { ...school('Another College', 5), status: 'submitted' }];
+  await updateWorkspace(id, () => ws);
+  const plan = JSON.parse(await makeHubTools(id).executeTool('get_today_plan', '{}'));
+  const { submitted, total, preview } = plan.applications;
+  assert.equal(submitted, 2);
+  assert.equal(total, 5);
+  assert.deepEqual(preview.map(a => a.name), ['Soon College', 'Middle College', 'Later College', 'Hidden College']);
+  assert.equal(preview[3].statusLabel, 'Decision posted');
+  assert.doesNotMatch(JSON.stringify(plan), /Admitted|private-user|hasPassword|portalUrl/);
+  assert.deepEqual(plan.upcoming.map(e => e.date), [2, 3, 4].map(days => addDays(today, days)));
 }));

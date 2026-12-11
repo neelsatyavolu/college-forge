@@ -1,9 +1,8 @@
-// The workspace sidebar: one list for the hub (App.jsx) and the full pages
-// outside it (app/rankings/WorkspaceShell.tsx), so the two can't drift apart.
-// Plain script so the hub loads it as window.cfNav and Next imports it.
+// App.jsx and the rankings shell share this navigation through window.cfNav and a Next import.
 (function (root) {
   // Hash-routed views inside the hub.
   var NAV = [
+    { id: "today", label: "Today", group: "Applications", icon: "home" },
     { id: "applications", label: "Portals", group: "Applications", icon: "inbox" },
     { id: "progress", label: "Progress", group: "Applications", icon: "progress" },
     { id: "timeline", label: "Timeline", group: "Applications", icon: "calendar" },
@@ -47,7 +46,46 @@
     settings: "M3 6h18M3 12h18M3 18h18M8 3v6m8 0v6m-8 0v6",
   };
 
-  var api = { NAV: NAV, GROUPS: GROUPS, PAGE_LINKS: PAGE_LINKS, ICONS: ICONS };
+  var QUICK = ["today", "progress", "applications", "timeline", "decisions", "essays", "shortlist"];
+  // Both shells use the same partition. Every tab has exactly one home at each width.
+  function navigation(width, showBoard) {
+    var quick = QUICK.filter(function (id) {
+      if (id === "timeline" || id === "shortlist") return width >= 740;
+      if (id === "applications") return width >= 500;
+      if (id === "essays") return width >= 366;
+      return true;
+    });
+    var remaining = NAV.filter(n => !quick.includes(n.id) && (!n.needsAdmit || showBoard));
+    return {
+      tabs: quick.map(id => NAV.find(n => n.id === id)),
+      work: remaining.filter(n => n.group === "Applications" || n.group === "Materials"),
+      colleges: remaining.filter(n => n.group === "Find colleges"),
+      account: remaining.filter(n => n.group === "You"),
+    };
+  }
+
+  // This is a disclosure, so Tab can leave it. Only Escape moves focus back to More.
+  function dismissMore(button, close) {
+    function outside(e) {
+      if (!button.parentElement?.contains(e.target)) close();
+    }
+    function escape(e) {
+      if (e.key === "Escape") {
+        close();
+        button.focus();
+      }
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return function () {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }
+
+  var api = { navigation, dismissMore, NAV, GROUPS, PAGE_LINKS, ICONS };
   root.cfNav = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import cfNav from "@/public/hub/nav.js";
 
-// The hub's own sidebar list (public/hub/nav.js), so this page always shows the same tabs as the workspace.
-const NAV = [
-  ...cfNav.NAV.map((n) => ({ href: `/hub/index.html#${n.id}`, label: n.label, group: n.group, icon: n.icon, current: false })),
-  ...cfNav.PAGE_LINKS.map((n) => ({ ...n, current: n.href === "/rankings" })),
-];
-const GROUPS = cfNav.GROUPS;
 const ICONS: Record<string, string> = cfNav.ICONS;
 
 function NavIcon({ name }: { name: string }) {
@@ -21,76 +15,64 @@ type Props = { theme: string; onToggleTheme: () => void; topline: string; sectio
 
 export default function WorkspaceShell({ theme, onToggleTheme, topline, section = "CAREER RANKINGS", children }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [mobile, setMobile] = useState(false);
-  const sidebarRef = useRef<HTMLElement>(null);
-
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const [width, setWidth] = useState(1200);
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 850px)");
-    const sync = () => setMobile(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
+    const resize = () => setWidth(window.innerWidth);
+    resize();
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
   }, []);
-
   useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    if (menuOpen) return cfNav.dismissMore(menuButton.current, () => setMenuOpen(false));
   }, [menuOpen]);
+  const links = cfNav.navigation(width, true);
+  const menuLink = (item: typeof cfNav.NAV[number]) => (
+    <a key={item.id} href={"/hub/index.html#" + item.id} className="cf-nav-link"><NavIcon name={item.icon} />{item.label}</a>
+  );
 
-  const hidden = mobile && !menuOpen;
-  // React 18 has no `inert` prop; set the attribute directly so a closed drawer is not tabbable.
-  useEffect(() => {
-    sidebarRef.current?.toggleAttribute("inert", hidden);
-  }, [hidden]);
+  const brand = <a href="/hub/index.html#today" className="cf-brand quad-brand" aria-label="Forge home">
+    <svg viewBox="0 0 32 32" width="32" height="32" fill="currentColor" aria-hidden="true">
+      <path d="M1 9 16 1l15 8v2H1zm3 4h5v13H4zm9 0h6v13h-6zm10 0h5v13h-5zM1 28h30v3H1z"/>
+      <circle cx="16" cy="7" r="1.8" fill="var(--canvas)" />
+    </svg>Forge
+  </a>;
 
   return (
-    <div className="cf-workspace">
+    <div className="cf-workspace quad-shell">
       <a className="cf-skip-link" href="#rankings-main">Skip to content</a>
-      <header className="cf-mobile-bar">
-        <a href="/hub/index.html#applications" className="cf-brand"><span aria-hidden="true">✱</span>College Forge</a>
-        <button
-          className="cf-icon-btn"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-          aria-expanded={menuOpen}
-          aria-controls="workspace-sidebar"
-          onClick={() => setMenuOpen((v) => !v)}
-        >
-          {menuOpen ? "×" : "☰"}
-        </button>
-      </header>
-      {menuOpen && <button className="cf-sidebar-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
-      <aside
-        id="workspace-sidebar"
-        className={"cf-sidebar" + (menuOpen ? " is-open" : "")}
-        ref={sidebarRef}
-        aria-hidden={hidden || undefined}
-      >
-        <a href="/hub/index.html#applications" className="cf-brand"><span aria-hidden="true">✱</span>College Forge</a>
-        <div className="cf-workspace-label">A little clarity for what’s next.</div>
-        <nav aria-label="Workspace">
-          {GROUPS.map((group) => (
-            <div className="cf-nav-group" key={group}>
-              <div className="cf-nav-group-label">{group}</div>
-              {NAV.filter((n) => n.group === group).map((n) => (
-                <a key={n.href} href={n.href} className="cf-nav-link" aria-current={n.current ? "page" : undefined}>
-                  <NavIcon name={n.icon} />
-                  <span>{n.label}</span>
-                </a>
-              ))}
+      <header className="quad-header">
+        <div className="quad-header-inner">
+          {brand}
+          <nav aria-label="Quick access" className="quad-links">
+            {links.tabs.map(item => item && <a key={item.id} href={"/hub/index.html#" + item.id}>{item.id === "shortlist" ? "Shortlist" : item.label}</a>)}
+            <div className="quad-more">
+              <button ref={menuButton} type="button" className="quad-current" aria-expanded={menuOpen}
+                aria-controls="quad-menu" onClick={() => setMenuOpen(v => !v)}>More
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+              </button>
+              <div id="quad-menu" hidden={!menuOpen}>
+                <div>
+                  <div className="cf-nav-group-label">Applications</div>
+                  {links.work.map(menuLink)}
+                  <div className="cf-nav-group-label">You</div>
+                  {links.account.map(menuLink)}
+                </div>
+                <div>
+                  <div className="cf-nav-group-label">Find colleges</div>
+                  {links.colleges.map(menuLink)}
+                  {cfNav.PAGE_LINKS.map(n => <a key={n.href} href={n.href} className="cf-nav-link" aria-current={section === "CAREER RANKINGS" ? "page" : undefined}><NavIcon name={n.icon} />{n.label}</a>)}
+                </div>
+                <div className="quad-menu-footer">
+                  <a href="/rankings/methodology">Ranking methodology</a>
+                  <button type="button" onClick={onToggleTheme}>{theme === "dark" ? "Light theme" : "Dark theme"}</button>
+                </div>
+              </div>
             </div>
-          ))}
-        </nav>
-        <div className="cf-sidebar-bottom">
-          <div className="cf-sidebar-tools">
-            <a href="/rankings/methodology">Our ranking methodology</a>
-            <button className="cf-icon-btn" onClick={onToggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
-              {theme === "dark" ? "☀" : "☾"}
-            </button>
-          </div>
+          </nav>
+          <a className="quad-avatar" href="/hub/index.html#profile" aria-label="Your profile"><NavIcon name="user" /></a>
         </div>
-      </aside>
+      </header>
       <div className="cf-workspace-body">
         <div className="cf-workspace-topline">
           <span>{section}</span>
@@ -98,7 +80,7 @@ export default function WorkspaceShell({ theme, onToggleTheme, topline, section 
         </div>
         <main id="rankings-main" className="cf-hub-main" tabIndex={-1}>{children}</main>
         <footer className="cf-workspace-footer">
-          <span>College Forge · Room to find your own path.</span>
+          <span>College Forge</span>
           <a href="/rankings/methodology#methodology">Data sources</a>
         </footer>
       </div>

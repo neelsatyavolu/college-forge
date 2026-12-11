@@ -292,7 +292,7 @@ function SidebarItem({ it, active, count, onClick, label, final }) {
         {short.tag ? <span className="cf-essay-nav__tag">{short.tag}</span> : null}
       </span>
       <span className={"cf-essay-nav__meta cf-nums" + (over ? " is-over" : "")}>
-        {final ? "" : started ? count : ""}
+        {!final && started && <span aria-hidden="true">{count} / {it.limit}</span>}
         <span className="cf-sr-only">{stateWords}</span>
       </span>
     </button>
@@ -300,26 +300,27 @@ function SidebarItem({ it, active, count, onClick, label, final }) {
 }
 
 /** A school's row in the Essays sidebar: its name, how many prompts are started, campuses, and the deadline. */
-function GroupHeader({ group, open, onToggle, startedCount, totalCount, unfinished, today, done }) {
+function GroupHeader({ group, logo, open, onToggle, startedCount, totalCount, unfinished, today, done }) {
   const days = group.due ? daysUntil(group.due.date, today) : null;
   return (
     <button type="button" onClick={onToggle} aria-expanded={open} className={"cf-press cf-essay-group" + (group.kind === "orphan" ? " is-orphan" : "")}>
       <svg className="cf-essay-group__chevron" aria-hidden="true" viewBox="0 0 16 16" width="12" height="12">
         <path d={open ? "M4 6l4 4 4-4" : "M6 4l4 4-4 4"} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
+      {group.college && <window.cfApp.SchoolMark name={group.title} logo={logo} />}
       <span className="cf-essay-group__body">
         <span className="cf-essay-group__top">
           <span className="cf-essay-group__title">{group.title}</span>
           {done ? <span className="cf-essay-group__done" title="Every essay for this school is marked final"><svg className="cf-essay-check" aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 8.4 6.6 11.4 12.5 4.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg><span className="cf-sr-only">All essays final</span></span> : null}
-          {totalCount > 0 ? <span className="cf-essay-group__count cf-nums">{startedCount} of {totalCount}</span> : null}
         </span>
         {group.subtitle ? <span className="cf-essay-group__sub" title={group.subtitle}>{group.subtitle}</span> : null}
-        {group.due ? (
-          <span className="cf-essay-group__due cf-nums">
+        <span className="quad-school-meta">
+          {group.due && <span className="cf-essay-group__due cf-nums">
             {dueLabel(group)}
             {unfinished && days < SOON_DAYS ? <DueChip days={days} /> : null}
-          </span>
-        ) : null}
+          </span>}
+          {totalCount > 0 ? <span className="cf-essay-group__count cf-nums">{startedCount} of {totalCount}</span> : null}
+        </span>
       </span>
     </button>
   );
@@ -343,20 +344,24 @@ function SuggestionPanel({ suggestion, unit, onUse, onDismiss, busy }) {
   );
 }
 
-function Editor({ it, value, onChange, saveState, schoolLabel, onAsk, status, onSetStatus, statusBusy, statusError, startFrom, suggestion, onUseSuggestion, onDismissSuggestion, hidden, onToggleHidden, aiCheck, flagged, option, onChooseOption, onEditPrompt }) {
+function Editor({ it, notes, value, onChange, saveState, schoolLabel, onAsk, status, onSetStatus, statusBusy, statusError, startFrom, suggestion, onUseSuggestion, onDismissSuggestion, hidden, onToggleHidden, aiCheck, flagged, option, onChooseOption, onEditPrompt }) {
   const count = essayCount(it, value);
   const over = count > it.limit;
   const underMin = /^ca-ps-/.test(it.id) && count > 0 && count < 250;
   const pct = Math.min(100, Math.round((count / it.limit) * 100));
   const badge = schoolLabel || it.group || "Supplement";
+  const [focus, setFocus] = React.useState(false);
+  const heading = React.useRef(null);
+  // Picking a new essay from the sticky list should bring its prompt back into view.
+  React.useEffect(() => {
+    if (heading.current.getBoundingClientRect().top < 0) heading.current.scrollIntoView();
+  }, [it.id]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", minWidth: 0 }}>
-      <div style={{ padding: "22px 28px 16px", borderBottom: "1px solid var(--hairline)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
-          <Badge variant="cream" uppercase>
-            {badge}
-          </Badge>
+    <div className={"cf-essay-editor" + (focus ? " is-focused" : "")}>
+      <div ref={heading} className="cf-essay-heading">
+        <div className="cf-essay-context">
+          <span>{badge}</span>
           {hidden ? <Badge variant="cream">Hidden</Badge> : null}
           <span className="cf-nums" style={{ fontSize: 12, color: "var(--muted)" }}>
             Limit {it.limit} {it.unit}
@@ -366,83 +371,17 @@ function Editor({ it, value, onChange, saveState, schoolLabel, onAsk, status, on
               min 250
             </span>
           ) : null}
+          <button type="button" className="cf-essay-focus" aria-pressed={focus} aria-label="Focus mode" title={focus ? "Leave focus mode" : "Focus mode"} onClick={() => setFocus(!focus)}>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d={focus ? "M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5" : "M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5"} />
+            </svg>
+          </button>
         </div>
-        <h2
-          className="cf-display"
-          style={{
-            margin: 0,
-            fontSize: "clamp(18px, 2.5vw, 22px)",
-            lineHeight: 1.3,
-            color: "var(--ink)",
-            textWrap: "balance",
-          }}
-        >
-          {it.label}
-        </h2>
+        <h2 className="cf-display">{it.label}</h2>
         <window.EssayPrompt it={it} chosen={option} busy={statusBusy} onChoose={onChooseOption} />
-        {onAsk ? (
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 12 }}>
-            <Button variant="secondary" size="sm" onClick={() => onAsk(essayAsk(it, "help"))}>Ask copilot ✱</Button>
-            <Button variant="secondary" size="sm" onClick={() => onAsk(essayAsk(it, "outline"))}>Outline</Button>
-            <Button variant="secondary" size="sm" onClick={() => onAsk(essayAsk(it, "tighten"))}>Tighten to limit</Button>
-            <Button variant="secondary" size="sm" onClick={() => onAsk(essayAsk(it, "check"))}>Check against prompt</Button>
-            {onEditPrompt ? <button type="button" className="cf-link-btn" style={{ marginLeft: "auto" }} onClick={onEditPrompt}>Edit prompt</button> : null}
-          </div>
-        ) : null}
-        {aiCheck}
       </div>
-
-      <div className="cf-essay-writing-area" style={{ flex: 1, minHeight: 0, padding: "20px 28px", overflowY: "auto" }}>
-        {suggestion ? (
-          <SuggestionPanel suggestion={suggestion} unit={it.unit} busy={statusBusy} onUse={onUseSuggestion} onDismiss={onDismissSuggestion} />
-        ) : null}
-        {!value.trim() && startFrom && startFrom.length ? (
-          <label style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 13, color: "var(--muted)", marginBottom: 12 }}>
-            Start from
-            <select
-              aria-label="Start from another draft"
-              value=""
-              onChange={(e) => {
-                const source = startFrom.find((x) => x.id === e.target.value);
-                if (source) onChange(source.text);
-              }}
-              style={{ padding: "6px 8px", maxWidth: "100%", minWidth: 0, border: "1px solid var(--hairline)", borderRadius: "var(--radius-sm)", background: "var(--canvas)", color: "var(--ink)" }}
-            >
-              <option value="">a copy of another draft…</option>
-              {startFrom.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
-            </select>
-          </label>
-        ) : null}
-        <div className="cf-essay-draft">
-          {/* Same text, invisible, under the textarea: it sets the height and carries the AI-check highlights. */}
-          <div className="cf-essay-draft__marks" aria-hidden="true">
-            {ESSAY_PLAN.markSegments(value, flagged || []).map((seg, i) => (seg.mark ? <mark key={i}>{seg.text}</mark> : <span key={i}>{seg.text}</span>))}
-            {"\n"}
-          </div>
-          <textarea
-            className="cf-essay-textarea"
-            aria-label={it.label + " draft"}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder="Start writing, or paste a draft. The copilot can outline, tighten, or fact-check any paragraph. Drafts save to your hub (all devices with your recovery code)."
-            spellCheck="true"
-          />
-        </div>
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 16,
-          padding: "12px 28px",
-          borderTop: "1px solid var(--hairline)",
-          background: "var(--surface-soft)",
-          flexWrap: "wrap",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+      <div className="cf-essay-stats">
+        <div className="cf-essay-count">
           <span
             className="cf-nums"
             style={{
@@ -484,35 +423,7 @@ function Editor({ it, value, onChange, saveState, schoolLabel, onAsk, status, on
             </span>
           ) : null}
         </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            fontSize: 12.5,
-            color: "var(--muted)",
-            flexShrink: 0,
-          }}
-        >
-          {onSetStatus ? (
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 8, marginRight: 10 }}>
-              {statusError ? <span role="alert" style={{ color: "var(--error)" }}>{statusError}</span> : null}
-              {onToggleHidden ? (
-                <Button variant="secondary" size="sm" disabled={statusBusy} onClick={onToggleHidden}
-                  title={hidden ? "Show this essay again and count it" : "Hide an essay you won't write. Its draft is kept."}>
-                  {hidden ? "Show essay" : "Hide essay"}
-                </Button>
-              ) : null}
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={statusBusy || (status !== "final" && !value.trim())}
-                onClick={() => onSetStatus(status === "final" ? "draft" : "final")}
-              >
-                {status === "final" ? "Final · Undo" : "Mark final"}
-              </Button>
-            </span>
-          ) : null}
+        <div className="cf-essay-saving">
           <span
             aria-hidden
             style={{
@@ -531,6 +442,80 @@ function Editor({ it, value, onChange, saveState, schoolLabel, onAsk, status, on
           </span>
         </div>
       </div>
+      <div className="cf-essay-writing-area">
+        {suggestion ? (
+          <SuggestionPanel suggestion={suggestion} unit={it.unit} busy={statusBusy} onUse={onUseSuggestion} onDismiss={onDismissSuggestion} />
+        ) : null}
+        {!value.trim() && startFrom && startFrom.length ? (
+          <label style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 13, color: "var(--muted)", marginBottom: 12 }}>
+            Start from
+            <select
+              aria-label="Start from another draft"
+              value=""
+              onChange={(e) => {
+                const source = startFrom.find((x) => x.id === e.target.value);
+                if (source) onChange(source.text);
+              }}
+              style={{ padding: "6px 8px", maxWidth: "100%", minWidth: 0, border: "1px solid var(--hairline)", borderRadius: "var(--radius-sm)", background: "var(--canvas)", color: "var(--ink)" }}
+            >
+              <option value="">a copy of another draft…</option>
+              {startFrom.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+            </select>
+          </label>
+        ) : null}
+        <div className="cf-essay-draft">
+          {/* Same text, invisible, under the textarea: it sets the height and carries the AI-check highlights. */}
+          <div className="cf-essay-draft__marks" aria-hidden="true">
+            {ESSAY_PLAN.markSegments(value, flagged || []).map((seg, i) => (seg.mark ? <mark key={i}>{seg.text}</mark> : <span key={i}>{seg.text}</span>))}
+            {"\n"}
+          </div>
+          <textarea
+            className="cf-essay-textarea"
+            aria-label={it.label + " draft"}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="Start writing or paste a draft…"
+            spellCheck="true"
+          />
+        </div>
+      </div>
+      <aside className="cf-essay-margin">
+        {notes.length > 0 && (
+          <section>
+            <h3>Advisor notes</h3>
+            {notes.map((n) => (
+              <p key={n.id}><strong>{n.via === "coach" ? `Coach · ${n.author}` : n.author}</strong>: {n.body}</p>
+            ))}
+          </section>
+        )}
+        {onAsk && (
+          <section>
+            <h3>Writing help</h3>
+            <button className="cf-link-btn" type="button" onClick={() => onAsk(essayAsk(it, "help"))}>Ask copilot ✱</button>
+            <button className="cf-link-btn" type="button" onClick={() => onAsk(essayAsk(it, "outline"))}>Outline</button>
+            <button className="cf-link-btn" type="button" onClick={() => onAsk(essayAsk(it, "tighten"))}>Tighten to limit</button>
+            <button className="cf-link-btn" type="button" onClick={() => onAsk(essayAsk(it, "check"))}>Check against prompt</button>
+          </section>
+        )}
+        {aiCheck}
+        <section>
+          <h3>Draft options</h3>
+          {statusError && <span role="alert" style={{ color: "var(--error)" }}>{statusError}</span>}
+          {onSetStatus && (
+            <Button variant="secondary" size="sm" disabled={statusBusy || (status !== "final" && !value.trim())}
+              onClick={() => onSetStatus(status === "final" ? "draft" : "final")}>
+              {status === "final" ? "Final · Undo" : "Mark final"}
+            </Button>
+          )}
+          {onEditPrompt && <button type="button" className="cf-link-btn" onClick={onEditPrompt}>Edit prompt</button>}
+          {onToggleHidden && (
+            <button type="button" className="cf-link-btn" disabled={statusBusy} onClick={onToggleHidden}
+              title={hidden ? "Show this essay again and count it" : "Hide an essay you won't write. Its draft is kept."}>
+              {hidden ? "Show essay" : "Hide essay"}
+            </button>
+          )}
+        </section>
+      </aside>
     </div>
   );
 }
@@ -575,7 +560,7 @@ function HiddenRow({ items, open, onToggle, activeId, local, onSelect }) {
   );
 }
 
-function Essays({ data, onAsk, onWorkspaceChange }) {
+function Essays({ data, tracker, onAsk, onWorkspaceChange }) {
   // Schools the student isn't writing for leave the sidebar and every count; NotWritingFor lists them.
   // A picked option with its own limit ("(150 word limit)") is the limit the student writes to.
   const allGroups = React.useMemo(() => {
@@ -911,35 +896,15 @@ function Essays({ data, onAsk, onWorkspaceChange }) {
             ))}
           </div>
         ) : null}
-        <div
-          className="cf-split cf-split--essays"
-          style={{
-            border: "1px solid var(--hairline)",
-            borderRadius: "var(--radius-lg)",
-            overflow: "hidden",
-            background: "var(--canvas)",
-            height: "max(560px, calc(100dvh - 24px))",
-          }}
-        >
-          <aside
-            className="cf-split__list"
-            style={{
-              width: 280,
-              minWidth: 230,
-              maxWidth: 320,
-              borderRight: "1px solid var(--hairline)",
-              background: "var(--surface-soft)",
-              overflowY: "auto",
-              padding: "10px 8px",
-              maxHeight: "none",
-            }}
-          >
+        <div className="cf-split cf-split--essays">
+          <aside className="cf-split__list">
+            <h1 className="cf-display">Essays</h1>
             <button type="button" className="cf-press cf-essays-home" onClick={() => setOverview(true)} aria-haspopup="dialog">
               <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15"><path d="M2.5 7.2 8 2.8l5.5 4.4V13a.6.6 0 0 1-.6.6H9.6V10H6.4v3.6H3.1a.6.6 0 0 1-.6-.6Z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /></svg>
               <span className="cf-essays-home__title">Overview</span>
               <span className="cf-essays-home__meta cf-nums">{totals.drafted} of {totals.required} drafted</span>
             </button>
-            <div role="group" aria-label="Sort essays" style={{ display: "flex", gap: 2, padding: 2, margin: "0 2px 10px", borderRadius: "var(--radius-sm)", background: "var(--surface-cream-strong)" }}>
+            <div role="group" aria-label="Sort essays" className="quad-essay-sort">
               {[["school", "By school"], ["type", "By prompt type"]].map(([mode, text]) => (
                 <button
                   key={mode}
@@ -947,7 +912,6 @@ function Essays({ data, onAsk, onWorkspaceChange }) {
                   aria-pressed={sideMode === mode}
                   onClick={() => setSideMode(mode)}
                   className="cf-press"
-                  style={{ flex: 1, border: "none", cursor: "pointer", padding: "5px 6px", fontSize: 12, borderRadius: "var(--radius-sm)", background: sideMode === mode ? "var(--canvas)" : "transparent", color: sideMode === mode ? "var(--ink)" : "var(--muted)", fontWeight: sideMode === mode ? 500 : 400 }}
                 >
                   {text}
                 </button>
@@ -979,16 +943,10 @@ function Essays({ data, onAsk, onWorkspaceChange }) {
               const hiddenItems = (g.items || []).filter((it) => hiddenMap[it.id]);
               const startedCount = items.filter((it) => wordCount(local[it.id] || "") > 0).length;
               return (
-                <div
-                  key={g.key}
-                  style={{
-                    marginBottom: 6,
-                    borderRadius: "var(--radius-md)",
-                    background: open ? "color-mix(in srgb, var(--surface-card) 55%, transparent)" : "transparent",
-                  }}
-                >
+                <div className="quad-school" key={g.key}>
                   <GroupHeader
                     group={g}
+                    logo={tracker?.apps?.find((app) => app.slug === g.key || app.name === g.college?.name)?.logo}
                     open={open}
                     onToggle={() => toggleGroup(g.key)}
                     startedCount={startedCount}
@@ -998,7 +956,7 @@ function Essays({ data, onAsk, onWorkspaceChange }) {
                     today={today}
                   />
                   {open ? (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 1, padding: "0 2px 6px 8px" }}>
+                    <div className="quad-prompts">
                       {g.kind === "common" && commonChoices.length > 1 ? (
                         <CommonAppChoice choices={commonChoices} chosen={commonAppPrompt} busy={statusBusy} onChoose={chooseCommonApp} />
                       ) : null}
@@ -1070,6 +1028,7 @@ function Essays({ data, onAsk, onWorkspaceChange }) {
               <Editor
                 key={active.id}
                 it={active}
+                notes={notes}
                 value={local[active.id] || ""}
                 onChange={(v) => handleChange(active.id, v)}
                 saveState={saveState}
@@ -1108,35 +1067,6 @@ function Essays({ data, onAsk, onWorkspaceChange }) {
                 Select an essay from a university group on the left.
               </div>
             )}
-            {notes.length > 0 ? (
-              <div
-                style={{
-                  borderTop: "1px solid var(--hairline)",
-                  padding: "12px 28px",
-                  background: "var(--surface-soft)",
-                  maxHeight: 120,
-                  overflowY: "auto",
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 600,
-                    textTransform: "uppercase",
-                    letterSpacing: "1.2px",
-                    color: "var(--muted)",
-                    marginBottom: 8,
-                  }}
-                >
-                  Advisor notes on this essay
-                </div>
-                {notes.map((n) => (
-                  <p key={n.id} style={{ margin: "0 0 8px", fontSize: 13, color: "var(--body)", lineHeight: 1.45 }}>
-                    <strong>{n.via === "coach" ? `Coach · ${n.author}` : n.author}</strong>: {n.body}
-                  </p>
-                ))}
-              </div>
-            ) : null}
           </div>
         </div>
         </React.Fragment>

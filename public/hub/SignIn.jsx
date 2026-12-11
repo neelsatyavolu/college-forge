@@ -12,7 +12,7 @@ function Check() {
 function SignIn() {
   const params = new URLSearchParams(window.location.search);
   const code = params.get("signin_error");
-  const back = "/hub/index.html" + (window.location.hash || "#applications");
+  const back = "/hub/index.html" + (window.location.hash || "#today");
   return (
     <main className="cf-signin">
       <div className="cf-signin__card">

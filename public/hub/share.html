@@ -12,7 +12,7 @@
   (function () {
     try {
       var saved = localStorage.getItem("cf.theme");
-      var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var dark = saved === "dark";
       document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     } catch (e) {
       document.documentElement.setAttribute("data-theme", "light");
@@ -22,9 +22,6 @@
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-icon.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
 <link rel="stylesheet" href="../../styles.css" />
 <link rel="stylesheet" href="./workspace.css" />
 <link rel="stylesheet" href="./applications.css" />
@@ -32,6 +29,7 @@
   html, body { margin: 0; padding: 0; min-height: 100%; background: var(--canvas); }
   #root { min-height: 100vh; }
 </style>
+<link rel="stylesheet" href="./quad.css" />
 </head>
 <body>
 <div id="root"></div>
