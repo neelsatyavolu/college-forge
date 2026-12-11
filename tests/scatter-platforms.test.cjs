@@ -110,7 +110,7 @@ test('a 401 is an expired error whose message names neither the token nor the ho
 test('Scoir profile finds the high school id and the student marker', async () => {
   const f = recorder(() => ({ HighSchool: { Id: 777, displayScattergrams: true }, canSeeScattergrams: true, studentUnweightedGpa: 3.9, studentWeightedGpa: 4.3, studentHighestSat: 1500 }));
   const p = await scoir.scoirProfile(TOKEN, f);
-  assert.deepEqual(p, { highSchoolId: '777', canSeeScattergrams: true, student: { gpa: 3.9, wgpa: 4.3, sat: 1500 } });
+  assert.deepEqual(p, { highSchoolId: '777', canSeeScattergrams: true, student: { gpa: 3.9, wgpa: 4.3, sat: 1500 }, shape: [] });
   const off = recorder(() => ({ highSchoolId: '5', canSeeScattergrams: false }));
   assert.equal((await scoir.scoirProfile(TOKEN, off)).canSeeScattergrams, false);
 });
@@ -189,4 +189,25 @@ test('a Maia refresh that is refused or unreadable means the sign-in is gone', a
   await assert.rejects(maia.maiaRefresh('aaa.bbb.ccc', recorder(() => ({ status: 400, body: 'bad token' }))), (e) => e.kind === 'expired');
   await assert.rejects(maia.maiaRefresh('aaa.bbb.ccc', recorder(() => ({ access_token: 'not a jwt' }))), (e) => e.kind === 'expired');
   await assert.rejects(maia.maiaRefresh('aaa.bbb.ccc', recorder(() => ({ status: 503, body: 'down' }))), (e) => e.kind === 'busy');
+});
+
+test('the Scoir profile is read wherever Scoir nests the school and the student record', async () => {
+  const nested = { record: { Profile: { studentUnweightedGpa: 3.81, studentHighestSat: 1490 }, HighSchool: { Id: 777, displayScattergrams: true } } };
+  const p = await scoir.scoirProfile(TOKEN, recorder(() => nested));
+  assert.equal(p.highSchoolId, '777');
+  assert.equal(p.canSeeScattergrams, true);
+  assert.deepEqual(p.student, { gpa: 3.81, wgpa: null, sat: 1490 });
+  const flat = await scoir.scoirProfile(TOKEN, recorder(() => ({ user: { high_school_id: '888' } })));
+  assert.equal(flat.highSchoolId, '888');
+  const camel = await scoir.scoirProfile(TOKEN, recorder(() => ({ data: { student: { highSchool: { id: 999 } } } })));
+  assert.equal(camel.highSchoolId, '999');
+  const off = await scoir.scoirProfile(TOKEN, recorder(() => ({ record: { HighSchool: { Id: 1, displayScattergrams: false } } })));
+  assert.equal(off.canSeeScattergrams, false);
+});
+
+test('a Scoir profile without a school id reports its field names, never values', async () => {
+  const p = await scoir.scoirProfile(TOKEN, recorder(() => ({ record: { FirstName: 'Secret', Nested: { Email: 'x@y.z' } } })));
+  assert.equal(p.highSchoolId, null);
+  assert.deepEqual(p.shape, ['record', 'record.FirstName', 'record.Nested', 'record.Nested.Email']);
+  assert.equal(JSON.stringify(p.shape).includes('Secret'), false);
 });

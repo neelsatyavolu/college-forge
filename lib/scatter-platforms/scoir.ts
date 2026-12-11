@@ -11,7 +11,8 @@ const APPLICATION_TYPES = ["Early Decision", "Early Decision II", "Regular Decis
 const MAX_NAME = 120;
 
 export type ScoirHit = { scid: string; name: string; state: string | null };
-export type ScoirProfile = { highSchoolId: string | null; canSeeScattergrams: boolean; student: StudentMarker };
+/** `shape`: the profile's field names (no values) when no school id was found, for diagnosis. */
+export type ScoirProfile = { highSchoolId: string | null; canSeeScattergrams: boolean; student: StudentMarker; shape: string[] };
 
 function get(token: string, path: string, fetchImpl?: FetchImpl): Promise<unknown> {
   return platformFetch(BASE + path, { method: "GET", headers: { Authentication: `Bearer ${token}`, accept: "application/json" } }, fetchImpl);
@@ -23,24 +24,61 @@ function requireId(v: unknown): string {
   return id;
 }
 
-/** First value found under any of `keys`, looking in the object and one level of nested objects. */
+const MAX_DEPTH = 4;
+const squash = (k: string) => k.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** First value under any of `keys` (case and separators ignored), searching nested objects breadth-first. */
 function pick(obj: unknown, keys: string[]): unknown {
-  if (!isObject(obj)) return undefined;
-  for (const k of keys) if (obj[k] !== undefined && obj[k] !== null) return obj[k];
-  for (const v of Object.values(obj)) {
-    if (!isObject(v)) continue;
-    for (const k of keys) if (v[k] !== undefined && v[k] !== null) return v[k];
+  const wanted = new Set(keys.map(squash));
+  let level: unknown[] = [obj];
+  for (let depth = 0; depth <= MAX_DEPTH && level.length; depth++) {
+    const next: unknown[] = [];
+    for (const o of level) {
+      if (!isObject(o)) continue;
+      for (const [k, v] of Object.entries(o)) if (wanted.has(squash(k)) && v !== undefined && v !== null && !isObject(v)) return v;
+      next.push(...Object.values(o).filter(isObject));
+    }
+    level = next;
   }
   return undefined;
 }
 
+/** The nested object under a key like HighSchool / high_school, wherever it is. */
+function pickObject(obj: unknown, keys: string[]): Record<string, unknown> | undefined {
+  const wanted = new Set(keys.map(squash));
+  let level: unknown[] = [obj];
+  for (let depth = 0; depth <= MAX_DEPTH && level.length; depth++) {
+    const next: unknown[] = [];
+    for (const o of level) {
+      if (!isObject(o)) continue;
+      for (const [k, v] of Object.entries(o)) if (wanted.has(squash(k)) && isObject(v)) return v;
+      next.push(...Object.values(o).filter(isObject));
+    }
+    level = next;
+  }
+  return undefined;
+}
+
+/** Field paths only (never values), so a profile Forge can't read can be diagnosed from server logs. */
+function shapeOf(v: unknown, prefix = "", depth = 0, out: string[] = []): string[] {
+  if (!isObject(v) || depth > 3) return out;
+  for (const [k, val] of Object.entries(v).slice(0, 40)) {
+    if (out.length >= 80) break;
+    const p = prefix + k.slice(0, 40);
+    out.push(p);
+    if (isObject(val)) shapeOf(val, p + ".", depth + 1, out);
+  }
+  return out;
+}
+
 export async function scoirProfile(token: string, fetchImpl?: FetchImpl): Promise<ScoirProfile> {
   const p = await get(token, "student/profile", fetchImpl);
-  const school = isObject(p) ? p.HighSchool ?? p.highSchool : undefined;
-  const highSchoolId = numericId(pick(p, ["highSchoolId", "HighSchoolId"]) ?? pick(school, ["Id", "id", "HighSchoolId"]));
-  const allowed = pick(p, ["canSeeScattergrams", "CanSeeScattergrams"]) ?? pick(school, ["displayScattergrams", "DisplayScattergrams"]);
+  const school = pickObject(p, ["HighSchool"]);
+  const highSchoolId = numericId(pick(p, ["highSchoolId", "hsId"]) ?? (school ? school.Id ?? school.id ?? pick(school, ["highSchoolId"]) : undefined));
+  const allowed = pick(p, ["canSeeScattergrams"]) ?? (school ? pick(school, ["displayScattergrams"]) : undefined);
   return {
     highSchoolId,
+    shape: highSchoolId ? [] : shapeOf(p),
     canSeeScattergrams: allowed !== false,
     student: {
       gpa: gpa(pick(p, ["studentUnweightedGpa"])),
