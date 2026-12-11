@@ -247,6 +247,12 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 .cf-decision { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 18px; }
 .cf-decision__school { margin: 0; font: 500 19px/1.3 var(--font-display); color: var(--ink); }
 .cf-decision__note { font-size: 13px; color: var(--muted); }
+.cf-decision__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-width: 0; }
+.cf-decision__head > .cf-decision__note { flex-basis: 100%; }
+.cf-decision__head > .cf-decision__letter { display: contents; }
+.cf-decision__head .cf-letter { flex-basis: 100%; margin-top: 10px; }
+/* An open letter makes the row tall: the mark and outcome stay level with the name. */
+.cf-decision:has(.cf-decision__head .cf-letter) > .cf-school-mark, .cf-decision:has(.cf-decision__head .cf-letter) > .cf-outcome { align-self: start; }
 .cf-decision__reveal { grid-column: 2 / -1; display: grid; gap: 12px; }
 .cf-decision__words { margin: 0; font: 500 clamp(30px, 4vw, 42px)/1.1 var(--font-display); letter-spacing: -0.5px; color: var(--ink); animation: cf-reveal 620ms cubic-bezier(.16, 1, .3, 1) both; }
 .cf-decision__words.is-admit { color: var(--workspace-accent); }

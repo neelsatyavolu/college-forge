@@ -51,7 +51,7 @@ const DENIED =
 const WAITLISTED = /\bwait ?list(ed)?\b/i;
 // Strict, because an admit letter can mention deferring enrollment.
 const DEFERRED =
-  /\b(deferred(?! (enrollment|admission|entry|matriculation))|deferral|defer(red)? (your application|you) to|decision to defer|reconsidered (with|in|during) (the )?regular decision|moved to (the )?regular decision|continue to consider your application)\b/i;
+  /\b(deferred(?! (enrollment|admission|entry|matriculation))|deferral|defer(red)? (your application|you) to|decision to defer|reconsidered (with|in|during) (the )?regular decision|moved to (the )?regular decision|continue to consider your application|deferring (the |our )?(final )?(admission )?decision)\b/i;
 const ADMITTED = new RegExp(
   String.raw`\b(?<!not )(admit|admitted|clear admit|${NOT}offer(ed)? (you )?admission|pleased to offer you|welcome to the class of|you have been accepted|been accepted (to|into|for admission))\b`,
   "i",
