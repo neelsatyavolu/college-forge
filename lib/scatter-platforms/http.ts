@@ -7,7 +7,8 @@
 export type PlatformErrorKind = "expired" | "forbidden" | "busy" | "not_found" | "unavailable";
 
 export class PlatformError extends Error {
-  constructor(public readonly kind: PlatformErrorKind) {
+  /** For server logs only: the step, HTTP status or field names, never values, URLs with ids, or tokens. */
+  constructor(public readonly kind: PlatformErrorKind, public readonly detail = "") {
     super(`Scattergram platform request failed: ${kind}`);
     this.name = "PlatformError";
   }
@@ -22,20 +23,20 @@ export async function platformFetch(url: string, init: RequestInit, fetchImpl: F
   let res: Response;
   try {
     res = await fetchImpl(url, { ...init, redirect: "error", cache: "no-store", signal: AbortSignal.timeout(PLATFORM_TIMEOUT_MS) });
-  } catch {
-    throw new PlatformError("unavailable");
+  } catch (e) {
+    throw new PlatformError("unavailable", e instanceof Error ? e.name : "network");
   }
   if (res.status === 401) throw new PlatformError("expired");
   if (res.status === 403) throw new PlatformError("forbidden");
   const text = await res.text().catch(() => "");
   if (res.status === 429 || res.status === 503 || (!res.ok && BUSY_TEXT.test(text.slice(0, 400)))) throw new PlatformError("busy");
   if (res.status === 404) throw new PlatformError("not_found");
-  if (!res.ok) throw new PlatformError("unavailable");
+  if (!res.ok) throw new PlatformError("unavailable", `status ${res.status}`);
   if (!text) return null;
   try {
     return JSON.parse(text);
   } catch {
-    throw new PlatformError("unavailable");
+    throw new PlatformError("unavailable", `not json, status ${res.status}`);
   }
 }
 

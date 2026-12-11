@@ -291,3 +291,20 @@ test('Scoir names match through Forge spellings like "--Ann Arbor" and ", Colleg
   assert.equal(scoir.pickScoirCollege([hit('4', 'The University of Texas at Austin', 'TX')], { name: 'The University of Texas--Austin', state: 'TX' }), '4');
   assert.equal(scoir.pickScoirCollege([hit('5', 'Purdue University', 'IN'), hit('6', 'Purdue University Northwest', 'IN')], { name: 'Purdue University--Main Campus', state: 'IN' }), '5');
 });
+
+test('Scoir failures say which step and status for the logs, never ids, names or the token', async () => {
+  const f = recorder((url) => (url.includes('class_years') ? [2025] : url.includes('assessments') ? { status: 400, body: 'bad' } : {}));
+  await assert.rejects(scoir.scoirScattergram(TOKEN, '5f2a9c0e1b3d4e5f6a7b8c9d', '1100516', f), (e) => {
+    assert.equal(e.kind, 'unavailable');
+    assert.equal(e.detail, 'highschools/{id}/prospects/assessments: status 400');
+    return true;
+  });
+  const g = recorder((url) => (url.includes('class_years') ? [2025] : url.includes('assessments') ? { Rows: [{ FirstName: 'Pat', Score: 1 }], Meta: { x: 1 } } : {}));
+  await assert.rejects(scoir.scoirScattergram(TOKEN, '5f2a9c0e1b3d4e5f6a7b8c9d', '1100516', g), (e) => {
+    assert.match(e.detail, /points shape/);
+    assert.match(e.detail, /Rows/);
+    assert.equal(/Pat|5f2a9c|1100516/.test(e.detail), false);
+    assert.equal(e.detail.includes(TOKEN), false);
+    return true;
+  });
+});

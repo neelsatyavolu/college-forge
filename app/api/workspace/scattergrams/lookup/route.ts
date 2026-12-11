@@ -29,7 +29,8 @@ function describe(error: LiveError, platform: ScatterPlatform | null, hasCandida
     case "rate_limited": return { status: 429, message: "Too many lookups at once. Try again in a moment." };
     case "unknown_college": return { status: 400, message: "College Forge doesn't know that college." };
     case "full": return { status: 409, message: "You've saved the most colleges College Forge keeps. Delete the saved data, then look schools up again." };
-    default: return { status: 502, message: `${p} didn't answer. Try again later.` };
+    // 200 like the others: a 502 from a function can reach the browser as Vercel's own error page instead of this JSON.
+    default: return { status: 200, message: `${p} didn't answer. Try again later.` };
   }
 }
 
