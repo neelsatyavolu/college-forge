@@ -54,7 +54,11 @@ async function checkScoir(input: Parsed): Promise<{ schoolId: string; student: S
   const profile = await scoirProfile(input.token);
   if (!profile.canSeeScattergrams) return OFF;
   const schoolId = profile.highSchoolId ?? input.schoolIds[0];
-  if (!schoolId) return { ok: false, status: 409, error: "Scoir didn't say which high school you're at." };
+  if (!schoolId) {
+    // Field names only, never values: tells us where Scoir keeps the school id.
+    console.error("[scattergrams/connect] scoir profile without a school id", JSON.stringify(profile.shape));
+    return { ok: false, status: 409, error: "Scoir didn't say which high school you're at." };
+  }
   // The profile flag may be missing; one scattergram read shows whether the school really shares them.
   try {
     await scoirClassYears(input.token, schoolId);
