@@ -154,6 +154,7 @@ export async function fetchLive(workspaceId: string, slug: string, opts: { refre
       await deleteConnection(workspaceId);
       return fail("reconnect", platform);
     }
+    if (e.kind === "unavailable") console.warn("[scattergrams/live]", platform, e.detail || "no detail");
     const kinds: Partial<Record<string, LiveError>> = { busy: "busy", not_found: "not_found", forbidden: "not_enabled" };
     return fail(kinds[e.kind] ?? "unavailable", platform);
   }

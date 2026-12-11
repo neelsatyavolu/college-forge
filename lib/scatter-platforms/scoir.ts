@@ -13,8 +13,15 @@ export type ScoirHit = { scid: string; name: string; state: string | null };
 /** `shape`: the profile's field names (no values) when no school id was found, for diagnosis. */
 export type ScoirProfile = { highSchoolId: string | null; canSeeScattergrams: boolean; student: StudentMarker; shape: string[] };
 
-function get(token: string, path: string, fetchImpl?: FetchImpl): Promise<unknown> {
-  return platformFetch(BASE + path, { method: "GET", headers: { Authentication: `Bearer ${token}`, accept: "application/json" } }, fetchImpl);
+async function get(token: string, path: string, fetchImpl?: FetchImpl): Promise<unknown> {
+  try {
+    return await platformFetch(BASE + path, { method: "GET", headers: { Authentication: `Bearer ${token}`, accept: "application/json" } }, fetchImpl);
+  } catch (e) {
+    if (!(e instanceof PlatformError)) throw e;
+    // The step without ids or the query, so a log says which call failed and nothing else.
+    const step = path.split("?")[0].split("/").map((part) => (/^[0-9a-f-]{3,}$/i.test(part) && /\d/.test(part) ? "{id}" : /^[a-z_]+$/i.test(part) ? part : "{name}")).join("/");
+    throw new PlatformError(e.kind, `${step}: ${e.detail}`);
+  }
 }
 
 /** Scoir ids are numbers or hex/UUID strings; only those characters ever reach a URL path. */
@@ -193,8 +200,9 @@ export function normalizeScoirPoints(raw: unknown): ScatterPoint[] {
   if (isObject(raw) && "Applications" in raw && (!Array.isArray(raw.Applications) || !raw.Applications.length)) return [];
   const rows = listOf(raw).map((r) => (isObject(r) ? fromApi(r) : r));
   const known = rows.some((r) => isObject(r) && POINT_KEYS.some((k) => k in r));
-  if (rows.length && !known) throw new PlatformError("unavailable");
-  if (!rows.length && isObject(raw) && Object.values(raw).some((v) => v !== null && typeof v === "object")) throw new PlatformError("unavailable");
+  const unreadable = () => new PlatformError("unavailable", `points shape ${JSON.stringify([...shapeOf(raw).slice(0, 30), ...shapeOf(listOf(raw)[0], "row.").slice(0, 40)])}`);
+  if (rows.length && !known) throw unreadable();
+  if (!rows.length && isObject(raw) && Object.values(raw).some((v) => v !== null && typeof v === "object")) throw unreadable();
   return rows
     .map((r) => (isObject(r) ? sanitizePoint({ gpa: r.gpau ?? r.gpa, sat: r.sat, result: resultOf(r), round: r.displayType ?? r.applicationType ?? r.round }) : null))
     .filter((p): p is ScatterPoint => p !== null);
