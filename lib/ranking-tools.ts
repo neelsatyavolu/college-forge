@@ -5,16 +5,18 @@
  * tabs use, so the copilot's answer matches what the student sees.
  */
 import careerData from "../public/data/career-ranking.json";
+import kickstartJson from "../public/data/kickstart-ranking.json";
 import officialData from "../public/data/official-rankings.json";
 import rankListModule from "../public/hub/rank-list.js";
 import type { ToolSpec } from "./chat-types";
+import { KICK_LABELS, findKickstart, type KickCollege, type KickSchool, type KickstartData } from "./kickstart-ranking";
 import type { Workspace } from "./store";
 import type { CareerData } from "./career-ranking";
 import { pathRanks } from "./career-settings";
 import { listInputs } from "./decision-board";
 import { majorKeysOf } from "./career-ranking";
 import { readCareerSettings } from "./career-settings";
-import { buildRankListView } from "./rank-list-view";
+import { appMajors, buildRankListView } from "./rank-list-view";
 
 type Entry = { rank: number; name: string; state?: string };
 type Official = {
@@ -38,9 +40,22 @@ const LISTS: Record<string, string> = {
 
 export const RANKING_TOOL_SPECS: ToolSpec[] = [
   {
+    name: "get_kickstart_ranking",
+    description:
+      "The Kickstart ranking (Career rankings page, Kickstart tab): how well a college gets students into internships and a good first job or grad school (job quality is judged against graduates of the same major nationally). Ranks the U.S. News top 100 national universities and top 50 liberal arts colleges on one list, with schools inside a college (engineering, business) where the college reports them. Pass schools (names) for each one's rank, range, figures and sources, or top (1-50) for the top colleges.",
+    parameters: {
+      type: "object",
+      properties: {
+        schools: { type: "array", items: { type: "string" }, maxItems: 20 },
+        top: { type: "integer", minimum: 1, maximum: 50 },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
     name: "get_ranked_list",
     description:
-      "The Ranked list tab: the student's applications (Portals/Progress, not the shortlist) ordered best first by a weighted average of their U.S. News, Forbes, Niche, WSJ and Princeton Review ranks and the student's own career ranking (My path). It measures reputation and outcomes, not admission chances. Use it when the student asks about the Ranked list, the order of their schools, or why one school sits above another.",
+      "The Ranked list tab: the student's applications (Portals/Progress, not the shortlist) ordered best first by the plain average of their U.S. News, Forbes and WSJ ranks, the student's own career ranking (My path) and the Kickstart ranking (how well the college launches careers), all weighted equally; Niche and Princeton Review are not counted. It measures reputation and outcomes, not admission chances. Use it when the student asks about the Ranked list, the order of their schools, or why one school sits above another.",
     parameters: { type: "object", properties: {}, additionalProperties: false },
   },
   {
@@ -65,7 +80,7 @@ export function rankedList(ws: Workspace) {
   const apps = ws.tracker.apps;
   const me = { intended: majorKeysOf(ws.profile.intended), settings: readCareerSettings(ws.careerSettings), schools: listInputs(ws, data.schools) };
   const career = apps.length ? pathRanks(data, me) : null;
-  return buildRankListView(apps, careerData as unknown as { schools: Record<string, unknown>[] }, officialData, career);
+  return buildRankListView(apps, careerData as unknown as { schools: Record<string, unknown>[] }, officialData, career, appMajors(apps, ws.colleges));
 }
 
 const asSchools = (rows: { name: string }[]) => rows.map((r) => ({ ...r, full: r.name }));
@@ -93,7 +108,7 @@ export function rankedListResult(ws: Workspace): { empty: string } | { how: stri
   const view = rankedList(ws);
   if (!view.rows.length) return { empty: "The Ranked list is empty: it lists the student's applications (Portals/Progress), and they have none yet." };
   return {
-    how: `Applications ordered by a weighted average rank (weights ${JSON.stringify(RL.WEIGHTS)}; usn = U.S. News national, a liberal arts rank converted to its national equivalent; pr = Princeton Review Best Value, converted; career = the student's My path career ranking, converted). Lower is better. It is not an admission-chance order: a school high on this list can still be a reach.`,
+    how: `Applications ordered by the average rank (weights ${JSON.stringify(RL.WEIGHTS)}; usn = U.S. News national, a liberal arts rank converted to its national equivalent; career = the student's My path career ranking, converted; kickstart = the Kickstart ranking, or the school inside the college that holds the student's saved major, converted). Lower is better. It is not an admission-chance order: a school high on this list can still be a reach.`,
     rows: view.rows.map((r) => ({ position: r.position, name: r.name, average: r.average, ranks: r.detail, outcome: r.outcome })),
   };
 }
@@ -114,11 +129,45 @@ export function officialRankingsResult(a: { schools?: unknown; list?: unknown; t
 
 export const RANKING_LISTS = Object.keys(LISTS);
 
+const KICK = kickstartJson as unknown as KickstartData;
+
+function kickFigures(m: KickSchool["measures"]) {
+  return Object.fromEntries(Object.entries(m).map(([k, f]) => [KICK_LABELS[k as keyof typeof KICK_LABELS][0], {
+    value: f!.value, ...(f!.classYear ? { classYear: f!.classYear, monthsOut: f!.windowMonths } : {}), source: f!.url ?? null,
+    ...(f!.estimated ? { estimated: "not published in a usable form; the average of colleges that publish it" } : {}),
+    ...(f!.partial ? { partial: "published but missing a reporting rate or a 1-12 month window, so it counts for less" } : {}),
+  }]));
+}
+const kickRow = (c: KickCollege) => ({
+  name: c.name, rank: c.rank, likelyRange: c.range, score: c.score, figures: kickFigures(c.measures),
+  schoolsInside: c.schools.map((s) => ({ name: s.name, rank: s.rank, likelyRange: s.range, figures: kickFigures(s.measures) })),
+});
+
+/** get_kickstart_ranking's answer: named colleges' rows, or the top colleges. */
+export function kickstartResult(a: { schools?: unknown; top?: unknown }) {
+  const how = `Score 0-100 among ${KICK.colleges.length} colleges. Weights: ${JSON.stringify(KICK.weights)} (quality = federal early earnings vs. the same major nationally, 1.2 = 20% above; outcome = career outcome rate, internship = share with an internship, launch = federal share working or in school 1 and 3 years out, coop = co-op or required internship, funding = funded internships; 1 = everyone, 0.5 = some; coop and funding are shown, not scored). Methodology: /rankings/methodology#kickstart.`;
+  const schools = Array.isArray(a.schools) ? a.schools.filter((s): s is string => typeof s === "string" && !!s.trim()).slice(0, 20) : [];
+  if (schools.length) {
+    return {
+      how,
+      schools: schools.map((s) => {
+        const c = findKickstart(KICK, s);
+        if (c) return kickRow(c);
+        const u = KICK.unranked.find((x) => x.name.toLowerCase().includes(s.trim().toLowerCase()));
+        return u ? { name: u.name, found: false, note: `Not ranked: ${u.reason}` } : { name: s, found: false, note: "Not in the Kickstart Ranking: it covers only the U.S. News top 100 national universities and top 50 liberal arts colleges." };
+      }),
+    };
+  }
+  const top = Math.min(50, Math.max(1, Number.isInteger(a.top) ? (a.top as number) : 25));
+  return { how, top: KICK.colleges.slice(0, top).map((c) => ({ rank: c.rank, name: c.name, likelyRange: c.range, score: c.score })) };
+}
+
 export async function runRankingTool(name: string, a: Record<string, unknown>, read: () => Promise<Workspace>): Promise<string | null> {
   if (name === "get_ranked_list") {
     const r = rankedListResult(await read());
     return "empty" in r ? r.empty : JSON.stringify(r);
   }
   if (name === "get_official_rankings") return JSON.stringify(officialRankingsResult(a));
+  if (name === "get_kickstart_ranking") return JSON.stringify(kickstartResult(a));
   return null;
 }

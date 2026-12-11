@@ -1,7 +1,8 @@
 import cfRankList from "@/public/hub/rank-list.js";
 
 // The weights the hub itself uses (public/hub/rank-list.js), so this page can't drift from the ranking.
-const WEIGHTS = cfRankList.WEIGHTS;
+const WEIGHTS = cfRankList.FORGE_WEIGHTS;
+const LIST_WEIGHTS = cfRankList.WEIGHTS;
 
 const LISTS: { key: keyof typeof WEIGHTS; edition: string; name: string; why: string }[] = [
   { key: "usn", edition: "usn", name: "U.S. News (national universities and liberal arts)", why: "Broad coverage, mostly outcome data, and stable from year to year." },
@@ -37,9 +38,10 @@ export default function ForgeMethodology({ editions }: { editions: Record<string
       </ol>
       <h3 className="rk-method__sub">Your Ranked list</h3>
       <p className="rk-method__lede">
-        <a href="/hub/index.html#list">Ranked list</a> orders your own schools by the same average and adds one more input:
-        your career ranking (My path, with the majors and weights you picked), at weight {WEIGHTS.career}. It counts as fully as
-        U.S. News and Forbes because it measures outcomes in the majors you can reach, and is converted to the national scale in the same way.
+        <a href="/hub/index.html#list">Ranked list</a> orders your own schools by a different average: U.S. News, Forbes, WSJ,
+        your career ranking (My path, with the majors and weights you picked) and the <a href="#kickstart">Kickstart ranking</a>,
+        each at weight {LIST_WEIGHTS.usn}. Niche and the Princeton Review are left out. Career and Kickstart ranks are converted to the
+        national scale the same way as a liberal arts rank.
       </p>
     </section>
   );

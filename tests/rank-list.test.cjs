@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { matchSchool, rankList, WEIGHTS: W } = require('../public/hub/rank-list.js');
 // The List tab's weighted average of [rank, weight] pairs, skipping missing ranks.
-const wavg = (...p) => { const h = p.filter(([r]) => r != null); return h.reduce((a, [r, w]) => a + r * w, 0) / h.reduce((a, [, w]) => a + w, 0); };
+const wavg = (...p) => { const h = p.filter(([r, w]) => r != null && w); return h.reduce((a, [r, w]) => a + r * w, 0) / h.reduce((a, [, w]) => a + w, 0); };
 const { schools } = require('../public/data/career-ranking.json');
 
 const nameOf = (appName) => (matchSchool(appName, schools) || {}).name;
@@ -113,11 +113,16 @@ test('schools outside the career file fall back to the official rankings', () =>
   assert.equal(mich.ranks.niche, m.niche.rank);
 });
 
-test('weights put U.S. News and Forbes first and Princeton Review last', () => {
-  assert.ok(W.usn === W.forbes && W.forbes > W.niche && W.niche > W.wsj && W.wsj > W.pr && W.pr > 0);
+test('the Ranked list weighs U.S. News, Forbes, WSJ, career and Kickstart equally, without Niche or Princeton Review', () => {
+  assert.deepEqual(W, { usn: 1, forbes: 1, wsj: 1, career: 1, kickstart: 1 });
 });
 
-test('WSJ and Princeton Review ranks join the weighted average', () => {
+test('the Forge ranking keeps its own weights: U.S. News and Forbes first and Princeton Review last', () => {
+  const { FORGE_WEIGHTS: F } = require('../public/hub/rank-list.js');
+  assert.ok(F.usn === F.forbes && F.forbes > F.niche && F.niche > F.wsj && F.wsj > F.pr && F.pr > 0);
+});
+
+test('WSJ joins the average; Princeton Review ranks are found but not averaged', () => {
   const { officialSchools } = require('../public/hub/rank-list.js');
   const data = require('../public/data/official-rankings.json');
   const official = officialSchools(data);
@@ -134,7 +139,8 @@ test('WSJ and Princeton Review ranks join the weighted average', () => {
   // A Princeton Review rank counts as a national rank at the same standing.
   for (const r of Object.values(byId)) assert.ok(r.ranks.pr.national > 0);
   const p = byId.p.ranks;
-  assert.equal(byId.p.avg, wavg([p.usnNational, W.usn], [p.niche, W.niche], [p.forbes, W.forbes], [p.wsj, W.wsj], [p.pr.national, W.pr]));
+  // Niche and the Princeton Review are found but left out of the Ranked list's average.
+  assert.equal(byId.p.avg, wavg([p.usnNational, W.usn], [p.forbes, W.forbes], [p.wsj, W.wsj]));
 });
 
 test('the Princeton Review links keep order on both lists', () => {
@@ -183,7 +189,7 @@ test('the full lists rank schools well outside the top 100s', () => {
 });
 
 test('the Forge ranking orders schools by the List tab average and skips thin coverage', () => {
-  const { forgeRanking, WEIGHTS: Wt } = require('../public/hub/rank-list.js');
+  const { forgeRanking, FORGE_WEIGHTS: Wt } = require('../public/hub/rank-list.js');
   const data = require('../public/data/official-rankings.json');
   const f = forgeRanking(data);
   assert.ok(f.length > 100);

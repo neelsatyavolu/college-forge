@@ -1,7 +1,7 @@
 import type { Workspace } from "./store";
 import type { TrackedApp } from "./tracker";
 import { schoolLogo } from "./catalog";
-import { buildRankListView } from "./rank-list-view";
+import { appMajors, buildRankListView } from "./rank-list-view";
 import { createRanker, majorKeysOf, matchSchoolId, PILLAR_LABELS, PILLARS, SWITCH_LABELS, DEFAULT_WEIGHTS, type CareerData, type CareerSchool, type RankedRow } from "./career-ranking";
 import { CAREER_DEFAULT_FLAGS, pathRanks, readCareerSettings, resolveTargets } from "./career-settings";
 import { expandAlias } from "./college-aliases";
@@ -173,7 +173,7 @@ export function decisionBoard(ws: Workspace, careerData: CareerData, officialDat
   // The weighted average rank is the List tab's own (its My path rank uses the List's targets, not switch-to majors).
   const ids = new Map(apps.map((a) => [a.id, careerIdOf(ws, a, data.schools)]));
   const me = { intended: majorKeysOf(ws.profile.intended), settings, schools: listInputs(ws, data.schools) };
-  const list = buildRankListView(apps, data as unknown as { schools: Record<string, unknown>[] }, officialData, pathRanks(data, me));
+  const list = buildRankListView(apps, data as unknown as { schools: Record<string, unknown>[] }, officialData, pathRanks(data, me), appMajors(apps, ws.colleges));
   const listRow = new Map(list.rows.map((r) => [r.id, r]));
 
   const targets = boardTargets(data, ws);

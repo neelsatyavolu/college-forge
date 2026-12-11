@@ -63,7 +63,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   list: {
     label: "Ranked list",
-    what: "The student's applications (not the shortlist) ordered by a weighted average of U.S. News, Forbes, Niche, WSJ and Princeton Review ranks and the student's own career ranking (My path). Reputation and outcomes, not admission chances: a school first here can still be a reach. A \"Rank + chances\" toggle instead orders by average rank divided by the student's estimated chance from Progress (admitted = 100%), so strong schools they can likely get into rise; schools with no estimate, denials and unranked schools follow.",
+    what: "The student's applications (not the shortlist) ordered by the plain average of their U.S. News, Forbes and WSJ ranks, the student's own career ranking (My path) and the Kickstart ranking (how well the college launches careers), all weighted equally; Niche and Princeton Review are not counted. Reputation and outcomes, not admission chances: a school first here can still be a reach. A \"Rank + chances\" toggle instead orders by average rank divided by the student's estimated chance from Progress (admitted = 100%), so strong schools they can likely get into rise; schools with no estimate, denials and unranked schools follow.",
     tools: ["get_ranked_list"],
   },
   scattergrams: {
@@ -92,8 +92,8 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
 export const HUB_PAGES: Record<string, { label: string; what: string; tools: string[] }> = {
   "/rankings": {
     label: "Career rankings",
-    what: "Colleges ranked by graduate outcomes (federal pay records) in the majors the student picks, with their own weights (My path). Their My path rank is one of the inputs to the Ranked list. The full methodology for it and for the Forge ranking (inputs, weights, sources, limits) is at /rankings/methodology.",
-    tools: ["get_college_recommendations", "get_ranked_list"],
+    what: "Colleges ranked by graduate outcomes (federal pay records) in the majors the student picks, with their own weights (My path). Their My path rank is one of the inputs to the Ranked list. A Kickstart tab ranks the U.S. News top 100 national universities and top 50 liberal arts colleges on how well they launch careers (job quality: federal early earnings against graduates of the same major nationally, which counts most; career outcome rate; internship rate; federal share working or in school; co-ops and funded internships are shown on each college but not scored), with schools inside a college where reported; it is also an input to the Ranked list. The full methodology for all three rankings (inputs, weights, sources, limits) is at /rankings/methodology.",
+    tools: ["get_college_recommendations", "get_ranked_list", "get_kickstart_ranking"],
   },
 };
 

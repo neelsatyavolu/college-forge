@@ -8,6 +8,7 @@ import AiImport from "./AiImport";
 import AiList from "./AiList";
 import CareerList from "./CareerList";
 import CareerSettings, { DEFAULT_FLAGS, type Flags } from "./CareerSettings";
+import KickstartView from "./KickstartView";
 import { useJson, useStored, useTheme } from "./hooks";
 import WorkspaceShell from "./WorkspaceShell";
 import "./rankings.css";
@@ -132,11 +133,13 @@ export default function RankingsClient() {
     ...(admitted.size ? [{ id: "admitted", label: "Admitted" }] : []),
     ...(me.ai ? [{ id: "ai", label: "AI My Path" }] : []),
     { id: "overall", label: "All majors" },
+    { id: "kickstart", label: "Kickstart" },
     ...majors.filter((m) => m.tab).map((m) => ({ id: m.key, label: m.tab! })),
   ], [majors, admitted.size, me.ai]);
   // Majors without a tab of their own are picked from a menu next to the tabs.
   const more = useMemo(() => majors.filter((m) => !m.tab).sort((a, b) => a.label.localeCompare(b.label)), [majors]);
   const active = tabs.some((t) => t.id === view) || more.some((m) => m.key === view) ? view : "path";
+  const isKick = active === "kickstart";
   const isAi = active === "ai", isAdmitted = active === "admitted", isPath = active === "path" || isAdmitted;
   // Fades the tab row's right edge while more tabs are scrolled out of view.
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -153,7 +156,7 @@ export default function RankingsClient() {
   }, [tabs]);
 
   const result = useMemo(() => {
-    if (!ranker) return null;
+    if (!ranker || isKick) return null;
     if (isAi) {
       // The formula's My path rank at default settings, to set beside the judged order.
       const st = { track: "path", ...DEFAULT_FLAGS, w: { ...DEFAULT_WEIGHTS } };
@@ -163,21 +166,28 @@ export default function RankingsClient() {
     const rows = ranker.rank(st, student, isAdmitted ? admitted : mine);
     const pathRanks = isAdmitted ? new Map(ranker.rank(st, student, mine).map((r) => [r.s.id, r.rk])) : null;
     return { rows, pathRanks, formula: null };
-  }, [ranker, active, isPath, isAdmitted, isAi, flags, weights, student, admitted, mine]);
+  }, [ranker, active, isPath, isAdmitted, isAi, isKick, flags, weights, student, admitted, mine]);
 
   const total = data.data?.schools.length ?? 0;
   const title = isAi ? "Your judged list" : isAdmitted ? "Schools you got into" : isPath ? "Ranked by the majors you can reach" : active === "overall" ? "Ranked on all majors" : `Ranked on ${majors.find((m) => m.key === active)?.label.toLowerCase()}`;
-  const missing = !isPath && !isAi && data.data && ranker ? data.data.schools.filter((s) => (!mine || mine.has(s.id)) && !ranker.has(s, active)).map((s) => s.name) : [];
+  const missing = !isPath && !isAi && !isKick && data.data && ranker ? data.data.schools.filter((s) => (!mine || mine.has(s.id)) && !ranker.has(s, active)).map((s) => s.name) : [];
 
   return (
-    <WorkspaceShell theme={theme} onToggleTheme={toggleTheme} topline={`${total || "…"} colleges · cost never counts`}>
+    <WorkspaceShell theme={theme} onToggleTheme={toggleTheme} topline={isKick ? "Kickstart · first jobs and internships" : `${total || "…"} colleges · cost never counts`}>
       <div className="cf-page rk-page" id="rankings-top">
         <header className="rk-header">
           <h1 className="cf-page-title">Where you’d be set up best</h1>
-          <p className="rk-lede">
-            Pay in the majors you can reach, how far the name carries, landing work, and campus life, from federal
-            records and published grades. Cost, aid and debt never count. <a href="/rankings/methodology#methodology">How it works</a>
-          </p>
+          {isKick ? (
+            <p className="rk-lede">
+              How well each college gets you into internships and a good first job or grad school, judged against graduates of
+              the same major elsewhere, from federal records and each college’s own outcomes report. <a href="/rankings/methodology#kickstart">How it works</a>
+            </p>
+          ) : (
+            <p className="rk-lede">
+              Pay in the majors you can reach, how far the name carries, landing work, and campus life, from federal
+              records and published grades. Cost, aid and debt never count. <a href="/rankings/methodology#methodology">How it works</a>
+            </p>
+          )}
         </header>
 
         <div className="rk-toolbar">
@@ -203,6 +213,7 @@ export default function RankingsClient() {
 
         {data.error && <div className="cf-notice" role="alert">{data.error}</div>}
 
+        {isKick ? <KickstartView /> : (<>
         {data.data && (
           <CareerSettings
             majors={majors}
@@ -261,6 +272,7 @@ export default function RankingsClient() {
             Not ranked here: {missing.join(", ")}. These schools don’t offer it as a bachelor’s major, or have too few federally aided graduates for pay to be published.
           </p>
         )}
+        </>)}
 
       </div>
     </WorkspaceShell>

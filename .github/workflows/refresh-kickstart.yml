@@ -1,0 +1,68 @@
+name: Refresh Kickstart Ranking
+
+# Colleges publish first-destination reports for the previous class over the summer and fall.
+# Once a year: rebuild federal data, re-check every quoted figure against its page, rebuild the
+# ranking, and open a PR so a person (or an agent, per the runbook in the PR) updates the facts.
+on:
+  schedule:
+    - cron: "0 14 15 10 *" # Oct 15
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: refresh-kickstart
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # The Department of Education renames its files with each release, so the current links are read from this page.
+      SCORECARD_PAGE: https://collegescorecard.ed.gov/data/
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Rebuild federal data
+        run: |
+          page="$(curl -fsSL "$SCORECARD_PAGE")"
+          link() { grep -oE "https://ed-public-download\.scorecard\.network/downloads/Most-Recent-Cohorts-$1_[0-9]+\.zip" <<<"$page" | head -1; }
+          inst="$(link Institution)"; fos="$(link Field-of-Study)"
+          test -n "$inst" && test -n "$fos" || { echo "Scorecard download links not found on $SCORECARD_PAGE" >&2; exit 1; }
+          curl -fsSL -o "$RUNNER_TEMP/scorecard.zip" "$inst"
+          curl -fsSL -o "$RUNNER_TEMP/fos.zip" "$fos"
+          unzip -o -q "$RUNNER_TEMP/scorecard.zip" -d "$RUNNER_TEMP/scorecard"
+          unzip -o -q "$RUNNER_TEMP/fos.zip" -d "$RUNNER_TEMP/scorecard"
+          node scripts/kickstart/build-universe.mjs \
+            --scorecard "$(find "$RUNNER_TEMP/scorecard" -name 'Most-Recent-Cohorts-Institution*.csv' | head -1)" \
+            --fos "$(find "$RUNNER_TEMP/scorecard" -name 'Most-Recent-Cohorts-Field-of-Study*.csv' | head -1)"
+
+      - name: Check quoted figures
+        run: node scripts/fetch-kickstart.mjs --report "$RUNNER_TEMP/kickstart-report.md"
+
+      - name: Rebuild ranking
+        run: node scripts/build-kickstart.mjs
+
+      - name: Check dataset
+        run: node --test tests/kickstart-universe.test.cjs tests/kickstart-score.test.cjs tests/kickstart-data.test.cjs
+
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/refresh-kickstart
+          delete-branch: true
+          add-paths: |
+            scripts/kickstart/universe.json
+            public/data/kickstart-ranking.json
+          commit-message: "chore: refresh Kickstart Ranking"
+          title: "chore: refresh Kickstart Ranking"
+          body-path: ${{ runner.temp }}/kickstart-report.md

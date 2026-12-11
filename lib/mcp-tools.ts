@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { RANKING_LISTS, officialRankingsResult, rankedListResult } from "./ranking-tools";
+import { RANKING_LISTS, kickstartResult, officialRankingsResult, rankedListResult } from "./ranking-tools";
 import { cycleShift } from "./cycle-dates";
 import { runChecks } from "./portal-check";
 import { allow } from "./rate-limit";
@@ -463,7 +463,7 @@ export const TOOLS: Tool[] = [
   tool({
     name: "get_ranked_list",
     title: "Get the Ranked list",
-    description: "The Ranked list tab: the student's applications (not the shortlist) ordered best first by a weighted average of their U.S. News, Forbes, Niche, WSJ and Princeton Review ranks and the student's own career ranking (My path). It measures reputation and outcomes, not admission chances. Use it whenever the student mentions their ranked list or asks how their schools rank.",
+    description: "The Ranked list tab: the student's applications (not the shortlist) ordered best first by the plain average of their U.S. News, Forbes and WSJ ranks, the student's own career ranking (My path) and the Kickstart ranking (how well the college launches careers), all weighted equally; Niche and Princeton Review are not counted. It measures reputation and outcomes, not admission chances. Use it whenever the student mentions their ranked list or asks how their schools rank.",
     input: z.object({}),
     readOnly: true,
     run: async (ws) => rankedListResult(await getWorkspace(ws)),
@@ -479,6 +479,17 @@ export const TOOLS: Tool[] = [
     }),
     readOnly: true,
     run: async (_ws, args) => officialRankingsResult(args),
+  }),
+  tool({
+    name: "get_kickstart_ranking",
+    title: "Get the Kickstart ranking",
+    description: "The Kickstart ranking: how well a college gets students into internships and a good first job or grad school (job quality judged against the same major nationally), across the U.S. News top 100 national universities and top 50 liberal arts colleges, with schools inside a college where reported. Pass schools (names) for each one's rank, likely range, figures and official sources, or top (1-50) for the top colleges.",
+    input: z.object({
+      schools: z.array(z.string().max(200)).max(20).optional(),
+      top: z.number().int().min(1).max(50).optional(),
+    }),
+    readOnly: true,
+    run: async (_ws, args) => kickstartResult(args),
   }),
   tool({
     name: "get_profile",

@@ -1,7 +1,7 @@
 // The List tab: every application in one compact list, best average rank first.
 
 function useRankingSchools() {
-  const [state, setState] = React.useState({ schools: null, official: [], extra: null, career: null, error: false });
+  const [state, setState] = React.useState({ schools: null, official: [], extra: null, career: null, kickstart: null, error: false });
   React.useEffect(() => {
     let live = true;
     const load = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
@@ -13,6 +13,10 @@ function useRankingSchools() {
         if (live) setState((s) => ({ ...s, schools: Array.isArray(j.schools) ? j.schools : [], official: o ? window.cfRankList.officialSchools(o) : [], extra: (o && o.extra) || null, error: false }));
       })
       .catch(() => { if (live) setState((s) => ({ ...s, schools: null, official: [], extra: null, error: true })); });
+    // The Kickstart ranking joins the average when it arrives; the list still shows without it.
+    load("/data/kickstart-ranking.json")
+      .then((k) => { if (live && k && Array.isArray(k.colleges)) setState((s) => ({ ...s, kickstart: k.colleges })); })
+      .catch(() => undefined);
     // The student's own career ranking (My path, with the majors and weights saved on the Career rankings page)
     // joins the average when it arrives; until then, or without it, the list averages the published rankings.
     fetch("/api/rankings/path", { credentials: "same-origin" })
@@ -32,12 +36,14 @@ const RANK_MODES = [{ id: "rank", label: "By rank" }, { id: "chances", label: "R
 function RankList({ tracker, data, onWorkspaceChange }) {
   const { SchoolMark } = window.cfApp;
   const { Button } = window.CollegeForgeDesignSystem_e95e63;
-  const { schools, official, extra, career, error } = useRankingSchools();
+  const { schools, official, extra, career, kickstart, error } = useRankingSchools();
   const [copied, setCopied] = React.useState("");
   const [mode, setMode] = React.useState(() => { try { return localStorage.getItem(RANK_MODE_KEY) === "chances" ? "chances" : "rank"; } catch (e) { return "rank"; } });
   const pickMode = (m) => { setMode(m); try { localStorage.setItem(RANK_MODE_KEY, m); } catch (e) { /* private mode: lasts this visit */ } };
   const collegeOf = (app) => (app.slug && (data.colleges || []).find((c) => c.slug === app.slug)) || null;
-  const ranked = schools ? window.cfRankList.rankList(tracker.apps, schools, official, extra, career) : [];
+  // An app's saved major picks a school inside a college on the Kickstart ranking (engineering, business).
+  const apps = tracker.apps.map((a) => { const c = collegeOf(a); return c && c.major ? { ...a, majors: [c.major] } : a; });
+  const ranked = schools ? window.cfRankList.rankList(apps, schools, official, extra, career, kickstart) : [];
   const chanceOf = (app) => { const o = window.cfOdds ? window.cfOdds.oddsForApp(data, app) : null; return o ? o.percent : null; };
   const withChances = mode === "chances";
   const rows = withChances ? window.cfRankList.chanceOrder(ranked, chanceOf) : ranked;
@@ -56,10 +62,10 @@ function RankList({ tracker, data, onWorkspaceChange }) {
       <header className="cf-page-header">
         <div>
           <h1 className="cf-page-title">Ranked list</h1>
-          <p className="cf-page-lede">Your schools, ordered by a weighted average of six rankings.</p>
+          <p className="cf-page-lede">Your schools, ordered by the average of five rankings.</p>
           <details className="cf-rank-how">
             <summary>How the order is set</summary>
-            <p className="cf-page-lede">U.S. News, Forbes and your own <a href="/rankings">career ranking</a> (My path, with the majors you picked there) count fully; Niche ¾, since part of it is student reviews; WSJ ½, since it swings year to year and only its top 100 is public; the Princeton Review ¼, since it rates cost and aid rather than overall strength. Liberal arts, Princeton Review and career ranks count at the national rank of the same standing, and a list a school isn’t on is left out. <a href="/rankings/methodology">Full methodology</a></p>
+            <p className="cf-page-lede">U.S. News, Forbes, WSJ, your own <a href="/rankings">career ranking</a> (My path, with the majors you picked there) and the <a href="/rankings?view=kickstart">Kickstart ranking</a> (how well a college launches careers) count equally. Where a college reports Kickstart results by school, the school holding your saved major counts. Liberal arts, career and Kickstart ranks count at the national rank of the same standing, and a list a school isn’t on is left out. <a href="/rankings/methodology">Full methodology</a></p>
           </details>
         </div>
         {rows.length ? <div className="cf-row-actions">
