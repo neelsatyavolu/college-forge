@@ -244,3 +244,17 @@ test('Scoir averages use the unweighted GPA even when the weighted one comes fir
   const out = await scoir.scoirScattergram(TOKEN, '1', '2', f);
   assert.deepEqual(out.averages, { gpa: 3.85, sat: 1480 });
 });
+
+test('Scoir school ids can be hex or UUID strings, and anything path-unsafe is refused', async () => {
+  for (const id of ['5f2a9c0e1b3d4e5f6a7b8c9d', '0d3f6a2e-8b1c-4c7e-9a5d-2f4e6b8c0a1d', 4321]) {
+    const f = recorder((url) => (url.endsWith('/api/user') ? { canSeeScattergrams: true, HighSchool: { Id: id } } : {}));
+    assert.equal((await scoir.scoirProfile(TOKEN, f)).highSchoolId, String(id));
+  }
+  for (const bad of ['../admin', 'a/b', 'x?y=1', '', 'a'.repeat(80)]) {
+    const f = recorder((url) => (url.endsWith('/api/user') ? { HighSchool: { Id: bad } } : {}));
+    assert.equal((await scoir.scoirProfile(TOKEN, f)).highSchoolId, null);
+  }
+  const f = recorder((url) => (url.includes('class_years') ? [2025] : []));
+  await scoir.scoirScattergram(TOKEN, '5f2a9c0e1b3d4e5f6a7b8c9d', '1100516', f);
+  assert.ok(f.calls.some((c) => c.url.includes('/api/highschools/5f2a9c0e1b3d4e5f6a7b8c9d/prospects/assessments')));
+});
