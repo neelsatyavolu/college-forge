@@ -20,7 +20,7 @@ function pdfUrl(base64) {
 }
 
 /** "Read your letter": loads the saved letter for a revealed decision and shows it inline. */
-function DecisionLetter({ app, letterId, school }) {
+function DecisionLetter({ app, letterId, school, startOpen }) {
   const [open, setOpen] = React.useState(false);
   const [letter, setLetter] = React.useState(null);
   const [error, setError] = React.useState("");
@@ -41,6 +41,9 @@ function DecisionLetter({ app, letterId, school }) {
       if (j.letter.kind === "pdf" && j.letter.pdfBase64) setBlobUrl(pdfUrl(j.letter.pdfBase64));
     } catch (e) { setError(e.message); } finally { setLoading(false); }
   };
+
+  // Opened with its decision (the reveal pop-up), so the letter is right there.
+  React.useEffect(() => { if (startOpen) toggle(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="cf-decision__letter">

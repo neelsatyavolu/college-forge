@@ -10,7 +10,8 @@ const OUTCOME_GUESS = [
 ];
 const guessOutcome = (text) => (OUTCOME_GUESS.find(([re]) => re.test(text || "")) || [])[1] || "";
 const resultOf = (app) => (app.decision.result !== undefined ? app.decision.result : guessOutcome(app.decision.portalText));
-const celebrate = () => { if (window.cfConfetti) window.cfConfetti(); };
+// Inside the reveal pop-up when it's open: a modal dialog covers anything drawn on the page.
+const celebrate = () => { if (window.cfConfetti) window.cfConfetti(document.querySelector("dialog.cf-reveal[open]")); };
 
 const RESEARCH_PROMPT = "Research when my decisions come out. Call get_decision_dates, then for each school still waiting (skip ones already saved with a source unless the date is only an estimate), search the school's admissions site and reliable news for this cycle's release date and time for my round. If it isn't announced, project it from the last two or three cycles and save it with projected: true. Give a time and its IANA time zone only when the school or a reliable report states one; if you're unsure of the time, save just the day. Save each with set_decision_release and its source_url, then list what you found in a short table: school, date, time, and whether it's announced or projected.";
 
@@ -26,13 +27,20 @@ function expectedText(d, fmtDate) {
 
 /** Releases this close get a live countdown, and the portals are checked the moment it ends. */
 const COUNTDOWN_MS = 12 * 60 * 60 * 1000;
-/** How long a finished countdown stays up to say what the check found. */
+/** After the release, how long the page keeps checking (every RETRY_MS) while nothing has posted. */
 const AFTER_MS = 30 * 60 * 1000;
+const RETRY_MS = 30 * 1000;
+/** The first check waits this long past zero: portals often post a few seconds late, and clocks drift. */
+const FIRST_CHECK_MS = 5 * 1000;
+/** A page opened after the release lets the server's check (a minute after it) go first. */
+const SERVER_FIRST_MS = 90 * 1000;
 const pad = (n) => String(n).padStart(2, "0");
 const clock = (ms) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
 };
+const shortWait = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+const joinNames = (names) => (names.length > 2 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names.join(" and "));
 
 /** Waiting schools with a release time in the next 12 hours (or just past), grouped by that moment. */
 function releaseGroups(waiting, now) {
@@ -46,14 +54,16 @@ function releaseGroups(waiting, now) {
 }
 
 /**
- * Counts down to each release and checks those schools' portals when it reaches zero, while the page is on
- * screen. The server's own check a minute after the release skips a school checked since then
- * (lib/release-checks.ts), so it only runs when nobody was watching.
+ * Counts down to each release and checks those schools' portals when it reaches zero, then every 30 seconds
+ * until the decision posts or half an hour passes, while the page is on screen. The server's own check a
+ * minute after the release skips a school checked since then (lib/release-checks.ts), so it only runs when
+ * nobody was watching. A decision the check finds goes to `onFound`, which opens the reveal pop-up.
  */
-function ReleaseCountdown({ waiting, onTrackerChange }) {
+function ReleaseCountdown({ waiting, onTrackerChange, onFound }) {
   const { SchoolMark } = window.cfApp;
   const [now, setNow] = React.useState(Date.now);
-  const [runs, setRuns] = React.useState({}); // release ms -> "checking" | "done" | error text
+  // release ms -> { checking, nextAt, tries, failed: [names], error }
+  const [runs, setRuns] = React.useState({});
   const watched = React.useRef(new Set()); // releases this page counted down to
   const groups = releaseGroups(waiting, now);
   const live = groups.length > 0;
@@ -64,23 +74,28 @@ function ReleaseCountdown({ waiting, onTrackerChange }) {
     return () => clearInterval(t);
   }, [live]);
 
+  const check = (g, ids) => {
+    const tries = ((runs[g.at] && runs[g.at].tries) || 0) + 1;
+    setRuns((r) => ({ ...r, [g.at]: { ...r[g.at], checking: true, tries } }));
+    window.cfApi.applications({ action: "check", ids })
+      .then((j) => {
+        onTrackerChange(j.data);
+        const found = j.data.apps.find((a) => ids.includes(a.id) && a.decision.state === "hidden");
+        if (found) onFound(found);
+        const failed = (j.checked || []).filter((a) => !(a.portal && a.portal.ok) || (a.lastFailure && a.lastFailure.at > a.portal.checkedAt)).map((a) => a.name);
+        setRuns((r) => ({ ...r, [g.at]: { checking: false, tries, failed, error: "", nextAt: Date.now() + RETRY_MS } }));
+      })
+      .catch((e) => setRuns((r) => ({ ...r, [g.at]: { checking: false, tries, failed: [], error: e.message || "The check didn't go through.", nextAt: Date.now() + 2 * RETRY_MS } })));
+  };
+
   React.useEffect(() => {
     for (const g of groups) {
       if (g.at > now) { watched.current.add(g.at); continue; }
-      // Only a countdown that ended on screen checks; a page opened later leaves it to the server.
-      if (!watched.current.has(g.at) || runs[g.at] || document.visibilityState !== "visible") continue;
+      const run = runs[g.at];
       const ids = g.apps.filter((a) => a.login).map((a) => a.id);
-      watched.current.delete(g.at);
-      if (!ids.length) continue;
-      setRuns((r) => ({ ...r, [g.at]: "checking" }));
-      window.cfApi.applications({ action: "check", ids })
-        .then((j) => {
-          onTrackerChange(j.data);
-          // With automatic checks on, the server retries a failed one a minute after the release.
-          const failed = (j.checked || []).filter((a) => !(a.portal && a.portal.ok) || (a.lastFailure && a.lastFailure.at > a.portal.checkedAt)).map((a) => a.name);
-          setRuns((r) => ({ ...r, [g.at]: failed.length ? `Couldn't read ${failed.join(" and ")} yet. Forge tries again on its next check.` : "done" }));
-        })
-        .catch((e) => setRuns((r) => ({ ...r, [g.at]: e.message || "The check didn't go through." })));
+      if (!ids.length || (run && run.checking) || document.visibilityState !== "visible") continue;
+      const due = run ? run.nextAt : watched.current.has(g.at) ? g.at + FIRST_CHECK_MS : g.at + SERVER_FIRST_MS;
+      if (now >= due) check(g, ids);
     }
   });
 
@@ -90,20 +105,23 @@ function ReleaseCountdown({ waiting, onTrackerChange }) {
       {groups.map((g) => {
         const left = g.at - now;
         const run = runs[g.at];
-        const names = g.apps.map((a) => a.name);
         const when = new Date(g.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
         const checkable = g.apps.some((a) => a.login);
+        const again = run && run.nextAt ? `Checking again in ${shortWait(run.nextAt - now)}.` : "";
         const status = left > 0
           ? (checkable ? `Out at ${when}. Forge checks ${g.apps.length > 1 ? "these portals" : "the portal"} the moment it ends.` : `Out at ${when}. Save a portal login to have Forge check it then.`)
-          : run === "checking" ? "Checking the portals…"
-          : run === "done" ? "Checked. Anything posted is above; if not, Forge keeps checking."
-          : run ? run
-          : checkable ? "Out now. Forge checks the portals within a minute." : "Out now. Open the portal to see it.";
+          : !checkable ? "Out now. Open the portal to see it."
+          // From zero it reads as checking, though the first request waits FIRST_CHECK_MS.
+          : (run && run.checking) || (!run && watched.current.has(g.at)) ? (run && run.tries > 1 ? "Checking again…" : "Checking the portals…")
+          : run && run.error ? `${run.error} ${again}`
+          : run && run.failed.length ? `Couldn't read ${joinNames(run.failed)}. ${again}`
+          : run ? `Nothing posted yet. ${again}`
+          : "Out now. Forge is about to check.";
         return (
-          <div key={g.at} className="cf-countdown">
+          <div key={g.at} className={"cf-countdown" + (left <= 0 ? " is-out" : "")}>
             <div className="cf-countdown__marks">{g.apps.map((a) => <SchoolMark key={a.id} name={a.name} logo={a.logo} />)}</div>
             <div className="cf-countdown__body">
-              <h3 className="cf-countdown__school">{names.length > 2 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names.join(" and ")}</h3>
+              <h3 className="cf-countdown__school">{joinNames(g.apps.map((a) => a.name))}</h3>
               <p className="cf-countdown__note" role="status">{status}</p>
             </div>
             <time className="cf-countdown__clock" dateTime={new Date(g.at).toISOString()}>{clock(left)}</time>
@@ -180,6 +198,7 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
   const [error, setError] = React.useState("");
   const [justRevealed, setJustRevealed] = React.useState(null);
   const [recording, setRecording] = React.useState(null);
+  const [revealing, setRevealing] = React.useState(null); // the app whose reveal pop-up is open
   const apps = tracker.apps;
   const hidden = apps.filter((a) => a.decision.state === "hidden");
   const known = apps.filter((a) => a.decision.state === "revealed" || a.decision.state === "recorded");
@@ -199,12 +218,14 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
       return j;
     } catch (e) { setError(e.message); return null; } finally { setBusy(false); }
   };
+  // The pop-up does the build-up and the confetti; this opens the decision and hands back the app as revealed.
   const reveal = async (app) => {
     const j = await run({ action: "reveal", id: app.id });
-    if (!j) return;
+    if (!j) return null;
     setJustRevealed(app.id);
-    if (j.app && resultOf(j.app) === "admitted") celebrate();
+    return j.data.apps.find((a) => a.id === app.id) || j.app || null;
   };
+  const heading = (app) => app.decision.portalText || (resultOf(app) ? window.cfApp.statusMeta(resultOf(app)).label : "");
   const record = async (app, status) => {
     if ((await run({ action: "update", id: app.id, edit: { status } })) && (status === "admitted" || status === "committed")) celebrate();
   };
@@ -226,7 +247,12 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
       {error ? <div role="alert" className="cf-notice">{error}</div> : null}
       {apps.filter((a) => a.stage === "admitted").length >= 1 ? <p className="cf-help" style={{ marginBottom: 20 }}><a href="#board">See your offers on the Decision board →</a></p> : null}
 
-      <ReleaseCountdown waiting={waiting} onTrackerChange={onTrackerChange} />
+      <ReleaseCountdown waiting={waiting} onTrackerChange={onTrackerChange} onFound={(app) => setRevealing((open) => open || app)} />
+      {revealing ? (
+        <window.DecisionReveal app={revealing} reveal={() => reveal(revealing)} heading={heading} result={resultOf}
+          note={(app) => RESULT_NOTE[resultOf(app)] || ""} onWorkspaceChange={onWorkspaceChange} onClose={() => setRevealing(null)}
+          actions={(app) => <RecordButtons app={app} suggested={resultOf(app)} act={record} busy={busy} />} />
+      ) : null}
 
       {hidden.length ? (
         <section className="cf-apps-group" aria-labelledby="dec-new">
@@ -236,7 +262,7 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
               <li key={a.id} className="cf-decision">
                 <SchoolMark name={a.name} logo={a.logo} />
                 <div><h3 className="cf-decision__school">{a.name}</h3><div className="cf-decision__note">A decision is posted in the portal.</div></div>
-                <div className="cf-row-actions"><Button size="sm" disabled={busy} onClick={() => reveal(a)}>Open decision</Button></div>
+                <div className="cf-row-actions"><Button size="sm" disabled={busy} onClick={() => setRevealing(a)}>Open decision</Button></div>
               </li>
             ))}
           </ul>
