@@ -17,8 +17,8 @@ function readView() {
   const h = VIEW_ALIASES[raw] || raw;
   return NAV.some(n => n.id === h) ? h : null;
 }
-function ForgeBrand() {
-  return <a href="#today" className="cf-brand quad-brand" aria-label="Forge home">
+function ForgeBrand({ href = "#today" }) {
+  return <a href={href} className="cf-brand quad-brand" aria-label="Forge home">
     <svg viewBox="0 0 32 32" width="32" height="32" fill="currentColor" aria-hidden="true">
       <path d="M1 9 16 1l15 8v2H1zm3 4h5v13H4zm9 0h6v13h-6zm10 0h5v13h-5zM1 28h30v3H1z"/>
       <circle cx="16" cy="7" r="1.8" fill="var(--canvas)"/>
@@ -212,7 +212,7 @@ function App() {
   );
   if (loading) return <div className="cf-loading-screen" role="status"><span className="cf-loading-mark">✱</span>Opening your workspace…</div>;
   if (account && !account.signedIn) return <SignIn />;
-  if (parentMode) return <ParentDashboard account={account} />;
+  if (parentMode) return <ParentDashboard account={account} brand={<ForgeBrand href="/hub/index.html?view=parent" />} theme={theme} onToggleTheme={toggleTheme} />;
   if (loadError) return <div className="cf-loading-screen"><div role="alert">{loadError}</div><Button onClick={refresh}>Try again</Button></div>;
   if (runOnboarding) return <OnboardingChat data={data} revisit={runOnboarding === "revisit"} onComplete={completeOnboarding} onCancel={async () => { await refresh(); setRunOnboarding(false); }} />;
 

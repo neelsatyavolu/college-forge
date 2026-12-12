@@ -45,26 +45,8 @@ function ParentSection({ title, count, children }) {
   );
 }
 
-function deadlinesOf(d) {
-  const rows = [
-    ...(d.criticalDates || []).map((x) => ({ date: x.date, title: x.label, detail: x.detail })),
-    // Only applications still being written: a submitted one's deadline is past news, as on the student's Timeline.
-    ...(d.progress.apps || []).filter((a) => a.deadline && !a.submittedAt && a.stage === "working").map((a) => ({ date: a.deadline, title: `${a.name}${a.round ? ` ${a.round}` : ""} deadline` })),
-    ...(d.scholarships || []).filter((s) => s.deadline).map((s) => ({ date: s.deadline, title: `Scholarship: ${s.name}` })),
-    ...(d.recommendations || []).filter((r) => r.deadline).map((r) => ({ date: r.deadline, title: `Letter: ${r.name}` })),
-  ];
-  return rows.sort((a, b) => String(a.date).localeCompare(String(b.date)));
-}
-
 const firstOf = (name) => (name || "Your student").trim().split(/\s+/)[0];
 
-/** Whole days from today (local) to a yyyy-mm-dd date. */
-function daysUntil(date) {
-  const now = new Date();
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const [y, m, d] = String(date).split("-").map(Number);
-  return Math.round((Date.UTC(y, m - 1, d) - today) / 864e5);
-}
 const inDays = (n) => (n === 0 ? "today" : n === 1 ? "tomorrow" : n < 0 ? `${-n}d late` : `in ${n}d`);
 
 const SORTS = [
@@ -86,43 +68,28 @@ function sortStudents(list, by) {
 const ROLE_LABEL = { parent: "Parent", counselor: "Counselor", coach: "Writing coach" };
 
 function Roster({ students, onOpen }) {
+  const { daysUntil, fmtDate } = window.cfApp;
   const [query, setQuery] = React.useState("");
   const [sort, setSort] = React.useState("attention");
   const q = query.trim().toLowerCase();
   const shown = sortStudents(students.filter((s) => !q || s.name.toLowerCase().includes(q)), sort);
-  const upcoming = students
-    .flatMap((s) => s.summary.upcoming.map((u) => ({ ...u, id: s.id, who: firstOf(s.name) })))
+  const upcoming = shown
+    .flatMap((s) => s.summary.upcoming.map((u) => ({ ...u, id: s.id, who: s.name })))
     .sort((a, b) => a.date.localeCompare(b.date));
   const late = students.reduce((n, s) => n + s.summary.overdue, 0);
   return (
-    <React.Fragment>
+    <div className="family-roster">
       <header className="cf-share-head">
         <h1>Your students</h1>
         <p>
           <span className="cf-nums">{students.length}</span> students
           {late ? <React.Fragment> · <strong className="cf-nums">{late}</strong> past-due application{late === 1 ? "" : "s"}</React.Fragment> : null}
-          {upcoming.length ? <React.Fragment> · <span className="cf-nums">{upcoming.length}</span> date{upcoming.length === 1 ? "" : "s"} in the next two weeks</React.Fragment> : null}.
         </p>
       </header>
 
-      {upcoming.length ? (
-        <ParentSection title="Next two weeks" count={upcoming.length}>
-          <ul className="cf-parent-rows">
-            {upcoming.slice(0, 12).map((u, i) => (
-              <li key={i}>
-                <span className="cf-nums cf-parent-date">{u.date}</span>
-                <span className="cf-upcoming-what"><button type="button" className="cf-link-btn cf-roster-who" onClick={() => onOpen(u.id)}>{u.who}</button> {u.title}</span>
-                <span className="cf-parent-meta cf-nums cf-upcoming-when">{inDays(daysUntil(u.date))}</span>
-              </li>
-            ))}
-          </ul>
-          {upcoming.length > 12 ? <p className="cf-parent-empty">And {upcoming.length - 12} more. Open a student to see them all.</p> : null}
-        </ParentSection>
-      ) : null}
-
       <ParentSection title="Students" count={shown.length === students.length ? null : `${shown.length} of ${students.length}`}>
         <div className="cf-roster-tools">
-          {students.length > 5 ? <input type="search" aria-label="Find a student" placeholder="Find a student" value={query} onChange={(e) => setQuery(e.target.value)} /> : null}
+          <input type="search" aria-label="Find a student" placeholder="Find a student" value={query} onChange={(e) => setQuery(e.target.value)} />
           <label>Sort <select value={sort} onChange={(e) => setSort(e.target.value)}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
         </div>
         {shown.length ? (
@@ -148,7 +115,21 @@ function Roster({ students, onOpen }) {
           </ul>
         ) : <p className="cf-parent-empty">No student matches “{query}”.</p>}
       </ParentSection>
-    </React.Fragment>
+      {upcoming.length > 0 && <aside>
+        <ParentSection title="Next two weeks" count={upcoming.length}>
+          <ul className="cf-parent-rows">
+            {upcoming.slice(0, 12).map((u, i) => (
+              <li key={i}>
+                <span className="cf-nums cf-parent-date">{fmtDate(u.date)}</span>
+                <span className="cf-upcoming-what"><button type="button" className="cf-link-btn cf-roster-who" onClick={() => onOpen(u.id)}>{u.who}</button> {u.title}</span>
+                <span className="cf-parent-meta cf-nums cf-upcoming-when">{inDays(daysUntil(u.date))}</span>
+              </li>
+            ))}
+          </ul>
+          {upcoming.length > 12 ? <p className="cf-parent-empty">And {upcoming.length - 12} more. Open a student to see them all.</p> : null}
+        </ParentSection>
+      </aside>}
+    </div>
   );
 }
 
@@ -203,36 +184,66 @@ function CounselorNotes({ d, essays, onSaved }) {
 function StudentView({ d, onChange }) {
   const name = firstOf(d.student.name);
   const counselor = d.role === "counselor";
-  const deadlines = deadlinesOf(d);
-  const { ParentSummary, ParentPortals, ParentDecisions, ParentDates, ParentTabBar, ptOutcome } = window.cfParentTabs;
+  const { ParentSummary, ParentPortals, ParentDecisions, ParentDates, ParentTabBar, parentPlan } = window.cfParentTabs;
   const apps = d.progress.apps;
-  const [tab, setTab] = React.useState("progress");
+  const plan = parentPlan(d, window.cfApp.todayIso());
+  const [tab, setTab] = React.useState("overview");
+  const [target, setTarget] = React.useState(null);
+  const openSection = (id, row = {}) => {
+    setTarget(row);
+    setTab(id);
+  };
+  React.useEffect(() => {
+    if (!target) return;
+    const school = target.app && tab === "portals" ? document.getElementById("parent-portal-" + target.app.id) : null;
+    const checklist = school?.querySelector("details");
+    if (checklist) checklist.open = true;
+    const el = school || document.getElementById("pt-tab-" + tab);
+    el?.focus({ preventScroll: true });
+    el?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [tab, target]);
   const essays = d.essays ? [...(d.essays.commonApp || []), ...Object.entries(d.essays.supplements || {}).flatMap(([school, items]) => items.map((e) => ({ ...e, group: e.group || school })))] : [];
   return (
     <React.Fragment>
-      <header className="cf-share-head">
-        <h1>{name}’s applications</h1>
-        <p>{d.student.cycle ? `${d.student.cycle} · ` : ""}{name} shares <strong>{d.levelLabel}</strong>: {d.levelSummary}. A decision shows here once {name} has opened it.</p>
+      <header className="family-hero">
+        <div className="qt-landscape" aria-hidden="true" />
+        <div className="family-width">
+          <h1>{name}’s applications</h1>
+          <div className="family-meta">
+            <span>{[d.student.name, d.student.cycle].filter(Boolean).join(" · ")}</span>
+            <details onBlur={(e) => { e.currentTarget.open = false; }} onKeyDown={(e) => { if (e.key === "Escape") e.currentTarget.open = false; }}>
+              <summary>{d.levelLabel} access</summary>
+              <p>{name} shares {d.levelSummary}. Posted decisions stay private until {name} opens them.</p>
+            </details>
+          </div>
+          {apps.length > 0 && <div className="family-progress">
+            <progress value={plan.submitted} max={apps.length} aria-label="Applications submitted" />
+            <span><strong>{plan.submitted} of {apps.length}</strong> submitted</span>
+            {plan.posted.length > 0 && <button type="button" className="family-posted" onClick={() => openSection("decisions")}>
+              {plan.posted.length} decision{plan.posted.length === 1 ? "" : "s"} posted
+            </button>}
+          </div>}
+        </div>
       </header>
 
-      {counselor ? <CounselorNotes d={d} essays={essays} onSaved={onChange} /> : null}
-
-      {apps.length ? <ParentSummary apps={apps} /> : null}
-
-      <ParentTabBar current={tab} onPick={setTab} tabs={[
+      <ParentTabBar current={tab} onPick={(id) => { setTarget(null); setTab(id); }} tabs={[
+        { id: "overview", label: "Overview" },
         { id: "progress", label: "Progress", count: apps.length },
-        { id: "portals", label: "Portals", count: apps.filter((a) => a.stage === "working" || a.stage === "waiting").reduce((n, a) => n + (a.missing || []).length, 0) },
-        { id: "decisions", label: "Decisions", count: apps.filter(ptOutcome).length },
+        { id: "portals", label: "Portals" },
+        { id: "decisions", label: "Decisions", count: plan.opened.length + plan.posted.length },
         { id: "dates", label: "Dates" },
+        ...(counselor ? [{ id: "notes", label: "Notes", count: d.notes.length }] : []),
         ...(d.colleges ? [{ id: "more", label: "List & aid" }] : []),
         ...(d.profile || d.essays ? [{ id: "profile", label: "Profile & essays" }] : []),
       ]} />
 
-      <div id="pt-panel" role="tabpanel" aria-labelledby={`pt-tab-${tab}`} className="cf-pt-panel">
-      {tab === "progress" ? (apps.length ? <ProgressView tracker={d.progress} editable={false} oddsFor={(a) => a.odds} /> : <p className="cf-parent-empty">No applications yet.</p>) : null}
+      <div id="pt-panel" role="tabpanel" aria-labelledby={`pt-tab-${tab}`} className="cf-pt-panel family-width">
+      {tab === "overview" && <ParentSummary plan={plan} total={apps.length} name={name} onPick={openSection} />}
+      {counselor && <div hidden={tab !== "notes"}><CounselorNotes d={d} essays={essays} onSaved={onChange} /></div>}
+      {tab === "progress" ? (apps.length ? <ProgressView initialTab={target?.followUp ? "followups" : undefined} tracker={d.progress} editable={false} oddsFor={(a) => a.odds} /> : <p className="cf-parent-empty">No applications yet.</p>) : null}
       {tab === "portals" ? <ParentPortals apps={apps} name={name} /> : null}
-      {tab === "decisions" ? <ParentDecisions apps={apps} name={name} /> : null}
-      {tab === "dates" ? <ParentDates d={d} deadlines={deadlines} /> : null}
+      {tab === "decisions" ? <ParentDecisions plan={plan} name={name} /> : null}
+      {tab === "dates" ? <ParentDates rows={plan.dates} /> : null}
 
       {tab === "more" && d.colleges ? (
         <ParentSection title="College list" count={d.colleges.length}>
@@ -261,7 +272,7 @@ function StudentView({ d, onChange }) {
           <ul className="cf-parent-rows">
             {d.aidBySchool.map((r) => {
               const forms = r.ignoreAid ? "Not applying for aid" : [r.css === "required" ? "CSS Profile" : r.css === "unknown" ? "CSS Profile: check the school's aid page" : "CSS Profile not required", r.idoc ? "IDOC" : ""].filter(Boolean).join(" · ");
-              const next = (r.deadlines || []).find((x) => x.kind === "aid");
+              const next = (r.deadlines || []).find((x) => x.kind === "aid" && x.date >= window.cfApp.todayIso());
               return <li key={r.appId}><span><strong>{r.name}</strong><small>{forms}</small></span><span className="cf-parent-meta cf-nums">{next ? `Aid due ${next.date}` : ""}</span></li>;
             })}
           </ul>
@@ -305,7 +316,7 @@ function StudentView({ d, onChange }) {
   );
 }
 
-function ParentDashboard({ account }) {
+function ParentDashboard({ account, brand, theme, onToggleTheme }) {
   const [students, setStudents] = React.useState(null);
   const [selected, setSelected] = React.useState("");
   const [view, setView] = React.useState(null);
@@ -323,7 +334,7 @@ function ParentDashboard({ account }) {
   React.useEffect(() => { loadList(); }, [loadList]);
   const roles = new Set((students || []).map((s) => s.role));
   const coachOnly = roles.size === 1 && roles.has("coach");
-  const board = coachOnly ? "Writing coach" : roles.size === 1 && roles.has("counselor") ? "Counselor" : roles.size === 1 || !students ? (account && account.parent && account.parent.counselor ? "Counselor" : "Parent") : "Family & counselor";
+  const board = coachOnly ? "Writing coach" : roles.size === 1 && roles.has("counselor") ? "Counselor" : roles.size <= 1 ? (account && account.parent && account.parent.counselor ? "Counselor" : "Parent") : "Family & counselor";
   React.useEffect(() => { document.title = (coachOnly ? "Essays" : `${board} dashboard`) + " · College Forge"; }, [board, coachOnly]);
 
   const [attempt, setAttempt] = React.useState(0);
@@ -344,34 +355,39 @@ function ParentDashboard({ account }) {
   const email = account && account.user ? account.user.email : "";
 
   return (
-    <div className="cf-share-page cf-parent">
-      <div className="cf-parent-bar">
-        <div className="cf-share-brand"><span aria-hidden="true">✱</span>College Forge<Badge variant="cream" uppercase>{board}</Badge></div>
-        <div className="cf-parent-account">
-          {email ? <span>{email}</span> : null}
-          <button type="button" className="cf-link-btn" onClick={signOut}>Sign out</button>
+    <div className="cf-parent family">
+      <header className="family-top">
+        <div className="family-width">
+          <div className="family-brand">{brand}<span>{board} dashboard</span></div>
+          <div className="family-tools">
+            {students?.length > 1 && selected && (
+              <button type="button" className="cf-link-btn" onClick={() => { setSelected(""); setView(null); loadList(); }}>← All students</button>
+            )}
+            <button type="button" className="family-theme" onClick={onToggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+                {theme === "dark" ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></> : <path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>}
+              </svg>
+            </button>
+            <button type="button" className="cf-link-btn" onClick={signOut}>Sign out</button>
+          </div>
         </div>
-      </div>
+      </header>
 
-      {students && students.length > 1 && selected ? (
-        <nav className="cf-parent-tabs" aria-label="Students">
-          <button type="button" onClick={() => { setSelected(""); loadList(); }}>← All students</button>
-        </nav>
-      ) : null}
-
-      {error ? <div role="alert" className="cf-parent-error">{error} <Button size="sm" variant="secondary" onClick={retry}>Try again</Button></div> : null}
-      {students && !students.length && !error ? (
-        <header className="cf-share-head"><h1>No students yet</h1><p>When a student invites you from Forge, open the link in the email to start following their applications.</p></header>
-      ) : null}
-      {students && students.length > 1 && !selected ? <Roster students={students} onOpen={(id) => { setSelected(id); window.scrollTo(0, 0); }} />
-        // A save that finishes after the counselor opened another student must not replace that student's view.
-        : view && view.id === selected ? (view.role === "coach" && window.CoachEssays
-          ? <window.CoachEssays d={view} onChange={(d) => setView((cur) => (cur && d && cur.id === d.id ? d : cur))} />
-          : <StudentView d={view} onChange={(d) => setView((cur) => (cur && cur.id === d.id ? d : cur))} />)
-        : !error && (students === null || students.length) ? <div className="cf-parent-empty" role="status">Loading…</div> : null}
-
-      <footer className="cf-parent-foot">
-        Applying to college yourself? <button type="button" className="cf-link-btn" onClick={startOwn}>Start your own applications</button>
+      <main className={view && view.id === selected && view.role !== "coach" ? "" : "family-width family-standalone"}>
+        {error ? <div role="alert" className="cf-parent-error">{error} <Button size="sm" variant="secondary" onClick={retry}>Try again</Button></div> : null}
+        {students && !students.length && !error ? (
+          <header className="cf-share-head"><h1>No students yet</h1><p>When a student invites you from Forge, open the link in the email to start following their applications.</p></header>
+        ) : null}
+        {students && students.length > 1 && !selected ? <Roster students={students} onOpen={(id) => { setSelected(id); window.scrollTo(0, 0); }} />
+          // A save that finishes after the counselor opened another student must not replace that student's view.
+          : view && view.id === selected ? (view.role === "coach" && window.CoachEssays
+            ? <window.CoachEssays key={view.id} d={view} onChange={(d) => setView((cur) => (cur && d && cur.id === d.id ? d : cur))} />
+            : <StudentView key={view.id} d={view} onChange={(d) => setView((cur) => (cur && cur.id === d.id ? d : cur))} />)
+          : !error && (students === null || students.length) ? <div className="cf-parent-empty" role="status">Loading…</div> : null}
+      </main>
+      <footer className="cf-parent-foot family-width">
+        <span>{email}</span>
+        <button type="button" className="cf-link-btn" onClick={startOwn}>Go to my own applications →</button>
       </footer>
     </div>
   );

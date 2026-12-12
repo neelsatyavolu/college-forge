@@ -14,7 +14,7 @@ type ViewApp = {
   submittedAt?: string;
   decision: { state: string };
 };
-type Named = { name: string; deadline?: string };
+type Named = { name: string; deadline?: string; status?: string };
 type View = {
   progress: { flags: unknown[]; apps: ViewApp[] };
   criticalDates: { date: string; label: string }[];
@@ -54,8 +54,8 @@ export function followerSummary(view: View, today: string): FollowerSummary {
   const dated: DatedItem[] = [
     ...open.filter((a) => a.deadline && DATE.test(a.deadline)).map((a) => ({ date: a.deadline!, title: `${a.name}${a.round ? ` · ${a.round}` : ""}` })),
     ...view.criticalDates.filter((c) => DATE.test(c.date)).map((c) => ({ date: c.date, title: c.label })),
-    ...(view.scholarships ?? []).filter((s) => s.deadline && DATE.test(s.deadline)).map((s) => ({ date: s.deadline!, title: `Scholarship: ${s.name}` })),
-    ...(view.recommendations ?? []).filter((r) => r.deadline && DATE.test(r.deadline)).map((r) => ({ date: r.deadline!, title: `Letter: ${r.name}` })),
+    ...(view.scholarships ?? []).filter((s) => s.deadline && DATE.test(s.deadline) && !["submitted", "won", "lost", "skipped"].includes(s.status ?? "")).map((s) => ({ date: s.deadline!, title: `Scholarship: ${s.name}` })),
+    ...(view.recommendations ?? []).filter((r) => r.deadline && DATE.test(r.deadline) && r.status !== "submitted").map((r) => ({ date: r.deadline!, title: `Letter: ${r.name}` })),
   ].sort((a, b) => a.date.localeCompare(b.date));
   const horizon = addDays(today, DUE_SOON_DAYS);
   const overdue = open.filter((a) => a.deadline && DATE.test(a.deadline) && a.deadline < today).length;

@@ -1,0 +1,179 @@
+/* Shared views use the same ink and campus print as Today. */
+.family {
+  --rule: color-mix(in srgb, var(--ink) 32%, transparent);
+  --wash: color-mix(in srgb, var(--workspace-accent) 6%, transparent);
+  padding: 0;
+  color: var(--ink);
+  font: 15px/1.5 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.family-width { width: min(89%, 1176px); margin-inline: auto; }
+.family-top { border-bottom: 1px solid var(--hairline); }
+.family-top .family-width, .family-brand, .family-tools, .family-theme,
+.family-meta, .family-progress, .family-heading, .family .cf-parent-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.family-top .family-width, .family-heading, .family .cf-parent-foot { justify-content: space-between; }
+.family-top .family-width { min-height: 72px; }
+.family-brand > span { border-left: 1px solid var(--rule); padding-left: 16px; font-size: 14px; color: var(--muted); }
+.family-tools { gap: 14px; }
+.family .cf-link-btn { font: 500 14px/1.4 var(--font-body); min-height: 36px; color: var(--workspace-accent); }
+.family-tools .cf-link-btn { color: var(--body); }
+.family-theme { justify-content: center; padding: 0; border: 0; background: none; color: var(--body); min-width: 36px; min-height: 36px; }
+.family-theme:hover, .family-tools .cf-link-btn:hover { color: var(--workspace-accent); }
+.family main { min-height: calc(100dvh - 174px); }
+.family-standalone { padding-top: 40px; }
+.family-hero { position: relative; isolation: isolate; background: var(--canvas); border-bottom: 1px solid var(--rule); }
+.family-hero .qt-landscape { width: 49%; background-size: contain; background-position: right bottom; }
+.family-hero .family-width { min-height: clamp(210px,16.5vw,280px); display: flex; flex-direction: column; justify-content: center; padding-block: 36px; }
+.family-hero .family-width > * { width: 58%; }
+.family h1 { font: 450 clamp(38px,4.5vw,62px)/1.06 var(--font-display); margin: 0; letter-spacing: -.035em; }
+.family-meta { font-size: 14px; gap: 8px 14px; margin-top: 8px; color: var(--muted); flex-wrap: wrap; }
+.family-meta details { position: relative; }
+.family-hero:has(details[open]) { z-index: 1; }
+.family-meta summary { color: var(--workspace-accent); cursor: pointer; list-style: none; }
+.family-meta summary::-webkit-details-marker { display: none; }
+.family-meta summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 9px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.family-meta details[open] summary::after { transform: rotate(225deg); margin-bottom: 0; }
+.family-meta p { position: absolute; z-index: 2; left: 0; margin: 6px 0 0; width: min(340px, 80vw); padding: 16px; background: var(--surface-card); border: 1px solid var(--rule); border-radius: 6px; color: var(--body); }
+.family-progress { gap: 14px; color: var(--muted); font-size: 14px; margin-top: 22px; flex-wrap: wrap; }
+.family-progress strong { color: var(--ink); font-weight: 600; }
+.family-posted { border: 0; border-left: 1px solid var(--rule); background: none; padding: 0 0 0 14px; color: var(--workspace-accent); font: 500 14px var(--font-body); }
+.family-posted:hover { text-decoration: underline; text-underline-offset: 4px; }
+.family-progress progress { appearance: none; flex: 0 1 172px; min-width: 60px; height: 7px; border: 0; background: var(--hairline); border-radius: 2px; overflow: hidden; }
+.family-progress progress::-webkit-progress-bar { background: var(--hairline); }
+.family-progress progress::-webkit-progress-value { background: var(--workspace-accent); }
+.family-progress progress::-moz-progress-bar { background: var(--workspace-accent); }
+.family .cf-pt-tabs { gap: 28px; margin: 0 auto 34px; }
+.family .cf-pt-tabs > button { font-size: 15px; min-height: 60px; }
+.family .cf-pt-tabs .is-active { color: var(--workspace-accent); }
+.family .cf-pt-tabs .is-active::after { bottom: 0; }
+.family-overview { display: grid; grid-template-columns: minmax(0,1.48fr) minmax(0,1fr); gap: 6%; }
+.family-overview section + section { margin-top: 36px; }
+.family-overview h2, .family .cf-parent-section h2, .family .cf-pt-sub h3 {
+  font: 450 clamp(26px,2.6vw,33px)/1.13 var(--font-display);
+  letter-spacing: -.028em;
+  margin: 0;
+}
+.family-heading { min-height: 49px; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.family-heading .cf-link-btn { white-space: nowrap; }
+.family-task, .family-result, .family-dates li {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 34px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 80px;
+  padding: 15px 6px;
+  text-align: left;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.family-task:hover { background: var(--wash); }
+.family-overview .cf-school-mark { width: 32px; height: 32px; background: transparent; }
+.family-overview .cf-school-mark img { padding: 0; }
+.family-flag { color: var(--warning); border: 1px solid currentColor; font-weight: 600; width: 25px; height: 25px; text-align: center; justify-self: center; border-radius: 50%; }
+.family-overview strong, .family-dates strong { font-size: 16px; font-weight: 550; letter-spacing: -.015em; }
+.family-overview small, .family-dates small { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; }
+.family-action { font-size: 13px; color: var(--workspace-accent); font-weight: 500; }
+.family-outcome { font-size: 14px; font-weight: 550; color: color-mix(in srgb, var(--tone) 66%, var(--ink)); }
+.family-outcome::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--tone); border-radius: 50%; margin-right: 8px; }
+.family-waiting, .family-empty { color: var(--muted); font-size: 14px; margin: 16px 0; }
+.family-dates { margin: 0; padding: 0; list-style: none; }
+.family-dates li { grid-template-columns: 44px minmax(0,1fr) auto; min-height: 86px; }
+.family-dates time { display: grid; text-align: center; gap: 4px; font: 400 24px/1 var(--font-mono); color: var(--ink); }
+.family-dates time span { font: 500 12px/1.25 var(--font-mono); color: var(--workspace-accent); }
+.family-dates strong { font-size: 15px; }
+.family-when { font: 400 12px/1.45 var(--font-mono); color: var(--muted); }
+.family .cf-parent-section { padding: 20px 0 30px; }
+.family .cf-pt-panel > .cf-parent-section:first-of-type { border: 0; padding-top: 0; }
+.family .cf-parent-section h2, .family .cf-pt-sub h3 { margin-bottom: 14px; }
+.family .cf-pt-list { gap: 0; }
+.family .cf-pt-card { border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; background: transparent; padding: 18px 6px; scroll-margin-block: 28px; }
+.family .cf-pt-card:focus { background: var(--wash); outline: 1px solid var(--workspace-accent); }
+.family .cf-pt-note, .family .cf-pt-checklist { margin-left: 48px; }
+.family .cf-pt-missing { margin-left: 48px; padding-left: 16px; }
+.family .cf-pt-checklist summary { color: var(--workspace-accent); }
+.family .cf-pt-pill { border: none; font: 500 13px/1.4 var(--font-body); }
+.family .cf-parent-rows li { padding-block: 15px; }
+.family .cf-parent-meta { max-width: 46%; }
+.family .cf-note-form { grid-template-columns: minmax(0, 1fr); }
+.family .cf-note-row select { max-width: 100%; }
+.family .cf-parent-section > .cf-note-form { margin-top: 16px; }
+.family .cf-roster-who { min-height: 0; }
+.family .cf-parent-essay summary { font-size: 15px; font-weight: 500; }
+.family .cf-parent-draft { font: 400 19px/1.6 var(--font-display); max-width: 68ch; }
+.family .cf-parent-foot { margin-top: 40px; padding-block: 20px; flex-wrap: wrap; }
+.family-roster { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 30px 5%; }
+.family-roster > header { grid-column: 1/-1; margin: 0; }
+.family-roster > aside { grid-column: 2; grid-row: 2; }
+.family-roster > .cf-parent-section { grid-column: 1; grid-row: 2; }
+.family-roster:not(:has(aside)) { display: block; }
+.family-roster:not(:has(aside)) > header { margin-bottom: 30px; }
+.family .cf-roster button { grid-template-columns: 1fr auto; gap: 10px; padding: 18px 4px; }
+.family .cf-roster-next { grid-column: 1; grid-row: 2; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.family .cf-roster-next .cf-nums { font-size: 12px; color: var(--workspace-accent); }
+.family .cf-roster-counts { grid-column: 2; grid-row: 1; }
+.family .cf-roster-name strong { font: 500 23px/1.2 var(--font-display); }
+.family .cf-roster small { white-space: normal; }
+.family .cf-roster-tags { grid-column: 2; grid-row: 2; }
+.family-roster .cf-parent-date { flex-basis: 78px; }
+.family .cf-roster-tools input { max-width: none; }
+@media (max-width: 1020px) {
+  .family-width { width: 92%; }
+  .family-overview { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 4%; }
+  .family-task, .family-dates li { gap: 10px; }
+  .family-roster { display: flex; flex-direction: column; }
+  .family .cf-pt-tabs { gap: 21px; }
+}
+@media (max-width: 800px) {
+  .family-overview { display: block; }
+  .family-overview > section { margin-top: 30px; }
+  .family .cf-pt-tabs { margin-bottom: 24px; flex-wrap: wrap; row-gap: 0; }
+  .family .cf-pt-tabs .cf-ptab__n { display: none; }
+  .family .cf-pt-tabs > button { min-height: 44px; }
+  .family-hero .family-width > * { width: 65%; }
+  .family-hero .qt-landscape { width: 40%; }
+}
+@media (max-width: 620px) {
+  .family-width { width: calc(100% - 36px); }
+  .family-top .family-width { min-height: 62px; gap: 6px; }
+  .family-tools { gap: 10px; }
+  .family-brand { display: block; }
+  .family-brand > span { display: none; }
+  .family-hero .family-width { padding: 24px 0 27vw; min-height: 0; }
+  .family-hero .family-width > * { width: 100%; }
+  .family-hero .qt-landscape { width: 78%; }
+  .family-meta { gap: 4px 10px; font-size: 13px; }
+  .family-meta details { position: static; }
+  .family-meta p { left: 18px; width: calc(100% - 36px); }
+  .family-progress { margin-top: 12px; flex-wrap: wrap; gap: 8px; }
+  .family-progress progress { flex-basis: 22%; }
+  .family-posted { font-size: 13px; padding-left: 8px; }
+  .family .cf-pt-tabs { gap: 0 16px; }
+  .family .cf-pt-tabs > button { min-height: 42px; font-size: 13px; }
+  .family-heading { min-height: 42px; padding-bottom: 6px; }
+  .family .cf-link-btn { font-size: 13px; }
+  .family-result, .family-task, .family-dates li { padding: 12px 0; min-height: 72px; gap: 10px; }
+  .family-overview strong, .family-dates strong { font-size: 14px; }
+  .family-overview small, .family-dates small, .family-when { font-size: 12px; }
+  .family-action { font-size: 0; }
+  .family-action span { font-size: 18px; }
+  .family .cf-pt-card { padding-inline: 0; }
+  .family .cf-parent-rows li { flex-wrap: wrap; gap: 6px 12px; }
+  .family .cf-parent-meta { max-width: 100%; text-align: left; }
+  .family .cf-roster-counts, .family .cf-roster-tags { grid-column: 1/-1; grid-row: auto; justify-content: start; text-align: left; }
+  .family .cf-roster-next { grid-column: 1/-1; }
+  .family .cf-roster-tools { display: grid; }
+  .family .cf-roster-tools label { justify-content: space-between; }
+  .family .cf-parent-foot { gap: 6px; }
+}
+@media (pointer: coarse) {
+  .family :is(.family-theme, .cf-link-btn, .cf-ptab, .family-posted, summary) { min-height: 44px; }
+  .family-meta summary { display: flex; align-items: center; }
+  .family-meta summary::after { margin-left: 8px; }
+}

@@ -318,3 +318,14 @@ test('changing a pending invite to another role respects that role\'s cap', asyn
   assert.equal(r.status, 400);
   assert.match((await r.json()).error, /up to 3 counselors/);
 });
+
+test('roster deadlines exclude completed scholarship applications and submitted recommendations', () => {
+  const deadline = '2026-12-14';
+  const s = followerSummary({
+    progress: { apps: [], flags: [] }, criticalDates: [],
+    recommendations: [{ name: 'Teacher', status: 'submitted', deadline }, { name: 'Counselor', status: 'asked', deadline }],
+    scholarships: ['researching', 'in_progress', 'submitted', 'won', 'lost', 'skipped'].map(status => ({ name: status, status, deadline })),
+  }, '2026-12-11');
+  assert.equal(s.dueSoon, 3);
+  assert.deepEqual(s.upcoming.map(d => d.title), ['Scholarship: researching', 'Scholarship: in_progress', 'Letter: Counselor']);
+});

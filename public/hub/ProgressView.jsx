@@ -23,6 +23,7 @@ function earlyLabel(apps) {
 }
 
 function StatusBadge({ app }) {
+  if (app.decision.state === "hidden") return <span className="cf-badge" style={{ "--tone": "var(--coral)" }}>Posted</span>;
   const { statusMeta } = window.cfApp;
   const meta = statusMeta(app.status);
   return <span className="cf-badge" style={{ "--tone": meta.tone }}>{meta.label}</span>;
@@ -301,7 +302,7 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
           <ul className="cf-plist">
             {decided.map((a) => {
               const meta = statusMeta(a.status);
-              const recorded = a.stage === "admitted" || a.stage === "denied" || a.status === "deferred" || a.status === "waitlisted";
+              const recorded = (editable || a.decision.state !== "hidden") && (a.stage === "admitted" || a.stage === "denied" || a.status === "deferred" || a.status === "waitlisted");
               return (
                 <li key={a.id} className="cf-prow">
                   <div className="cf-prow__main">
