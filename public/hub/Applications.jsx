@@ -205,7 +205,7 @@ function decisionZones(current) {
 }
 
 function ProgressDetails({ app, act, busy, data, onWorkspaceChange }) {
-  const { APP_ROUNDS, fmtDate } = window.cfApp;
+  const { APP_ROUNDS, fmtDate, fmtTime, ProgressSection } = window.cfApp;
   const exactDecision = app.decisionDate && !app.decisionDate.estimated ? app.decisionDate : null;
   const initial = { round: app.roundFromPortal ? "" : app.round || "", deadline: app.deadline || "", decisionDate: exactDecision ? exactDecision.date : "", decisionTime: (exactDecision && exactDecision.time) || "", decisionTz: (exactDecision && exactDecision.tz) || DEFAULT_DECISION_TZ, submittedAt: app.submittedAt || "", notes: app.notes || "" };
   const [form, setForm] = React.useState(initial);
@@ -217,68 +217,75 @@ function ProgressDetails({ app, act, busy, data, onWorkspaceChange }) {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const id = app.id;
 
+  const decision = app.decisionDate;
+  const zones = decisionZones(form.decisionTz);
+  const zone = zones.find((z) => z.id === decision?.tz)?.label || decision?.tz?.replace(/_/g, " ");
+  const major = majorOf(data, app);
+  const plan = app.testingPlan?.choice.plan;
+  const events = app.interest?.length || 0;
+  const tasks = app.followUps?.length || 0;
   return (
-    <div className="cf-app-details">
-      <form className="cf-fields" onSubmit={(e) => { e.preventDefault(); act({ action: "update", id, edit: changed }, "Saved."); }}>
-        <label className="cf-field">Round
-          <select value={form.round} onChange={set("round")}>
-            {APP_ROUNDS.map((r) => <option key={r.id} value={r.id}>{r.id === "" && app.roundFromPortal ? `From portal (${app.round})` : r.label}</option>)}
-          </select>
-        </label>
-        <label className="cf-field">Deadline
-          <input type="date" value={form.deadline} onChange={set("deadline")} />
-        </label>
-        <label className="cf-field">Submitted
-          <input type="date" value={form.submittedAt} onChange={set("submittedAt")} />
-        </label>
-        <label className="cf-field">Decision date
-          <input type="date" value={form.decisionDate} onChange={set("decisionDate")} />
-          {app.decisionDate && app.decisionDate.estimated && !form.decisionDate ? <small>Last year: {fmtDate(app.decisionDate.date)}</small> : null}
-        </label>
-        <label className="cf-field">Decision time
-          <span style={{ display: "flex", gap: 6 }}>
-            <input type="time" value={form.decisionTime} onChange={set("decisionTime")} disabled={!form.decisionDate} aria-label="Decision release time" />
-            <select value={form.decisionTz} onChange={set("decisionTz")} disabled={!form.decisionDate} aria-label="Time zone of the release time">
-              {decisionZones(form.decisionTz).map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
-            </select>
-          </span>
-          <small>{form.decisionDate ? "Leave empty for an all-day event." : "Set a decision date first."}</small>
-        </label>
-        <MajorField data={data} app={app} onWorkspaceChange={onWorkspaceChange} busy={busy} />
-        {app.hasAidItems || app.ignoreAid ? (
-          <label className="cf-check" style={{ gridColumn: "1 / -1", display: "flex", gap: 8, alignItems: "center" }}>
-            <input type="checkbox" checked={app.ignoreAid} disabled={busy} onChange={(e) => act({ action: "update", id, edit: { ignoreAid: e.target.checked } }, e.target.checked ? "Financial aid items hidden for this school." : "Financial aid items count again.")} />
-            <span>Not applying for aid here: ignore FAFSA, CSS Profile and tax forms</span>
-          </label>
-        ) : null}
-        {data && app.slug && window.EssaySchoolToggle ? (() => {
-          const college = (data.colleges || []).find((c) => c.slug === app.slug);
-          return college ? <window.EssaySchoolToggle data={data} school={college} onWorkspaceChange={onWorkspaceChange} className="cf-check" label="Writing supplements for this school (they show on Essays)" /> : null;
-        })() : null}
-        <label className="cf-field" style={{ gridColumn: "1 / -1" }}>Notes
-          <textarea value={form.notes} onChange={set("notes")} maxLength={4000} />
-        </label>
-        <div className="cf-row-actions" style={{ gridColumn: "1 / -1" }}>
-          <Button type="submit" size="sm" disabled={busy || !dirty}>Save changes</Button>
+    <div className="cf-school-details">
+      <dl className="cf-school-facts">
+        {major ? <div><dt>Major</dt><dd>{major}</dd></div> : null}
+        <div><dt>Deadline</dt><dd>{fmtDate(app.deadline) || "Not set"}</dd></div>
+        <div>
+          <dt>Decision{decision?.estimated ? " (estimated)" : decision?.projected ? " (projected)" : ""}</dt>
+          <dd>{decision ? fmtDate(decision.date) : "Not set"}
+            {decision?.time ? <> <span>{fmtTime(decision.time)} {zone}</span></> : null}
+          </dd>
         </div>
-      </form>
+      </dl>
+      <ProgressSection title="Application & notes" hint={dirty ? "Unsaved changes" : "Edit details"}>
+        <form className="cf-fields cf-application-form" onSubmit={(e) => { e.preventDefault(); act({ action: "update", id, edit: changed }, "Saved."); }}>
+          <label className="cf-field">Round
+            <select value={form.round} onChange={set("round")}>
+              {APP_ROUNDS.map((r) => <option key={r.id} value={r.id}>{r.id === "" && app.roundFromPortal ? `From portal (${app.round})` : r.label}</option>)}
+            </select>
+          </label>
+          <label className="cf-field">Deadline
+            <input type="date" value={form.deadline} onChange={set("deadline")} />
+          </label>
+          <label className="cf-field">Submitted
+            <input type="date" value={form.submittedAt} onChange={set("submittedAt")} />
+          </label>
+          <label className="cf-field">Decision date
+            <input type="date" value={form.decisionDate} onChange={set("decisionDate")} />
+            {app.decisionDate && app.decisionDate.estimated && !form.decisionDate ? <small>Last year: {fmtDate(app.decisionDate.date)}</small> : null}
+          </label>
+          <label className="cf-field">Decision time
+            <input type="time" value={form.decisionTime} onChange={set("decisionTime")} disabled={!form.decisionDate} aria-label="Decision release time" />
+            <small>{form.decisionDate ? "Leave blank for an all-day event" : "Set a decision date first"}</small>
+          </label>
+          <label className="cf-field">Time zone
+            <select value={form.decisionTz} onChange={set("decisionTz")} disabled={!form.decisionDate} aria-label="Time zone of the release time">
+              {zones.map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
+            </select>
+          </label>
+          <MajorField data={data} app={app} onWorkspaceChange={onWorkspaceChange} busy={busy} />
+          {app.hasAidItems || app.ignoreAid ? (
+            <label className="cf-check">
+              <input type="checkbox" checked={app.ignoreAid} disabled={busy} onChange={(e) => act({ action: "update", id, edit: { ignoreAid: e.target.checked } }, e.target.checked ? "Financial aid items hidden for this school." : "Financial aid items count again.")} />
+              <span>Ignore financial aid forms for this school</span>
+            </label>
+          ) : null}
+          {data && app.slug && window.EssaySchoolToggle ? (() => {
+            const college = (data.colleges || []).find((c) => c.slug === app.slug);
+            return college ? <window.EssaySchoolToggle data={data} school={college} onWorkspaceChange={onWorkspaceChange} className="cf-check" label="Show supplements on Essays" /> : null;
+          })() : null}
+          <label className="cf-field" style={{ gridColumn: "1 / -1" }}>Notes
+            <textarea value={form.notes} onChange={set("notes")} maxLength={4000} />
+          </label>
+          <div className="cf-row-actions" style={{ gridColumn: "1 / -1" }}>
+            <Button type="submit" size="sm" disabled={busy || !dirty}>Save changes</Button>
+            <RemoveSchool app={app} act={act} busy={busy} />
+          </div>
+        </form>
+      </ProgressSection>
 
-      {window.TestingPlan ? <window.TestingPlan key={`tp-${id}-${(app.testingPlan && app.testingPlan.choice.officialSent) || ""}`} app={app} act={act} busy={busy} /> : null}
-
-      <div>
-        <h3 className="cf-subhead">Follow-ups</h3>
-        {app.followUps && app.followUps.length ? (
-          <ul className="cf-followups" style={{ marginBottom: 10 }}>
-            {app.followUps.map((f) => (
-              <li key={f.id}><label>
-                <input type="checkbox" disabled={busy} onChange={() => act({ action: "followup-set", id, followUpId: f.id, done: true }, "Follow-up done.")} />
-                <span>{f.text}{f.due ? ` · ${fmtDate(f.due)}` : ""}</span>
-              </label></li>
-            ))}
-          </ul>
-        ) : <p className="cf-help" style={{ marginBottom: 10 }}>Nothing left to chase for this school.</p>}
-        <form className="cf-fields" style={{ alignItems: "end" }} onSubmit={(e) => { e.preventDefault(); act({ action: "followup-add", id, text: fu.text, due: fu.due }, "Follow-up added.").then((ok) => ok && setFu({ text: "", due: "" })); }}>
-          <label className="cf-field" style={{ gridColumn: "span 2" }}>Add a follow-up
+      <ProgressSection title="Follow-ups" hint={tasks ? `${tasks} open` : "Add a task"}>
+        <form className="cf-fields cf-followup-form" onSubmit={(e) => { e.preventDefault(); act({ action: "followup-add", id, text: fu.text, due: fu.due }, "Follow-up added.").then((ok) => ok && setFu({ text: "", due: "" })); }}>
+          <label className="cf-field">Add a follow-up
             <input value={fu.text} onChange={(e) => setFu({ ...fu, text: e.target.value })} placeholder="Counselor sends the mid-year report" maxLength={300} />
           </label>
           <label className="cf-field">Due
@@ -286,11 +293,19 @@ function ProgressDetails({ app, act, busy, data, onWorkspaceChange }) {
           </label>
           <div><Button type="submit" size="sm" variant="secondary" disabled={busy || !fu.text.trim()}>Add</Button></div>
         </form>
-      </div>
+      </ProgressSection>
 
-      {window.InterestLog ? <window.InterestLog app={app} act={act} busy={busy} /> : null}
+      {window.TestingPlan && app.testingPlan ? (
+        <ProgressSection title="Testing plan" hint={plan === "send" ? "Send scores" : plan === "withhold" ? "Apply without scores" : "Not decided"}>
+          <window.TestingPlan key={`tp-${id}-${app.testingPlan.choice.officialSent || ""}`} app={app} act={act} busy={busy} />
+        </ProgressSection>
+      ) : null}
 
-      <RemoveSchool app={app} act={act} busy={busy} />
+      {window.InterestLog ? (
+        <ProgressSection title="Interest and interviews" hint={events ? `${events} logged` : "Log activity"}>
+          <window.InterestLog app={app} act={act} busy={busy} />
+        </ProgressSection>
+      ) : null}
     </div>
   );
 }

@@ -141,6 +141,51 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 .cf-prow__signal .is-alert { color: var(--coral); font-weight: 500; }
 .cf-prow__sub { padding-left: 36px; padding-bottom: 4px; }
 .cf-prow__sub:empty { display: none; }
+
+/* Expanded Progress rows. Size the fields to the space left beside the copilot. */
+.cf-school-details { container-type: inline-size; }
+.cf-school-facts, .cf-application-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.cf-school-facts { margin: 0; padding: 12px 0 24px; }
+.cf-school-facts dt, .cf-progress-section .cf-field { font: 400 12px/1.4 var(--font-mono); color: var(--muted); }
+.cf-school-facts dd { margin: 4px 0 0; font: 500 15px/1.4 var(--font-sans); color: var(--ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cf-school-facts dd span { display: inline-block; color: var(--muted); font-weight: 400; }
+.cf-progress-section { border-top: 1px solid var(--hairline); color: var(--body); font-size: 14px; overflow-wrap: anywhere; }
+.cf-progress-section > summary { display: grid; grid-template-columns: 1fr auto 12px; align-items: center; gap: 12px; min-height: 48px; list-style: none; cursor: pointer; font-weight: 500; color: var(--ink); }
+.cf-progress-section > summary::-webkit-details-marker { display: none; }
+.cf-progress-section > summary span { font-size: 13px; font-weight: 400; color: var(--muted); }
+.cf-progress-section > summary svg { color: var(--muted); }
+.cf-progress-section > summary:hover, .cf-progress-section[open] > summary { color: var(--workspace-accent); }
+.cf-progress-section > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cf-progress-section[open] > summary svg { transform: rotate(180deg); }
+.cf-progress-section > div { padding: 8px 0 24px; }
+.cf-progress-section .cf-field { min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.cf-progress-section .cf-field :is(select, input, textarea) { min-width: 0; background: var(--surface-card); border-color: color-mix(in srgb, var(--ink) 42%, var(--canvas)); }
+.cf-progress-section .cf-field :is(select, input) { height: 42px; }
+.cf-progress-section .cf-field small { font: 400 12px/1.4 var(--font-sans); }
+.cf-progress-section .cf-check { display: flex; align-items: center; gap: 8px; grid-column: 1 / -1; font: inherit; color: inherit; }
+.cf-progress-section .cf-check input { margin: 0; accent-color: var(--workspace-accent); }
+.cf-application-form > .cf-row-actions { justify-content: space-between; }
+.cf-followup-form { grid-template-columns: 1fr minmax(168px, 25%) auto; align-items: end; }
+.cf-followup-form button { min-height: 42px; }
+.cf-testing .cf-fields { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); max-width: 840px; }
+.cf-interest .cf-fields { grid-template-columns: 1.2fr 1fr 1fr 1.5fr; }
+@container (max-width: 780px) {
+  .cf-interest .cf-fields { grid-template-columns: 1fr 1fr; }
+}
+@container (max-width: 620px) {
+  .cf-application-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cf-followup-form { grid-template-columns: 1fr auto; }
+  .cf-followup-form > :first-child { grid-column: 1 / -1; }
+  .cf-school-facts { grid-template-columns: 1fr; gap: 8px; padding-bottom: 16px; }
+  .cf-school-facts > div { display: grid; grid-template-columns: 100px 1fr; align-items: baseline; gap: 8px; }
+  .cf-school-facts dd { margin: 0; font-size: 14px; }
+}
+@container (max-width: 400px) {
+  .cf-application-form, .cf-interest .cf-fields, .cf-testing .cf-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (pointer: coarse) {
+  .cf-progress-section :is(button, .cf-check, input:not([type="checkbox"]), select, a) { min-height: 44px; }
+}
 .cf-prow__note { margin-top: 2px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .cf-prow__note.is-decision, .cf-prow__note.is-decision a { color: var(--coral); font-weight: 500; }
 .cf-prow__main--fu { grid-template-columns: 30px minmax(0, 1fr) 150px; }
@@ -303,7 +348,17 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
   .cf-flags__scope { grid-column: 2; text-align: left; }
 }
 
+@media (min-width: 601px) and (max-width: 960px) {
+  .cf-prow:has(.cf-school-details) .cf-prow__main { grid-template-columns: 24px minmax(0, 1fr) auto; row-gap: 0; }
+  .cf-prow:has(.cf-school-details) .cf-prow__meta { display: flex; flex-wrap: wrap; gap: 4px 12px; grid-column: 2; grid-row: 2; }
+  .cf-prow:has(.cf-school-details) .cf-prow__status { grid-column: 3; grid-row: 1 / span 2; }
+}
+@media (max-width: 960px) {
+  .cf-prow:has(.cf-school-details) .cf-prow__status, .cf-prow:has(.cf-school-details) .cf-badge--select select { max-width: 100%; }
+}
 @media (max-width: 600px) {
+  .cf-prow:has(.cf-school-details) .cf-prow__main { grid-template-columns: 24px minmax(0, 1fr); row-gap: 4px; }
+  .cf-prow:has(.cf-school-details) .cf-prow__status { grid-column: 2; grid-row: 3; justify-self: start; margin-bottom: 8px; }
   .cf-app-row, .cf-decision { grid-template-columns: 30px minmax(0, 1fr); padding: 14px; }
   .cf-app-row__side, .cf-decision > .cf-row-actions { grid-column: 2 / -1; }
   .cf-app-row.cf-app-row--compact { grid-template-columns: 26px minmax(0, 1fr) auto; padding: 8px 12px; }

@@ -18,12 +18,6 @@ const kindLabel = (id) => (INTEREST_KINDS.find((k) => k.id === id) || INTEREST_K
 const COUNTS_TEXT = { important: "Interest counts a lot", considered: "Interest is considered", not_considered: "Interest not tracked", unknown: "" };
 const INTERVIEW_TEXT = { evaluative: "Interviews count", informational: "Interviews are informational", by_invitation: "Interviews by invitation", not_offered: "No interviews", unknown: "" };
 
-function fmtTime(hhmm) {
-  if (!hhmm) return "";
-  const [h, m] = hhmm.split(":").map(Number);
-  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
-}
-
 /** One sourced policy line: what the school says, linked to the page it came from. */
 function PolicyChip({ text, fact }) {
   if (!text || !fact) return null;
@@ -37,7 +31,7 @@ function PolicyChip({ text, fact }) {
 }
 
 function InterestRow({ event, appId, act, busy, onPrep }) {
-  const { fmtDate } = window.cfApp;
+  const { fmtDate, fmtTime } = window.cfApp;
   const [showPrep, setShowPrep] = React.useState(false);
   const isInterview = event.kind === "interview";
   const set = (change, message) => act({ action: "interest-set", id: appId, interestId: event.id, ...change }, message);
@@ -90,7 +84,6 @@ function InterestLog({ app, act, busy }) {
   const chips = [<PolicyChip key="c" text={COUNTS_TEXT[signal.counts]} fact={signal.countsFact} />, <PolicyChip key="i" text={INTERVIEW_TEXT[signal.interview]} fact={signal.interviewFact} />];
   return (
     <div className="cf-interest">
-      <h3 className="cf-subhead">Interest and interviews</h3>
       {signal.countsFact || signal.interviewFact ? <div className="cf-interest__chips">{chips}</div> : null}
       {signal.nudge ? <p className="cf-help cf-interest__nudge">{signal.nudge}</p> : null}
       {events.length ? (
@@ -124,7 +117,7 @@ function InterestLog({ app, act, busy }) {
 
 /** Progress tab: interviews ahead and thank-you notes still owed, across schools. */
 function InterviewsAhead({ apps }) {
-  const { fmtDate, relDays, todayIso } = window.cfApp;
+  const { fmtDate, fmtTime, relDays, todayIso } = window.cfApp;
   const today = todayIso();
   const all = apps.flatMap((a) => (a.interest || []).filter((e) => e.kind === "interview").map((e) => ({ app: a, event: e })));
   const key = (r) => `${r.event.date} ${r.event.time || "99:99"}`;

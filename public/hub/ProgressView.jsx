@@ -114,7 +114,9 @@ function Signal({ app, odds }) {
 function ProgressRow({ app, editable, act, busy, open, onToggle, renderDetails, checking, oddsFor, full, onOddsChange }) {
   const odds = oddsFor ? oddsFor(app) : null;
   const OddsLine = window.cfOdds && window.cfOdds.OddsLine;
-  const { SchoolMark, Chevron, detailsHint } = window.cfApp;
+  const { SchoolMark, Chevron, detailsHint, ProgressSection } = window.cfApp;
+  const estimate = OddsLine && open && (odds || (onOddsChange && app.oddsKey))
+    ? <OddsLine odds={odds} oddsKey={onOddsChange ? app.oddsKey : undefined} onWorkspaceChange={onOddsChange} /> : null;
   const when = whenText(app);
   const missing = app.missing && app.missing.length ? app.missing : null;
   const expandable = (editable && renderDetails) || (missing && !full) || odds;
@@ -141,9 +143,14 @@ function ProgressRow({ app, editable, act, busy, open, onToggle, renderDetails, 
         {/* Portal details live on the Portals tab; a share link has no Portals tab, so it keeps this line. */}
         {missing && showMore && !editable ? <div className="cf-prow__note">Portal still needs: {missing.join(", ")}</div> : null}
         {showMore && editable && ((app.portal && !app.portal.ok) || app.lastFailure) ? <div className="cf-prow__note">Latest portal check didn’t finish: {String(app.lastFailure ? app.lastFailure.error : app.portal.error).replace(/\.\s*$/, "")}. <a href="#applications">Fix it on Portals →</a></div> : null}
-        {OddsLine && open && (odds || (onOddsChange && app.oddsKey)) ? <OddsLine odds={odds} oddsKey={onOddsChange ? app.oddsKey : undefined} onWorkspaceChange={onOddsChange} /> : null}
+        {!editable ? estimate : null}
         <FollowUpLines app={app} editable={editable} act={act} busy={busy} />
         {open && editable && renderDetails ? renderDetails(app) : null}
+        {editable && estimate ? (
+          <ProgressSection title="Admission chances" hint={odds ? `Likely range ${odds.low}–${odds.high}%` : "Get estimate"}>
+            {estimate}
+          </ProgressSection>
+        ) : null}
       </div>
     </li>
   );

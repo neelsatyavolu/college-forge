@@ -18,7 +18,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   progress: {
     label: "Progress",
-    what: "Where every application stands (status and round), with per-school follow-ups and cross-school flags. Opening a school shows its round, dates, major, aid, supplements, notes, testing plan, follow-ups and interest (no portal fields). A \"Find a school\" box beside the tabs shows only the schools whose name or initials match (UCLA, NYU). It is the page parents and counselors see through a share link.",
+    what: "Where every application stands (status and round), with per-school follow-ups and cross-school flags. Open a school for the major and key dates. Expand Application & notes to edit the round, dates, major, aid, supplements and notes or remove the school. Follow-ups, Testing plan, Interest and interviews, and Admission chances expand separately. Portal fields live on Portals. A \"Find a school\" box beside the tabs shows only the schools whose name or initials match (UCLA, NYU). It is the page parents and counselors see through a share link.",
     tools: ["list_applications", "update_application", "add_application", "remove_application", "add_follow_up", "complete_follow_up", "add_flag", "resolve_flag"],
   },
   timeline: {

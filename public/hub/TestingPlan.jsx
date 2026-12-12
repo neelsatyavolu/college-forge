@@ -25,7 +25,6 @@ function TestingPlan({ app, act, busy }) {
 
   return (
     <div className="cf-testing">
-      <h3 className="cf-subhead">Testing plan</h3>
       <p className="cf-help" style={{ marginBottom: 8 }}>
         {policyLine(tp.policy)}
         {/^https?:\/\//.test(tp.policy.sourceUrl || "") ? <React.Fragment> · <a href={tp.policy.sourceUrl} target="_blank" rel="noopener noreferrer">Source ↗</a></React.Fragment> : null}

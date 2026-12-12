@@ -45,6 +45,12 @@ function fmtDate(iso, opts) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(sameYear && !(opts && opts.year) ? {} : { year: "numeric" }) });
 }
 
+function fmtTime(hhmm) {
+  if (!hhmm) return "";
+  const [h, m] = hhmm.split(":").map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+
 function daysUntil(iso) {
   if (!iso) return null;
   return Math.round((new Date(iso + "T12:00:00") - new Date(todayIso() + "T12:00:00")) / 86400000);
@@ -148,4 +154,13 @@ function SchoolSearch({ value, onChange, className = "" }) {
   );
 }
 
-window.cfApp = { APP_STATUSES, APP_STAGES, APP_ROUNDS, statusMeta, todayIso, fmtDate, daysUntil, relDays, ago, attentionOf, detailsHint, SchoolMark, StatusSelect, Chevron, matchesSchool, SchoolSearch };
+function ProgressSection({ title, hint, children }) {
+  return (
+    <details className="cf-progress-section">
+      <summary>{title}<span>{hint}</span><Chevron /></summary>
+      <div>{children}</div>
+    </details>
+  );
+}
+
+window.cfApp = { APP_STATUSES, APP_STAGES, APP_ROUNDS, statusMeta, todayIso, fmtDate, fmtTime, daysUntil, relDays, ago, attentionOf, detailsHint, SchoolMark, StatusSelect, Chevron, matchesSchool, SchoolSearch, ProgressSection };
