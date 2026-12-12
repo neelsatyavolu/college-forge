@@ -244,6 +244,37 @@ function AssistantPanel() {
   );
 }
 
+function AccentPicker() {
+  const [accent, setAccent] = React.useState(() => document.documentElement.getAttribute("data-accent") || "blue");
+  const [temporary, setTemporary] = React.useState(false);
+  const choose = (value) => {
+    document.documentElement.setAttribute("data-accent", value);
+    setAccent(value);
+    try {
+      localStorage.setItem("cf.accent", value);
+      setTemporary(false);
+    } catch { setTemporary(true); }
+  };
+  return (
+    <fieldset className="cf-accents">
+      <legend>Accent color</legend>
+      <div>
+        {["Blue", "Purple", "Teal", "Rose", "Amber"].map(label => {
+          const value = label.toLowerCase();
+          return (
+            <label key={value} data-accent={value}>
+              <input type="radio" name="accent" value={value} checked={accent === value} onChange={() => choose(value)} />
+              {label}
+            </label>
+          );
+        })}
+      </div>
+      {temporary && <small role="status">Browser storage is unavailable. This color will reset when you reload.</small>}
+    </fieldset>
+  );
+}
+window.AccentPicker = AccentPicker;
+
 function Settings({ theme, account, onToggleTheme, onStartOnboarding, onRevisit, onWorkspaceChange }) {
   const [status, setStatus] = React.useState(null);
   const [prefs, setPrefs] = React.useState(loadAiPrefs);
@@ -373,6 +404,15 @@ function Settings({ theme, account, onToggleTheme, onStartOnboarding, onRevisit,
       {msg ? <div role="status" style={{ marginBottom: 16, padding: 12, borderRadius: "var(--radius-md)", background: "color-mix(in srgb, var(--accent-teal, #2a9d8f) 12%, transparent)", color: "var(--ink)", fontSize: 13 }}>{msg}</div> : null}
 
       <AccountPanel account={account} />
+      <Panel title="Appearance">
+        <div className="cf-theme-setting">
+          <span>Theme</span>
+          <Button size="sm" variant="secondary" onClick={onToggleTheme}>
+            {theme === "dark" ? "Switch to light" : "Switch to dark"}
+          </Button>
+        </div>
+        <AccentPicker />
+      </Panel>
       {window.GptzeroPanel ? <div id="gptzero" className="cf-anchor"><window.GptzeroPanel Panel={Panel} /></div> : null}
       {window.PangramPanel ? <div id="pangram" className="cf-anchor"><window.PangramPanel Panel={Panel} /></div> : null}
 
@@ -463,20 +503,6 @@ function Settings({ theme, account, onToggleTheme, onStartOnboarding, onRevisit,
             </div>
           </>
         )}
-      </Panel>
-
-      <Panel title="Appearance">
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-          <div>
-            <div style={{ fontSize: 14, fontWeight: 500, color: "var(--ink)", marginBottom: 4 }}>Theme</div>
-            <p style={{ margin: 0, fontSize: 13, color: "var(--muted)", lineHeight: 1.5 }}>
-              Choose a comfortable reading theme. Current: <strong style={{ color: "var(--ink)" }}>{theme === "dark" ? "Dark" : "Light"}</strong>
-            </p>
-          </div>
-          <Button size="sm" variant="secondary" onClick={onToggleTheme}>
-            {theme === "dark" ? "Switch to light" : "Switch to dark"}
-          </Button>
-        </div>
       </Panel>
 
       <Panel title="Setup">

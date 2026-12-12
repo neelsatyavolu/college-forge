@@ -2,6 +2,12 @@
 @font-face { font-family: Newsreader; src: url(/quad/newsreader.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: Geist; src: url(/quad/geist-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url(/quad/geist-mono-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+/* The document and each picker swatch use the same pair of ink colors. */
+:root, [data-accent="blue"] { --day-ink: #164ab9; --night-ink: #94baff; }
+[data-accent="purple"] { --day-ink: #7035bd; --night-ink: #c5a6ff; }
+[data-accent="teal"] { --day-ink: #006e65; --night-ink: #68d9c6; }
+[data-accent="rose"] { --day-ink: #ad245b; --night-ink: #ffa0bc; }
+[data-accent="amber"] { --day-ink: #945100; --night-ink: #ffc373; }
 :root {
   --font-serif: Newsreader, Georgia, serif;
   --font-sans: Geist, system-ui, sans-serif;
@@ -17,7 +23,7 @@
   --muted-soft: #666e7d;
   --hairline: #d5d5cf;
   --hairline-soft: #e4e3dd;
-  --workspace-accent: #164ab9;
+  --workspace-accent: var(--day-ink);
   --workspace-accent-soft: #e7edfa;
   --coral: var(--workspace-accent);
   --coral-active: #103c98;
@@ -42,17 +48,46 @@
   --muted-soft: #a0acc3;
   --hairline: #354157;
   --hairline-soft: #27334b;
-  --workspace-accent: #94baff;
+  --workspace-accent: var(--night-ink);
   --workspace-accent-soft: #1e3256;
   --coral: var(--workspace-accent);
   --coral-active: #bfd6ff;
   --on-primary: #101727;
 }
+html[data-accent]:not([data-accent="blue"]) {
+  --workspace-accent-soft: color-mix(in srgb, var(--workspace-accent) 12%, var(--surface-card));
+  --coral-active: color-mix(in srgb, var(--workspace-accent) 78%, var(--ink));
+  --coral-disabled: color-mix(in srgb, var(--workspace-accent) 24%, var(--canvas));
+}
+:root { accent-color: var(--workspace-accent); }
 /* Reserve the same scrollbar and account space on all tabs, including Rankings. */
 html { overflow-y: scroll; }
 html::-webkit-scrollbar { width: 10px; }
 html::-webkit-scrollbar-thumb { background: var(--hairline); border: 3px solid var(--canvas); border-radius: 10px; }
-::selection { background: #7aa8ff69; }
+::selection { background: color-mix(in srgb, var(--workspace-accent) 25%, transparent); }
+.cf-theme-setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--hairline); margin-bottom: 16px; }
+.cf-theme-setting > span, .cf-accents legend { font: 500 14px/1.5 var(--font-body); color: var(--ink); }
+.cf-accents { min-width: 0; border: 0; padding: 0; margin: 0; }
+.cf-accents legend { padding: 0; margin-bottom: 8px; }
+.cf-accents > div { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.cf-accents label {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px;
+  border: 1px solid transparent; border-radius: 5px; cursor: pointer; color: var(--body); font-size: 14px;
+}
+.cf-accents label:hover { background: var(--surface-soft); }
+.cf-accents label:has(:checked) { background: var(--workspace-accent-soft); border-color: var(--workspace-accent); color: var(--ink); }
+.cf-accents input {
+  appearance: none; width: 20px; height: 20px; border: 0; border-radius: 50%; padding: 0; margin: 0;
+  cursor: pointer; background: var(--day-ink); display: grid; place-items: center;
+}
+[data-theme="dark"] .cf-accents input { background: var(--night-ink); }
+.cf-accents input:checked::after {
+  content: ""; width: 4px; height: 9px; border: solid var(--on-primary); border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.cf-accents label:has(:focus-visible) { outline: 2px solid var(--workspace-accent); outline-offset: 2px; }
+.cf-accents input:focus-visible { outline: none; }
+@media (forced-colors: active) { .cf-accents input { appearance: auto; } }
 .quad-shell .cf-workspace-body { margin: 0; }
 .quad-shell .cf-hub-main:not(:has(.quad-today)), .quad-shell .cf-workspace-footer {
   width: min(89%, 1232px); padding-inline: 0 !important;

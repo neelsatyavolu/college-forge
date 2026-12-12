@@ -14,13 +14,14 @@
 <script>
   // Runs before first paint: no flash of the wrong theme.
   (function () {
+    var dark = false, accent = "blue";
     try {
-      var saved = localStorage.getItem("cf.theme");
-      var dark = saved === "dark";
-      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-    } catch (e) {
-      document.documentElement.setAttribute("data-theme", "light");
-    }
+      dark = localStorage.getItem("cf.theme") === "dark";
+      var saved = localStorage.getItem("cf.accent");
+      if (["purple", "teal", "rose", "amber"].includes(saved)) accent = saved;
+    } catch (e) {}
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    document.documentElement.setAttribute("data-accent", accent);
   })();
 </script>
 <link rel="icon" href="/favicon.ico" sizes="any" />

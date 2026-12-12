@@ -32,7 +32,7 @@
   var memory = new Map();
   var proto = Storage.prototype;
   var read = proto.getItem;
-  proto.getItem = function (k) { return k === "cf.theme" ? read.call(this, k) : memory.has(k) ? memory.get(k) : null; };
+  proto.getItem = function (k) { return k === "cf.theme" || k === "cf.accent" ? read.call(this, k) : memory.has(k) ? memory.get(k) : null; };
   proto.setItem = function (k, v) { memory.set(k, String(v)); };
   proto.removeItem = function (k) { memory.delete(k); };
   var show = function () {

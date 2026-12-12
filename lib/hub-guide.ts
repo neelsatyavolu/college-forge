@@ -88,7 +88,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   settings: {
     label: "Settings",
-    what: "Theme, the AI provider sign-in, account, the GPTZero and Pangram logins the essay AI writing check uses, and setup: \"Update your plan\" reopens the setup chat as an open-ended follow-up (change the major, rework the list, new scores, early plans), also on Your shortlist (\"Rework my list\") and Your profile (\"Change my major or plan\"); \"Redo onboarding\" runs the full setup again. The student changes these themselves; suggest Update your plan when they want a bigger rework.",
+    what: "Appearance lets you switch between light and dark and choose a blue, purple, teal, rose or amber accent. These preferences stay in this browser. Parents can also use the palette button in their dashboard. Other settings include the AI provider sign-in, account, the GPTZero and Pangram logins the essay AI writing check uses, and setup: \"Update your plan\" reopens the setup chat as an open-ended follow-up (change the major, rework the list, new scores, early plans), also on Your shortlist (\"Rework my list\") and Your profile (\"Change my major or plan\"); \"Redo onboarding\" runs the full setup again. The student changes these themselves; suggest Update your plan when they want a bigger rework.",
     tools: [],
   },
 };

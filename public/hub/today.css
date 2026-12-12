@@ -1,8 +1,7 @@
 .cf-workspace .cf-hub-main:has(.quad-today) { max-width: none; padding-inline: 0 !important; }
 .quad-today {
-  --blue: var(--workspace-accent);
   --rule: color-mix(in srgb, var(--ink) 33%, transparent);
-  --wash: color-mix(in srgb, var(--blue) 7%, transparent);
+  --wash: color-mix(in srgb, var(--workspace-accent) 7%, transparent);
   color: var(--ink);
   font: 15px/1.5 var(--font-body);
 }
@@ -11,34 +10,45 @@
 .quad-today h1 { font-size: clamp(40px,4.6vw,66px); overflow-wrap: anywhere; max-width: 62%; }
 .quad-today :is(small,time,.qt-labels) { font: 12px/1.5 var(--font-mono); color: var(--muted); }
 .quad-today :is(a,button) { background: none; border: 0; color: inherit; padding: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; cursor: pointer; text-decoration: none; border-radius: 4px; font: 500 14px/1.5 var(--font-body); }
-.quad-today :is(a,button):hover, .quad-today .qt-link, .qt-empty a { color: var(--blue); }
+.quad-today :is(a,button):hover, .quad-today .qt-link, .qt-empty a { color: var(--workspace-accent); }
 .qt-empty { color: var(--muted); margin: 16px 0; }
 .qt-empty a { text-decoration: underline; }
 .quad-today svg { flex: none; }
-.qt-hero { position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid var(--rule); }
-.qt-landscape { position: absolute; z-index: -1; bottom: 0; right: 0; width: 60%; height: 100%; background: url(/quad/quad.webp) no-repeat left bottom/cover; mix-blend-mode: multiply; mask-image: linear-gradient(90deg, transparent, #000 22%); }
-[data-theme="dark"] .qt-landscape { mix-blend-mode: screen; filter: invert(1) hue-rotate(180deg); }
+.qt-hero { background: var(--canvas); position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid var(--rule); }
+/* Blend the engraving’s tonal detail into the selected ink while leaving the paper untouched. */
+.qt-landscape {
+  position: absolute; z-index: -1; bottom: 0; right: 0; width: 60%; height: 100%;
+  background: var(--workspace-accent) left bottom/cover; mix-blend-mode: multiply;
+  mask-image: linear-gradient(90deg, transparent, #000 22%);
+}
+.qt-landscape::before {
+  content: ""; position: absolute; inset: 0;
+  background: white url(/quad/quad.webp) no-repeat; background-position: inherit; background-size: inherit;
+  filter: grayscale(1) contrast(1.4); mix-blend-mode: screen;
+}
+[data-theme="dark"] .qt-landscape { mix-blend-mode: screen; }
+[data-theme="dark"] .qt-landscape::before { filter: grayscale(1) contrast(1.4) invert(1); mix-blend-mode: multiply; }
 .qt-hero .qt-wrap { min-height: clamp(263px,21vw,372px); display: flex; flex-direction: column; justify-content: center; align-items: start; gap: 20px; padding-block: 20px; }
 .qt-date,.qt-progress,.qt-head,.qt-sub,.qt-row>span,.qt-head>div { display: flex; align-items: center; gap: 12px; }
-.qt-date { color: var(--blue); gap: 10px; font-size: 14px; font-weight: 500; }
+.qt-date { color: var(--workspace-accent); gap: 10px; font-size: 14px; font-weight: 500; }
 .qt-date svg { width: 24px; height: 24px; }
 .qt-progress { color: var(--muted); font-size: 14px; flex-wrap: wrap; }
 .qt-progress span:first-child { display: inline-flex; gap: 4px; }
 .qt-progress i { width: 18px; height: 8px; border-radius: 1px; background: color-mix(in srgb, var(--ink) 16%, var(--canvas)); }
-.qt-progress .qt-filled { background: var(--blue); }
+.qt-progress .qt-filled { background: var(--workspace-accent); }
 .qt-progress strong { color: var(--ink); font-weight: 550; }
 .qt-spread { display: grid; grid-template-columns: minmax(0,1.63fr) minmax(0,1fr); gap: 6%; margin: 42px 0 48px; }
 .qt-head { min-height: 51px; justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: 14px; }
 .qt-head>div button { width: 34px; }
 .quad-today :is(.qt-ghost,.qt-primary) { border: 1px solid var(--rule); padding: 0 14px; font-size: 13px; }
-.quad-today .qt-primary { color: var(--canvas); background: var(--blue); border-color: transparent; }
-.quad-today .qt-primary:hover { color: var(--canvas); background: color-mix(in srgb,var(--blue) 80%,var(--ink)); }
+.quad-today .qt-primary { color: var(--canvas); background: var(--workspace-accent); border-color: transparent; }
+.quad-today .qt-primary:hover { color: var(--canvas); background: color-mix(in srgb,var(--workspace-accent) 80%,var(--ink)); }
 .quad-today :is(.qt-ghost,.qt-week button,.qt-head button,.qt-row,.qt-agenda):hover { background: var(--wash); }
 .qt-task { display: flex; align-items: center; gap: 17px; padding: 20px 0; min-height: 88px; border-bottom: 1px solid var(--hairline); overflow-wrap: anywhere; }
 .qt-task .qt-tick { width: 21px; height: 21px; min-height: 21px; flex: none; border: 1.4px solid var(--muted); border-radius: 50%; position: relative; }
 .qt-tick:after { content: ""; position: absolute; inset: -12px; }
-.qt-tick:hover { border-color: var(--blue); }
-.qt-task .qt-tick[aria-pressed=true] { color: var(--canvas); background: var(--blue); border-color: var(--blue); }
+.qt-tick:hover { border-color: var(--workspace-accent); }
+.qt-task .qt-tick[aria-pressed=true] { color: var(--canvas); background: var(--workspace-accent); border-color: var(--workspace-accent); }
 .qt-tick[aria-pressed=true]+div>strong { text-decoration: line-through; color: var(--muted); }
 .qt-task strong,.qt-row strong { font-size: 16px; font-weight: 540; letter-spacing: -.015em; }
 .qt-sub { gap: 7px; font-size: 13px; color: var(--muted); margin-top: 5px; }
@@ -54,8 +64,8 @@
 .qt-week { display: grid; grid-template-columns: repeat(7,1fr); margin: 19px 0 21px; gap: 3px; }
 .qt-week button { flex-direction: column; gap: 6px; padding: 4px 0; position: relative; font: 400 14px var(--font-mono); }
 .qt-week span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
-.qt-week [aria-pressed=true] span { color: var(--canvas); background: var(--blue); }
-.qt-event:after { content: ""; position: absolute; bottom: -3px; width: 4px; height: 4px; background: var(--blue); border-radius: 100%; }
+.qt-week [aria-pressed=true] span { color: var(--canvas); background: var(--workspace-accent); }
+.qt-event:after { content: ""; position: absolute; bottom: -3px; width: 4px; height: 4px; background: var(--workspace-accent); border-radius: 100%; }
 .quad-today .qt-agenda { text-align: left; width: 100%; min-height: 58px; justify-content: start; border-top: 1px solid var(--hairline); border-radius: 0; gap: 14px; padding: 8px 0; overflow-wrap: anywhere; }
 .qt-agenda time { min-width: 52px; }
 .qt-agenda small { display: block; font: 12px var(--font-body); }

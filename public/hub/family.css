@@ -18,7 +18,15 @@
 .family-top .family-width, .family-heading, .family .cf-parent-foot { justify-content: space-between; }
 .family-top .family-width { min-height: 72px; }
 .family-brand > span { border-left: 1px solid var(--rule); padding-left: 16px; font-size: 14px; color: var(--muted); }
-.family-tools { gap: 14px; }
+.family-tools { gap: 12px; }
+.family-top .family-width { position: relative; }
+.family-accent .family-theme { color: var(--workspace-accent); }
+#family-accents {
+  position: absolute; z-index: 3; right: 0; top: calc(100% - 4px);
+  width: min(100%, 270px); padding: 16px; border: 1px solid var(--rule);
+  border-radius: 6px; background: var(--surface-card);
+}
+#family-accents .cf-accents > div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .family .cf-link-btn { font: 500 14px/1.4 var(--font-body); min-height: 36px; color: var(--workspace-accent); }
 .family-tools .cf-link-btn { color: var(--body); }
 .family-theme { justify-content: center; padding: 0; border: 0; background: none; color: var(--body); min-width: 36px; min-height: 36px; }
@@ -142,7 +150,9 @@
 @media (max-width: 620px) {
   .family-width { width: calc(100% - 36px); }
   .family-top .family-width { min-height: 62px; gap: 6px; }
-  .family-tools { gap: 10px; }
+  .family-tools { gap: 4px; }
+  .family-top .family-width { flex-wrap: wrap; }
+  .family-tools { margin-left: auto; }
   .family-brand { display: block; }
   .family-brand > span { display: none; }
   .family-hero .family-width { padding: 24px 0 27vw; min-height: 0; }
