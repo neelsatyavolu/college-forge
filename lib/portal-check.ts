@@ -80,13 +80,13 @@ export function loginHost(app: TrackedApp): string | null {
 }
 
 /**
- * Every catalog school can be tried; a school added by link only if it's a Slate portal. A login only goes
+ * Every catalog school can be tried, and so can a school added by link: the portal engine signs in to it only
+ * after its page proves to be a Slate portal, and otherwise says it can't be checked. A login only goes
  * to the host it was saved for: a catalog school's own hosts, or for other schools the exact portal host
  * at the time the login was saved. Changing a portal link afterwards stops checks until the login is saved again.
  */
 export function planCheck(app: TrackedApp, login: PortalLogin | undefined): CheckPlan {
   const college = app.collegeId ? collegeById(app.collegeId) : undefined;
-  if (!college && app.platform !== "slate") return { ok: false, reason: "This portal can't be checked automatically. Check it by hand." };
   const host = loginHost(app);
   if (!host) return { ok: false, reason: "Add the portal link to check it automatically." };
   if (!login?.username || !login.password) return { ok: false, reason: "Save this portal's username and password to check it automatically." };

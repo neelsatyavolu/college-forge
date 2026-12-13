@@ -407,7 +407,6 @@ test('a failed check keeps the last good result, and an older result never repla
 test('moving a portal to another host forgets its login; checks only go to the saved host', () => isolated(async () => {
   const ws = 'svc-bind-1';
   const custom = await service.addApp(ws, { name: 'Tiny Slate College', portalUrl: 'https://apply.tiny.edu/apply/status' });
-  await store.updateWorkspace(ws, (w) => ({ ...w, tracker: tracker.replaceApp(w.tracker, { ...w.tracker.apps[0], platform: 'slate' }) }));
   await service.setLogin(ws, custom.id, { username: 'u', password: 'p' });
   const { planCheck } = require('../lib/portal-check.ts');
   const logins = require('../lib/portal-logins.ts');
