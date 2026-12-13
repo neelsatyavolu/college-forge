@@ -116,7 +116,7 @@ function ImportCollegeApps({ onImported, onClose }) {
   );
 }
 
-const ARRIVAL_STATES = { verified: "Set up", set: "Set up, sign-in not confirmed", todo: "Needs you" };
+const ARRIVAL_STATES = { verified: "Set up", set: "Set up, sign-in not confirmed", todo: "Needs you", "not-portal": "Not a portal setup email" };
 
 /** The last forwarded emails and what happened to each. No PINs or passwords are kept in this list. */
 function RecentForwards({ recent }) {
@@ -148,8 +148,8 @@ function ForwardFilterHelp({ address }) {
   );
 }
 
-function ForwardEmails({ onClose, master }) {
-  const [inbox, setInbox] = React.useState(null);
+/** The forwarding address and its settings. The Portals page owns `inbox` (it polls it for progress); changes come back through `onInbox`. */
+function ForwardEmails({ onClose, master, inbox, onInbox }) {
   const [birthdate, setBirthdate] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
@@ -159,14 +159,13 @@ function ForwardEmails({ onClose, master }) {
     setError("");
     try {
       const j = await window.cfApi.applications({ action: "inbox", ...body });
-      setInbox(j.inbox);
+      onInbox(j.inbox);
       return j.inbox;
     } catch (err) {
       setError(err.message);
       return null;
     } finally { setBusy(false); }
   };
-  React.useEffect(() => { run({}); }, []);
   const copy = async () => {
     try { await navigator.clipboard.writeText(inbox.address); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch (e) { /* the address is on screen to copy by hand */ }
   };
@@ -177,7 +176,7 @@ function ForwardEmails({ onClose, master }) {
         <button type="button" className="cf-link-btn" onClick={onClose}>Close</button>
       </div>
       <p className="cf-help">After you apply, schools email you a link or PIN to set up your applicant portal. Forward that email to your private address and Forge sets up the portal with a strong password, saves the login and starts checking it.</p>
-      {inbox === null ? <p className="cf-help">{busy ? "Loading…" : null}</p> : inbox.address ? (
+      {inbox === null ? <p className="cf-help">Loading…</p> : inbox.address ? (
         <React.Fragment>
           <div className="cf-fields" style={{ alignItems: "end" }}>
             <label className="cf-field">Your forwarding address

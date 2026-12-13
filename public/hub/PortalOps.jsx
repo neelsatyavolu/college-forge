@@ -137,7 +137,61 @@ function FinishSetup({ app }) {
   );
 }
 
+/** The status line for a forward the College Apps Worker is still on. */
+function forwardWorkingText(w) {
+  return w.stage === "setting-up" && w.name
+    ? `Setting up ${w.name}’s portal from the email you forwarded. This takes a minute or two…`
+    : "Reading the email you forwarded…";
+}
+
+/** The status line once a forward has finished. */
+function forwardDoneText(r) {
+  if (r.state === "not-portal") return `“${r.name}” didn’t look like a portal setup email, so nothing changed.`;
+  if (r.state === "verified") return `${r.name}’s portal is set up. Forge saved the login and will check it.`;
+  if (r.state === "set") return `${r.name}’s portal is set up, but Forge couldn’t sign in to confirm it. Open ${r.name} below to finish.`;
+  return `Forge couldn’t set up ${r.name}’s portal${r.reason ? `: ${r.reason}` : "."} Open ${r.name} below for the PIN and link.`;
+}
+
+/**
+ * The forwarding inbox, kept fresh while it matters: every few seconds while the forward panel is open or a
+ * forward is running, and once whenever the student comes back to the tab (they forward from their mail app).
+ * `onFinished` gets each forward that lands in the recent list while the page is open.
+ */
+function useForwardInbox(watching, onFinished) {
+  const [inbox, setInbox] = React.useState(null);
+  const seen = React.useRef(null);
+  const latest = React.useRef({ inbox: null, onFinished });
+  latest.current = { inbox, onFinished };
+  const accept = React.useCallback((next) => {
+    if (!next) return;
+    const newest = next.recent && next.recent[0] ? next.recent[0].receivedAt : 0;
+    if (seen.current !== null && newest > seen.current) latest.current.onFinished(next.recent[0]);
+    seen.current = newest;
+    setInbox(next);
+  }, []);
+  const refresh = React.useCallback(() => window.cfApi.applications({ action: "inbox" }).then((j) => accept(j.inbox)).catch(() => undefined), [accept]);
+  React.useEffect(() => {
+    refresh();
+    const onBack = () => {
+      const cur = latest.current.inbox;
+      if (document.visibilityState === "visible" && cur && cur.address) refresh();
+    };
+    document.addEventListener("visibilitychange", onBack);
+    window.addEventListener("focus", onBack);
+    return () => { document.removeEventListener("visibilitychange", onBack); window.removeEventListener("focus", onBack); };
+  }, [refresh]);
+  const running = !!(inbox && inbox.working);
+  const active = !!(inbox && inbox.address) && (watching || running);
+  React.useEffect(() => {
+    if (!active) return undefined;
+    const t = setInterval(() => { if (document.visibilityState === "visible") refresh(); }, running ? 3000 : 5000);
+    return () => clearInterval(t);
+  }, [active, running, refresh]);
+  return [inbox, accept];
+}
+
 window.CheckSchedule = CheckSchedule;
 window.MasterLoginPanel = MasterLoginPanel;
 window.MasterToggle = MasterToggle;
 window.FinishSetup = FinishSetup;
+Object.assign(window, { useForwardInbox, forwardWorkingText, forwardDoneText });

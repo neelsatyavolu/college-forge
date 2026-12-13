@@ -36,12 +36,17 @@ export interface Arrival {
   portal?: Omit<PortalResult, "checkedAt" | "ok" | "error">;
 }
 
-/** One forwarded email in the "Recent forwarded emails" list. Never the PIN, link or password. */
-export type RecentArrival = { name: string; state: Arrival["state"]; reason: string; receivedAt: number };
+/** One forwarded email in the "Recent forwarded emails" list. Never the PIN, link or password. `not-portal`: no set-up found in it. */
+export type RecentArrival = { name: string; state: Arrival["state"] | "not-portal"; reason: string; receivedAt: number };
 export const MAX_RECENT = 20;
 
+/** A forwarded email the Worker is still on: reading it, or setting up `name`'s portal. Shown on Portals while it runs. */
+export type Working = { name: string; stage: "reading" | "setting-up"; at: number };
+/** Past this, a forward that never reported back is no longer shown as running. */
+export const WORKING_TTL_MS = 15 * 60 * 1000;
+
 /** `masterForNew`: portals set up from a forwarded email get the master password instead of a generated one. */
-type Profile = { token: string; birthdate: string; day: string; count: number; recent?: RecentArrival[]; masterForNew?: boolean };
+type Profile = { token: string; birthdate: string; day: string; count: number; recent?: RecentArrival[]; masterForNew?: boolean; working?: Working | null };
 /**
  * One forwarded email's progress. `placeholder` says the first call saved the new password as the school's
  * login (it had none); otherwise a password the portal may not have yet waits sealed in `pending`, so an
@@ -68,11 +73,12 @@ async function readProfile(workspaceId: string): Promise<Profile | null> {
   return sealed ? openJson<Profile>(aad(workspaceId), sealed) : null;
 }
 
-export type InboxStatus = { address: string | null; birthdate: boolean; useMasterForNew: boolean; recent: RecentArrival[] };
+export type InboxStatus = { address: string | null; birthdate: boolean; useMasterForNew: boolean; recent: RecentArrival[]; working: Working | null };
 
-export async function inboxStatus(workspaceId: string): Promise<InboxStatus> {
+export async function inboxStatus(workspaceId: string, now = Date.now()): Promise<InboxStatus> {
   const p = await readProfile(workspaceId);
-  return { address: p ? `${p.token}@${INBOX_DOMAIN}` : null, birthdate: !!p?.birthdate, useMasterForNew: !!p?.masterForNew, recent: p?.recent ?? [] };
+  const working = p?.working && now - p.working.at < WORKING_TTL_MS ? p.working : null;
+  return { address: p ? `${p.token}@${INBOX_DOMAIN}` : null, birthdate: !!p?.birthdate, useMasterForNew: !!p?.masterForNew, recent: p?.recent ?? [], working };
 }
 
 /**
@@ -87,7 +93,7 @@ export async function setInbox(
   if (!opts.on) {
     if (current) await deleteDoc(tokenKey(current.token));
     await deleteDoc(profileKey(workspaceId));
-    return { address: null, birthdate: false, useMasterForNew: false, recent: [] };
+    return { address: null, birthdate: false, useMasterForNew: false, recent: [], working: null };
   }
   const token = !current || opts.newAddress ? newToken() : current.token;
   const birthdate = opts.birthdate !== undefined ? opts.birthdate : (current?.birthdate ?? "");
@@ -146,19 +152,32 @@ export async function lookupInbox(
     allowed = count < MAX_EMAILS_PER_DAY;
     birthdate = p.birthdate;
     masterForNew = !!p.masterForNew;
-    return sealJson(aad(workspaceId), { ...p, day, count: allowed ? count + 1 : count });
+    return sealJson(aad(workspaceId), {
+      ...p, day, count: allowed ? count + 1 : count,
+      ...(allowed ? { working: { name: "", stage: "reading", at: now } satisfies Working } : {}),
+    });
   });
   const trusted = catalogUrlsAllowed(target.collegeId, [target.portalUrl ?? "", target.link ?? ""]);
   const master = masterForNew && allowed && trusted ? await readMaster(workspaceId) : null;
   return { email, birthdate, allowed, ...(master ? { usePassword: master.password } : {}) };
 }
 
-/** Adds one forwarded email to the capped recent list (newest first). */
+/** Adds one forwarded email to the capped recent list (newest first); that email is no longer running. */
 async function logArrival(workspaceId: string, entry: RecentArrival): Promise<void> {
   await updateDoc<Sealed>(profileKey(workspaceId), (cur) => {
     if (!cur) throw new Error("inbox profile vanished");
     const p = openJson<Profile>(aad(workspaceId), cur);
-    return sealJson(aad(workspaceId), { ...p, recent: [entry, ...(p.recent ?? [])].slice(0, MAX_RECENT) });
+    return sealJson(aad(workspaceId), { ...p, working: null, recent: [entry, ...(p.recent ?? [])].slice(0, MAX_RECENT) });
+  });
+}
+
+/** Says which school's portal a forward is now setting up. Progress only: a failure here never stops the set-up. */
+async function markWorking(workspaceId: string, working: Working): Promise<void> {
+  await updateDoc<Sealed>(profileKey(workspaceId), (cur) => {
+    if (!cur) throw new Error("inbox profile vanished");
+    return sealJson(aad(workspaceId), { ...openJson<Profile>(aad(workspaceId), cur), working });
+  }).catch((err) => {
+    console.error("inbox progress failed", err instanceof Error ? err.name : "unknown");
   });
 }
 
@@ -204,7 +223,8 @@ export async function applyArrival(token: string, arrivalId: string, arrival: Ar
   if (prior?.emailed) return true;
   const app = prior
     ? { id: prior.appId }
-    : await addApp(workspaceId, { ...(arrival.collegeId ? { collegeId: arrival.collegeId } : {}), name: arrival.name, portalUrl: arrival.portalUrl, portalFromEmail: true });
+    // A school sends a portal set-up email only after the student applies, so a new school starts as submitted.
+    : await addApp(workspaceId, { ...(arrival.collegeId ? { collegeId: arrival.collegeId } : {}), name: arrival.name, portalUrl: arrival.portalUrl, portalFromEmail: true, status: "submitted" });
   const tracked = (await getWorkspace(workspaceId)).tracker.apps.find((a) => a.id === app.id);
   if (!tracked) return false;
   const saved = (await readLogins(workspaceId))[app.id];
@@ -234,6 +254,7 @@ export async function applyArrival(token: string, arrivalId: string, arrival: Ar
       record.pending = sealJson(aad(workspaceId), login);
     }
     await writeDoc(arrivalKey(arrivalId), record);
+    await markWorking(workspaceId, { name: arrival.name, stage: "setting-up", at: Date.now() });
     return true;
   }
 
@@ -272,6 +293,9 @@ export async function applyArrival(token: string, arrivalId: string, arrival: Ar
 export async function notPortal(token: string, subject: string): Promise<boolean> {
   const workspaceId = await workspaceOf(token);
   if (!workspaceId) return false;
+  await logArrival(workspaceId, { name: subject.trim().slice(0, 160) || "An email with no subject", state: "not-portal", reason: "", receivedAt: Date.now() }).catch((err) => {
+    console.error("inbox recent log failed", err instanceof Error ? err.name : "unknown");
+  });
   await tell(workspaceId, notPortalEmail(subject, ORIGIN()));
   return true;
 }

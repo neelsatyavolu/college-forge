@@ -119,6 +119,45 @@ test('not-portal emails the student', () => isolated(async (sent) => {
   assert.equal(sent[0].subject, "We couldn't find a portal login in that email");
 }));
 
+test('a forward shows its progress: reading, setting up, then done', () => isolated(async () => {
+  const { ws, token } = await withAddress();
+  assert.equal((await inbox.inboxStatus(ws)).working, null);
+  await call({ op: 'lookup', token, collegeId: 'purdue' });
+  assert.equal((await inbox.inboxStatus(ws)).working.stage, 'reading');
+  const id = crypto.randomUUID();
+  await call({ op: 'arrival', token, arrivalId: id, final: false, arrival: arrival({ state: 'set', reason: 'interrupted' }) });
+  const busy = (await inbox.inboxStatus(ws)).working;
+  assert.equal(busy.stage, 'setting-up');
+  assert.equal(busy.name, 'Purdue University');
+  await call({ op: 'arrival', token, arrivalId: id, final: true, arrival: arrival() });
+  const done = await inbox.inboxStatus(ws);
+  assert.equal(done.working, null);
+  assert.equal(done.recent[0].state, 'verified');
+}));
+
+test('a forward still working after 15 minutes is no longer shown', () => isolated(async () => {
+  const { ws, token } = await withAddress();
+  await inbox.lookupInbox(token, Date.now() - 16 * 60 * 1000);
+  assert.equal((await inbox.inboxStatus(ws)).working, null);
+}));
+
+test('a school added from a forwarded email starts as submitted', () => isolated(async () => {
+  const { ws, token } = await withAddress();
+  await call({ op: 'arrival', token, arrivalId: crypto.randomUUID(), final: true, arrival: arrival() });
+  const app = (await store.getWorkspace(ws)).tracker.apps.find((a) => a.collegeId === 'purdue');
+  assert.equal(app.status, 'submitted');
+}));
+
+test('a forward that is not a portal email ends its progress and is listed', () => isolated(async () => {
+  const { ws, token } = await withAddress();
+  await call({ op: 'lookup', token });
+  await call({ op: 'not-portal', token, subject: 'Hello' });
+  const s = await inbox.inboxStatus(ws);
+  assert.equal(s.working, null);
+  assert.equal(s.recent[0].state, 'not-portal');
+  assert.equal(s.recent[0].name, 'Hello');
+}));
+
 test('turning the inbox off deletes the address', () => isolated(async () => {
   const { ws, token } = await withAddress();
   const off = await inbox.setInbox(ws, { on: false });

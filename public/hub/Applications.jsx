@@ -372,6 +372,12 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
   React.useEffect(() => {
     window.cfApi.applications().then((j) => { if (j && j.master) setMaster(j.master); }).catch(() => undefined);
   }, []);
+  // A forwarded set-up email runs on the College Apps Worker; its progress shows in the status line below.
+  const [inbox, setInbox] = window.useForwardInbox(panel === "forward", (r) => {
+    setNotice(window.forwardDoneText(r));
+    if (r.state !== "not-portal") window.cfApi.applications().then((j) => { if (j && j.data) onTrackerChange(j.data); }).catch(() => undefined);
+  });
+  const forwarding = inbox && inbox.working ? window.forwardWorkingText(inbox.working) : "";
 
   const act = async (body, message) => {
     setBusy(true);
@@ -456,11 +462,12 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
         </div>
         <div className="cf-row-actions">
           {withLogin.length ? <Button variant="secondary" size="sm" disabled={checkingAny} onClick={() => checkSome(withLogin)}>{checkingAny ? "Checking portals…" : "Check portals now"}</Button> : null}
+          <Button variant="secondary" size="sm" aria-expanded={panel === "forward"} onClick={() => setPanel(panel === "forward" ? null : "forward")}>Forward a setup email</Button>
           <Button size="sm" onClick={() => setPanel(panel === "add" ? null : "add")}>I already applied — add its portal</Button>
         </div>
       </header>
 
-      {busy || progress || notice ? <div role="status" aria-live="polite" className="cf-apps-progress">{busy ? "Saving…" : progress || notice}</div> : <div role="status" aria-live="polite" className="cf-sr-only" />}
+      {busy || progress || forwarding || notice ? <div role="status" aria-live="polite" className="cf-apps-progress">{busy ? "Saving…" : progress || forwarding || notice}</div> : <div role="status" aria-live="polite" className="cf-sr-only" />}
       {error ? <div role="alert" className="cf-notice">{error}</div> : null}
 
       {panel === "import" ? <ImportCollegeApps onClose={() => { setPanel(null); if (window.location.hash.indexOf("import") > -1) window.location.hash = "applications"; }} onImported={(j) => {
@@ -468,7 +475,7 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
         setPanel(null);
         setNotice(j.added || j.linked ? `Brought over ${j.added} school${j.added === 1 ? "" : "s"}${j.linked ? ` and ${j.linked} login${j.linked === 1 ? "" : "s"} for schools already here` : ""}.` : "Everything from College Apps is already here.");
       }} /> : null}
-      {panel === "forward" ? <ForwardEmails onClose={() => setPanel(null)} master={master} /> : null}
+      {panel === "forward" ? <ForwardEmails onClose={() => setPanel(null)} master={master} inbox={inbox} onInbox={setInbox} /> : null}
       {panel === "master" ? <window.MasterLoginPanel master={master} apps={tracker.apps} act={act} busy={busy} onClose={() => setPanel(null)} /> : null}
       {panel === "add" ? <AddSchool title="Add a portal" tracked={tracker.apps} shortlist={data.colleges} onAdd={onAdd} onClose={() => setPanel(null)} /> : null}
 
@@ -525,7 +532,6 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
             </section>
           ) : null}
           {panel !== "import" ? <p className="cf-help">Coming from College Apps? <button type="button" className="cf-link-btn" onClick={() => setPanel("import")}>Bring your schools over</button>.</p> : null}
-          {panel !== "forward" ? <p className="cf-help">Got an email from a school about setting up your portal? <button type="button" className="cf-link-btn" onClick={() => setPanel("forward")}>Forward it to Forge</button>.</p> : null}
           {panel !== "master" ? <p className="cf-help">Use the same password on many portals? <button type="button" className="cf-link-btn" onClick={() => setPanel("master")}>{master && master.on ? "Manage your master login" : "Save a master login"}</button>.</p> : null}
         </React.Fragment>
       )}
