@@ -2,6 +2,7 @@ import { collegeById } from "./catalog";
 import { latestSlot, normalizeSchedule } from "./check-schedule";
 import { readLogins, readMaster, resolveLogin, setMasterFor, type MasterLogin, type PortalLogin } from "./portal-logins";
 import { deleteSetup } from "./portal-setup";
+import { cleanCookies, readDuoTrust, saveDuoTrust, trustFor, type DuoCookie, type DuoTrust } from "./duo-trust";
 import { getWorkspace, updateWorkspace } from "./store";
 import { portalDecisionKey, replaceApp, withLetter, withResult, type LetterMeta, type PortalResult, type TrackedApp } from "./tracker";
 import { classifyOutcome, cleanLetter, findAwards, letterKey, type IncomingLetter } from "./decision-letter";
@@ -101,38 +102,53 @@ type Snapshot = Omit<PortalResult, "checkedAt" | "ok" | "error" | "code">;
 
 const CODES: CheckErrorCode[] = ["signin", "mfa", "sso", "not_slate", "unreachable"];
 
-/** A check that failed, with the portal engine's reason. */
+/** A check that failed, with the portal engine's reason. `duo`: a Duo push the student can approve would get past it. */
 class CheckFailure extends Error {
-  constructor(message: string, readonly code: CheckErrorCode) {
+  constructor(message: string, readonly code: CheckErrorCode, readonly duo = false) {
     super(message);
   }
 }
 
-async function callService(app: TrackedApp, url: string, login: PortalLogin): Promise<Snapshot> {
+/** Students wait on a push while it runs, so a verify check gets Duo's minute plus the sign-in around it. */
+const PUSH_TIMEOUT_MS = 110_000;
+/** What the failed check says when Duo wants a push: Portals offers the button that sends one. */
+export const DUO_VERIFY_TEXT = "This portal asks for a Duo push. Verify with Duo once, and Forge remembers it for later checks.";
+
+async function callService(app: TrackedApp, url: string, login: PortalLogin, duo: DuoOptions): Promise<{ snapshot: Snapshot; duo: DuoCookie[] }> {
   const key = process.env.FORGE_SERVICE_KEY;
   if (!key) throw new Error("Portal checks aren't set up on this server.");
   const res = await fetch(`${COLLEGEAPPS_URL}/api/service/check`, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-    body: JSON.stringify({ collegeId: app.collegeId, url, username: login.username, password: login.password }),
-    signal: AbortSignal.timeout(55_000),
+    body: JSON.stringify({
+      collegeId: app.collegeId, url, username: login.username, password: login.password,
+      ...(duo.cookies?.length ? { duo: duo.cookies } : {}),
+      ...(duo.push ? { push: true } : {}),
+    }),
+    signal: AbortSignal.timeout(duo.push ? PUSH_TIMEOUT_MS : 55_000),
   });
-  const body = (await res.json().catch(() => ({}))) as { snapshot?: Snapshot; error?: string; code?: string };
-  if (res.ok && body.snapshot) return body.snapshot;
+  const body = (await res.json().catch(() => ({}))) as { snapshot?: Snapshot; duo?: unknown; error?: string; code?: string };
+  if (res.ok && body.snapshot) return { snapshot: body.snapshot, duo: cleanCookies(body.duo) };
   // 422 carries a message written for students ("This portal asks for a Duo push…"); anything else is ours.
   if (res.status === 422 && body.error) {
-    throw new CheckFailure(body.error, CODES.includes(body.code as CheckErrorCode) ? (body.code as CheckErrorCode) : "other");
+    const pushable = body.duo === true;
+    throw new CheckFailure(pushable ? DUO_VERIFY_TEXT : body.error, CODES.includes(body.code as CheckErrorCode) ? (body.code as CheckErrorCode) : "other", pushable);
   }
   throw new CheckFailure("Checking that portal failed. Try again in a few minutes.", "unreachable");
 }
 
-export async function checkApp(app: TrackedApp, login: PortalLogin | undefined, now = Date.now()): Promise<PortalResult> {
-  const failed = (error: string, code: CheckErrorCode = "other"): PortalResult => ({ checkedAt: now, ok: false, error, code, statusText: "", checklist: [], update: "" });
+/** `cookies`: Duo's from an earlier verified check. `push`: the student asked to verify, so a push may go to their phone. */
+export type DuoOptions = { cookies?: DuoCookie[]; push?: boolean };
+
+/** A check's result, and Duo's cookies when the sign-in went through Duo (kept sealed by runChecks). */
+export async function checkApp(app: TrackedApp, login: PortalLogin | undefined, now = Date.now(), duo: DuoOptions = {}): Promise<PortalResult & { duoCookies?: DuoCookie[] }> {
+  const failed = (error: string, code: CheckErrorCode = "other", pushable = false): PortalResult => ({ checkedAt: now, ok: false, error, code, ...(pushable ? { duo: true } : {}), statusText: "", checklist: [], update: "" });
   const plan = planCheck(app, login);
   if (!plan.ok) return failed(plan.reason);
   try {
-    const snap = await callService(app, plan.url, login!);
+    const { snapshot: snap, duo: duoCookies } = await callService(app, plan.url, login!, duo);
     return {
+      ...(duoCookies.length ? { duoCookies } : {}),
       checkedAt: now,
       ok: true,
       error: "",
@@ -145,7 +161,7 @@ export async function checkApp(app: TrackedApp, login: PortalLogin | undefined, 
       ...(snap.letter ? { letter: snap.letter } : {}),
     };
   } catch (err) {
-    if (err instanceof CheckFailure) return failed(err.message, err.code);
+    if (err instanceof CheckFailure) return failed(err.message, err.code, err.duo);
     return failed(err instanceof Error && err.name === "TimeoutError" ? "Checking that portal timed out. Try again in a few minutes." : "Couldn't check this portal.", "unreachable");
   }
 }
@@ -234,14 +250,14 @@ async function deleteUnlisted(workspaceId: string, apps: TrackedApp[], candidate
  */
 export async function runChecks(
   workspaceId: string,
-  opts: { appIds?: string[]; onlyDue?: boolean; automatic?: boolean; concurrency?: number; notify?: boolean } = {},
+  opts: { appIds?: string[]; onlyDue?: boolean; automatic?: boolean; concurrency?: number; notify?: boolean; push?: boolean } = {},
 ): Promise<TrackedApp[]> {
   const ws = await getWorkspace(workspaceId);
   // The workspace's own switch is the authority for automatic checks, whatever the sweep's index says.
   if (opts.onlyDue && !ws.tracker.autocheck) return [];
   const now = Date.now();
   if (opts.onlyDue && !slotOpen(ws.tracker, now)) return [];
-  const [logins, master] = await Promise.all([readLogins(workspaceId), readMaster(workspaceId)]);
+  const [logins, master, trust] = await Promise.all([readLogins(workspaceId), readMaster(workspaceId), readDuoTrust(workspaceId)]);
   // A sign-in the master failed on is retried only when the student asks for a check.
   const resolved = new Map<string, { login: PortalLogin; source: "own" | "master" }>();
   for (const a of ws.tracker.apps) {
@@ -253,15 +269,25 @@ export async function runChecks(
   if (opts.onlyDue && !(await claimSlot(workspaceId, now))) return [];
   const results = new Map<string, PortalResult>();
   const rawLetters = new Map<string, IncomingLetter>();
+  const duoChanges: Record<string, DuoTrust> = {};
+  // A Duo push only ever goes out for one school the student asked to verify, never in a sweep.
+  const push = !!opts.push && !opts.onlyDue && !opts.automatic && targets.length === 1;
   const queue = [...targets];
   const worker = async () => {
     for (let app = queue.shift(); app; app = queue.shift()) {
-      const { letter, ...result } = await checkApp(app, resolved.get(app.id)?.login);
+      const login = resolved.get(app.id)?.login;
+      const cookies = login ? trustFor(trust, app.id, login.username, now) : [];
+      const { letter, duoCookies, ...result } = await checkApp(app, login, Date.now(), { cookies, push });
       results.set(app.id, result);
       if (letter) rawLetters.set(app.id, letter);
+      if (login && duoCookies?.length) duoChanges[app.id] = { username: login.username, cookies: duoCookies, at: now };
     }
   };
   await Promise.all(Array.from({ length: Math.min(opts.concurrency ?? 3, queue.length) }, worker));
+  await saveDuoTrust(workspaceId, duoChanges).catch((err) => {
+    // The check itself still counts; the next one asks Duo again.
+    console.error("duo trust save failed", err instanceof Error ? err.name : "unknown");
+  });
   const letters = await storeLetters(workspaceId, targets, results, rawLetters);
   const finished: string[] = [];
   // Letter bodies this check saved or the 10-letter cap dropped; any the saved workspace doesn't list are deleted.

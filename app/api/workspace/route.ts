@@ -21,6 +21,7 @@ import { ownerOf } from "@/lib/session";
 import { sameSite } from "@/lib/same-site";
 import { VIEW_HEADER, withoutCapabilities } from "@/lib/view-as";
 import { deleteAllLogins } from "@/lib/portal-logins";
+import { deleteAllDuoTrust } from "@/lib/duo-trust";
 import { deleteAllSetup } from "@/lib/portal-setup";
 import { deleteGptzero } from "@/lib/gptzero-login";
 import { deletePangram } from "@/lib/pangram-login";
@@ -158,6 +159,7 @@ export async function POST(req: NextRequest) {
     const ws = await resetWorkspace(id);
     // A reset clears the tracker, so its saved portal logins and decision letters go too.
     await deleteAllLogins(id).catch(() => undefined);
+    await deleteAllDuoTrust(id).catch(() => undefined);
     await deleteAllSetup(id).catch(() => undefined);
     await deleteGptzero(id).catch(() => undefined);
     await deletePangram(id).catch(() => undefined);

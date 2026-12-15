@@ -49,6 +49,8 @@ export interface PortalResult {
   error: string;
   /** Why a failed check failed, as the portal engine reports it ("mfa", "signin", ...). */
   code?: string;
+  /** A failed check that a Duo push would get past: Portals offers "Verify with Duo". */
+  duo?: boolean;
   statusText: string;
   checklist: PortalItem[];
   /** Words or link text saying a decision or update was posted; empty if none. */
@@ -112,7 +114,7 @@ export interface TrackedApp {
   /** Visits, info sessions, interviews and admissions-officer contact (lib/interest-log.ts). */
   interest?: InterestEvent[];
   /** The latest check that failed after an earlier one worked; the earlier result stays in `portal`. */
-  lastFailure?: { at: number; error: string };
+  lastFailure?: { at: number; error: string; duo?: boolean };
   /**
    * Mirrors whether an encrypted login is saved (the login itself is never in the workspace). `source` is
    * "master" when this school uses the student's master login rather than one of its own; missing means its own.
@@ -348,7 +350,7 @@ export function withResult(app: TrackedApp, result: PortalResult): TrackedApp {
   const lastAttempt = Math.max(prev?.checkedAt ?? 0, app.lastFailure?.at ?? 0);
   if (!result.ok) {
     if (result.checkedAt < lastAttempt) return app;
-    if (prev?.ok) return { ...app, lastFailure: { at: result.checkedAt, error: result.error }, updatedAt: Math.max(result.checkedAt, app.updatedAt + 1) };
+    if (prev?.ok) return { ...app, lastFailure: { at: result.checkedAt, error: result.error, ...(result.duo ? { duo: true } : {}) }, updatedAt: Math.max(result.checkedAt, app.updatedAt + 1) };
     return { ...app, portal: stripLetter(result), updatedAt: Math.max(result.checkedAt, app.updatedAt + 1) };
   }
   if (prev && result.checkedAt < prev.checkedAt) return app;

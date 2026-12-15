@@ -115,6 +115,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("apply-master-all") }),
   z.object({ action: z.literal("setup-details"), id: ref }),
   z.object({ action: z.literal("check"), ids: z.array(ref).max(100).optional() }),
+  z.object({ action: z.literal("verify-duo"), id: ref }),
   z.object({ action: z.literal("import-collegeapps"), email: z.string().max(254), password: z.string().max(256) }),
   z.object({ action: z.literal("followup-add"), id: ref, text: z.string().min(1).max(300), due: date.optional() }),
   z.object({ action: z.literal("followup-set"), id: ref, followUpId: z.string().max(40), done: z.boolean().optional(), remove: z.boolean().optional() }),
@@ -202,6 +203,15 @@ export async function POST(req: NextRequest) {
           return json({ success: false, error: "That's a lot of checks this hour. Forge keeps checking on its own schedule." }, 429);
         }
         const checked = await runChecks(ws, { appIds: b.ids });
+        const data = await listApps(ws);
+        return json({ success: true, checked: checked.map((a) => data.apps.find((v) => v.id === a.id) ?? viewApp(a)), data });
+      }
+      case "verify-duo": {
+        // Each one sends a push to the student's phone, so a handful an hour is plenty.
+        if (!(await allow(`verify-duo:${session.sub}`, 10, 60 * 60 * 1000))) {
+          return json({ success: false, error: "Too many Duo pushes this hour. Wait a bit, then try again." }, 429);
+        }
+        const checked = await runChecks(ws, { appIds: [b.id], push: true });
         const data = await listApps(ws);
         return json({ success: true, checked: checked.map((a) => data.apps.find((v) => v.id === a.id) ?? viewApp(a)), data });
       }
