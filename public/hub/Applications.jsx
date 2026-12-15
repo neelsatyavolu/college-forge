@@ -15,7 +15,15 @@ function portalSummary(app) {
   return { quoted: false, text: "No status shown in the portal" };
 }
 
-function PortalLine({ app, odds, onFixLogin }) {
+/** Sends a Duo push for a school whose check stopped at Duo; once approved, Forge remembers it. */
+function VerifyDuo({ onVerifyDuo, verifying }) {
+  if (!onVerifyDuo) return null;
+  return verifying
+    ? <> <span style={{ color: "var(--ink)" }}>Approve the Duo push on your phone…</span></>
+    : <> <button type="button" className="cf-link-btn" onClick={onVerifyDuo}>Verify with Duo →</button></>;
+}
+
+function PortalLine({ app, odds, onFixLogin, onVerifyDuo, verifying }) {
   const { ago } = window.cfApp;
   const p = app.portal;
   const hidden = app.decision.state === "hidden";
@@ -27,16 +35,22 @@ function PortalLine({ app, odds, onFixLogin }) {
   }
   if (!p.ok) {
     // A login problem gets a button that opens the login form, in place of the service's "update it on the school's page".
-    const loginProblem = p.code === "signin" || p.code === "mfa" || p.code === "sso";
+    const loginProblem = (p.code === "signin" || p.code === "mfa" || p.code === "sso") && !p.duo;
     const text = loginProblem ? p.error.replace(/\s*Update the login on this school.s page\.?\s*$/i, "") : p.error;
     return (
       <div className="cf-app-row__portal">
         <span className="is-error">{text} · tried {ago(p.checkedAt)}</span>
         {loginProblem && onFixLogin ? <> <button type="button" className="cf-link-btn" onClick={onFixLogin}>Update login →</button></> : null}
+        {p.duo ? <VerifyDuo onVerifyDuo={onVerifyDuo} verifying={verifying} /> : null}
       </div>
     );
   }
-  const failed = app.lastFailure ? <div className="is-error">Latest check didn’t finish: {app.lastFailure.error} ({ago(app.lastFailure.at)}). Showing the last good check.</div> : null;
+  const failed = app.lastFailure ? (
+    <div className="is-error">
+      Latest check didn’t finish: {app.lastFailure.error} ({ago(app.lastFailure.at)}). Showing the last good check.
+      {app.lastFailure.duo ? <VerifyDuo onVerifyDuo={onVerifyDuo} verifying={verifying} /> : null}
+    </div>
+  ) : null;
   // An unopened decision replaces the portal's own words (they could give it away), but missing items and failures still show.
   return (
     <div className="cf-app-row__portal">
@@ -311,7 +325,7 @@ function ProgressDetails({ app, act, busy, data, onWorkspaceChange }) {
 }
 
 /** One school. Compact rows fit on one line and keep the portal's full message for the expanded view. */
-function AppRow({ app, open, onToggle, act, busy, checking, onCheck, compact, master, data, onWorkspaceChange }) {
+function AppRow({ app, open, onToggle, act, busy, checking, onCheck, onVerifyDuo, compact, master, data, onWorkspaceChange }) {
   const { SchoolMark, StatusSelect, fmtDate, daysUntil, relDays, ago, Chevron, detailsHint } = window.cfApp;
   const next = app.nextDate;
   const hint = open ? "" : detailsHint(app);
@@ -331,7 +345,7 @@ function AppRow({ app, open, onToggle, act, busy, checking, onCheck, compact, ma
           {next ? <span className={soon ? "is-soon" : ""}>{compact ? "" : `${next.kind} `}<b>{fmtDate(next.date)}</b> {compact ? (next.kind === "Decision" ? "decision" : "due") + (next.estimated ? " (est.)" : "") :next.estimated ? "· estimated from last year" : `· ${relDays(next.date)}`}</span> : null}
           {!next && app.deadline && app.stage === "working" ? <span>Deadline <b>{fmtDate(app.deadline)}</b> · passed</span> : null}
           {compact && said && !checking ? <span className={"cf-app-row__said" + (failedCheck ? " is-error" : "")}>{said}</span> : null}
-          {checking ? <span>Checking portal…</span> : null}
+          {checking ? <span>{checking === "duo" ? "Waiting for Duo…" : "Checking portal…"}</span> : null}
           {/* Takes only the room left on the first line; a piece that doesn't fit drops out, Interest log first. */}
           {hint ? <span className="cf-app-row__hint"><i aria-hidden="true" />{hint.split(" · ").map((part, i) => <span key={part}>{i ? "· " : ""}{part}</span>)}</span> : null}
         </div>
@@ -342,7 +356,7 @@ function AppRow({ app, open, onToggle, act, busy, checking, onCheck, compact, ma
           <span className="cf-sr-only">{open ? "Hide" : "Show"} details for {app.name}</span><Chevron />
         </button>
       </div>
-      {!compact || open ? <PortalLine app={app} odds={window.cfOdds ? window.cfOdds.oddsForApp(data, app) : null} onFixLogin={open ? null : onToggle} /> : null}
+      {!compact || open ? <PortalLine app={app} odds={window.cfOdds ? window.cfOdds.oddsForApp(data, app) : null} onFixLogin={open ? null : onToggle} onVerifyDuo={checking || busy ? null : onVerifyDuo} verifying={checking === "duo"} /> : null}
       {open ? <div id={`app-${app.id}`} className="cf-app-row__more"><AppDetails mode="portal" app={app} act={act} busy={busy} checking={checking} onCheck={onCheck} master={master} data={data} onWorkspaceChange={onWorkspaceChange} /></div> : null}
     </li>
   );
@@ -417,6 +431,24 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
     await Promise.all(Array.from({ length: Math.min(3, queue.length) }, worker));
     setProgress("");
     setNotice(failed ? `Checked ${list.length}. ${failed} couldn’t be read; see each school for why.` : `Checked ${list.length} portal${list.length === 1 ? "" : "s"}.`);
+  };
+
+  // One school at a time: the student approves a push on their phone while this waits, up to about a minute.
+  const verifyDuo = async (a) => {
+    setNotice("");
+    setError("");
+    setChecking((c) => ({ ...c, [a.id]: "duo" }));
+    try {
+      const j = await window.cfApi.applications({ action: "verify-duo", id: a.id });
+      if (j.data) onTrackerChange(j.data);
+      const c = j.checked && j.checked[0];
+      const ok = c && c.portal && c.portal.ok && !c.lastFailure;
+      setNotice(ok ? `${a.name} verified. Forge remembers it, so later checks skip Duo until ${a.name} asks again.` : `${a.name}: ${(c && ((c.lastFailure && c.lastFailure.error) || (c.portal && c.portal.error))) || "Duo didn’t finish."}`);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setChecking((c) => { const n = { ...c }; delete n[a.id]; return n; });
+    }
   };
 
   const withLogin = apps.filter((a) => a.login && a.login.hasPassword);
@@ -516,7 +548,7 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
               <section key={group.id} className="cf-apps-group" aria-labelledby={`stage-${group.id}`}>
                 <div className="cf-apps-group__head"><h2 id={`stage-${group.id}`}>{group.label}</h2><span>{list.length}</span></div>
                 <ul className="cf-apps-list">
-                  {list.map((a) => <AppRow key={a.id} app={a} compact={group.compact} open={!!open && open.id === a.id} onToggle={() => setOpen(open && open.id === a.id ? null : { id: a.id, attention: !group.compact })} act={act} busy={busy} checking={!!checking[a.id]} onCheck={() => checkSome([a])} master={master} data={data} onWorkspaceChange={onWorkspaceChange} />)}
+                  {list.map((a) => <AppRow key={a.id} app={a} compact={group.compact} open={!!open && open.id === a.id} onToggle={() => setOpen(open && open.id === a.id ? null : { id: a.id, attention: !group.compact })} act={act} busy={busy} checking={checking[a.id] || false} onCheck={() => checkSome([a])} onVerifyDuo={() => verifyDuo(a)} master={master} data={data} onWorkspaceChange={onWorkspaceChange} />)}
                 </ul>
               </section>
             );
@@ -527,7 +559,7 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
               <div className="cf-apps-group__head"><h2 id="stage-noportal">No portal yet</h2><span>{noPortalShown.length}</span></div>
               <p className="cf-help" style={{ margin: "0 0 8px" }}>Open a school to add its portal link and login once you have them.</p>
               <ul className="cf-apps-list">
-                {noPortalShown.map((a) => <AppRow key={a.id} app={a} compact open={!!open && open.id === a.id} onToggle={() => setOpen(open && open.id === a.id ? null : { id: a.id, attention: false })} act={act} busy={busy} checking={!!checking[a.id]} onCheck={() => checkSome([a])} master={master} data={data} onWorkspaceChange={onWorkspaceChange} />)}
+                {noPortalShown.map((a) => <AppRow key={a.id} app={a} compact open={!!open && open.id === a.id} onToggle={() => setOpen(open && open.id === a.id ? null : { id: a.id, attention: false })} act={act} busy={busy} checking={checking[a.id] || false} onCheck={() => checkSome([a])} onVerifyDuo={() => verifyDuo(a)} master={master} data={data} onWorkspaceChange={onWorkspaceChange} />)}
               </ul>
             </section>
           ) : null}
