@@ -211,9 +211,7 @@ export async function POST(req: NextRequest) {
         if (!(await allow(`verify-duo:${session.sub}`, 10, 60 * 60 * 1000))) {
           return json({ success: false, error: "Too many Duo pushes this hour. Wait a bit, then try again." }, 429);
         }
-        const checked = await runChecks(ws, { appIds: [b.id], push: true });
-        const data = await listApps(ws);
-        return json({ success: true, checked: checked.map((a) => data.apps.find((v) => v.id === a.id) ?? viewApp(a)), data });
+        return verifyDuoStream(ws, b.id);
       }
       case "followup-add":
         return json({ success: true, app: await addFollowUpTo(ws, b.id, b.text, b.due ?? ""), data: await listApps(ws) });
@@ -244,4 +242,27 @@ export async function POST(req: NextRequest) {
     console.error("applications action failed", b.action, err instanceof Error ? err.message : "unknown");
     return json({ success: false, error: "Something went wrong saving that. Try again." }, 500);
   }
+}
+
+/**
+ * Verify with Duo answers as lines of JSON while it runs: `{"duoCode":"123"}` as soon as the push is out (Duo
+ * Verified Push asks for it in Duo Mobile), then one final line shaped like the check action's answer.
+ */
+function verifyDuoStream(ws: string, appId: string): Response {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (value: unknown) => controller.enqueue(encoder.encode(`${JSON.stringify(value)}\n`));
+      try {
+        const checked = await runChecks(ws, { appIds: [appId], push: true, onDuoCode: (code) => send({ duoCode: code }) });
+        const data = await listApps(ws);
+        send({ success: true, checked: checked.map((a) => data.apps.find((v) => v.id === a.id) ?? viewApp(a)), data });
+      } catch (err) {
+        console.error("verify-duo failed", err instanceof Error ? err.name : "unknown");
+        send({ success: false, error: "Verifying with Duo failed. Try again in a few minutes." });
+      }
+      controller.close();
+    },
+  });
+  return new Response(stream, { headers: { "content-type": "application/x-ndjson", "cache-control": "no-store" } });
 }

@@ -127,18 +127,66 @@ async function callService(app: TrackedApp, url: string, login: PortalLogin, duo
     }),
     signal: AbortSignal.timeout(duo.push ? PUSH_TIMEOUT_MS : 55_000),
   });
-  const body = (await res.json().catch(() => ({}))) as { snapshot?: Snapshot; duo?: unknown; error?: string; code?: string };
-  if (res.ok && body.snapshot) return { snapshot: body.snapshot, duo: cleanCookies(body.duo) };
+  const answer = duo.push && res.ok ? await readPushStream(res, duo.onCode) : { status: res.status, body: await res.json().catch(() => ({})) };
+  const body = answer.body as { snapshot?: Snapshot; duo?: unknown; error?: string; code?: string };
+  const ok = answer.status >= 200 && answer.status < 300;
+  if (ok && body.snapshot) return { snapshot: body.snapshot, duo: cleanCookies(body.duo) };
   // 422 carries a message written for students ("This portal asks for a Duo push…"); anything else is ours.
-  if (res.status === 422 && body.error) {
+  if (answer.status === 422 && body.error) {
     const pushable = body.duo === true;
     throw new CheckFailure(pushable ? DUO_VERIFY_TEXT : body.error, CODES.includes(body.code as CheckErrorCode) ? (body.code as CheckErrorCode) : "other", pushable);
   }
   throw new CheckFailure("Checking that portal failed. Try again in a few minutes.", "unreachable");
 }
 
-/** `cookies`: Duo's from an earlier verified check. `push`: the student asked to verify, so a push may go to their phone. */
-export type DuoOptions = { cookies?: DuoCookie[]; push?: boolean };
+/**
+ * `cookies`: Duo's from an earlier verified check. `push`: the student asked to verify, so a push may go to their
+ * phone. `onCode`: Duo Verified Push's code, which the student types into Duo Mobile, as soon as the push is out.
+ */
+export type DuoOptions = { cookies?: DuoCookie[]; push?: boolean; onCode?: (code: string) => void };
+
+/**
+ * A push check answers as lines of JSON (worker/src/service.ts): `{"duoCode":"123"}` once the push is out, then
+ * a final line with `status` and the usual fields. Returns that final line as status and body.
+ */
+async function readPushStream(res: Response, onCode?: (code: string) => void): Promise<{ status: number; body: Record<string, unknown> }> {
+  const reader = res.body?.getReader();
+  if (!reader) return { status: 502, body: {} };
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let final: Record<string, unknown> | null = null;
+  const take = (line: string) => {
+    if (!line.trim()) return;
+    let value: unknown;
+    try {
+      value = JSON.parse(line);
+    } catch {
+      return;
+    }
+    if (!value || typeof value !== "object") return;
+    const v = value as Record<string, unknown>;
+    if (typeof v.duoCode === "string" && /^\d{1,8}$/.test(v.duoCode)) onCode?.(v.duoCode);
+    else if (typeof v.status === "number") final = v;
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    // A line is at most a portal snapshot; anything far larger isn't the Worker talking.
+    if (buffer.length > 2_000_000) throw new CheckFailure("Checking that portal failed. Try again in a few minutes.", "unreachable");
+    let nl = buffer.indexOf("\n");
+    while (nl >= 0) {
+      take(buffer.slice(0, nl));
+      buffer = buffer.slice(nl + 1);
+      nl = buffer.indexOf("\n");
+    }
+  }
+  take(buffer);
+  const last = final as Record<string, unknown> | null;
+  if (!last) return { status: 502, body: {} };
+  const { status, ...body } = last;
+  return { status: status as number, body };
+}
 
 /** A check's result, and Duo's cookies when the sign-in went through Duo (kept sealed by runChecks). */
 export async function checkApp(app: TrackedApp, login: PortalLogin | undefined, now = Date.now(), duo: DuoOptions = {}): Promise<PortalResult & { duoCookies?: DuoCookie[] }> {
@@ -250,7 +298,7 @@ async function deleteUnlisted(workspaceId: string, apps: TrackedApp[], candidate
  */
 export async function runChecks(
   workspaceId: string,
-  opts: { appIds?: string[]; onlyDue?: boolean; automatic?: boolean; concurrency?: number; notify?: boolean; push?: boolean } = {},
+  opts: { appIds?: string[]; onlyDue?: boolean; automatic?: boolean; concurrency?: number; notify?: boolean; push?: boolean; onDuoCode?: (code: string) => void } = {},
 ): Promise<TrackedApp[]> {
   const ws = await getWorkspace(workspaceId);
   // The workspace's own switch is the authority for automatic checks, whatever the sweep's index says.
@@ -277,7 +325,7 @@ export async function runChecks(
     for (let app = queue.shift(); app; app = queue.shift()) {
       const login = resolved.get(app.id)?.login;
       const cookies = login ? trustFor(trust, app.id, login.username, now) : [];
-      const { letter, duoCookies, ...result } = await checkApp(app, login, Date.now(), { cookies, push });
+      const { letter, duoCookies, ...result } = await checkApp(app, login, Date.now(), { cookies, push, ...(push ? { onCode: opts.onDuoCode } : {}) });
       results.set(app.id, result);
       if (letter) rawLetters.set(app.id, letter);
       if (login && duoCookies?.length) duoChanges[app.id] = { username: login.username, cookies: duoCookies, at: now };

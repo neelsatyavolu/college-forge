@@ -87,6 +87,7 @@
 .cf-row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .cf-link-btn { border: 0; background: none; padding: 0; min-height: 36px; color: var(--workspace-accent); font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--hairline); }
 .cf-link-btn:hover { text-decoration-color: currentColor; }
+.cf-duo-code { font-family: var(--font-mono); font-size: 16px; font-weight: 600; letter-spacing: 0.08em; color: var(--ink); }
 .cf-link-btn--danger { color: var(--error); }
 
 .cf-panel { border: 1px solid var(--hairline); border-radius: var(--radius-lg); background: var(--canvas); padding: 22px; margin-bottom: 26px; display: grid; gap: 14px; }
