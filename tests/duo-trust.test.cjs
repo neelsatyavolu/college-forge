@@ -45,6 +45,7 @@ async function isolated(run, engine = () => ({ status: 200, body: { snapshot: { 
       const body = JSON.parse(init.body);
       calls.push(body);
       const r = engine(body);
+      if (r.lines) return new Response(r.lines.map((l) => JSON.stringify(l)).join('\n') + '\n', { status: 200, headers: { 'content-type': 'application/x-ndjson' } });
       return new Response(JSON.stringify(r.body), { status: r.status });
     }
     if (String(url) === 'https://api.resend.com/emails') { sent.push(JSON.parse(init.body)); return new Response('{}'); }
@@ -86,12 +87,15 @@ test('a check stopped by a Duo push says so and is marked for Verify with Duo', 
   assert.equal(view.portal.duo, true);
 }, () => needsPush));
 
-test('verifying sends one push, saves Duo cookies sealed, and later checks send them without a push', () => isolated(async ({ calls }) => {
+test('verifying sends one push, streams its code, saves Duo cookies sealed, and later checks send them without a push', () => isolated(async ({ calls }) => {
   const ws = 'duo-2';
   const a = await service.addApp(ws, { name: 'UC Riverside' });
   await service.setLogin(ws, a.id, { username: 'nid001', password: 'p' });
   const res = await post(ws, { action: 'verify-duo', id: a.id });
-  const j = await res.json();
+  assert.match(res.headers.get('content-type'), /ndjson/);
+  const lines = (await res.text()).trim().split('\n').map((l) => JSON.parse(l));
+  assert.deepEqual(lines[0], { duoCode: '482' });
+  const j = lines[lines.length - 1];
   assert.equal(j.success, true);
   assert.equal(j.checked[0].portal.ok, true);
   assert.equal(calls[0].push, true);
@@ -104,7 +108,7 @@ test('verifying sends one push, saves Duo cookies sealed, and later checks send 
   await runChecks(ws, { appIds: [a.id] });
   assert.equal(calls[1].push, undefined);
   assert.deepEqual(calls[1].duo.map((c) => c.name), ['trust']);
-}, (body) => (body.push || body.duo ? { status: 200, body: { snapshot, duo: [trustCookie()] } } : needsPush)));
+}, (body) => (body.push ? { lines: [{ duoCode: '482' }, { status: 200, snapshot, duo: [trustCookie()] }] } : body.duo ? { status: 200, body: { snapshot, duo: [trustCookie()] } } : needsPush)));
 
 test('a sweep or several schools never get a push', () => isolated(async ({ calls }) => {
   const ws = 'duo-3';
@@ -144,3 +148,15 @@ test('verify-duo is limited per hour', () => isolated(async () => {
   for (let i = 0; i < 11; i++) last = await post(ws, { action: 'verify-duo', id: a.id });
   assert.equal(last.status, 429);
 }, () => needsPush));
+
+test('a denied push comes back as the failed check, with no cookies saved', () => isolated(async () => {
+  const ws = 'duo-6';
+  const a = await service.addApp(ws, { name: 'UC Riverside' });
+  await service.setLogin(ws, a.id, { username: 'u', password: 'p' });
+  const lines = (await (await post(ws, { action: 'verify-duo', id: a.id })).text()).trim().split('\n').map((l) => JSON.parse(l));
+  const j = lines[lines.length - 1];
+  assert.equal(j.success, true);
+  assert.equal(j.checked[0].portal.ok, false);
+  assert.match(j.checked[0].portal.error, /denied/);
+  assert.deepEqual(await duoTrust.readDuoTrust(ws), {});
+}, () => ({ lines: [{ duoCode: '11' }, { status: 422, error: "The Duo push was denied, so we didn't sign in.", code: 'mfa' }] })));

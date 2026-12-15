@@ -99,6 +99,45 @@ window.cfApi = {
     return j;
   },
 
+  /**
+   * Verify with Duo: sends a push and resolves with the check's answer. The server streams lines of JSON;
+   * `onCode` gets Duo Verified Push's code (typed into Duo Mobile) as soon as the push is out.
+   */
+  async verifyDuo(id, onCode) {
+    const res = await fetch("/api/applications", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "verify-duo", id }),
+    });
+    if (res.status === 401) { window.location.reload(); throw new Error("Please sign in again."); }
+    if (!res.ok || !res.body) {
+      const j = await res.json().catch(() => ({}));
+      throw new Error((j && j.error) || "Verifying with Duo failed. Try again.");
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let final = null;
+    const take = (line) => {
+      if (!line.trim()) return;
+      let v;
+      try { v = JSON.parse(line); } catch (e) { return; }
+      if (v && typeof v.duoCode === "string") { if (onCode) onCode(v.duoCode); }
+      else if (v && typeof v.success === "boolean") final = v;
+    };
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let nl = buffer.indexOf("\n");
+      while (nl >= 0) { take(buffer.slice(0, nl)); buffer = buffer.slice(nl + 1); nl = buffer.indexOf("\n"); }
+    }
+    take(buffer);
+    if (!final || final.success === false) throw new Error((final && final.error) || "Verifying with Duo failed. Try again.");
+    return final;
+  },
+
   async catalog() {
     if (!this._catalog) {
       this._catalog = fetch("/api/applications/catalog").then((r) => {
