@@ -340,9 +340,14 @@ function stripLetter(result: PortalResult): PortalResult {
   return rest;
 }
 
+/**
+ * A saved decision date gives way only when it just copied the portal's or the portal posts a new date. One the
+ * portal keeps showing doesn't undo a saved release: W&L's portal lists its April 1 notify-by deadline, not the
+ * March release.
+ */
 function followsPortal(mine: string, before: string | undefined, now: string | undefined): boolean {
   if (!mine) return false;
-  return mine === before || (!!now && now !== mine);
+  return mine === before || (!!now && now !== mine && now !== before);
 }
 
 /**

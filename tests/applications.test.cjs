@@ -100,6 +100,18 @@ test('a failed check keeps the last decision date and round', () => {
   assert.equal(failed.lastChecked, 2000);
 });
 
+test('a saved decision date survives checks until the portal posts a new date', () => {
+  // W&L's portal lists April 1 (the notify-by deadline); research saved the projected March 19 release.
+  const checked = tracker.withResult(app(), result({ decisionDate: '2027-04-01' }));
+  const saved = tracker.withDecisionRelease(checked, { date: '2027-03-19', time: '17:00', tz: 'America/Los_Angeles', projected: true });
+  const again = tracker.withResult(saved, result({ checkedAt: 3000, decisionDate: '2027-04-01' }));
+  assert.equal(again.decisionDate, '2027-03-19');
+  assert.equal(tracker.decisionDateOf(again, '2026-12-16').date, '2027-03-19');
+  const moved = tracker.withResult(again, result({ checkedAt: 4000, decisionDate: '2027-03-26' }));
+  assert.equal(moved.decisionDate, '', 'a date the portal newly posts wins');
+  assert.equal(tracker.decisionDateOf(moved, '2026-12-16').date, '2027-03-26');
+});
+
 test('a posted decision stays hidden until revealed', () => {
   const posted = tracker.withResult(app({ status: 'complete' }), result({ statusText: 'Admitted', update: 'View your decision' }));
   assert.equal(tracker.decisionOf(posted).state, 'hidden');
