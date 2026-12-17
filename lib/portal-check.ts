@@ -287,12 +287,26 @@ async function deleteUnlisted(workspaceId: string, apps: TrackedApp[], candidate
   }
 }
 
+/** A portal that already posted a final decision is swept this often; a manual check always runs. */
+const DECIDED_EVERY_MS = 5 * 24 * 60 * 60 * 1000;
+/** A deferral or waitlist is still waiting on news, so it keeps the regular schedule. */
+const STILL_WAITING = /\b(defer(red)?|wait ?list(ed)?)\b/i;
+
+/** Whether the automatic sweep checks this school now: never a withdrawn one, a decided one every 5 days. */
+export function sweepWants(app: TrackedApp, now = Date.now()): boolean {
+  if (app.status === "withdrawn") return false;
+  const p = app.portal;
+  const decided = !!portalDecisionKey(app) && !STILL_WAITING.test(`${p?.statusText ?? ""} ${p?.outcome ?? ""}`);
+  return !decided || !app.lastChecked || now - app.lastChecked >= DECIDED_EVERY_MS;
+}
+
 /**
  * Checks the given applications (or every one with a saved login, its own or the master) a few at a time,
  * then saves all results in one workspace write. Returns the checked applications as saved.
  *
- * `onlyDue` is the automatic sweep: it runs once per schedule slot (lib/check-schedule.ts). Manual checks
- * never read or move the schedule, so checking by hand doesn't push the next automatic check back.
+ * `onlyDue` is the automatic sweep: it runs once per schedule slot (lib/check-schedule.ts), for the schools
+ * `sweepWants` picks. Manual checks never read or move the schedule, so checking by hand doesn't push the next
+ * automatic check back.
  * `automatic` is a release-time check (lib/release-checks.ts): like the sweep it skips sign-ins that failed and
  * schools with no saved login, but it ignores the schedule.
  */
@@ -312,7 +326,9 @@ export async function runChecks(
     const r = resolveLogin(a.id, loginHost(a), logins, masterAllowed(a) ? master : null, { allowFailed: !(opts.onlyDue || opts.automatic) });
     if (r) resolved.set(a.id, r);
   }
-  const targets = ws.tracker.apps.filter((a) => (opts.appIds ? opts.appIds.includes(a.id) && (!opts.automatic || resolved.has(a.id)) : resolved.has(a.id)));
+  const targets = ws.tracker.apps
+    .filter((a) => (opts.appIds ? opts.appIds.includes(a.id) && (!opts.automatic || resolved.has(a.id)) : resolved.has(a.id)))
+    .filter((a) => !opts.onlyDue || sweepWants(a, now));
   if (!targets.length) return [];
   if (opts.onlyDue && !(await claimSlot(workspaceId, now))) return [];
   const results = new Map<string, PortalResult>();
