@@ -77,6 +77,37 @@ test('the automatic sweep runs once per slot, and missed slots catch up once', (
   assert.equal(t.lastSlotAt, schedule.latestSlot(schedule.normalizeSchedule(t.schedule), Date.now()));
 }));
 
+test('the sweep skips withdrawn schools, though a manual check still runs', () => isolated(async ({ calls }) => {
+  const ws = 'ops-slot-withdrawn';
+  const a = await service.addApp(ws, { name: 'Purdue University', status: 'withdrawn' });
+  await service.setLogin(ws, a.id, { username: 'u', password: 'p' });
+  await setLastSlot(ws, 0);
+  assert.deepEqual(await runChecks(ws, { onlyDue: true }), []);
+  assert.equal(calls.length, 0);
+  assert.equal((await runChecks(ws, { appIds: [a.id] })).length, 1);
+}));
+
+test('the sweep checks a portal that posted a decision once every 5 days', () => isolated(async ({ calls }) => {
+  const ws = 'ops-slot-decided';
+  const a = await service.addApp(ws, { name: 'Purdue University', status: 'complete' });
+  await service.setLogin(ws, a.id, { username: 'u', password: 'p' });
+  const portal = (statusText) => ({ statusText, checklist: [], update: 'View Update' });
+  const backdate = (days) => store.updateWorkspace(ws, (w) => ({ ...w, tracker: { ...w.tracker, apps: w.tracker.apps.map((x) => ({ ...x, lastChecked: Date.now() - days * 86400000 })) } }));
+  let snapshot = portal('Denied');
+  globalThis.fetch = ((inner) => async (url, init) => (String(url).endsWith('/api/service/check') ? (calls.push(JSON.parse(init.body)), new Response(JSON.stringify({ snapshot }))) : inner(url, init)))(globalThis.fetch);
+  await runChecks(ws, { appIds: [a.id] });
+  await setLastSlot(ws, 0);
+  await backdate(4);
+  assert.deepEqual(await runChecks(ws, { onlyDue: true }), [], 'four days after the last check');
+  await backdate(5);
+  assert.equal((await runChecks(ws, { onlyDue: true })).length, 1, 'five days after the last check');
+  // A deferral or waitlist is still waiting on news, so it keeps the regular schedule.
+  snapshot = portal('Deferred');
+  await runChecks(ws, { appIds: [a.id] });
+  await setLastSlot(ws, 0);
+  assert.equal((await runChecks(ws, { onlyDue: true })).length, 1);
+}));
+
 test('manual checks never read or move the schedule marker', () => isolated(async ({ calls }) => {
   const ws = 'ops-slot-2';
   const a = await service.addApp(ws, { name: 'Purdue University' });
