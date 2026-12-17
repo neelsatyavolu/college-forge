@@ -186,15 +186,20 @@ export const DECISION_STATUS =
   /^(admitted|not admitted|denied|deny|wait ?list(ed)?|deferred|decided|decision (released|available|made)|complete - decision made|clear admit|(provisional|conditional)(ly)? admit(ted)?|admit\/deny|not csu eligible|offered (mid-year )?admission|appointment offered)\b/i;
 export const revealsDecision = (text: string): boolean => OUTCOME_WORDS.test(text) || DECISION_STATUS.test(text.trim());
 
-/** Identifies the decision the portal shows now; empty when it shows none. */
+const NAMES_OUTCOME = /\b(admit|admitted|denied|deny|wait ?list(ed)?|defer(red)?|not csu eligible|offered|appointment)\b/i;
+const NO_OUTCOME = /^(decided|decision\b|complete - decision made|admit\/deny)/i;
+const namesOutcome = (status: string) => NAMES_OUTCOME.test(status) && !NO_OUTCOME.test(status);
+
+/**
+ * Identifies the decision the portal shows now; empty when it shows none. For a withdrawn application only an
+ * outcome the portal names counts: Slate portals (Stony Brook) say "Decided" once the student withdraws.
+ */
 export function portalDecisionKey(app: TrackedApp): string {
   const p = app.portal;
   if (!p?.ok || !(p.update || revealsDecision(p.statusText))) return "";
+  if (app.status === "withdrawn" && !namesOutcome(p.statusText) && !p.outcome) return "";
   return `${p.statusText}|${p.update}`;
 }
-
-const NAMES_OUTCOME = /\b(admit|admitted|denied|deny|wait ?list(ed)?|defer(red)?|not csu eligible|offered|appointment)\b/i;
-const NO_OUTCOME = /^(decided|decision\b|complete - decision made|admit\/deny)/i;
 
 export interface DecisionView {
   /** "none": nothing yet. "hidden": the portal posted one the student hasn't revealed. */
@@ -207,7 +212,7 @@ export function decisionOf(app: TrackedApp): DecisionView {
   const key = portalDecisionKey(app);
   if (key) {
     const status = app.portal!.statusText;
-    const portalText = NAMES_OUTCOME.test(status) && !NO_OUTCOME.test(status) ? status : app.portal!.outcome || "";
+    const portalText = namesOutcome(status) ? status : app.portal!.outcome || "";
     return app.decisionSeen === key ? { state: "revealed", portalText } : { state: "hidden", portalText: "" };
   }
   const stage = statusInfo(app.status).stage;
