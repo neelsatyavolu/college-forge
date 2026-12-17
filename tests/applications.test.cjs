@@ -111,6 +111,14 @@ test('a posted decision stays hidden until revealed', () => {
   assert.equal(tracker.decisionOf(app({ status: 'denied' })).state, 'recorded');
 });
 
+test('a withdrawn application has no posted decision, even when its portal says Decided', () => {
+  // Stony Brook's Slate status reads "Decided" after a withdrawal.
+  const withdrawn = tracker.withResult(app({ status: 'withdrawn' }), result({ statusText: 'Decided' }));
+  assert.deepEqual(tracker.decisionOf(withdrawn), { state: 'none', portalText: '' });
+  assert.equal(tracker.shownPortal(withdrawn).statusText, 'Decided');
+  assert.equal(tracker.revealDecision(withdrawn).decisionSeen, undefined);
+});
+
 test('the letter’s outcome shows only after the decision is revealed', () => {
   // Binghamton-style: the status page only says an update was posted; the outcome came from the letter.
   const posted = tracker.withResult(app({ status: 'complete' }), result({ statusText: 'Decision Released', update: 'View Update', outcome: 'Admitted' }));
