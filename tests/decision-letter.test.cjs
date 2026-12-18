@@ -347,3 +347,16 @@ test('letter ids are keyed with the server secret, stay deterministic, and old i
   await service.reveal(ws, id);
   assert.match((await service.getLetter(ws, id)).text, /Old deferral/, 'an old id still reads');
 }));
+
+test('letter awards join the decision note as whole entries, never duplicated or cut off', () => {
+  const { withAwardNotes } = tracker;
+  const award = (name, amount = '', period = '') => ({ name, amount, period });
+  const noted = withAwardNotes({ decisionNote: 'Presidential Scholarship: $25,000 per year.' }, [
+    award('Scholarship', '$25,000', 'per year'),
+    award('Presidential Scholarship', '$25,000', 'per year'),
+    award('Honors Program'),
+  ]);
+  assert.equal(noted.decisionNote, 'Presidential Scholarship: $25,000 per year. Scholarship: $25,000 per year. Honors Program.');
+  const full = { decisionNote: 'x'.repeat(978) };
+  assert.equal(withAwardNotes(full, [award('Merit Scholarship', '$37,000', 'annually')]), full, 'an entry that would pass the cap is left out whole');
+});

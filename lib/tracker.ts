@@ -582,10 +582,14 @@ const awardNote = (a: LetterAward) => {
 
 /** Adds each scholarship the student has seen in a letter to the school's decision note, once. */
 export function withAwardNotes(app: TrackedApp, awards: LetterAward[]): TrackedApp {
-  const note = app.decisionNote ?? "";
-  const added = [...new Set(awards.map(awardNote))].filter((line) => !note.includes(line));
-  if (!added.length) return app;
-  return { ...app, decisionNote: [note.trim(), ...added].filter(Boolean).join(" ").slice(0, 1000) };
+  const note = (app.decisionNote ?? "").trim();
+  const entries = new Set(note.split(/(?<=\.)\s+/));
+  // Whole entries only: a duplicate is skipped, and one that would pass the 1000-character cap is left out rather than cut.
+  const next = [...new Set(awards.map(awardNote))].reduce((acc, line) => {
+    const joined = acc ? `${acc} ${line}` : line;
+    return entries.has(line) || joined.length > 1000 ? acc : joined;
+  }, note);
+  return next === note ? app : { ...app, decisionNote: next };
 }
 
 /** The letter for the decision the portal shows now, if a check captured one. */
