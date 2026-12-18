@@ -184,8 +184,12 @@ test('a captured letter stays hidden until reveal, then shows with its result an
   assert.equal(revealed.body.app.status, 'admitted', 'reveal records the outcome');
   assert.equal(revealed.body.app.letter.kind, 'html');
   assert.deepEqual(revealed.body.app.letter.awards, [{ name: 'Presidential Scholarship', amount: '$25,000', period: 'per year' }]);
+  assert.equal(revealed.body.app.decisionNote, 'Presidential Scholarship: $25,000 per year.', 'reveal notes the scholarship');
+  assert.equal((await post({ action: 'reveal', id })).body.app.decisionNote, revealed.body.app.decisionNote, 'a second reveal adds no duplicate');
   const share = service.shareTracker((await store.getWorkspace(ws)).tracker);
-  assert.doesNotMatch(JSON.stringify(share), /Presidential|\$25,000|letter/i, 'parents and counselors never see letters or awards');
+  // Parents and counselors see the decision note the student opened, never the letter itself.
+  const { decisionNote: _n, ...shareApp } = share.apps[0];
+  assert.doesNotMatch(JSON.stringify(shareApp), /Presidential|\$25,000|letter/i, 'parents and counselors never see letters');
 
   const read = await post({ action: 'letter', id });
   assert.equal(read.status, 200);
@@ -343,3 +347,16 @@ test('letter ids are keyed with the server secret, stay deterministic, and old i
   await service.reveal(ws, id);
   assert.match((await service.getLetter(ws, id)).text, /Old deferral/, 'an old id still reads');
 }));
+
+test('letter awards join the decision note as whole entries, never duplicated or cut off', () => {
+  const { withAwardNotes } = tracker;
+  const award = (name, amount = '', period = '') => ({ name, amount, period });
+  const noted = withAwardNotes({ decisionNote: 'Presidential Scholarship: $25,000 per year.' }, [
+    award('Scholarship', '$25,000', 'per year'),
+    award('Presidential Scholarship', '$25,000', 'per year'),
+    award('Honors Program'),
+  ]);
+  assert.equal(noted.decisionNote, 'Presidential Scholarship: $25,000 per year. Scholarship: $25,000 per year. Honors Program.');
+  const full = { decisionNote: 'x'.repeat(978) };
+  assert.equal(withAwardNotes(full, [award('Merit Scholarship', '$37,000', 'annually')]), full, 'an entry that would pass the cap is left out whole');
+});
