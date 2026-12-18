@@ -570,7 +570,22 @@ export function revealDecision(app: TrackedApp): TrackedApp {
   const key = portalDecisionKey(app);
   if (!key) return app;
   const letters = app.letters?.map((l) => (l.decisionKey === key ? { ...l, seen: true } : l));
-  return { ...app, decisionSeen: key, ...(letters ? { letters } : {}), updatedAt: Date.now() };
+  const awards = letters?.filter((l) => l.decisionKey === key).flatMap((l) => l.awards) ?? [];
+  return withAwardNotes({ ...app, decisionSeen: key, ...(letters ? { letters } : {}), updatedAt: Date.now() }, awards);
+}
+
+/** How the notes name a scholarship a decision letter offers: "Merit scholarship: $37,000 annually." */
+const awardNote = (a: LetterAward) => {
+  const amount = [a.amount, a.period].filter(Boolean).join(" ");
+  return `${a.name.replace(/[.\s]+$/, "")}${amount ? `: ${amount}` : ""}.`;
+};
+
+/** Adds each scholarship the student has seen in a letter to the school's decision note, once. */
+export function withAwardNotes(app: TrackedApp, awards: LetterAward[]): TrackedApp {
+  const note = app.decisionNote ?? "";
+  const added = [...new Set(awards.map(awardNote))].filter((line) => !note.includes(line));
+  if (!added.length) return app;
+  return { ...app, decisionNote: [note.trim(), ...added].filter(Boolean).join(" ").slice(0, 1000) };
 }
 
 /** The letter for the decision the portal shows now, if a check captured one. */
@@ -585,7 +600,9 @@ export const currentLetter = (app: TrackedApp): LetterMeta | undefined => {
  */
 export function withLetter(app: TrackedApp, meta: LetterMeta): TrackedApp {
   if (app.letters?.some((l) => l.id === meta.id || l.decisionKey === meta.decisionKey)) return app;
-  return { ...app, letters: [...(app.letters ?? []), meta].slice(-10) };
+  const next = { ...app, letters: [...(app.letters ?? []), meta].slice(-10) };
+  // A letter that arrives after the student opened its decision is already seen, so its scholarships are noted now.
+  return meta.seen ? withAwardNotes(next, meta.awards) : next;
 }
 
 export const replaceApp = (tracker: Tracker, app: TrackedApp): Tracker => ({
