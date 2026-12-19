@@ -14,6 +14,9 @@ function frameHeight(letter) {
   return Math.max(200, Math.min(est, 680));
 }
 
+// Chrome and Edge's built-in viewer: no toolbar or thumbnail rail, page fitted to the width, so the letter reads as paper.
+const PDF_VIEW = "#toolbar=0&navpanes=0&scrollbar=0&view=FitH";
+
 function pdfUrl(base64) {
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
   return URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
@@ -55,10 +58,13 @@ function DecisionLetter({ app, letterId, school, startOpen }) {
           {letter && letter.kind === "html" ? <iframe className="cf-letter__frame" style={{ height: frameHeight(letter) }} sandbox="" referrerPolicy="no-referrer" title={`${school} decision letter`} srcDoc={letterDoc(letter.html)} /> : null}
           {letter && letter.kind === "pdf" && blobUrl ? (
             <>
-              <object className="cf-letter__frame" data={blobUrl} type="application/pdf" aria-label={`${school} decision letter`}>
+              <object className="cf-letter__frame cf-letter__frame--pdf" data={blobUrl + PDF_VIEW} type="application/pdf" aria-label={`${school} decision letter`}>
                 <p className="cf-help">This browser can't show PDFs here.</p>
               </object>
-              <a className="cf-link-btn" href={blobUrl} download={`${school} decision letter.pdf`}>Download the PDF</a>
+              <div className="cf-letter__tools">
+                <a className="cf-link-btn" href={blobUrl} target="_blank" rel="noopener noreferrer">Open full screen ↗</a>
+                <a className="cf-link-btn" href={blobUrl} download={`${school} decision letter.pdf`}>Download the PDF</a>
+              </div>
             </>
           ) : null}
           {letter && letter.kind === "text" ? <div className="cf-letter__text">{letter.text}</div> : null}
@@ -69,8 +75,8 @@ function DecisionLetter({ app, letterId, school, startOpen }) {
   );
 }
 
-/** Merit awards the letter names, each one tap from the scholarships list. */
-function LetterAwards({ app, letter, onAdded }) {
+/** Merit awards the letter names, each one tap from the scholarships list. `collapsed` folds them under one line. */
+function LetterAwards({ app, letter, onAdded, collapsed }) {
   const [added, setAdded] = React.useState({});
   const [error, setError] = React.useState("");
   if (!letter || !letter.awards || !letter.awards.length) return null;
@@ -83,7 +89,7 @@ function LetterAwards({ app, letter, onAdded }) {
       if (onAdded) onAdded();
     } catch (e) { setError(e.message); }
   };
-  return (
+  const list = (
     <div className="cf-awards">
       {letter.awards.map((w, i) => (
         <div key={i} className="cf-award">
@@ -94,6 +100,14 @@ function LetterAwards({ app, letter, onAdded }) {
       ))}
       {error ? <p role="alert" className="cf-help">{error}</p> : null}
     </div>
+  );
+  if (!collapsed) return list;
+  const n = letter.awards.length;
+  return (
+    <details className="cf-awards-fold">
+      <summary>{n === 1 ? "1 scholarship" : `${n} scholarships`} in the letter</summary>
+      {list}
+    </details>
   );
 }
 

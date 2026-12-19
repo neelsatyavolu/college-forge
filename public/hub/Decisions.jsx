@@ -123,6 +123,11 @@ function ReleaseCountdown({ waiting, onTrackerChange, onFound }) {
             <div className="cf-countdown__body">
               <h3 className="cf-countdown__school">{joinNames(g.apps.map((a) => a.name))}</h3>
               <p className="cf-countdown__note" role="status">{status}</p>
+              {left <= 0 ? (
+                <div className="cf-countdown__links">
+                  {g.apps.map((a) => <PortalLink key={a.id} app={a} label={g.apps.length > 1 ? `Open the ${a.name} portal` : ""} />)}
+                </div>
+              ) : null}
             </div>
             <time className="cf-countdown__clock" dateTime={new Date(g.at).toISOString()}>{clock(left)}</time>
           </div>
@@ -130,6 +135,12 @@ function ReleaseCountdown({ waiting, onTrackerChange, onFound }) {
       })}
     </section>
   );
+}
+
+/** "Open the portal ↗" for a school, or null when there is no checked link (a link from a forwarded email isn't opened). */
+function PortalLink({ app, label }) {
+  if (!app.portalUrl || app.portalFromEmail) return null;
+  return <a href={app.portalUrl} target="_blank" rel="noopener noreferrer" className="cf-link-btn">{label || `Open ${app.portalName || "the portal"}`} ↗</a>;
 }
 
 const RESULT_NOTE = {
@@ -168,6 +179,7 @@ function KnownDecision({ app, fresh, busy, record, onWorkspaceChange }) {
         <h3 className="cf-decision__school">{app.name}</h3>
         {/* The letter's button sits beside the name; the letter opens full width below it. */}
         {revealed && app.letter ? <DecisionLetter app={app} school={app.name} /> : null}
+        {revealed ? <PortalLink app={app} /> : null}
         {revealed && !heading && !app.letter && !fresh ? <div className="cf-decision__note">The portal posted a decision. Open the portal to read it.</div> : null}
         {/* A deferral is read again with Regular Decision, so its next date is that one. */}
         {app.status === "deferred" ? <div className="cf-decision__note">Regular Decision · {expectedText(app.decisionDate, fmtDate)}</div> : null}
@@ -177,8 +189,7 @@ function KnownDecision({ app, fresh, busy, record, onWorkspaceChange }) {
         <div className="cf-decision__reveal">
           {fresh ? <p className={"cf-decision__words" + (result === "admitted" ? " is-admit" : "")}>{heading || "Your decision is in the portal."}</p> : null}
           {revealed && RESULT_NOTE[result] ? <p className="cf-decision__result">{RESULT_NOTE[result]}</p> : null}
-          {revealed ? <LetterAwards app={app} letter={app.letter} onAdded={onWorkspaceChange} /> : null}
-          {revealed && !app.letter && app.portalUrl && !app.portalFromEmail ? <a href={app.portalUrl} target="_blank" rel="noopener noreferrer" className="cf-link-btn">Open {app.portalName || "the portal"} ↗</a> : null}
+          {revealed ? <LetterAwards app={app} letter={app.letter} onAdded={onWorkspaceChange} collapsed={!fresh} /> : null}
           {fresh || !recorded ? <RecordButtons app={app} suggested={result} act={record} busy={busy} /> : null}
         </div>
       ) : null}

@@ -229,7 +229,7 @@ function App() {
           <ForgeBrand />
           <nav aria-label="Quick access" className="quad-links">
             {links.tabs.map(n => <a key={n.id} href={"#" + n.id} aria-current={view === n.id ? "page" : undefined}>
-              {n.id === "shortlist" ? "Shortlist" : n.label}{n.id === "decisions" && hiddenDecisions > 0 && <span className="quad-new" aria-label={hiddenDecisions + " new"}>{hiddenDecisions}</span>}
+              {n.tab || n.label}{n.id === "decisions" && hiddenDecisions > 0 && <span className="quad-new" aria-label={hiddenDecisions + " new"}>{hiddenDecisions}</span>}
             </a>)}
             <div className="quad-more">
               <button type="button" ref={menuButtonRef} aria-expanded={menuOpen} aria-controls="quad-menu" onClick={() => setMenuOpen(v => !v)}
