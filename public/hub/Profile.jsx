@@ -27,6 +27,20 @@ function Input({ label, value, onChange, placeholder, type = "text", min, max, s
   );
 }
 
+function Choice({ label, value, onChange, options }) {
+  return (
+    <label style={{ display: "block" }}>
+      <div style={{ fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "1.2px", color: "var(--muted)", marginBottom: 4 }}>{label}</div>
+      <select value={value} onChange={(e) => onChange(e.target.value)}
+        style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: "var(--radius-sm)", border: "1px solid var(--hairline)", background: "var(--canvas)", color: "var(--ink)", fontSize: 14, fontFamily: "var(--font-body)" }}>
+        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/** Five short fields for a transcript class, on one row wherever they fit. */
+const transcriptGrid = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 130px), 1fr))", gap: 12 };
 const editorGrid = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))", gap: 12 };
 
 function TextInput({ label, value, onChange, hint, rows = 3 }) {
@@ -107,19 +121,20 @@ function hsLabel(p) {
 }
 
 const SECTION_GROUPS = {
-  all: ["gpa", "scores", "applicant", "aps", "activities", "honors", "coursework", "college"],
+  all: ["gpa", "scores", "applicant", "aps", "activities", "honors", "transcript", "coursework", "college"],
   academics: ["gpa", "scores"],
   applicant: ["applicant"],
   testing: ["scores", "aps"],
   activities: ["activities"],
   honors: ["honors"],
   coursework: ["coursework"],
+  transcript: ["transcript"],
   college: ["college"],
 };
 const SECTION_SAVED = {
   all: "Saved your profile.", academics: "Saved your grades and scores.", applicant: "Saved your applicant details.",
   testing: "Saved your testing.", activities: "Saved your activities.", honors: "Saved your honors.", coursework: "Saved your coursework.",
-  college: "Saved your college courses.",
+  college: "Saved your college courses.", transcript: "Saved your transcript.",
 };
 
 /** Grade points for the college GPA, as lib/dual-enrollment.ts counts them (A+ = 4.0; P and in-progress left out). */
@@ -134,6 +149,21 @@ function collegeGpa(list) {
   }
   return units > 0 ? (points / units).toFixed(2) : null;
 }
+/** Unweighted 4.0 points per high school grade, as lib/hs-transcript.ts gradePoints counts them (letters, or 100-point grades). */
+function hsPoints(grade) {
+  const g = String(grade || "").trim().toUpperCase();
+  if (g in COLLEGE_POINTS) return COLLEGE_POINTS[g];
+  if (!/^\d{2,3}(\.\d+)?$/.test(g) || Number(g) > 100) return null;
+  const n = Number(g);
+  return n >= 93 ? 4 : n >= 90 ? 3.7 : n >= 87 ? 3.3 : n >= 83 ? 3 : n >= 80 ? 2.7 : n >= 77 ? 2.3 : n >= 73 ? 2 : n >= 70 ? 1.7 : n >= 65 ? 1 : 0;
+}
+function hsGpa(list) {
+  const points = list.map((c) => hsPoints(c.grade)).filter((x) => x !== null);
+  return points.length ? (points.reduce((a, b) => a + b, 0) / points.length).toFixed(2) : null;
+}
+const HS_LEVELS = [["regular", "Regular"], ["honors", "Honors"], ["ap", "AP"], ["ib", "IB"], ["college", "College (dual enrollment)"]];
+const HS_LEVEL_TAG = { honors: "Honors", ap: "AP", ib: "IB", college: "College" };
+const MAX_HS_COURSES = 80;
 const TEST_OPTIONAL = /test[- ]optional|not (?:submitting|reporting)/i;
 const TEST_OPTIONAL_NOTE = "Test optional — not submitting";
 
@@ -188,6 +218,9 @@ function checkDraft(draft, groups) {
     if (!c.course.trim() || !c.college.trim()) throw new Error(`College course ${index + 1} needs a course name and the college, or remove it.`);
     if (String(c.units || "").trim() && !/^\d{1,2}(\.\d{1,2})?$/.test(String(c.units).trim())) throw new Error(`College course ${index + 1}: units must be a number, like 4 or 4.5.`);
   });
+  if (has("transcript")) draft.transcript.forEach((c, index) => {
+    if (!c.course.trim()) throw new Error(`Give class ${index + 1} a name, or remove it.`);
+  });
   if (has("aps")) draft.aps.forEach((ap, index) => {
     if (!ap.course.trim() || !/^[1-5]$/.test(String(ap.score))) throw new Error(`AP exam ${index + 1} needs a course name and a score from 1 to 5. Put planned exams in coursework.`);
   });
@@ -214,8 +247,9 @@ function sectionPatch(draft, groups, checked, baseRevision) {
   const profile = {
     ...(has("applicant") ? { intended: draft.intended, switchTo: draft.switchTo, pathNote: draft.pathNote, hs: draft.hs, gradYear, location: draft.location, counselor: draft.counselor, residency: draft.residency } : {}),
     ...(Object.keys(testing).length ? { testing } : {}),
-    ...(has("coursework") || has("college") ? { coursework: {
+    ...(has("coursework") || has("college") || has("transcript") ? { coursework: {
       ...(has("coursework") ? Object.fromEntries(Object.entries(draft.coursework).map(([key, value]) => [key, value.split("\n").map((course) => course.trim()).filter(Boolean)])) : {}),
+      ...(has("transcript") ? { transcript: draft.transcript.map((c) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, String(v || "").trim()]).filter(([k, v]) => v && !(k === "level" && v === "regular")))) } : {}),
       ...(has("college") ? { dualEnrollment: draft.dual.map((c) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, String(v || "").trim()]).filter(([, v]) => v))) } : {}),
     } } : {}),
     ...(has("activities") ? { activities: draft.activities.map((activity, index) => ({ ...activity, rank: index + 1 })) } : {}),
@@ -275,6 +309,7 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
       aps: p.testing.aps.map((ap) => ({ ...ap })),
       coursework: Object.fromEntries(["honors", "aps", "senior"].map((key) => [key, (p.coursework[key] || []).join("\n")])),
       dual: (p.coursework.dualEnrollment || []).map((c) => ({ course: "", college: "", term: "", grade: "", units: "", ...c })),
+      transcript: (p.coursework.transcript || []).map((c) => ({ course: "", year: "9", term: "", level: "regular", grade: "", ...c })),
     });
     setBaseRevision(data.revision);
     setErr("");
@@ -417,6 +452,21 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
               <div><Button size="sm" variant="secondary" onClick={() => setDraft((d) => ({ ...d, aps: [...d.aps, { course: "", score: "" }] }))}>+ Add AP score</Button></div>
             </div>
           </Panel> : null}
+          {shows("transcript") ? <Panel title="Transcript">
+            <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>Every high school class with its grade, as your transcript shows it. Use one row per class per term when your school grades by semester. Leave the grade blank while a class is in progress.</p>
+            <div style={{ display: "grid", gap: 16 }}>
+              {draft.transcript.map((c, index) => <EditorItem key={index} title={`Class ${index + 1}`} onRemove={() => removeItem("transcript", index)}>
+                <div style={transcriptGrid}>
+                  <Input label="Class" value={c.course} onChange={(value) => updateItem("transcript", index, "course", value)} placeholder="AP Calculus BC" />
+                  <Choice label="Year" value={c.year} onChange={(value) => updateItem("transcript", index, "year", value)} options={GPA_YEARS} />
+                  <Choice label="Level" value={c.level || "regular"} onChange={(value) => updateItem("transcript", index, "level", value)} options={HS_LEVELS} />
+                  <Input label="Term" value={c.term} onChange={(value) => updateItem("transcript", index, "term", value)} placeholder="Fall, Semester 1" />
+                  <Input label="Grade" value={c.grade} onChange={(value) => updateItem("transcript", index, "grade", value)} placeholder="A-, 93" />
+                </div>
+              </EditorItem>)}
+              <div><Button size="sm" variant="secondary" disabled={draft.transcript.length >= MAX_HS_COURSES} onClick={() => setDraft((d) => ({ ...d, transcript: [...d.transcript, { course: "", year: (d.transcript[d.transcript.length - 1] || {}).year || "9", term: "", level: "regular", grade: "" }] }))}>+ Add class</Button></div>
+            </div>
+          </Panel> : null}
           {shows("college") ? <Panel title="College courses (dual enrollment)">
             <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>Classes you took at a college during high school, as your college transcript shows them. Leave the grade blank while a class is in progress. These stay out of your high school GPA.</p>
             <div style={{ display: "grid", gap: 16 }}>
@@ -463,6 +513,10 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
           {data.applicant.gpaRecent ? ` · 10th–11th ${data.applicant.gpaRecent}` : ""}
         </p>
       ) : null}
+
+      <div style={{ marginBottom: 16 }}>
+        <Transcript list={p.coursework.transcript || []} action={<EditButton section="transcript" label="transcript" onEdit={startEdit} disabled={busy || !!editing} />} />
+      </div>
 
       <div className="cf-grid-profile">
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -568,6 +622,50 @@ function CollegeCourses({ list, action }) {
               </div>
             </div>
           ))}
+        </div>
+      )}
+    </Panel>
+  );
+}
+/** High school classes by year, with the unweighted GPA Forge works out from their grades. */
+function Transcript({ list, action }) {
+  const gpa = hsGpa(list);
+  const counts = Object.entries(HS_LEVEL_TAG).map(([k, label]) => [label, list.filter((c) => c.level === k).length]).filter(([, n]) => n);
+  const years = GPA_YEARS.map(([y, label]) => [y, label, list.filter((c) => c.year === y)]).filter(([, , cs]) => cs.length);
+  return (
+    <Panel title="Transcript" action={action}>
+      {list.length === 0 ? (
+        <div className="cf-empty-soft" style={{ border: "none", background: "transparent", padding: 0 }}>Add your high school classes and grades with Edit, or upload your transcript and ask the copilot to read it. The copilot and your chance estimates use them.</div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div className="cf-nums" style={{ fontSize: 12.5, color: "var(--muted)" }}>
+            {list.length} class{list.length === 1 ? "" : "es"}{counts.map(([label, n]) => ` · ${n} ${label}`).join("")}{gpa ? ` · ${gpa} unweighted from these grades` : ""}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "20px 24px", alignItems: "start" }}>
+            {years.map(([y, label, cs]) => {
+              const yearGpa = hsGpa(cs);
+              return (
+                <div key={y}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "1.2px", color: "var(--muted)", paddingBottom: 6, borderBottom: "1px solid var(--hairline)" }}>
+                    <span>{label}</span>{yearGpa ? <span className="cf-nums" style={{ fontFamily: "var(--font-mono)" }}>{yearGpa}</span> : null}
+                  </div>
+                  {cs.map((c, i) => {
+                    // "AP Calculus BC" already says AP; tag the level only when the name doesn't.
+                    const tag = HS_LEVEL_TAG[c.level] && !c.course.toLowerCase().includes(HS_LEVEL_TAG[c.level].toLowerCase()) ? HS_LEVEL_TAG[c.level] : "";
+                    return (
+                    <div key={i} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: i ? "1px solid var(--hairline)" : "none" }}>
+                      <div style={{ minWidth: 0, fontSize: 13.5, color: "var(--ink)" }}>
+                        {c.course}
+                        {tag || c.term ? <span style={{ fontSize: 12, color: "var(--muted)" }}>{" · " + [tag, c.term].filter(Boolean).join(" · ")}</span> : null}
+                      </div>
+                      <div className="cf-nums" style={{ fontFamily: "var(--font-mono)", fontSize: 12.5, color: c.grade ? "var(--ink)" : "var(--muted)", flexShrink: 0 }}>{c.grade || "in progress"}</div>
+                    </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </Panel>

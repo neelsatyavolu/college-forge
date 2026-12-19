@@ -22,16 +22,33 @@ function SuppPill({ load }) {
 
 const EFFECT_MARK = { up: "+", down: "−", neutral: "·" };
 
+/** College GPA as lib/dual-enrollment.ts collegeGpa counts it, for the fingerprint. */
+const COLLEGE_POINTS = { "A+": 4, A: 4, "A-": 3.7, "B+": 3.3, B: 3, "B-": 2.7, "C+": 2.3, C: 2, "C-": 1.7, "D+": 1.3, D: 1, "D-": 0.7, F: 0 };
+function collegeGpa(list) {
+  let points = 0, units = 0;
+  for (const c of list) {
+    const pts = COLLEGE_POINTS[String(c.grade || "").trim().toUpperCase()];
+    const u = parseFloat(c.units || "");
+    if (pts === undefined || !(u > 0)) continue;
+    points += pts * u; units += u;
+  }
+  return units > 0 ? (points / units).toFixed(2) : null;
+}
+
 // Same hash as profileFingerprint in lib/admission-odds.ts; change both together.
 function profileFingerprint(ws) {
   const field = (v) => { const s = String(v == null ? "" : v).trim(); return s === "—" ? "" : s; };
   const a = (ws && ws.applicant) || {};
   const p = (ws && ws.profile) || {};
   const t = p.testing || {};
+  const dual = (p.coursework || {}).dualEnrollment || [];
+  const transcript = (p.coursework || {}).transcript || [];
   const parts = [
     field(a.gpaUnweighted), field(a.gpaWeighted), field(a.sat) || field(t.sat), field(t.act),
     field(a.satNote) || field(t.satNote), field(p.intended).toLowerCase(), field(p.residency).toUpperCase(),
     ...(field(a.gpaRecent) ? [field(a.gpaRecent)] : []),
+    ...(dual.length ? [`dual:${dual.length}:${collegeGpa(dual) ?? ""}`] : []),
+    ...(transcript.length ? [`hs:${transcript.length}:${transcript.map((c) => String(c.grade || "").trim().toUpperCase()).join(",")}`] : []),
   ];
   let h = 0x811c9dc5;
   for (const ch of JSON.stringify(parts)) {

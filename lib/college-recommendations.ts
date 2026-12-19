@@ -6,6 +6,7 @@ import { slugify, isTestOptionalNote } from "./colleges";
 import { isSeededRow } from "./seed-rows";
 export { isSeededRow };
 import { actToSat } from "./act-concordance";
+import { transcriptGpa } from "./hs-transcript";
 import { loadSchoolResearch } from "./school-research";
 import { aidsNoInternationals, internationalAid } from "./international-aid";
 import careerData from "../public/data/career-ranking.json";
@@ -70,7 +71,11 @@ export type StudentAcademics = {
 /** The student's comparable academics, read from both stored score copies. */
 export function studentAcademics(ws: Workspace): StudentAcademics {
   const cautions: string[] = [];
-  const unweighted = numeric(ws.applicant.gpaUnweighted, 0, 4);
+  const saved = numeric(ws.applicant.gpaUnweighted, 0, 4);
+  // With no unweighted GPA saved, the one worked out from the transcript's grades stands in.
+  const fromTranscript = saved === null ? numeric(transcriptGpa(ws.profile.coursework?.transcript) ?? undefined, 0, 4) : null;
+  const unweighted = saved ?? fromTranscript;
+  if (fromTranscript !== null) cautions.push(`No unweighted GPA is saved, so ${fromTranscript} is used: the unweighted GPA of the graded classes on your transcript. Save your official unweighted GPA if your school reports one.`);
   const weighted = unweighted === null ? numeric(ws.applicant.gpaWeighted, 0, 6) : null;
   // Weighted scales differ by school, so a weighted GPA is never compared with unweighted averages.
   const gpa = unweighted;

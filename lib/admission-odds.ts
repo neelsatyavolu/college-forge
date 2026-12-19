@@ -8,6 +8,7 @@
 
 import type { College, Workspace } from "./store";
 import { collegeGpa } from "./dual-enrollment";
+import { transcriptFingerprint } from "./hs-transcript";
 import { decisionOf, decisionRound, effectiveRound, findApp, statusInfo, type TrackedApp } from "./tracker";
 import { academicPosition, adjustForEarlyDecision, adjustForPosition, blendLocal, researchEarlyRate, residencyRate, ED_ODDS_RATIO, type LocalRecord } from "./odds-model";
 
@@ -54,7 +55,7 @@ const field = (v: unknown) => {
 
 /**
  * A short hash of the profile fields an estimate depends on: GPAs (with the 10th-11th grade GPA when set),
- * SAT, ACT, the SAT note (test-optional), intended major and residency. Public/hub/Shortlist.jsx computes the same hash to spot stale estimates,
+ * SAT, ACT, the SAT note (test-optional), intended major, residency, and college courses and transcript grades when saved. Public/hub/Shortlist.jsx computes the same hash to spot stale estimates,
  * so the two must change together.
  */
 export function profileFingerprint(ws: Workspace): string {
@@ -62,6 +63,7 @@ export function profileFingerprint(ws: Workspace): string {
   const p = ws.profile || ({} as Workspace["profile"]);
   const t = p.testing || ({} as Workspace["profile"]["testing"]);
   const dual = p.coursework?.dualEnrollment || [];
+  const transcript = p.coursework?.transcript || [];
   const parts = [
     field(a.gpaUnweighted), field(a.gpaWeighted), field(a.sat) || field(t.sat), field(t.act),
     field(a.satNote) || field(t.satNote), field(p.intended).toLowerCase(), field(p.residency).toUpperCase(),
@@ -69,6 +71,8 @@ export function profileFingerprint(ws: Workspace): string {
     ...(field(a.gpaRecent) ? [field(a.gpaRecent)] : []),
     // College courses taken in high school, likewise only when there are some.
     ...(dual.length ? [`dual:${dual.length}:${collegeGpa(dual) ?? ""}`] : []),
+    // High school transcript classes and grades, likewise only when there are some.
+    ...(transcript.length ? [transcriptFingerprint(transcript)] : []),
   ];
   // FNV-1a, 32 bits.
   let h = 0x811c9dc5;

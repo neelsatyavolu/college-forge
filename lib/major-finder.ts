@@ -165,9 +165,14 @@ function profileEvidence(ws: Workspace): { label: string; search: string; strong
   const college = (p.coursework.dualEnrollment || []).map((c) => ({
     label: `${c.course} (${c.college})`, search: c.course, strong: /^(A|B)/i.test((c.grade || "").trim()),
   }));
+  // A transcript class passed with a B or better is proof of preparation; at AP, IB or college level it counts as strong.
+  const transcript = (p.coursework.transcript || []).map((c) => ({
+    label: `${c.course} (${c.grade || "in progress"})`, search: c.course,
+    strong: (c.level === "ap" || c.level === "ib" || c.level === "college") && /^(A|B)/i.test((c.grade || "").trim()),
+  }));
   const aps = p.testing.aps.filter((a) => Number(a.score) >= 4).map((a) => ({ label: `AP ${a.course} (${a.score})`, search: a.course, strong: true }));
   const acts = p.activities.map((a) => ({ label: a.name, search: [a.name, a.type, a.role, a.desc].filter(Boolean).join(" "), strong: false }));
-  return [...courses, ...college, ...aps, ...acts].map((e) => ({ ...e, search: e.search.toLowerCase() }));
+  return [...courses, ...transcript, ...college, ...aps, ...acts].map((e) => ({ ...e, search: e.search.toLowerCase() }));
 }
 
 const clean = (keys: unknown): string[] =>

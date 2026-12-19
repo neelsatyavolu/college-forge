@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Activity, Honor, APScore } from "./store";
 import { MAX_DUAL_COURSES, type DualCourse } from "./dual-enrollment";
+import { HS_LEVELS, HS_YEARS, MAX_HS_COURSES, type HsCourse } from "./hs-transcript";
 
 /**
  * Server-side rules for every profile write (Profile page, in-app copilot, MCP agents). They match the
@@ -108,6 +109,16 @@ const dualCourseSchema = z.object({
     .refine((v) => v === "" || /^\d{1,2}(\.\d{1,2})?$/.test(v), "Units must be a number, like 4 or 4.5.").optional(),
 }).transform((c) => Object.fromEntries(Object.entries(c).filter(([, v]) => v !== undefined && v !== "")) as DualCourse);
 
+/** One high school class from the transcript; the grade as printed, missing while in progress. */
+const hsCourseSchema = z.object({
+  course: text("Class").min(1, "Each class needs a name."),
+  year: z.union([z.string(), z.number()]).transform((v) => String(v).trim().replace(/(st|nd|rd|th)$/i, ""))
+    .refine((v) => (HS_YEARS as readonly string[]).includes(v), "Each class needs a school year from 9 to 12."),
+  term: text("Term", 40).optional(),
+  level: z.enum(HS_LEVELS).or(z.literal("")).optional(),
+  grade: text("Grade", 10).optional(),
+}).transform((c) => Object.fromEntries(Object.entries(c).filter(([, v]) => v !== undefined && v !== "")) as HsCourse);
+
 export const applicantFieldsSchema = z.object({
   name: text("Name").optional(),
   cycle: text("Cycle").optional(),
@@ -150,6 +161,7 @@ export const profileFieldsSchema = z.object({
   coursework: z.object({
     honors: courseList.optional(), aps: courseList.optional(), senior: courseList.optional(),
     dualEnrollment: z.array(dualCourseSchema).max(MAX_DUAL_COURSES, `Keep the college course list to ${MAX_DUAL_COURSES} courses.`).optional(),
+    transcript: z.array(hsCourseSchema).max(MAX_HS_COURSES, `Keep the transcript to ${MAX_HS_COURSES} classes.`).optional(),
   }).optional(),
   activities: z.array(activitySchema).max(MAX_ACTIVITIES, `Keep up to ${MAX_ACTIVITIES} activities.`).optional(),
   honors: z.array(honorSchema).max(MAX_HONORS, `Keep up to ${MAX_HONORS} honors.`).optional(),

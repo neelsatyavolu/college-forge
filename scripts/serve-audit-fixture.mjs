@@ -14,7 +14,11 @@ let ws=emptyWorkspace();
 Object.assign(ws.applicant,{name:'Alex Rivera',cycle:'Fall 2027',year:'Class of 2027',gpaUnweighted:'3.75',gpaWeighted:'4.2',sat:'1420',awards:3});
 Object.assign(ws.profile,{intended:'Computer Science',hs:'Example High School',gradYear:2027,location:'Sacramento, CA',residency:'California',counselor:'Example counselor'});
 ws.profile.testing={sat:'1420',satNote:'',aps:[{course:'Computer Science A',score:'5'},{course:'Calculus AB',score:'4'}]};
-ws.profile.coursework={honors:['English III','Chemistry'],aps:['Computer Science A','Calculus AB'],senior:['AP Physics','AP Literature']};
+ws.profile.coursework={honors:['English III','Chemistry'],aps:['Computer Science A','Calculus AB'],senior:['AP Physics','AP Literature'],dualEnrollment:[],transcript:[
+ {course:'English 9',year:'9',grade:'A'},{course:'Algebra 2 Honors',year:'9',level:'honors',grade:'B+'},{course:'Biology',year:'9',grade:'A-'},
+ {course:'English 10',year:'10',grade:'A'},{course:'AP Computer Science A',year:'10',level:'ap',grade:'A'},{course:'Chemistry Honors',year:'10',level:'honors',grade:'B'},
+ {course:'English III Honors',year:'11',level:'honors',grade:'A-'},{course:'AP Calculus AB',year:'11',level:'ap',term:'Fall',grade:'A'},{course:'AP Calculus AB',year:'11',level:'ap',term:'Spring',grade:'A-'},
+ {course:'AP Physics 1',year:'12',level:'ap'},{course:'AP Literature',year:'12',level:'ap'}]};
 ws.profile.activities=[{rank:1,name:'Robotics and community technology mentoring',type:'Science/Math',org:'Example robotics team',years:'9–12',role:'Team captain',hpw:'8',wpy:'32',desc:'Led weekly build sessions and taught younger students how to design and debug their first robots.',bullets:['Organized accessible introductory coding workshops.']},{rank:2,name:'Community library volunteer',type:'Community service',years:'10–12',role:'Volunteer',hpw:'3',wpy:'24',desc:'Helped younger readers find books and complete learning activities.'}];
 ws.profile.honors=[{title:'Regional engineering design award',level:'State',year:'11',top:true},{title:'School service recognition',level:'School',year:'10'},{title:'Mathematics team finalist',level:'Regional',year:'11'}];
 ws.onboarding={completed:true,listPrefs:{ambition:'balanced',settings:[],regions:[],size:'any',notes:''}};

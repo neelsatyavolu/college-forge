@@ -7,6 +7,7 @@ import { COMMON_APP_PERSONAL_PROMPTS } from "./common-app-prompts";
 import { refreshScrapedSupplements, syncEssaySupplements, syncSuppStatus } from "./essay-supplements";
 import { withGpaFromYears } from "./gpa-years";
 import type { DualCourse } from "./dual-enrollment";
+import type { HsCourse } from "./hs-transcript";
 import { keepValidCommonAppPrompt, visibleEssays } from "./essay-tools";
 import { linkListAndApplications, syncListAndApplications } from "./list-sync";
 import { cleanupApps, removedAppIds } from "./app-cleanup";
@@ -314,8 +315,8 @@ export type Workspace = {
     counselor: string; residency: string;
     /** act: ACT composite as text ("—" or missing when none). */
     testing: { sat: string; satNote: string; act?: string; aps: APScore[] };
-    /** dualEnrollment: college courses taken during high school (lib/dual-enrollment.ts). */
-    coursework: { honors: string[]; aps: string[]; senior: string[]; dualEnrollment: DualCourse[] };
+    /** dualEnrollment: college courses taken during high school (lib/dual-enrollment.ts); transcript: graded high school classes (lib/hs-transcript.ts). */
+    coursework: { honors: string[]; aps: string[]; senior: string[]; dualEnrollment: DualCourse[]; transcript: HsCourse[] };
     activities: Activity[];
     honors: Honor[];
     /** Majors the student plans to switch into after applying as `intended` (the decision board only). */
@@ -395,7 +396,7 @@ export function emptyWorkspace(): Workspace {
     profile: {
       intended: "", hs: "", gradYear: "", location: "", counselor: "", residency: "",
       testing: { sat: "—", satNote: "", aps: [] },
-      coursework: { honors: [], aps: [], senior: [], dualEnrollment: [] },
+      coursework: { honors: [], aps: [], senior: [], dualEnrollment: [], transcript: [] },
       activities: [],
       honors: [],
     },
