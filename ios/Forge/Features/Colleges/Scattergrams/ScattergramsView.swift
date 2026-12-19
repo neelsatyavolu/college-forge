@@ -90,7 +90,7 @@ struct ScattergramsView: View {
             if !sections.notImported.isEmpty {
                 Section {
                     Text("Not imported yet: \(sections.notImported.joined(separator: ", ")). Run the Maia bookmark from the website again to add them.")
-                        .font(.footnote)
+                        .font(.forgeSans(.footnote))
                         .foregroundStyle(Theme.muted)
                 }
             }
@@ -110,7 +110,7 @@ struct ScattergramsView: View {
         if !others.isEmpty {
             Section {
                 Text("\(others.count) imported school\(others.count == 1 ? "" : "s") not on your list, ranked schools first.")
-                    .font(.footnote)
+                    .font(.forgeSans(.footnote))
                     .foregroundStyle(Theme.muted)
             } header: {
                 Text("Other schools").font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink).textCase(nil)
@@ -168,13 +168,13 @@ private struct ScattergramsIntro: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             Text("Where past applicants from your high school landed, by GPA and SAT, in your Ranked list’s order.")
-                .font(.subheadline)
+                .font(.forgeSans(.subheadline))
                 .foregroundStyle(Theme.body)
             if let imported = ScattergramLogic.importedLabel(doc) {
                 Text(imported.uppercased()).font(.forgeEyebrow).tracking(1.2).foregroundStyle(Theme.muted)
             }
             if let student {
-                Text(ScattergramLogic.studentLine(student)).font(.footnote).foregroundStyle(Theme.muted)
+                Text(ScattergramLogic.studentLine(student)).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
             }
             ScattergramLegend(hasStudent: student != nil)
         }
@@ -196,17 +196,17 @@ private struct ScattergramCard: View {
                 Text(college.name).font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
             }
             .accessibilityElement(children: .combine)
-            Text(ScattergramLogic.headline(college)).font(.footnote).foregroundStyle(Theme.muted)
+            Text(ScattergramLogic.headline(college)).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
             if college.n == 0 {
                 Text("Maia has no past applicants from your school for this college.")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.muted)
             } else {
                 ScattergramChart(college: college, student: student)
                 let unplotted = ScattergramLogic.unplotted(college)
                 if unplotted > 0 {
                     Text("\(unplotted) applicant\(unplotted == 1 ? "" : "s") without both SAT and GPA aren’t plotted.")
-                        .font(.caption)
+                        .font(.forgeSans(.caption))
                         .foregroundStyle(Theme.muted)
                 }
             }

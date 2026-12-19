@@ -29,7 +29,7 @@ struct EssayEditorHeader: View {
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.down")
-                        .font(.caption.weight(.semibold))
+                        .font(.forgeSans(.caption).weight(.semibold))
                         .foregroundStyle(Theme.muted)
                         .rotationEffect(.degrees(expanded ? 180 : 0))
                 }
@@ -141,15 +141,15 @@ struct EssayAdvisorNotesSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(note.author.isEmpty ? "Advisor" : note.author)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.forgeSans(.subheadline).weight(.semibold))
                             .foregroundStyle(Theme.ink)
                         Spacer()
                         Text(ForgeDates.ago(milliseconds: note.createdAt))
-                            .font(.caption)
+                            .font(.forgeSans(.caption))
                             .foregroundStyle(Theme.mutedSoft)
                     }
                     Text(note.body)
-                        .font(.subheadline)
+                        .font(.forgeSans(.subheadline))
                         .foregroundStyle(Theme.body)
                         .textSelection(.enabled)
                 }
@@ -174,9 +174,9 @@ struct EssaySuggestionPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text("Copilot suggestion · \(EssayMetrics.count(text, for: essay)) \(essay.unit)")
-                .font(.subheadline.weight(.semibold))
+                .font(.forgeSans(.subheadline).weight(.semibold))
             Text(text)
-                .font(.subheadline)
+                .font(.forgeSans(.subheadline))
                 .foregroundStyle(Theme.body)
                 .textSelection(.enabled)
             ViewThatFits(in: .horizontal) {

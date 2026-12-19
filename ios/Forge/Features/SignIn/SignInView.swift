@@ -39,7 +39,7 @@ struct SignInView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Theme.Spacing.lg)
             Text("Track each school's status and deadlines, let Forge check your portals, and open decisions when you're ready.")
-                .font(.body)
+                .font(.forgeSans(.body))
                 .foregroundStyle(Theme.body)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -55,7 +55,7 @@ struct SignInView: View {
                 Task { await session.signIn(using: openBrowser) }
             }
             Text("Forge uses your Xanom account, the same one as Mullwell, Lodestar and Tare. New here? You can create one on the next screen.")
-                .font(.footnote)
+                .font(.forgeSans(.footnote))
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -95,7 +95,7 @@ private struct SignInFeatureList: View {
                         .foregroundStyle(Theme.accent)
                         .frame(width: 24)
                     Text(text)
-                        .font(.subheadline)
+                        .font(.forgeSans(.subheadline))
                         .foregroundStyle(Theme.body)
                         .fixedSize(horizontal: false, vertical: true)
                 }

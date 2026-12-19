@@ -28,7 +28,7 @@ struct CollegeDetailHero: View {
                         .fixedSize(horizontal: false, vertical: true)
                     let place = CollegesFormat.place(college)
                     if !place.isEmpty {
-                        Text(place).font(.subheadline).foregroundStyle(Theme.muted)
+                        Text(place).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
                     }
                     badges
                 }
@@ -162,7 +162,7 @@ struct CollegePlansSection: View {
                 ExploreDeadlineRows(deadlines: fromNotes)
             } else if plans.isEmpty, deadlines.isEmpty {
                 Text("Plan-specific admit rates and deadlines aren’t in the federal dataset. The overall admit rate (\(CollegesFormat.dash(college.admit))) describes a past applicant pool, not your odds. Confirm plans and deadlines on the college’s admissions website.")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             ForEach(Array(plans.enumerated()), id: \.offset) { _, plan in
@@ -187,10 +187,10 @@ struct CollegeTransferSection: View {
         Section {
             ExploreSwitchingRows(switching: switching)
             if let transfer = college.transfer, !transfer.isEmpty {
-                Text(transfer).font(.subheadline).foregroundStyle(Theme.ink)
+                Text(transfer).font(.forgeSans(.subheadline)).foregroundStyle(Theme.ink)
             } else if switching.isEmpty {
                 Text("Check \(college.short.isEmpty ? college.name : college.short)’s official department and admissions pages for restrictions on changing majors or colleges.")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
         } header: {

@@ -17,13 +17,13 @@ struct RankingsAiImportSection: View {
         Section {
             if editing {
                 TextField("Paste your ranking JSON", text: $text, axis: .vertical)
-                    .font(.body.monospaced())
+                    .font(.forgeSans(.body).monospaced())
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
                     .lineLimit(3...10)
                     .disabled(busy)
                 Text(verbatim: #"{"list":[{"school":"Example College","rank":"1","why":"Strong labs"}]}"#)
-                    .font(.caption.monospaced())
+                    .font(.forgeSans(.caption).monospaced())
                     .foregroundStyle(Theme.muted)
                 Button("Save list") { Task { await changeList(remove: false) } }
                     .disabled(busy || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

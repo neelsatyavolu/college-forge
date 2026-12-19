@@ -25,6 +25,8 @@ private struct ProfileDestination: View {
         case .academics: IdentityEditorView(section: .academics)
         case .apScores: APScoresView()
         case .coursework: CourseworkView()
+        case .transcript: TranscriptView()
+        case .collegeCourses: CollegeCoursesView()
         case .activities: ActivitiesView()
         case .honors: HonorsView()
         case .deadlines: DeadlinesView()

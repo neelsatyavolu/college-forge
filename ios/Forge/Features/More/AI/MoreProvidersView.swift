@@ -12,7 +12,7 @@ struct MoreProvidersView: View {
         List {
             Section {
                 Text("The copilot runs on your own Grok or ChatGPT account. Your profile, lists, essays and application tracking work without AI.")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.body)
                 if let status = model.status {
                     Label {
@@ -23,7 +23,7 @@ struct MoreProvidersView: View {
                         Image(systemName: status.webSearchAvailable ? "globe" : "globe.badge.chevron.backward")
                             .foregroundStyle(status.webSearchAvailable ? Theme.teal : Theme.amber)
                     }
-                    .font(.footnote)
+                    .font(.forgeSans(.footnote))
                     .foregroundStyle(Theme.muted)
                 }
             }
@@ -157,11 +157,11 @@ private struct MoreProviderRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(provider == .grok ? "Grok (xAI)" : provider.label).font(.headline).foregroundStyle(Theme.ink)
+                Text(provider == .grok ? "Grok (xAI)" : provider.label).font(.forgeSans(.headline, weight: .semibold)).foregroundStyle(Theme.ink)
                 Spacer()
                 Badge(text: connected ? "Connected" : "Not connected", tone: connected ? Theme.teal : Theme.mutedSoft)
             }
-            Text(blurb).font(.subheadline).foregroundStyle(Theme.muted)
+            Text(blurb).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)

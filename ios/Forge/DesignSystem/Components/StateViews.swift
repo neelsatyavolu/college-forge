@@ -35,7 +35,7 @@ struct LoadingView: View {
         VStack(spacing: Theme.Spacing.md) {
             ProgressView().controlSize(.large)
             if let label {
-                Text(label).font(.subheadline).foregroundStyle(Theme.muted)
+                Text(label).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -74,17 +74,17 @@ struct ErrorBanner: View {
             Image(systemName: "exclamationmark.circle.fill")
                 .foregroundStyle(Theme.danger)
             Text(message)
-                .font(.subheadline)
+                .font(.forgeSans(.subheadline))
                 .foregroundStyle(Theme.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let retry {
                 Button("Retry", action: retry)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.forgeSans(.subheadline).weight(.semibold))
                     .tint(Theme.accent)
             }
             if let dismiss {
                 Button(action: dismiss) {
-                    Image(systemName: "xmark").font(.footnote.weight(.semibold))
+                    Image(systemName: "xmark").font(.forgeSans(.footnote).weight(.semibold))
                 }
                 .tint(Theme.muted)
                 .accessibilityLabel("Dismiss")

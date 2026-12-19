@@ -5,6 +5,9 @@ import Foundation
 struct ParentAppExtra: Hashable, Sendable {
     var odds: AdmissionOdds?
     var portalLinked = false
+    /// The decision release instant (ISO 8601) when its time is known, and whether research projected the date.
+    var decisionAt: String?
+    var decisionProjected = false
 }
 
 /// `progress` decoded a second time for those fields, keyed by application id.
@@ -13,12 +16,31 @@ struct ParentProgressExtras: Decodable, Sendable {
         var id: String
         var extra: ParentAppExtra
 
-        private enum CodingKeys: String, CodingKey { case id, odds, portalLinked }
+        private struct Release: Decodable {
+            var at: String?
+            var projected: Bool
+
+            private enum CodingKeys: String, CodingKey { case at, projected }
+
+            init(from decoder: any Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                at = c.optionalString(.at)
+                projected = c.bool(.projected)
+            }
+        }
+
+        private enum CodingKeys: String, CodingKey { case id, odds, portalLinked, decisionDate }
 
         init(from decoder: any Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             id = c.string(.id)
-            extra = ParentAppExtra(odds: c.optional(AdmissionOdds.self, .odds), portalLinked: c.bool(.portalLinked))
+            let release = c.optional(Release.self, .decisionDate)
+            extra = ParentAppExtra(
+                odds: c.optional(AdmissionOdds.self, .odds),
+                portalLinked: c.bool(.portalLinked),
+                decisionAt: release?.at,
+                decisionProjected: release?.projected ?? false
+            )
         }
     }
 
@@ -33,19 +55,21 @@ struct ParentProgressExtras: Decodable, Sendable {
     }
 }
 
-/// The dashboard's tabs, as on the web (public/hub/ParentTabs.jsx). List & aid comes with Standard, Profile &
-/// essays with Full.
+/// The dashboard's tabs, as on the web (public/hub/ParentDashboard.jsx). Notes is for counselors, List & aid
+/// comes with Standard, Profile & essays with Full.
 enum ParentTab: String, CaseIterable, Identifiable, Sendable {
-    case progress, portals, decisions, dates, more, profile
+    case overview, progress, portals, decisions, dates, notes, more, profile
 
     var id: String { rawValue }
 
     var label: String {
         switch self {
+        case .overview: "Overview"
         case .progress: "Progress"
         case .portals: "Portals"
         case .decisions: "Decisions"
         case .dates: "Dates"
+        case .notes: "Notes"
         case .more: "List & aid"
         case .profile: "Profile & essays"
         }
@@ -61,60 +85,36 @@ struct ParentOutcome: Hashable, Sendable {
 
 /// Pure logic behind the tabs, ported from public/hub/ParentTabs.jsx.
 enum ParentTabsLogic {
-    private static let decided: Set<AppStatus> = [.admitted, .committed, .denied, .waitlisted, .deferred, .withdrawn]
+    private static let decided: Set<AppStatus> = [.admitted, .committed, .denied, .deferred, .waitlisted]
 
+    /// `ptOutcome`: nothing while a decision is posted but not opened, or when there is none.
     static func outcome(_ app: TrackedApplication) -> ParentOutcome? {
-        // A status the student recorded is already on Progress; only the portal's own words wait for them.
+        if app.decision.state == .hidden || app.decision.state == .none { return nil }
         if decided.contains(app.status) { return ParentOutcome(label: app.status.label, status: app.status) }
-        if app.decision.state == .hidden { return nil }
         if let result = app.decision.result { return ParentOutcome(label: result.label, status: result) }
         // Opened before Forge could read the outcome.
-        if app.decision.state == .revealed { return ParentOutcome(label: "Decision opened", status: .complete) }
-        return nil
+        return ParentOutcome(label: "Decision opened", status: .complete)
     }
 
-    private static func isActive(_ app: TrackedApplication) -> Bool { app.stage == .working || app.stage == .waiting }
+    static func isActive(_ app: TrackedApplication) -> Bool { app.stage == .working || app.stage == .waiting }
 
-    static func missingCount(_ apps: [TrackedApplication]) -> Int {
-        apps.filter(isActive).reduce(0) { $0 + $1.missing.count }
+    /// `awaitingDecision`: sent, not decided, and no posted decision waiting to be opened.
+    static func isAwaitingDecision(_ app: TrackedApplication) -> Bool {
+        app.decision.state != .hidden && app.stage == .waiting && (app.decision.state == .none || app.status == .deferred)
     }
 
-    static func tabs(for data: ParentDashboardData) -> [(tab: ParentTab, count: Int?)] {
-        let apps = data.progress.apps
+    static func tabs(for data: ParentDashboardData, plan: ParentPlan) -> [(tab: ParentTab, count: Int?)] {
         var out: [(tab: ParentTab, count: Int?)] = [
-            (.progress, apps.count),
-            (.portals, missingCount(apps)),
-            (.decisions, apps.filter { outcome($0) != nil }.count),
+            (.overview, nil),
+            (.progress, data.progress.apps.count),
+            (.portals, nil),
+            (.decisions, plan.opened.count + plan.posted.count),
             (.dates, nil),
         ]
+        if let notes = data.notes, data.role == .counselor { out.append((.notes, notes.count)) }
         if data.colleges != nil { out.append((.more, nil)) }
         if data.profile != nil || data.essays != nil { out.append((.profile, nil)) }
         return out.map { ($0.tab, $0.count == 0 ? nil : $0.count) }
-    }
-
-    // MARK: Summary strip
-
-    struct Summary: Equatable, Sendable {
-        var submitted: Int
-        var total: Int
-        var missing: Int
-        var decided: Int
-        var nextDeadline: String?
-        var nextName: String?
-    }
-
-    static func summary(_ apps: [TrackedApplication], today: String = ForgeDates.today()) -> Summary {
-        let next = apps
-            .filter { $0.stage == .working && $0.submittedAt.isEmpty && !$0.deadline.isEmpty && $0.deadline >= today }
-            .min { $0.deadline < $1.deadline }
-        return Summary(
-            submitted: apps.filter { $0.stage != .working }.count,
-            total: apps.count,
-            missing: missingCount(apps),
-            decided: apps.filter { outcome($0) != nil }.count,
-            nextDeadline: next?.deadline,
-            nextName: next?.name
-        )
     }
 
     // MARK: Portals
@@ -132,20 +132,16 @@ enum ParentTabsLogic {
 
     // MARK: Decisions
 
-    /// Opened or recorded decisions; posted but not opened (never what they say); still waiting by expected date.
-    static func decisions(_ apps: [TrackedApplication]) -> (decided: [TrackedApplication], posted: [TrackedApplication], waiting: [TrackedApplication]) {
-        let decided = apps.filter { outcome($0) != nil }
-        let posted = apps.filter { $0.decision.state == .hidden && outcome($0) == nil }
-        let postedIDs = Set(posted.map(\.id))
-        let waiting = apps
-            .filter { outcome($0) == nil && !postedIDs.contains($0.id) && isActive($0) }
-            .sorted { ($0.decisionDate?.date).nonEmpty("9999") < ($1.decisionDate?.date).nonEmpty("9999") }
-        return (decided, posted, waiting)
-    }
-
-    static func decisionWhen(_ app: TrackedApplication) -> String {
+    /// "Mar 20", "Mar 20, 3:00 PM PST" when the release time is known, plus " (est.)" for an estimate.
+    static func decisionWhen(_ app: TrackedApplication, extra: ParentAppExtra?) -> String {
         guard let d = app.decisionDate, !d.date.isEmpty else { return "" }
-        return ForgeDates.short(d.date) + (d.estimated ? " (est.)" : "")
+        let when: String
+        if let instant = ParentPlan.instant(extra?.decisionAt) {
+            when = instant.formatted(.dateTime.month(.abbreviated).day().hour().minute().timeZone(.specificName(.short)))
+        } else {
+            when = ForgeDates.short(d.date)
+        }
+        return when + (d.estimated || extra?.decisionProjected == true ? " (est.)" : "")
     }
 
     // MARK: Dates
@@ -154,22 +150,5 @@ enum ParentTabsLogic {
         var date: String
         var title: String
         var detail: String
-    }
-
-    /// Deadlines still to meet plus expected decision dates, soonest first; past ones drop off.
-    static func dates(_ data: ParentDashboardData, today: String = ForgeDates.today()) -> [DateRow] {
-        let deadlines = data.deadlines.map { DateRow(date: $0.date, title: $0.title, detail: $0.detail) }
-        let decisions = data.progress.apps.compactMap { app -> DateRow? in
-            guard outcome(app) == nil, let d = app.decisionDate, !d.date.isEmpty else { return nil }
-            return DateRow(date: d.date, title: "\(app.name) decision\(d.estimated ? " (estimated from past years)" : "")", detail: "")
-        }
-        return (deadlines + decisions).filter { $0.date >= today }.sorted { $0.date < $1.date }
-    }
-}
-
-private extension Optional where Wrapped == String {
-    func nonEmpty(_ fallback: String) -> String {
-        guard let self, !self.isEmpty else { return fallback }
-        return self
     }
 }

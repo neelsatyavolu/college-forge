@@ -87,7 +87,7 @@ struct MoreNotificationsView: View {
                 Label("Notifications are off for Forge", systemImage: "bell.slash")
                     .foregroundStyle(Theme.ink)
                 Text("Turn them on in the Settings app.")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             Button("Open Settings") {
@@ -113,7 +113,7 @@ struct MoreNotificationsView: View {
                 }
             } else if let loadError {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                    Text(loadError.message).font(.subheadline).foregroundStyle(Theme.muted)
+                    Text(loadError.message).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
                     Button("Try again") { Task { await load() } }
                 }
             } else {

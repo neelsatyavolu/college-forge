@@ -44,9 +44,9 @@ struct DecisionPanel: View {
             } icon: {
                 Image(systemName: "envelope.fill").foregroundStyle(Theme.coral)
             }
-            .font(.body.weight(.medium))
+            .font(.forgeSans(.body).weight(.medium))
             Text("Forge keeps it covered until you choose to open it.")
-                .font(.footnote).foregroundStyle(Theme.muted)
+                .font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
             PrimaryButton(title: "Open decision", systemImage: "envelope.open", isLoading: busy, action: reveal)
         }
     }
@@ -69,28 +69,32 @@ struct DecisionPanel: View {
                 .transition(.opacity.combined(with: .scale(scale: 0.96)))
         } else if words.isEmpty, !app.hasRecordedOutcome, app.letter == nil {
             Text("The portal posted a decision. Open the portal to read it.")
-                .font(.subheadline).foregroundStyle(Theme.muted)
+                .font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
         }
         if app.decision.state == .revealed, let note = DecisionLogic.resultNote(result) {
-            Text(note).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            Text(note).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
         }
         if app.decision.state == .revealed, let letter = app.letter {
-            ForEach(Array(letter.awards.enumerated()), id: \.offset) { index, award in
-                AwardRow(award: award, added: addedAwards.contains(index)) { addAward(index, letterId: letter.id) }
+            if !letter.awards.isEmpty {
+                LetterAwardsList(awards: letter.awards, collapsed: !justRevealed.contains(app.id), added: addedAwards) {
+                    addAward($0, letterId: letter.id)
+                }
             }
             Button { readingLetter = LetterChoice(letterId: nil) } label: { Label("Read your letter", systemImage: "envelope.open") }
-                .font(.subheadline.weight(.medium))
+                .font(.forgeSans(.subheadline).weight(.medium))
                 .buttonStyle(.borderless)
-        } else if app.decision.state == .revealed, let url = app.openablePortalURL {
-            Link(destination: url) { Label("Open \(app.portalName)", systemImage: "arrow.up.right.square") }
-                .font(.subheadline.weight(.medium))
+        }
+        // The portal stays one tap away once a decision is out, letter or not (PortalLink in Decisions.jsx).
+        if app.decision.state == .revealed, let url = app.openablePortalURL {
+            Link(destination: url) { Label(DecisionLogic.portalLabel(app), systemImage: "arrow.up.right.square") }
+                .font(.forgeSans(.subheadline).weight(.medium))
                 .buttonStyle(.borderless)
         }
         ForEach(app.letterHistory) { old in
             Button { readingLetter = LetterChoice(letterId: old.id) } label: {
                 Label("Earlier letter" + (old.result.map { ": \($0.label)" } ?? ""), systemImage: "clock.arrow.circlepath")
             }
-            .font(.footnote)
+            .font(.forgeSans(.footnote))
             .buttonStyle(.borderless)
         }
         if !app.hasRecordedOutcome || justRevealed.contains(app.id) {
@@ -188,31 +192,6 @@ private struct LetterChoice: Identifiable {
     var id: String { letterId ?? "current" }
 }
 
-/// A merit award from the letter, one tap from the scholarships list.
-private struct AwardRow: View {
-    let award: DecisionAward
-    let added: Bool
-    let add: () -> Void
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(award.name).font(.subheadline.weight(.medium)).foregroundStyle(Theme.ink)
-                if !award.amountText.isEmpty {
-                    Text(award.amountText).font(.subheadline.monospacedDigit()).foregroundStyle(Theme.success)
-                }
-            }
-            Spacer(minLength: Theme.Spacing.xs)
-            if added {
-                Label("Added", systemImage: "checkmark").font(.footnote).foregroundStyle(Theme.muted)
-            } else {
-                Button("Add to scholarships", action: add).buttonStyle(.bordered).controlSize(.small).tint(Theme.accent)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// "Record it:" with the suggested outcome as the filled button.
 private struct RecordOutcomeButtons: View {
     let suggested: AppStatus?
@@ -222,7 +201,7 @@ private struct RecordOutcomeButtons: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-            Text(current == suggested ? "Not right? Change it" : "Record it").font(.footnote.weight(.medium)).foregroundStyle(Theme.muted)
+            Text(current == suggested ? "Not right? Change it" : "Record it").font(.forgeSans(.footnote).weight(.medium)).foregroundStyle(Theme.muted)
             FlowLayout { buttons }
         }
         .disabled(disabled)

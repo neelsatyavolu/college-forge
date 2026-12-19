@@ -12,7 +12,7 @@ struct CollegePhotoCreditLine: View {
         if let credit, let page = ExploreLinks.safeURL(credit.page) {
             Link(destination: page) {
                 Text("Photo: \(credit.by.isEmpty ? "Unknown author" : credit.by), \(credit.license), via Wikimedia Commons")
-                    .font(.caption2)
+                    .font(.forgeSans(.caption2))
                     .foregroundStyle(Theme.mutedSoft)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
@@ -32,7 +32,7 @@ struct ExploreSourceLink: View {
         if let link = ExploreLinks.safeURL(url) {
             Link(destination: link) {
                 Text([ExploreLinks.host(url), date, thirdParty ? "third-party" : nil].compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: " · ") + " ↗")
-                    .font(.caption)
+                    .font(.forgeSans(.caption))
                     .foregroundStyle(Theme.accent)
                     .lineLimit(1)
             }
@@ -73,7 +73,7 @@ struct CollegeRankingsSection: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(row.publisher).foregroundStyle(Theme.ink)
-                            Text(row.list).font(.caption).foregroundStyle(Theme.muted)
+                            Text(row.list).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                         }
                     }
                 }
@@ -110,8 +110,8 @@ struct ExploreNoteRow<Source: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(label).font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
-            Text(value).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            Text(label).font(.forgeSans(.caption).weight(.semibold)).foregroundStyle(Theme.muted)
+            Text(value).font(.forgeSans(.subheadline)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
             source()
         }
         .padding(.vertical, 2)
@@ -188,9 +188,9 @@ struct CollegeEssaysSection: View {
                         let meta = [essay.label, essay.limit.map { "\($0) \(essay.unit ?? "words")" }, essay.required == false ? "Optional" : nil]
                             .compactMap { $0?.isEmpty == false ? $0 : nil }
                         if !meta.isEmpty {
-                            Text(meta.joined(separator: " · ")).font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
+                            Text(meta.joined(separator: " · ")).font(.forgeSans(.caption).weight(.semibold)).foregroundStyle(Theme.muted)
                         }
-                        Text(essay.prompt).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                        Text(essay.prompt).font(.forgeSans(.subheadline)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(.vertical, 2)
                 }
@@ -230,7 +230,7 @@ struct ExploreDeadlineRows: View {
             VStack(alignment: .leading, spacing: 2) {
                 LabeledValueRow(label: deadline.plan, value: deadline.date, systemImage: "calendar")
                 if let note = deadline.note, !note.isEmpty {
-                    Text(note).font(.caption).foregroundStyle(Theme.muted)
+                    Text(note).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                 }
             }
         }

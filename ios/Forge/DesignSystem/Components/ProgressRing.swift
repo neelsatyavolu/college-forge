@@ -21,7 +21,7 @@ struct ProgressRing: View {
                 .animation(.smooth, value: clamped)
             if let label {
                 Text(label)
-                    .font(.system(size: size * 0.24, weight: .semibold).monospacedDigit())
+                    .font(.custom(ForgeFonts.Face.mono.family, fixedSize: size * 0.24).weight(.semibold))
                     .foregroundStyle(Theme.ink)
                     .minimumScaleFactor(0.6)
                     .padding(lineWidth)

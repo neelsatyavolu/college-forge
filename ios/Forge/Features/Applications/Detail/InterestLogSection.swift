@@ -13,7 +13,7 @@ struct InterestLogSection: View {
             if let signal = app.interestSignal {
                 policy(signal)
                 if let nudge = signal.nudge {
-                    Text(nudge).font(.subheadline.weight(.medium)).foregroundStyle(Theme.coral)
+                    Text(nudge).font(.forgeSans(.subheadline).weight(.medium)).foregroundStyle(Theme.coral)
                 }
             }
             if app.interest.isEmpty {
@@ -47,7 +47,7 @@ struct InterestLogSection: View {
                 } else {
                     Text(label).foregroundStyle(Theme.ink)
                 }
-                Text(fact.text).font(.footnote).foregroundStyle(Theme.muted)
+                Text(fact.text).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
             }
         }
     }
@@ -76,22 +76,22 @@ private struct InterestEventRow: View {
                 Text(event.kind.label).foregroundStyle(Theme.ink)
                 if let who = event.who, !who.isEmpty { Text("· \(who)").foregroundStyle(Theme.body).lineLimit(1) }
                 Spacer()
-                Text(when).font(.footnote).foregroundStyle(event.done ? Theme.muted : Theme.accent)
+                Text(when).font(.forgeSans(.footnote)).foregroundStyle(event.done ? Theme.muted : Theme.accent)
             }
             if let notes = event.notes, !notes.isEmpty {
-                Text(notes).font(.footnote).foregroundStyle(Theme.muted)
+                Text(notes).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
             }
             if let prep = event.prep, !prep.isEmpty {
                 DisclosureGroup("Interview prep", isExpanded: $showPrep) {
-                    Text(prep).font(.footnote).foregroundStyle(Theme.body).textSelection(.enabled)
+                    Text(prep).font(.forgeSans(.footnote)).foregroundStyle(Theme.body).textSelection(.enabled)
                 }
-                .font(.footnote)
+                .font(.forgeSans(.footnote))
             }
             if !event.done {
-                Button("Mark done", action: markDone).buttonStyle(.borderless).font(.footnote)
+                Button("Mark done", action: markDone).buttonStyle(.borderless).font(.forgeSans(.footnote))
             } else if event.isInterview {
                 Toggle("Thank-you note sent", isOn: Binding(get: { event.thankYouSent == true }, set: { setThankYou($0) }))
-                    .font(.footnote)
+                    .font(.forgeSans(.footnote))
             }
         }
     }

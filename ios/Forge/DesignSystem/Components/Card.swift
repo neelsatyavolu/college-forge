@@ -39,12 +39,12 @@ struct ForgeRow<Leading: View, Trailing: View>: View {
             leading
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.body.weight(.medium))
+                    .font(.forgeSans(.body).weight(.medium))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(2)
                 if let subtitle, !subtitle.isEmpty {
                     Text(subtitle)
-                        .font(.subheadline)
+                        .font(.forgeSans(.subheadline))
                         .foregroundStyle(Theme.muted)
                         .lineLimit(2)
                 }

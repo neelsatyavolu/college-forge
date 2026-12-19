@@ -79,9 +79,9 @@ struct ExploreChipsRow: View {
                     Button { remove(chip) } label: {
                         HStack(spacing: 4) {
                             Text(chip.label).lineLimit(1)
-                            Image(systemName: "xmark").font(.caption2.weight(.bold))
+                            Image(systemName: "xmark").font(.forgeSans(.caption2).weight(.bold))
                         }
-                        .font(.caption.weight(.semibold))
+                        .font(.forgeSans(.caption).weight(.semibold))
                         .foregroundStyle(Theme.accent)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)

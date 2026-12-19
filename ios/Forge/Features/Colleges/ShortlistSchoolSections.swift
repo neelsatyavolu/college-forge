@@ -44,14 +44,14 @@ struct ShortlistSchoolForYou: View {
             if let scatter, scatter.n > 0 {
                 ShortlistSchoolRow(label: "Past applicants from your school") {
                     ScattergramChart(college: scatter, student: scatterStudent)
-                    Text(ScattergramLogic.headline(scatter)).font(.caption).foregroundStyle(Theme.muted)
+                    Text(ScattergramLogic.headline(scatter)).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                 }
             }
         } header: {
             HStack(alignment: .firstTextBaseline) {
                 Text("For you")
                 Spacer()
-                if let insightsNote { Text(insightsNote).font(.caption).foregroundStyle(Theme.muted) }
+                if let insightsNote { Text(insightsNote).font(.forgeSans(.caption)).foregroundStyle(Theme.muted) }
             }
             .textCase(nil)
         }
@@ -93,13 +93,13 @@ struct ShortlistSchoolForYou: View {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text("\(odds.percent)% chance").font(.forgeNumber(.subheadline, weight: .semibold)).foregroundStyle(Theme.ink)
                     Text("range \(odds.low)–\(odds.high)%").font(.forgeNumber(.caption, weight: .regular)).foregroundStyle(Theme.muted)
-                    Text("Why").font(.caption.weight(.medium)).foregroundStyle(Theme.accent)
+                    Text("Why").font(.forgeSans(.caption).weight(.medium)).foregroundStyle(Theme.accent)
                 }
             }
             .buttonStyle(.borderless)
             .accessibilityLabel("\(odds.percent) percent chance, likely range \(odds.low) to \(odds.high) percent. Show why.")
             if oddsStale {
-                Text("Estimated before your profile changed").font(.caption).foregroundStyle(Theme.amber)
+                Text("Estimated before your profile changed").font(.forgeSans(.caption)).foregroundStyle(Theme.amber)
             }
         }
         if let fit, !fit.label.isEmpty {
@@ -127,7 +127,7 @@ struct ShortlistSchoolForYou: View {
                 .monospacedDigit()
             if let source = cost.fact, ExploreLinks.safeURL(source.sourceUrl) != nil || CollegesSchoolPage.cycleTag(source.cycle) != nil {
                 ShortlistFactText(fact: CollegesResearchFact(key: source.key, value: "Source", sourceUrl: source.sourceUrl, cycle: source.cycle))
-                    .font(.caption)
+                    .font(.forgeSans(.caption))
             }
             if let budget = cost.budget, let fits = cost.fits {
                 Text(fits ? "Within your budget of \(budget)" : "Above your budget of \(budget)")
@@ -151,7 +151,7 @@ struct ShortlistSchoolForYou: View {
             Text("Your plan: \(Text(plan.choice.plan.label).fontWeight(.semibold))")
             Button("Change it on Applications") { router.openApplication(id: tracked.id) }
                 .buttonStyle(.borderless)
-                .font(.subheadline)
+                .font(.forgeSans(.subheadline))
                 .tint(Theme.accent)
             if let policy { ShortlistFactText(fact: policy, prefix: "Policy: ").foregroundStyle(Theme.muted) }
         } else if let policy {
@@ -245,7 +245,7 @@ struct ShortlistSchoolApplication: View {
 
     @ViewBuilder private func aidDates(_ groups: [(title: String, rows: [CollegesSchoolDeadline])]) -> some View {
         ForEach(groups, id: \.title) { group in
-            Text(group.title).font(.caption.weight(.semibold)).foregroundStyle(Theme.ink)
+            Text(group.title).font(.forgeSans(.caption).weight(.semibold)).foregroundStyle(Theme.ink)
             ForEach(group.rows, id: \.self) { d in
                 let form = CollegesSchoolPage.aidForm(d.plan)
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
@@ -255,7 +255,7 @@ struct ShortlistSchoolApplication: View {
                         } else {
                             Text(form?.id == "scholarship" ? d.plan : form?.form ?? d.plan).fontWeight(.semibold)
                         }
-                        if let note = form?.note { Text(note).font(.caption).foregroundStyle(Theme.muted) }
+                        if let note = form?.note { Text(note).font(.forgeSans(.caption)).foregroundStyle(Theme.muted) }
                     }
                     Spacer(minLength: Theme.Spacing.xs)
                     Text(Self.date(d.date)).monospacedDigit().foregroundStyle(Theme.muted)
@@ -322,7 +322,7 @@ struct ShortlistSchoolSupplements: View {
         } header: {
             Text(items.isEmpty || skipped ? "Supplements" : "Supplements · \(done) of \(items.count) final").textCase(nil)
         }
-        .font(.subheadline)
+        .font(.forgeSans(.subheadline))
     }
 
     private func row(_ item: CollegesSupplementItem) -> some View {
@@ -330,7 +330,7 @@ struct ShortlistSchoolSupplements: View {
             HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
                 Text(item.label).fontWeight(.semibold).foregroundStyle(Theme.ink)
                 Badge(text: Self.label(item.status), tone: Self.tone(item.status))
-                if !item.required { Text("optional").font(.caption).foregroundStyle(Theme.mutedSoft) }
+                if !item.required { Text("optional").font(.forgeSans(.caption)).foregroundStyle(Theme.mutedSoft) }
             }
             if !item.prompt.isEmpty {
                 Text(item.prompt).foregroundStyle(Theme.body).lineLimit(3)
@@ -340,7 +340,7 @@ struct ShortlistSchoolSupplements: View {
                 Spacer()
                 Text(item.status == .notStarted ? "Start in Essays" : "Open in Essays").foregroundStyle(Theme.accent)
             }
-            .font(.caption)
+            .font(.forgeSans(.caption))
         }
         .padding(.vertical, 2)
         .contentShape(Rectangle())
@@ -382,15 +382,15 @@ struct ShortlistSchoolResearch: View {
         Section {
             if groups.isEmpty {
                 Text(isLoading ? "Loading research…" : "No research saved for this school yet. Setup research or the copilot adds sourced facts here.")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.muted)
             } else {
                 if research?.needsReview == true {
-                    Text("Some facts still need checking.").font(.subheadline).foregroundStyle(Theme.coral)
+                    Text("Some facts still need checking.").font(.forgeSans(.subheadline)).foregroundStyle(Theme.coral)
                 }
                 ForEach(groups) { group in
                     VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                        Text(group.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                        Text(group.title).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
                         ForEach(Array(group.rows.enumerated()), id: \.offset) { _, row in
                             ShortlistSchoolRow(label: row.label) { ShortlistFactText(fact: row.fact) }
                         }
@@ -404,7 +404,7 @@ struct ShortlistSchoolResearch: View {
                 Spacer()
                 if count > 0 {
                     Text("\(count) facts" + (research?.checkedAt.isEmpty == false ? " · checked \(research!.checkedAt)" : ""))
-                        .font(.caption)
+                        .font(.forgeSans(.caption))
                         .monospacedDigit()
                         .foregroundStyle(Theme.muted)
                 }

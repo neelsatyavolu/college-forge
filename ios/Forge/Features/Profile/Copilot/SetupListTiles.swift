@@ -20,15 +20,15 @@ struct SetupListTiles: View {
             if let edIdea {
                 VStack(alignment: .leading, spacing: 4) {
                     Eyebrow(text: "Early Decision idea")
-                    Text(edIdea.school ?? "None for now").font(.headline).foregroundStyle(Theme.ink)
-                    Text(SetupRich.render(edIdea.reason)).font(.subheadline).foregroundStyle(Theme.body).tint(Theme.accent)
+                    Text(edIdea.school ?? "None for now").font(.forgeSans(.headline, weight: .semibold)).foregroundStyle(Theme.ink)
+                    Text(SetupRich.render(edIdea.reason)).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body).tint(Theme.accent)
                 }
                 .padding(Theme.Spacing.sm)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
             }
             if let warning, !warning.isEmpty {
-                Label(warning, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(Theme.amber)
+                Label(warning, systemImage: "exclamationmark.triangle").font(.forgeSans(.footnote)).foregroundStyle(Theme.amber)
             }
             Text("\(SetupChat.appCount(kept)) applications · \(SetupChat.mix(kept))")
                 .font(.forgeNumber(.footnote)).foregroundStyle(Theme.muted)
@@ -59,10 +59,10 @@ struct SetupListTiles: View {
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(title).font(.headline).foregroundStyle(Theme.ink)
+                    Text(title).font(.forgeSans(.headline, weight: .semibold)).foregroundStyle(Theme.ink)
                     Text("\(SetupChat.appCount(list.filter { !dropped.contains($0.name) }))").font(.forgeNumber(.subheadline)).foregroundStyle(Theme.muted)
                 }
-                Text(hint).font(.caption).foregroundStyle(Theme.muted)
+                Text(hint).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                 ForEach(SetupChat.sortedByTier(list), id: \.name) { s in
                     SetupSchoolCard(school: s, round: rounds[s.name], dropped: dropped.contains(s.name), disabled: disabled) {
                         Haptics.selection()
@@ -84,13 +84,13 @@ private struct SetupSchoolCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(school.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).strikethrough(dropped)
+                Text(school.name).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink).strikethrough(dropped)
                 Spacer()
-                Button(dropped ? "Keep" : "Drop", action: toggle).font(.subheadline).disabled(disabled)
+                Button(dropped ? "Keep" : "Drop", action: toggle).font(.forgeSans(.subheadline)).disabled(disabled)
             }
             HStack(spacing: 6) {
                 Text(SetupChat.tierLabel(school.tier))
-                    .font(.caption.weight(.semibold))
+                    .font(.forgeSans(.caption).weight(.semibold))
                     .padding(.horizontal, 8).padding(.vertical, 2)
                     .background(tierColor.opacity(0.15), in: Capsule())
                     .foregroundStyle(tierColor)
@@ -102,7 +102,7 @@ private struct SetupSchoolCard: View {
                 if school.current { tag("On your list") }
             }
             if !school.reason.isEmpty {
-                Text(SetupRich.render(school.reason)).font(.footnote).foregroundStyle(Theme.body).tint(Theme.accent)
+                Text(SetupRich.render(school.reason)).font(.forgeSans(.footnote)).foregroundStyle(Theme.body).tint(Theme.accent)
             }
             let meta = [school.estChance.map { "Chance \($0)" },
                         school.netPrice.map { "Net \($0)\(school.fitsBudget == "no" ? " · over budget" : "")" }].compactMap { $0 }
@@ -125,7 +125,7 @@ private struct SetupSchoolCard: View {
     }
 
     private func tag(_ text: String) -> some View {
-        Text(text).font(.caption).foregroundStyle(Theme.muted)
+        Text(text).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
     }
 }
 
@@ -147,7 +147,7 @@ struct SetupStrategyTiles: View {
             .forgeCard(padding: Theme.Spacing.sm)
             if !rounds.isEmpty { SetupRoundList(rounds: rounds) }
             if !strategy.reasons.isEmpty {
-                Text(SetupRich.render(strategy.reasons)).font(.subheadline).foregroundStyle(Theme.body).tint(Theme.accent)
+                Text(SetupRich.render(strategy.reasons)).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body).tint(Theme.accent)
             }
             HStack(spacing: Theme.Spacing.xs) {
                 SetupTile(label: "Sounds right", hint: "Save these rounds and build my timeline", action: confirm)
@@ -167,12 +167,12 @@ struct SetupRoundList: View {
             ForEach(SetupChat.roundGroups(rounds), id: \.round) { group in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(group.round).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                        Text(group.round).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
                         Text("\(group.schools.count)").font(.forgeNumber(.caption)).foregroundStyle(Theme.muted)
                     }
                     ForEach(group.schools, id: \.school) { r in
                         HStack {
-                            Text(r.school).font(.footnote).foregroundStyle(Theme.body)
+                            Text(r.school).font(.forgeSans(.footnote)).foregroundStyle(Theme.body)
                             Spacer(minLength: Theme.Spacing.sm)
                             Text(SetupChat.shortDate(r.deadline)).font(.forgeNumber(.caption)).foregroundStyle(Theme.muted)
                         }
@@ -196,10 +196,10 @@ struct SetupResearchBoard: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("**Research done:** \(SetupChat.researchSummary(cards))")
-                        .font(.subheadline).foregroundStyle(Theme.body)
+                        .font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
                     Spacer(minLength: Theme.Spacing.xs)
                     Button(open ? "Hide schools" : "Show schools") { withAnimation { open.toggle() } }
-                        .font(.subheadline)
+                        .font(.forgeSans(.subheadline))
                         .accessibilityValue(open ? "Expanded" : "Collapsed")
                 }
                 if open { grid }
@@ -213,11 +213,11 @@ struct SetupResearchBoard: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Theme.Spacing.xs)], spacing: Theme.Spacing.xs) {
             ForEach(cards) { card in
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(card.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(2)
+                    Text(card.name).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(2)
                     HStack(spacing: 4) {
                         if ["searching", "reading", "saved"].contains(card.stage) { ProgressView().controlSize(.mini) }
                         if card.stage == "done" { Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.success) }
-                        Text(SetupChat.stageLabel(card.stage)).font(.caption).foregroundStyle(Theme.muted)
+                        Text(SetupChat.stageLabel(card.stage)).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                     }
                     Text(SetupChat.cardDetail(card).isEmpty ? " " : SetupChat.cardDetail(card))
                         .font(.forgeNumber(.caption2)).foregroundStyle(Theme.mutedSoft)

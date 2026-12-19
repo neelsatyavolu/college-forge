@@ -88,7 +88,7 @@ struct ScattergramChart: View {
             }
         }
         .chartXAxisLabel(position: .bottom, alignment: .center) {
-            Text("SAT").font(.caption2).foregroundStyle(Theme.muted)
+            Text("SAT").font(.forgeSans(.caption2)).foregroundStyle(Theme.muted)
         }
         .frame(height: 240)
         .accessibilityElement(children: .ignore)
@@ -120,7 +120,7 @@ struct ScattergramLegend: View {
     private func item(_ title: String, systemImage: String, tint: Color) -> some View {
         HStack(spacing: Theme.Spacing.xxs) {
             Image(systemName: systemImage).font(.system(size: 9, weight: .bold)).foregroundStyle(tint)
-            Text(title).font(.caption).foregroundStyle(Theme.muted)
+            Text(title).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
         }
     }
 }

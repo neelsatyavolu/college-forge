@@ -17,7 +17,7 @@ struct ImportCollegeAppsSheet: View {
             Form {
                 Section {
                     Text("Sign in with your College Apps email and password. Forge copies your schools, statuses, dates, notes and portal logins, then signs out of College Apps. Your College Apps password is used once and never saved.")
-                        .font(.subheadline)
+                        .font(.forgeSans(.subheadline))
                         .foregroundStyle(Theme.body)
                 }
                 Section {

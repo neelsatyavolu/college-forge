@@ -25,7 +25,7 @@ struct DeadlineRow: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Text(ForgeDates.relative(item.date))
-                    .font(.caption2)
+                    .font(.forgeSans(.caption2))
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
             }
@@ -34,7 +34,7 @@ struct DeadlineRow: View {
                 Text(item.title).foregroundStyle(Theme.ink)
                 if !item.detail.isEmpty {
                     Label(item.detail, systemImage: item.systemImage)
-                        .font(.footnote)
+                        .font(.forgeSans(.footnote))
                         .foregroundStyle(Theme.muted)
                         .labelStyle(.titleAndIcon)
                 }
@@ -131,15 +131,15 @@ private struct ReadinessRow: View {
     var body: some View {
         HStack(spacing: Theme.Spacing.sm) {
             Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
-                .font(.title3)
+                .font(.forgeSans(.title3))
                 .foregroundStyle(item.isDone ? Theme.success : Theme.mutedSoft)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).foregroundStyle(Theme.ink)
-                Text(item.detail).font(.footnote).foregroundStyle(Theme.muted)
+                Text(item.detail).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
+                .font(.forgeSans(.footnote).weight(.semibold))
                 .foregroundStyle(Theme.mutedSoft)
         }
         .accessibilityElement(children: .combine)

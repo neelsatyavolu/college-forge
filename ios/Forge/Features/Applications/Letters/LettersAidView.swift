@@ -10,6 +10,7 @@ struct LettersAidView: View {
     var body: some View {
         List {
             FinancialAidSection(error: $error)
+            AidEstimateSection(error: $error)
             AidBySchoolSection(error: $error)
             Section {
                 if store.workspace.recommendations.isEmpty {
@@ -75,15 +76,15 @@ private struct RecommendationRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(letter.name).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
+                Text(letter.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
                 let detail = [letter.type.label, letter.subject ?? "", letter.deadline.map { "due \(ForgeDates.short($0).isEmpty ? $0 : ForgeDates.short($0))" } ?? ""]
                     .filter { !$0.isEmpty }
-                Text(detail.joined(separator: " · ")).font(.subheadline).foregroundStyle(Theme.muted)
+                Text(detail.joined(separator: " · ")).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
                 let receipts = LetterReceipts.receipts(for: letter, apps: store.applications, others: store.workspace.recommendations)
                 if !receipts.isEmpty {
                     let received = receipts.filter { $0.state == .received }.count
                     Text("\(received) of \(receipts.count) schools show it received")
-                        .font(.caption).foregroundStyle(received == receipts.count ? Theme.success : Theme.muted)
+                        .font(.forgeSans(.caption)).foregroundStyle(received == receipts.count ? Theme.success : Theme.muted)
                 }
             }
             Spacer()
@@ -98,11 +99,11 @@ private struct ScholarshipRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(scholarship.name).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
+                Text(scholarship.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
                 let amount = (scholarship.amount?.isEmpty == false ? scholarship.amount : nil) ?? "Amount TBD"
                 let due = scholarship.deadline.map { ForgeDates.short($0).isEmpty ? $0 : ForgeDates.short($0) }
                 Text(([amount] + (due.map { ["due \($0)"] } ?? [])).joined(separator: " · "))
-                    .font(.subheadline).foregroundStyle(Theme.muted)
+                    .font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
             }
             Spacer()
             Badge(text: scholarship.status.label, tone: LettersAidTone.scholarship(scholarship.status))

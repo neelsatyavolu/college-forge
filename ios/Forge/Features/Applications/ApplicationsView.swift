@@ -35,10 +35,11 @@ enum ApplicationsDestination: Hashable {
 
 /// Which presentation of the list is showing.
 enum ApplicationsMode: String, CaseIterable, Identifiable {
-    case status, dates, decisions, list
+    case today, status, dates, decisions, list
     var id: String { rawValue }
     var title: String {
         switch self {
+        case .today: "Today"
         case .status: "Status"
         case .dates: "Dates"
         case .decisions: "Decisions"
@@ -56,18 +57,24 @@ enum ApplicationsSheet: String, Identifiable {
 private struct ApplicationsHome: View {
     @Environment(WorkspaceStore.self) private var store
     @Environment(Router.self) private var router
-    @SceneStorage("applications.mode") private var mode: ApplicationsMode = .status
+    @SceneStorage("applications.mode") private var mode: ApplicationsMode = .today
     @State private var sheet: ApplicationsSheet?
 
     var body: some View {
         Group {
-            if store.applications.isEmpty {
-                ApplicationsEmptyView(sheet: $sheet)
+            // Today is the home and has its own empty state; the other views need a school first.
+            if store.applications.isEmpty && mode != .today {
+                ApplicationsEmptyView(sheet: $sheet, picker: picker)
             } else {
                 content
             }
         }
         .toolbar { ApplicationsToolbar(sheet: $sheet) }
+        .onChange(of: router.pendingApplicationsMode, initial: true) { _, wanted in
+            guard let wanted else { return }
+            if let next = ApplicationsMode(rawValue: wanted) { mode = next }
+            router.pendingApplicationsMode = nil
+        }
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case .add: AddSchoolSheet { id in router.applicationsPath.append(ApplicationRoute(id: id)) }
@@ -80,6 +87,7 @@ private struct ApplicationsHome: View {
 
     @ViewBuilder private var content: some View {
         switch mode {
+        case .today: TodayView(picker: picker, mode: $mode)
         case .status: ApplicationsStatusList(picker: picker, sheet: $sheet)
         case .dates: ApplicationsDatesList(picker: picker)
         case .decisions: DecisionsList(picker: picker)
@@ -92,7 +100,7 @@ private struct ApplicationsHome: View {
     }
 }
 
-/// Status / Dates / Decisions / List. Sits in the first list row so the large title stays visible.
+/// Today / Status / Dates / Decisions / List. Sits in the first list row so the large title stays visible.
 struct ApplicationsModePicker: View {
     @Binding var mode: ApplicationsMode
     var hiddenDecisions = 0
@@ -112,10 +120,12 @@ struct ApplicationsModePicker: View {
 
 private struct ApplicationsEmptyView: View {
     @Binding var sheet: ApplicationsSheet?
+    let picker: ApplicationsModePicker
     @Environment(WorkspaceStore.self) private var store
 
     var body: some View {
         ScrollView {
+            picker.padding(.horizontal, Theme.Spacing.md)
             ContentUnavailableView {
                 Label {
                     Text("No applications yet").font(.forgeDisplay(.title2))
@@ -132,7 +142,7 @@ private struct ApplicationsEmptyView: View {
                     Button("Bring schools from College Apps") { sheet = .importCollegeApps }
                         .buttonStyle(.forgeSecondary)
                     Button("Forward a portal setup email") { sheet = .forwardEmails }
-                        .font(.subheadline.weight(.medium))
+                        .font(.forgeSans(.subheadline).weight(.medium))
                         .padding(.top, Theme.Spacing.xxs)
                 }
                 .fixedSize(horizontal: true, vertical: false)

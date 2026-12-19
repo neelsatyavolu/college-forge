@@ -36,12 +36,14 @@ export async function saveRankingsSettings(req: NextRequest, settings: CareerSet
   return true;
 }
 
-/** The applications on the visitor's own workspace, for the List tab; empty without one. Read only. */
-export async function readOwnApps(req: NextRequest): Promise<TrackedApp[]> {
+/**
+ * The applications and saved colleges (for the major applied to at each) on the visitor's own workspace, for
+ * the List tab; empty without one. Read only.
+ */
+export async function readOwnApps(req: NextRequest): Promise<{ apps: TrackedApp[]; colleges: { slug: string; major?: string }[] }> {
   const { id } = await ownWorkspaceId(req);
-  if (!id) return [];
-  const ws = await peekWorkspace(id);
-  return ws?.tracker.apps ?? [];
+  const ws = id ? await peekWorkspace(id) : null;
+  return { apps: ws?.tracker.apps ?? [], colleges: ws?.colleges ?? [] };
 }
 
 /**

@@ -23,7 +23,7 @@ struct PortalLoginSection: View {
                     Label(login.isMaster ? "From master login" : "Saved for", systemImage: "person.badge.key")
                 }
                 if !login.hasPassword {
-                    Text("No password saved, so Forge can't check this portal.").font(.subheadline).foregroundStyle(Theme.amber)
+                    Text("No password saved, so Forge can't check this portal.").font(.forgeSans(.subheadline)).foregroundStyle(Theme.amber)
                 }
                 Button("Replace login") { editing = true }
                 Button("Forget login", role: .destructive) { confirmForget = true }

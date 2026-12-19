@@ -57,8 +57,10 @@ struct ListPrefs: Codable, Hashable, Sendable {
     var size = "any"
     var regions: [String] = []
     var notes = ""
+    /// False when the student said they aren't applying for financial aid; nil when they haven't said.
+    var needAid: Bool?
 
-    private enum CodingKeys: String, CodingKey { case ambition, appCount, settings, size, regions, notes }
+    private enum CodingKeys: String, CodingKey { case ambition, appCount, settings, size, regions, notes, needAid }
 }
 
 extension ListPrefs {
@@ -70,6 +72,7 @@ extension ListPrefs {
         size = c.string(.size, "any")
         regions = c.array(.regions)
         notes = c.string(.notes)
+        needAid = c.optionalBool(.needAid)
     }
 
     /// Encodes `appCount: null` explicitly so the server clears it ("let Forge decide").
@@ -81,5 +84,6 @@ extension ListPrefs {
         try c.encode(size, forKey: .size)
         try c.encode(regions, forKey: .regions)
         try c.encode(notes, forKey: .notes)
+        try c.encodeIfPresent(needAid, forKey: .needAid)
     }
 }

@@ -17,10 +17,10 @@ struct TimelineWeekPanel: View {
                 Button { select(.rounds) } label: {
                     HStack {
                         Text("**\(TimelineDates.plural(rounds, "school"))** still need\(rounds == 1 ? "s" : "") a round. Until you pick one, the plan aims for the earliest.")
-                            .font(.subheadline)
+                            .font(.forgeSans(.subheadline))
                             .foregroundStyle(Theme.ink)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        Text("Pick rounds").font(.subheadline.weight(.semibold))
+                        Text("Pick rounds").font(.forgeSans(.subheadline).weight(.semibold))
                     }
                 }
             }
@@ -75,7 +75,7 @@ private struct NextDates: View {
                 Text("\(next.title) · \(deadline.plan) · \(TimelineDates.shortDate(deadline.date)) (\(TimelineDates.daysLabel(TimelineDates.dayDiff(today, deadline.date))))")
                     .multilineTextAlignment(.trailing)
             }
-            .font(.subheadline)
+            .font(.forgeSans(.subheadline))
         }
         if let aid = content.upcomingAid.first {
             let what = aid.kind == .aid ? (aid.form?.form ?? aid.sub) : aid.sub
@@ -83,7 +83,7 @@ private struct NextDates: View {
                 Text("\(what) for \(aid.title) · \(TimelineDates.shortDate(aid.date)) (\(TimelineDates.daysLabel(TimelineDates.dayDiff(today, aid.date))))")
                     .multilineTextAlignment(.trailing)
             }
-            .font(.subheadline)
+            .font(.forgeSans(.subheadline))
         }
     }
 }
@@ -98,7 +98,7 @@ private struct AheadRow: View {
                 TimelineStepChip(step: item.step)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.label).foregroundStyle(Theme.ink)
-                    Text(item.school).font(.footnote).foregroundStyle(Theme.muted)
+                    Text(item.school).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text("due \(TimelineDates.weekday(item.by)), \(TimelineDates.shortDate(item.by))")

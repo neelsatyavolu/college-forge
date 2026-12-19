@@ -134,11 +134,11 @@ private struct ApplicationDetailHeader: View {
                     .font(.forgeDisplay(.title2))
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(app.portalName).font(.subheadline).foregroundStyle(Theme.muted)
+                Text(app.portalName).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
                 // Read-only here; the major is saved on the school's shortlist entry.
                 if let major = PortalPresentation.major(for: app, in: store.workspace.colleges) {
                     Text("Applying for \(Text(major).foregroundStyle(Theme.ink).fontWeight(.medium))")
-                        .font(.subheadline)
+                        .font(.forgeSans(.subheadline))
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -157,7 +157,7 @@ private struct ApplicationDetailHeader: View {
         } label: {
             HStack(spacing: 4) {
                 StatusBadge(status: app.status)
-                Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(Theme.muted)
+                Image(systemName: "chevron.up.chevron.down").font(.forgeSans(.caption2).weight(.semibold)).foregroundStyle(Theme.muted)
             }
         }
         .accessibilityLabel("Status: \(app.status.label). Change status")

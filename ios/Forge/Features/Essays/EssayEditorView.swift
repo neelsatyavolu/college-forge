@@ -139,7 +139,7 @@ private struct EssayEditorContent: View {
         .padding(.horizontal, Theme.Spacing.md)
 
         Text("The AI writing check (GPTZero or Pangram) is on the web for now.")
-            .font(.footnote)
+            .font(.forgeSans(.footnote))
             .foregroundStyle(Theme.muted)
             .padding(.horizontal, Theme.Spacing.md)
     }
@@ -188,7 +188,7 @@ private struct EssayEditorContent: View {
 
     private var editor: some View {
         TextEditor(text: Binding(get: { text }, set: { queue.edit(id: item.id, text: $0) }))
-            .font(.system(.body, design: .serif))
+            .font(.forgeDisplay(.body, weight: .regular))
             .lineSpacing(6)
             .foregroundStyle(Theme.ink)
             .scrollContentBackground(.hidden)
@@ -198,7 +198,7 @@ private struct EssayEditorContent: View {
             .overlay(alignment: .topLeading) {
                 if text.isEmpty {
                     Text("Start writing, or paste a draft. It saves to your hub, so it's on every device.")
-                        .font(.system(.body, design: .serif))
+                        .font(.forgeDisplay(.body, weight: .regular))
                         .foregroundStyle(Theme.mutedSoft)
                         .padding(.horizontal, Theme.Spacing.md + 1)
                         .padding(.top, 8)

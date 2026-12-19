@@ -26,7 +26,7 @@ struct TimelineCalendarPanel: View {
                 }
             }
             .buttonStyle(.borderless)
-            .font(.subheadline.weight(.semibold))
+            .font(.forgeSans(.subheadline).weight(.semibold))
             CalendarGrid(cells: cells, entries: entries, today: content.today)
         } header: {
             Text("\(TimelineDates.shortDate(first)) – \(TimelineDates.shortDate(last))\(last.prefix(4) != content.today.prefix(4) ? ", \(last.prefix(4))" : "")")
@@ -74,7 +74,7 @@ private struct CalendarGrid: View {
         VStack(spacing: 6) {
             HStack(spacing: 2) {
                 ForEach(Array(["M", "T", "W", "T", "F", "S", "S"].enumerated()), id: \.offset) { _, d in
-                    Text(d).font(.caption2.weight(.semibold)).foregroundStyle(Theme.muted).frame(maxWidth: .infinity)
+                    Text(d).font(.forgeSans(.caption2).weight(.semibold)).foregroundStyle(Theme.muted).frame(maxWidth: .infinity)
                 }
             }
             ForEach(0..<(cells.count / 7), id: \.self) { row in
@@ -120,7 +120,7 @@ private struct Legend: View {
             item("Decision", TimelineEvent.Kind.decision.tint)
             item("Other date", TimelineEvent.Kind.milestone.tint)
         }
-        .font(.caption2)
+        .font(.forgeSans(.caption2))
     }
 
     private func item(_ text: String, _ color: Color) -> some View {
@@ -145,12 +145,12 @@ private struct CalendarEntryRow: View {
     private var content: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             Text(entry.label)
-                .font(.caption.weight(.semibold))
+                .font(.forgeSans(.caption).weight(.semibold))
                 .foregroundStyle(entry.tint)
                 .frame(minWidth: 64, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.title).foregroundStyle(Theme.ink)
-                if !entry.sub.isEmpty { Text(entry.sub).font(.footnote).foregroundStyle(Theme.muted) }
+                if !entry.sub.isEmpty { Text(entry.sub).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

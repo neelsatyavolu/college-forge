@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The top of the Profile tab: readiness, what's due, flags, and where each application stands.
+/// The top of the Profile tab: readiness, what's due, letters and interviews, flags, score sends, and where each application stands.
 struct ProgressOverviewSections: View {
     @Environment(WorkspaceStore.self) private var store
 
@@ -15,7 +15,10 @@ struct ProgressOverviewSections: View {
             }
         }
         UpcomingDeadlinesSection(deadlines: deadlines)
+        LetterTasksSection()
+        InterviewsAheadSection()
         FlagsSection(flags: store.tracker.flags)
+        ScoreSendsSection()
         if summary.total > 0 {
             ApplicationGroupsSections(summary: summary)
         }
@@ -37,7 +40,7 @@ private struct ProgressHeader: View {
                     .font(.forgeDisplay(.title3))
                     .foregroundStyle(Theme.ink)
                 Text(summary.total > 0 ? summary.headline(flags: flags) : "Add the schools you're applying to and they'll show up here.")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -63,7 +66,7 @@ private struct UpcomingDeadlinesSection: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Timeline").foregroundStyle(Theme.ink)
                         Text("Every date, and a week-by-week essay plan")
-                            .font(.footnote)
+                            .font(.forgeSans(.footnote))
                             .foregroundStyle(Theme.muted)
                     }
                 } icon: {
@@ -76,7 +79,7 @@ private struct UpcomingDeadlinesSection: View {
                 Spacer()
                 if deadlines.count > 4 {
                     NavigationLink("See all \(deadlines.count)", value: ProfileRoute.deadlines)
-                        .font(.subheadline)
+                        .font(.forgeSans(.subheadline))
                         .textCase(nil)
                 }
             }
@@ -99,7 +102,7 @@ private struct FlagsSection: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(flag.text).foregroundStyle(Theme.ink)
                         if !flag.scope.isEmpty {
-                            Text(flag.scope).font(.footnote).foregroundStyle(Theme.muted)
+                            Text(flag.scope).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                         }
                     }
                 } icon: {

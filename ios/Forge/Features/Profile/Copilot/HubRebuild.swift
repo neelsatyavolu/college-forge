@@ -106,12 +106,12 @@ struct HubRebuildSection: View {
             }
             .disabled(model.running)
             if !model.log.isEmpty {
-                Text(model.log).font(.footnote).foregroundStyle(Theme.body).contentTransition(.opacity)
+                Text(model.log).font(.forgeSans(.footnote)).foregroundStyle(Theme.body).contentTransition(.opacity)
             }
             if let error = model.error {
-                Text(error).font(.footnote).foregroundStyle(Theme.danger)
+                Text(error).font(.forgeSans(.footnote)).foregroundStyle(Theme.danger)
             } else if let message = model.message {
-                Text(message).font(.footnote).foregroundStyle(Theme.body)
+                Text(message).font(.forgeSans(.footnote)).foregroundStyle(Theme.body)
             }
         } header: {
             Text("Setup")

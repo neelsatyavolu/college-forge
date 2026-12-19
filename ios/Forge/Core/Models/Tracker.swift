@@ -151,6 +151,10 @@ struct KeyDate: Codable, Hashable, Sendable {
     /// "Deadline" or "Decision".
     var kind: String
     var estimated: Bool
+    /// The exact release moment ("2027-03-26T23:00:00Z") when the school gave a time and zone (decision dates).
+    var at: String? = nil
+    /// Research projected the date from past cycles rather than finding it announced.
+    var projected = false
 }
 
 extension KeyDate {
@@ -159,6 +163,8 @@ extension KeyDate {
         date = c.string(.date)
         kind = c.string(.kind)
         estimated = c.bool(.estimated)
+        at = c.optionalString(.at)
+        projected = c.bool(.projected)
     }
 }
 

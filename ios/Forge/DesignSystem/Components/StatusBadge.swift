@@ -12,7 +12,7 @@ struct Badge: View {
                 Circle().fill(tone).frame(width: 6, height: 6)
             }
             Text(text)
-                .font(.caption.weight(.semibold))
+                .font(.forgeSans(.caption).weight(.semibold))
                 .foregroundStyle(Theme.ink)
                 .lineLimit(1)
         }

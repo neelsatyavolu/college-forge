@@ -84,10 +84,10 @@ private struct RoundRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-            Text(row.title).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
+            Text(row.title).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
             if row.options.isEmpty {
                 Text("No deadlines saved. Rebuild deadlines in Settings or ask the copilot.")
-                    .font(.footnote)
+                    .font(.forgeSans(.footnote))
                     .foregroundStyle(Theme.muted)
             } else {
                 HStack {
@@ -134,8 +134,8 @@ struct TimelineAidPanel: View {
             Section {
                 ForEach(used, id: \.id) { form in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(form.form).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
-                        Text(form.note).font(.footnote).foregroundStyle(Theme.muted)
+                        Text(form.form).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
+                        Text(form.note).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                     }
                 }
                 if forms.isEmpty {

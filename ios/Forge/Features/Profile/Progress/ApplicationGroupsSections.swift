@@ -116,7 +116,7 @@ private struct FollowUpRow: View {
                 markDone()
             } label: {
                 Image(systemName: "circle")
-                    .font(.title3)
+                    .font(.forgeSans(.title3))
                     .foregroundStyle(Theme.accent)
             }
             .buttonStyle(.borderless)
@@ -124,7 +124,7 @@ private struct FollowUpRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.followUp.text).foregroundStyle(Theme.ink)
-                Text(item.appName).font(.footnote).foregroundStyle(Theme.muted)
+                Text(item.appName).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())

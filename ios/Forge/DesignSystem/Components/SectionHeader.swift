@@ -16,14 +16,14 @@ struct SectionHeader: View {
                     .foregroundStyle(Theme.ink)
                 if let detail {
                     Text(detail)
-                        .font(.footnote)
+                        .font(.forgeSans(.footnote))
                         .foregroundStyle(Theme.muted)
                 }
             }
             Spacer(minLength: Theme.Spacing.sm)
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
-                    .font(.subheadline.weight(.medium))
+                    .font(.forgeSans(.subheadline).weight(.medium))
                     .tint(Theme.accent)
             }
         }

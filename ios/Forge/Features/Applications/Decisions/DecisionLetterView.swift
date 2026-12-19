@@ -13,6 +13,7 @@ struct DecisionLetterView: View {
     @State private var letter: DecisionLetter?
     @State private var error: APIError?
     @State private var pdfFile: URL?
+    @State private var fullScreen = false
 
     var body: some View {
         NavigationStack {
@@ -26,7 +27,15 @@ struct DecisionLetterView: View {
                             ShareLink(item: pdfFile) { Label("Share", systemImage: "square.and.arrow.up") }
                         }
                     }
+                    if letter?.pdfData != nil {
+                        ToolbarItem(placement: .primaryAction) {
+                            Button { fullScreen = true } label: { Label("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") }
+                        }
+                    }
                 }
+        }
+        .fullScreenCover(isPresented: $fullScreen) {
+            if let data = letter?.pdfData { FullScreenPDFLetter(data: data, school: app.name, shareFile: pdfFile) }
         }
         .task { await load() }
         .onDisappear {
@@ -44,7 +53,7 @@ struct DecisionLetterView: View {
             default:
                 ScrollView {
                     Text(letter.text)
-                        .font(.body)
+                        .font(.forgeSans(.body))
                         .foregroundStyle(Theme.body)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -124,13 +133,19 @@ private struct HTMLLetter: UIViewRepresentable {
     }
 }
 
-private struct PDFLetter: UIViewRepresentable {
+/// The PDF as paper: pages fitted to the width, no thumbnails or toolbar, a soft shadow under each page.
+struct PDFLetter: UIViewRepresentable {
     let data: Data
 
     func makeUIView(context: Context) -> PDFView {
         let view = PDFView()
-        view.autoScales = true
+        view.displayMode = .singlePageContinuous
+        view.displayDirection = .vertical
+        view.displaysPageBreaks = true
+        view.pageShadowsEnabled = true
+        view.backgroundColor = UIColor(Theme.surface)
         view.document = PDFDocument(data: data)
+        view.autoScales = true
         return view
     }
 

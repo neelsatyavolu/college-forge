@@ -12,6 +12,7 @@ struct MoreCalendarFeedSection: View {
     @Environment(WorkspaceStore.self) private var store
     @Environment(\.openURL) private var openURL
     @State private var feed: CalendarFeedLink?
+    @State private var prefs: MoreCalendarPrefs?
     @State private var loaded = false
     /// The first load failed: offer a retry, never "Make calendar link", which would replace a link that exists.
     @State private var loadFailed = false
@@ -20,6 +21,16 @@ struct MoreCalendarFeedSection: View {
     @State private var error: APIError?
 
     var body: some View {
+        Group {
+            feedSection
+            if let prefs, loaded, !loadFailed {
+                MoreCalendarOptionsSection(prefs: Binding(get: { prefs }, set: { self.prefs = $0 }))
+            }
+        }
+        .task { await load() }
+    }
+
+    private var feedSection: some View {
         Section {
             if !loaded {
                 ProgressView().frame(maxWidth: .infinity)
@@ -59,9 +70,8 @@ struct MoreCalendarFeedSection: View {
         } header: {
             Text("Subscribe in your calendar")
         } footer: {
-            Text("A private link that keeps Calendar up to date with every deadline, decision date and follow-up. Application deadlines get a reminder 3 days before. Anyone with the link can see these dates.")
+            Text("A private link that keeps Calendar up to date with your deadlines, decision dates and follow-ups. Choose what goes on it below. \((prefs ?? .defaults).reminderSentence) Calendars check for changes every few hours. Anyone with the link can see these dates, so share it only with family.")
         }
-        .task { await load() }
         .confirmationDialog("Reset the calendar link?", isPresented: $confirmingReset, titleVisibility: .visible) {
             Button("Make a new link", role: .destructive) { change("create") }
             Button("Turn off the link", role: .destructive) { change("revoke") }
@@ -73,7 +83,9 @@ struct MoreCalendarFeedSection: View {
 
     private func load() async {
         do {
-            feed = try await store.api.calendarFeed()
+            let reply = try await store.api.moreCalendar()
+            feed = reply.data
+            prefs = reply.prefs ?? .defaults
             loadFailed = false
         } catch {
             loadFailed = true

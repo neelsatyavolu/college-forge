@@ -68,22 +68,22 @@ struct WidgetItemRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: item.symbol)
-                .font(.caption)
+                .font(.forgeSans(.caption))
                 .foregroundStyle(item.tint)
                 .frame(width: 16)
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.forgeSans(.subheadline).weight(.semibold))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
                 Text(item.detail)
-                    .font(.caption)
+                    .font(.forgeSans(.caption))
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
             }
             Spacer(minLength: 6)
             Text(item.headline(now: now))
-                .font(.caption.weight(.medium))
+                .font(.forgeSans(.caption).weight(.medium))
                 .foregroundStyle(item.tier <= 1 ? item.tint : Theme.muted)
                 .lineLimit(1)
                 .multilineTextAlignment(.trailing)
@@ -100,7 +100,7 @@ struct WidgetLeadItem: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Label(item.headline(now: now), systemImage: item.symbol)
-                .font(.caption.weight(.semibold))
+                .font(.forgeSans(.caption).weight(.semibold))
                 .foregroundStyle(item.tint)
                 .labelStyle(.titleAndIcon)
                 .lineLimit(1)
@@ -110,7 +110,7 @@ struct WidgetLeadItem: View {
                 .lineLimit(titleLines)
                 .minimumScaleFactor(0.85)
             Text(item.detail)
-                .font(.caption)
+                .font(.forgeSans(.caption))
                 .foregroundStyle(Theme.muted)
                 .lineLimit(2)
         }
@@ -126,7 +126,7 @@ struct WidgetMessage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Image(systemName: symbol)
-                .font(.title3)
+                .font(.forgeSans(.title3))
                 .foregroundStyle(Theme.accent)
                 .padding(.bottom, 2)
             Text(title)
@@ -134,7 +134,7 @@ struct WidgetMessage: View {
                 .foregroundStyle(Theme.ink)
                 .lineLimit(2)
             Text(detail)
-                .font(.caption)
+                .font(.forgeSans(.caption))
                 .foregroundStyle(Theme.muted)
                 .lineLimit(3)
         }

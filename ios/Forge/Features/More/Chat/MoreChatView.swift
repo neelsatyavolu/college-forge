@@ -41,7 +41,7 @@ struct MoreChatView: View {
             VStack(spacing: 0) {
                 if let note = model.saveNote, model.error == nil {
                     Text(note)
-                        .font(.footnote)
+                        .font(.forgeSans(.footnote))
                         .foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, Theme.Spacing.md)
@@ -56,8 +56,8 @@ struct MoreChatView: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 VStack(spacing: 0) {
-                    Text("Copilot").font(.headline)
-                    Text(model.headerLabel).font(.caption).foregroundStyle(model.canSend ? Theme.muted : Theme.coral)
+                    Text("Copilot").font(.forgeSans(.headline, weight: .semibold))
+                    Text(model.headerLabel).font(.forgeSans(.caption)).foregroundStyle(model.canSend ? Theme.muted : Theme.coral)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -97,7 +97,7 @@ private struct MoreChatIntro: View {
             HStack(alignment: .top, spacing: Theme.Spacing.sm) {
                 ForgeMark(size: 28)
                 Text(MoreChatSuggestions.intro(for: workspace))
-                    .font(.body)
+                    .font(.forgeSans(.body))
                     .foregroundStyle(Theme.body)
             }
             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
@@ -109,7 +109,7 @@ private struct MoreChatIntro: View {
                             Spacer(minLength: Theme.Spacing.xs)
                             Image(systemName: "arrow.up.circle").foregroundStyle(Theme.accent)
                         }
-                        .font(.subheadline)
+                        .font(.forgeSans(.subheadline))
                         .foregroundStyle(Theme.ink)
                         .padding(Theme.Spacing.sm)
                         .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
@@ -132,9 +132,9 @@ private struct MoreChatConnectCard: View {
 
     var body: some View {
         Card {
-            Text("Connect an AI to start").font(.headline).foregroundStyle(Theme.ink)
+            Text("Connect an AI to start").font(.forgeSans(.headline, weight: .semibold)).foregroundStyle(Theme.ink)
             Text("The copilot runs on your own Grok or ChatGPT account. The rest of Forge works without AI.")
-                .font(.subheadline)
+                .font(.forgeSans(.subheadline))
                 .foregroundStyle(Theme.muted)
             Button("Set up AI providers", action: open)
                 .buttonStyle(.forgePrimary)
@@ -152,7 +152,7 @@ private struct MoreChatProgress: View {
         HStack(spacing: Theme.Spacing.xs) {
             ProgressView().controlSize(.small)
             Text(text.isEmpty ? "Working…" : text)
-                .font(.footnote)
+                .font(.forgeSans(.footnote))
                 .foregroundStyle(Theme.muted)
                 .contentTransition(.opacity)
                 .animation(.easeInOut, value: text)

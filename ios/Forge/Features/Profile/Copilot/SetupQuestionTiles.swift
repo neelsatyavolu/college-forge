@@ -10,7 +10,7 @@ struct SetupQuestionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             if !SetupChat.leadSays(lead, prompt: question.prompt), !question.prompt.isEmpty {
-                Text(question.prompt).font(.headline).foregroundStyle(Theme.ink)
+                Text(question.prompt).font(.forgeSans(.headline, weight: .semibold)).foregroundStyle(Theme.ink)
             }
             tiles
         }
@@ -47,9 +47,9 @@ struct SetupTile: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                Text(label).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
                 if let hint, !hint.isEmpty {
-                    Text(hint).font(.caption).foregroundStyle(Theme.muted)
+                    Text(hint).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                 }
             }
             .multilineTextAlignment(.leading)
@@ -86,7 +86,7 @@ struct SetupChoiceGrid: View {
                         .buttonStyle(.forgePrimary)
                         .fixedSize()
                         .disabled(picked.isEmpty)
-                    Text("Pick all that apply").font(.caption).foregroundStyle(Theme.muted)
+                    Text("Pick all that apply").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                 }
             }
         }
@@ -126,7 +126,7 @@ struct SetupNumberTile: View {
                 .fixedSize()
                 .disabled(!valid)
             Button("I don't know") { answer("I don't know it yet") }
-                .font(.subheadline)
+                .font(.forgeSans(.subheadline))
         }
     }
 }
@@ -147,12 +147,12 @@ struct SetupUploadTile: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Button { importing = true } label: {
                 HStack(spacing: Theme.Spacing.sm) {
-                    if uploading { ProgressView() } else { Image(systemName: "arrow.up.doc").font(.title3) }
+                    if uploading { ProgressView() } else { Image(systemName: "arrow.up.doc").font(.forgeSans(.title3)) }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(uploading ? "Reading your file…" : title ?? (compact ? "Upload a resume or activities list" : "Upload your transcript"))
-                            .font(.subheadline.weight(.semibold))
+                            .font(.forgeSans(.subheadline).weight(.semibold))
                             .multilineTextAlignment(.leading)
-                        Text("PDF, Word, text or Markdown · up to 15 MB").font(.caption).foregroundStyle(Theme.muted)
+                        Text("PDF, Word, text or Markdown · up to 15 MB").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                     }
                     Spacer(minLength: 0)
                 }
@@ -164,10 +164,10 @@ struct SetupUploadTile: View {
             }
             .buttonStyle(.plain)
             .disabled(uploading)
-            if let error { Text(error).font(.footnote).foregroundStyle(Theme.danger) }
+            if let error { Text(error).font(.forgeSans(.footnote)).foregroundStyle(Theme.danger) }
             if !compact, onUploaded == nil {
                 Button("I'll type my grades instead") { answer("I don't have my transcript handy. Let's do it by hand.") }
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .disabled(uploading)
             }
         }
@@ -218,7 +218,7 @@ struct SetupSchoolSearchTile: View {
                 FlowLayout(spacing: Theme.Spacing.xs) {
                     ForEach(picked, id: \.self) { name in
                         Button { picked.removeAll { $0 == name } } label: {
-                            Label(name, systemImage: "xmark").labelStyle(.titleAndIcon).font(.footnote)
+                            Label(name, systemImage: "xmark").labelStyle(.titleAndIcon).font(.forgeSans(.footnote))
                         }
                         .buttonStyle(.bordered)
                         .accessibilityLabel("Remove \(name)")
@@ -238,7 +238,7 @@ struct SetupSchoolSearchTile: View {
             }
             ForEach(matches) { school in
                 Button(school.name) { add(school.name) }
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }

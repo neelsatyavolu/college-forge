@@ -16,7 +16,7 @@ struct ShortlistAssessButton: View {
                 Text("Assess all \(count)")
             }
         }
-        .font(.subheadline.weight(.medium))
+        .font(.forgeSans(.subheadline).weight(.medium))
         .disabled(chances.isBusy)
         .accessibilityHint("Sorts each school into reach, target or likely: from your grades and scores where it can, otherwise from an AI estimate of your chances. The AI step needs ChatGPT or Grok connected.")
     }
@@ -33,7 +33,7 @@ struct ShortlistAssessStatusSection: View {
                     ChancesProgress(fraction: chances.fraction, text: chances.progress)
                 } else {
                     Label(chances.progress, systemImage: "arrow.triangle.2.circlepath")
-                        .font(.footnote)
+                        .font(.forgeSans(.footnote))
                         .foregroundStyle(Theme.muted)
                 }
             } footer: {
@@ -43,11 +43,11 @@ struct ShortlistAssessStatusSection: View {
             Section {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     if !outcome.notice.isEmpty {
-                        Text(outcome.notice).font(.footnote).foregroundStyle(Theme.muted)
+                        Text(outcome.notice).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                     }
                     if let error = outcome.error {
                         Label(error, systemImage: "exclamationmark.circle")
-                            .font(.footnote)
+                            .font(.forgeSans(.footnote))
                             .foregroundStyle(Theme.danger)
                     }
                 }

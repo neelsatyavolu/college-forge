@@ -45,7 +45,7 @@ private struct MoreExportSection: View {
                             .frame(width: 28)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(format.title).foregroundStyle(Theme.ink)
-                            Text(format.detail).font(.subheadline).foregroundStyle(Theme.muted)
+                            Text(format.detail).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         if downloading == format {
@@ -101,11 +101,11 @@ private struct MoreExportReadySheet: View {
                 .foregroundStyle(Theme.accent)
             VStack(spacing: Theme.Spacing.xxs) {
                 Text(file.url.lastPathComponent)
-                    .font(.headline)
+                    .font(.forgeSans(.headline, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.center)
                 Text(file.message)
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
             }
@@ -177,18 +177,18 @@ private struct MoreAdvisorNoteRow: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
             HStack(alignment: .firstTextBaseline) {
                 Text(note.author.isEmpty ? "Advisor" : note.author)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.forgeSans(.subheadline).weight(.semibold))
                     .foregroundStyle(Theme.ink)
                 Spacer()
                 Text(note.createdDate.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption)
+                    .font(.forgeSans(.caption))
                     .foregroundStyle(Theme.muted)
             }
             if let essayLabel {
-                Text("On \(essayLabel)").font(.caption).foregroundStyle(Theme.muted)
+                Text("On \(essayLabel)").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
             }
             Text(note.body)
-                .font(.body)
+                .font(.forgeSans(.body))
                 .foregroundStyle(Theme.body)
                 .textSelection(.enabled)
         }

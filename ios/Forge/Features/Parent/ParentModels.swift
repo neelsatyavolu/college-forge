@@ -162,8 +162,12 @@ struct ParentDashboardData: Decodable, Sendable {
     var recommendations: [Recommendation]?
     var scholarships: [Scholarship]?
     var financialAid: FinancialAid?
+    /// Which aid forms each school needs and when (lib/aid-plan.ts sharedAidPlan). Standard and Full only.
+    var aidBySchool: [AidSchool]?
     var applicant: Applicant?
     var profile: Profile?
+    /// `profile.testing.act`, which `TestScores` doesn't carry.
+    var act: String?
     var essays: EssaySet?
     var essayDrafts: [String: String]
     var role: FollowerRole
@@ -173,7 +177,18 @@ struct ParentDashboardData: Decodable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case level, levelLabel, levelSummary, student, progress, criticalDates, colleges, recommendations, scholarships
-        case financialAid, applicant, profile, essays, essayDrafts, role, notes
+        case financialAid, aidBySchool, applicant, profile, essays, essayDrafts, role, notes
+    }
+
+    private struct ACTOnly: Decodable {
+        var act: String?
+
+        private enum Keys: String, CodingKey { case testing, act }
+
+        init(from decoder: any Decoder) throws {
+            let c = try decoder.container(keyedBy: Keys.self)
+            act = (try? c.nestedContainer(keyedBy: Keys.self, forKey: .testing))?.optionalString(.act)
+        }
     }
 
     init(from decoder: any Decoder) throws {
@@ -189,8 +204,10 @@ struct ParentDashboardData: Decodable, Sendable {
         recommendations = c.contains(.recommendations) ? c.array(.recommendations) : nil
         scholarships = c.contains(.scholarships) ? c.array(.scholarships) : nil
         financialAid = c.optional(FinancialAid.self, .financialAid)
+        aidBySchool = c.contains(.aidBySchool) ? c.array(.aidBySchool) : nil
         applicant = c.optional(Applicant.self, .applicant)
         profile = c.optional(Profile.self, .profile)
+        act = c.optional(ACTOnly.self, .profile)?.act
         essays = c.optional(EssaySet.self, .essays)
         essayDrafts = c.dictionary(.essayDrafts)
         role = FollowerRole(c.string(.role, "parent"))

@@ -21,6 +21,12 @@ struct ProfileSummarySections: View {
                 SummaryRow(title: "AP exam scores", systemImage: "checkmark.seal",
                            detail: p.testing.aps.isEmpty ? "None yet" : p.testing.aps.map(\.score).joined(separator: " · "))
             }
+            NavigationLink(value: ProfileRoute.transcript) {
+                SummaryRow(title: "Transcript", systemImage: "list.bullet.rectangle", detail: transcriptDetail(p.coursework))
+            }
+            NavigationLink(value: ProfileRoute.collegeCourses) {
+                SummaryRow(title: "College courses", systemImage: "building.columns", detail: collegeDetail(p.coursework))
+            }
             NavigationLink(value: ProfileRoute.coursework) {
                 SummaryRow(title: "Coursework", systemImage: "books.vertical", detail: courseworkDetail(p.coursework))
             }
@@ -53,6 +59,20 @@ struct ProfileSummarySections: View {
         return parts.isEmpty ? "Not filled in" : parts.joined(separator: " · ")
     }
 
+    private func transcriptDetail(_ c: Coursework) -> String {
+        let classes = c.transcript ?? []
+        guard !classes.isEmpty else { return "None yet" }
+        let n = "\(classes.count) class\(classes.count == 1 ? "" : "es")"
+        return ProfileTranscript.gpa(classes, method: c.gpaMethod).map { "\(n) · \($0) UW" } ?? n
+    }
+
+    private func collegeDetail(_ c: Coursework) -> String {
+        let courses = c.dualEnrollment ?? []
+        guard !courses.isEmpty else { return "None yet" }
+        let n = "\(courses.count) course\(courses.count == 1 ? "" : "s")"
+        return ProfileTranscript.collegeGpa(courses).map { "\(n) · \($0) GPA" } ?? n
+    }
+
     private func courseworkDetail(_ c: Coursework) -> String {
         let n = c.honors.count + c.aps.count + c.senior.count
         return n == 0 ? "None yet" : "\(n) course\(n == 1 ? "" : "s")"
@@ -72,10 +92,10 @@ private struct SummaryRow: View {
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).foregroundStyle(Theme.ink)
-                Text(detail).font(.footnote).foregroundStyle(Theme.muted).lineLimit(2)
+                Text(detail).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted).lineLimit(2)
                 if let warning {
                     Label(warning, systemImage: "exclamationmark.triangle.fill")
-                        .font(.footnote)
+                        .font(.forgeSans(.footnote))
                         .foregroundStyle(Theme.coral)
                 }
             }
@@ -102,7 +122,7 @@ private struct ProfileStatsGrid: View {
             }
             // GPA by year, with the trend and 10th–11th GPA the server derives from it.
             if let years = GPAYears.summary(applicant) {
-                Text(years).font(.footnote).monospacedDigit().foregroundStyle(Theme.body)
+                Text(years).font(.forgeSans(.footnote)).monospacedDigit().foregroundStyle(Theme.body)
             }
         }
         .padding(.vertical, Theme.Spacing.xs)
@@ -120,7 +140,7 @@ private struct Stat: View {
             Text(value.isPresentStat ? value : "—")
                 .font(.forgeNumber(.title2, weight: .semibold))
                 .foregroundStyle(value.isPresentStat ? Theme.ink : Theme.mutedSoft)
-            Text(hint).font(.caption).foregroundStyle(Theme.muted).lineLimit(2)
+            Text(hint).font(.forgeSans(.caption)).foregroundStyle(Theme.muted).lineLimit(2)
         }
         .accessibilityElement(children: .combine)
     }

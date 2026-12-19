@@ -2,7 +2,7 @@ import Foundation
 
 /// Screens pushed on the Profile tab's stack.
 enum ProfileRoute: Hashable {
-    case about, academics, apScores, coursework, activities, honors, deadlines, readiness
+    case about, academics, apScores, coursework, transcript, collegeCourses, activities, honors, deadlines, readiness
 }
 
 /// Where a readiness item leads: an editor here, or another tab.

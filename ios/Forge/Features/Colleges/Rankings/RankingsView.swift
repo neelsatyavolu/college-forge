@@ -10,8 +10,11 @@ struct RankingsDetailRoute: Hashable {
 struct RankingsView: View {
     @Environment(WorkspaceStore.self) private var store
     @Environment(RankingsModel.self) private var model
+    @Environment(Router.self) private var router
     @State private var showSettings = false
     @State private var showMethod = false
+    /// The Kickstart tab is drawn here from its own file, so the career request keeps its last view.
+    @AppStorage("forge.rankings.kickstart") private var kickstart = false
 
     var body: some View {
         content
@@ -21,7 +24,7 @@ struct RankingsView: View {
                     Button { showSettings = true } label: {
                         Label("Adjust the ranking", systemImage: "slider.horizontal.3")
                     }
-                    .disabled(model.response == nil)
+                    .disabled(model.response == nil || kickstart)
                 }
             }
             .sheet(isPresented: $showSettings) {
@@ -44,25 +47,41 @@ struct RankingsView: View {
         case .failed(let error):
             ErrorStateView(error: error) { await model.load(api: store.api, debounce: false) }
         case .loaded(let response):
-            list(response)
+            if kickstart {
+                KickstartListView { strip(response) }
+            } else {
+                list(response)
+            }
         }
     }
 
     private func list(_ response: RankingsResponse) -> some View {
         List {
             Section {
-                RankingsTabStrip(tabs: response.tabs, selected: response.view) { model.select(view: $0) }
+                strip(response)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             }
             .listSectionSpacing(Theme.Spacing.xs)
 
             Section {
+                // The web's List switch ("Your schools / Career rankings"): the student's own ranked list.
+                Button { router.openApplications(mode: "list") } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Your schools").font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                            Text("Your applications ranked on all five rankings").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.forgeSans(.footnote).weight(.semibold)).foregroundStyle(Theme.mutedSoft)
+                    }
+                }
+                .accessibilityHint("Opens the List view on the Applications tab")
                 NavigationLink(value: OfficialRankingsRoute()) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Official rankings").font(.body.weight(.medium)).foregroundStyle(Theme.ink)
+                        Text("Official rankings").font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
                         Text("U.S. News, liberal arts, Forbes and Niche, as published")
-                            .font(.caption)
+                            .font(.forgeSans(.caption))
                             .foregroundStyle(Theme.muted)
                     }
                 }
@@ -91,12 +110,29 @@ struct RankingsView: View {
         .refreshable { await model.load(api: store.api, debounce: false) }
     }
 
+    /// The server's tabs with Kickstart after All majors, where the website puts it.
+    private func strip(_ response: RankingsResponse) -> some View {
+        RankingsTabStrip(tabs: Self.tabs(response.tabs), selected: kickstart ? Self.kickstartTab.id : response.view) { id in
+            kickstart = id == Self.kickstartTab.id
+            if !kickstart { model.select(view: id) }
+        }
+    }
+
+    nonisolated static let kickstartTab = RankingsTab(id: "kickstart", label: "Kickstart")
+
+    nonisolated static func tabs(_ tabs: [RankingsTab]) -> [RankingsTab] {
+        var out = tabs.filter { $0.id != kickstartTab.id }
+        let at = out.firstIndex { $0.id == "overall" }.map { $0 + 1 } ?? out.count
+        out.insert(kickstartTab, at: at)
+        return out
+    }
+
     private func header(_ response: RankingsResponse) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(response.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+            Text(response.title).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
             Text(resultLine(response)).foregroundStyle(Theme.muted)
         }
-        .font(.footnote)
+        .font(.forgeSans(.footnote))
         .textCase(nil)
         .padding(.bottom, Theme.Spacing.xxs)
     }
@@ -120,7 +156,7 @@ struct RankingsView: View {
                 Text("Not ranked here: \(response.missing.joined(separator: ", ")). These schools don’t offer it as a bachelor’s major, or have too few federally aided graduates for pay to be published.")
             }
             Button("How the ranking works") { showMethod = true }
-                .font(.footnote.weight(.semibold))
+                .font(.forgeSans(.footnote).weight(.semibold))
                 .foregroundStyle(Theme.accent)
         }
         .padding(.top, Theme.Spacing.xs)
@@ -133,11 +169,11 @@ struct RankingsView: View {
             }
         } header: {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Your judged list").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                Text("Your judged list").font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
                 Text("\(ai.list.count) schools, ranked by hand\(ai.made.isEmpty ? "" : " (\(ai.made))"). Formula is your My path rank at default settings. Only you can see this list.")
                     .foregroundStyle(Theme.muted)
             }
-            .font(.footnote)
+            .font(.forgeSans(.footnote))
             .textCase(nil)
         } footer: {
             if !ai.about.isEmpty { Text(ai.about).padding(.top, Theme.Spacing.xs) }
@@ -162,7 +198,7 @@ private struct RankingsTabStrip: View {
                             onSelect(tab.id)
                         } label: {
                             Text(tab.label)
-                                .font(.subheadline.weight(isOn ? .semibold : .regular))
+                                .font(.forgeSans(.subheadline).weight(isOn ? .semibold : .regular))
                                 .padding(.horizontal, Theme.Spacing.sm)
                                 .padding(.vertical, 7)
                                 .foregroundStyle(isOn ? Theme.canvas : Theme.body)
@@ -203,13 +239,13 @@ struct RankingsRowView: View {
             SchoolLogo(name: row.name, path: row.logo, config: config, size: 36)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: Theme.Spacing.xxs) {
-                    Text(row.name).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
+                    Text(row.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
                     if row.admitted { RankingsAdmittedBadge() }
                 }
-                Text(row.place).font(.caption).foregroundStyle(Theme.muted)
+                Text(row.place).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                 if !row.notes.isEmpty {
                     Text(row.notes.joined(separator: " · "))
-                        .font(.caption)
+                        .font(.forgeSans(.caption))
                         .foregroundStyle(Theme.mutedSoft)
                         .lineLimit(2)
                 }
@@ -246,7 +282,7 @@ struct RankingsScoreBar: View {
 struct RankingsAdmittedBadge: View {
     var body: some View {
         Text("Admitted")
-            .font(.caption2.weight(.semibold))
+            .font(.forgeSans(.caption2).weight(.semibold))
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .foregroundStyle(Theme.success)
@@ -267,11 +303,11 @@ private struct RankingsAiRow: View {
             SchoolLogo(name: item.school, path: item.logo, config: config, size: 36)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: Theme.Spacing.xxs) {
-                    Text(item.school).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
+                    Text(item.school).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
                     if item.admitted { RankingsAdmittedBadge() }
                 }
-                if let place = item.place { Text(place).font(.caption).foregroundStyle(Theme.muted) }
-                if !item.why.isEmpty { Text(item.why).font(.callout).foregroundStyle(Theme.body) }
+                if let place = item.place { Text(place).font(.forgeSans(.caption)).foregroundStyle(Theme.muted) }
+                if !item.why.isEmpty { Text(item.why).font(.forgeSans(.callout)).foregroundStyle(Theme.body) }
                 Text("Formula \(item.formula ?? "—")").font(.forgeNumber(.caption)).foregroundStyle(Theme.mutedSoft)
             }
         }

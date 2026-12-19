@@ -83,7 +83,7 @@ struct ExploreView: View {
                     .foregroundStyle(Theme.mutedSoft)
             }
         }
-        .font(.footnote)
+        .font(.forgeSans(.footnote))
         .textCase(nil)
     }
 
@@ -158,10 +158,10 @@ struct ExploreRow: View {
                 .overlay(alignment: .bottomLeading) { rankTag }
             VStack(alignment: .leading, spacing: 3) {
                 Text(college.name)
-                    .font(.body.weight(.medium))
+                    .font(.forgeSans(.body).weight(.medium))
                     .foregroundStyle(Theme.ink)
                 Text(college.location?.isEmpty == false ? college.location! : "Location unavailable")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.muted)
                 Text("Admit \(CollegesFormat.dash(college.admit)) · SAT \(CollegesFormat.dash(college.satRange))")
                     .font(.forgeNumber(.footnote, weight: .regular))
@@ -177,7 +177,7 @@ struct ExploreRow: View {
     @ViewBuilder private var rankTag: some View {
         if let (text, spoken) = rankLabel {
             Text(text)
-                .font(.caption2.weight(.bold).monospacedDigit())
+                .font(.forgeSans(.caption2).weight(.bold).monospacedDigit())
                 .foregroundStyle(.white)
                 .padding(.horizontal, 5)
                 .padding(.vertical, 2)

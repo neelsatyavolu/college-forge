@@ -13,7 +13,7 @@ struct PortalStatusSection: View {
             summary
             if let failure = app.lastFailure, app.portal?.ok != false {
                 Label("Latest check didn't finish: \(failure.error) (\(ForgeDates.ago(milliseconds: failure.at))). Showing the last good check.", systemImage: "exclamationmark.triangle")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.danger)
             }
             // Missing items show once, here: first in the checklist, which opens when anything is missing.
@@ -80,12 +80,12 @@ struct PortalStatusSection: View {
             if portal.ok {
                 VStack(alignment: .leading, spacing: 2) {
                     if !portal.statusText.isEmpty {
-                        Text("“\(portal.statusText)”").font(.body.weight(.medium)).foregroundStyle(Theme.ink)
+                        Text("“\(portal.statusText)”").font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
                     }
                     if !portal.update.isEmpty {
-                        Text(portal.update).font(.subheadline).foregroundStyle(Theme.body)
+                        Text(portal.update).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
                     }
-                    Text("Checked \(ForgeDates.ago(milliseconds: portal.checkedAt))").font(.footnote).foregroundStyle(Theme.muted)
+                    Text("Checked \(ForgeDates.ago(milliseconds: portal.checkedAt))").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                 }
             } else {
                 Label("\(PortalPresentation.errorText(portal)) · tried \(ForgeDates.ago(milliseconds: portal.checkedAt))", systemImage: "exclamationmark.triangle")
@@ -144,15 +144,15 @@ private struct PortalChecklistRow: View {
                 if missing {
                     // "Missing" sits under the name rather than in a trailing badge, so long names wrap freely.
                     Text(detail.isEmpty ? "Missing" : "Missing · \(detail.joined(separator: " · "))")
-                        .font(.footnote.weight(.medium))
+                        .font(.forgeSans(.footnote).weight(.medium))
                         .foregroundStyle(Theme.amber)
                 } else if notDueYet {
                     // Muted, not amber: mid-year grades can't be sent before first semester ends.
                     Text(([PortalPresentation.notDueNote] + detail).joined(separator: " · "))
-                        .font(.footnote)
+                        .font(.forgeSans(.footnote))
                         .foregroundStyle(Theme.muted)
                 } else if !detail.isEmpty {
-                    Text(detail.joined(separator: " · ")).font(.footnote).foregroundStyle(Theme.muted)
+                    Text(detail.joined(separator: " · ")).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                 }
             }
         }

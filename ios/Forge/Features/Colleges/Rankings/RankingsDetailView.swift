@@ -45,7 +45,7 @@ struct RankingsDetailView: View {
             if let system = row.top1System {
                 Section {
                     Text("* The top-1% figure covers the whole state system (\(system)), so it is shown but not scored.")
-                        .font(.footnote)
+                        .font(.forgeSans(.footnote))
                         .foregroundStyle(Theme.muted)
                 }
             }
@@ -64,9 +64,9 @@ struct RankingsDetailView: View {
                     Text(row.rank).font(.forgeDisplay(.title, weight: .semibold)).foregroundStyle(Theme.ink)
                     if row.admitted { RankingsAdmittedBadge() }
                 }
-                Text(row.place).font(.subheadline).foregroundStyle(Theme.muted)
+                Text(row.place).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
                 if let range = row.range {
-                    Text("\(range) if any one career measure is dropped").font(.caption).foregroundStyle(Theme.mutedSoft)
+                    Text("\(range) if any one career measure is dropped").font(.forgeSans(.caption)).foregroundStyle(Theme.mutedSoft)
                 }
                 RankingsScoreBar(score: row.score)
             }
@@ -82,7 +82,7 @@ struct RankingsDetailView: View {
         LabeledContent(label) {
             Text(value).font(.forgeNumber(.subheadline)).foregroundStyle(Theme.ink).multilineTextAlignment(.trailing)
         }
-        .font(.subheadline)
+        .font(.forgeSans(.subheadline))
     }
 }
 
@@ -93,9 +93,9 @@ private struct RankingsMeasureRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(pillar?.label ?? measure.key).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                Text(pillar?.label ?? measure.key).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
                 Spacer()
-                Text(measure.word).font(.subheadline.weight(.medium)).foregroundStyle(color)
+                Text(measure.word).font(.forgeSans(.subheadline).weight(.medium)).foregroundStyle(color)
             }
             if let percentile = measure.percentile {
                 GeometryReader { geo in
@@ -112,7 +112,7 @@ private struct RankingsMeasureRow: View {
                 Spacer(minLength: Theme.Spacing.sm)
                 Text("\(measure.share)% of score").font(.forgeNumber(.caption)).fixedSize()
             }
-            .font(.caption)
+            .font(.forgeSans(.caption))
             .foregroundStyle(Theme.muted)
         }
         .padding(.vertical, 2)

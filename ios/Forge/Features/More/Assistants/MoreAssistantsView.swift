@@ -17,7 +17,7 @@ struct MoreAssistantsView: View {
         List {
             Section {
                 Text("Let Grok, ChatGPT, Claude or another assistant keep your applications current: add schools, update statuses and dates, record decisions, add follow-ups and flags, and manage share links. It can't see your portal passwords or essays, and you approve it once with your Xanom sign-in.")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.body)
             }
             Section {
@@ -28,7 +28,7 @@ struct MoreAssistantsView: View {
                 } label: {
                     HStack {
                         Text(serverAddress)
-                            .font(.callout.monospaced())
+                            .font(.forgeSans(.callout).monospaced())
                             .foregroundStyle(Theme.ink)
                             .textSelection(.enabled)
                         Spacer()
@@ -93,7 +93,7 @@ struct MoreAssistantsView: View {
                 }
             } else if let loadError {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                    Text(loadError.message).font(.subheadline).foregroundStyle(Theme.muted)
+                    Text(loadError.message).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
                     Button("Try again") { Task { await load() } }
                 }
             } else {
@@ -147,7 +147,7 @@ private struct MoreSetupSteps: View {
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
                     Text("\(index + 1).").font(.forgeNumber(.subheadline)).foregroundStyle(Theme.muted)
-                    Text(step).font(.subheadline).foregroundStyle(Theme.body)
+                    Text(step).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
                 }
             }
         }

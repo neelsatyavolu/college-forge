@@ -48,19 +48,19 @@ private struct ParentPortalCard: View {
             HStack(spacing: Theme.Spacing.sm) {
                 SchoolLogo(name: app.name, url: logo, size: 32)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(app.name).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
-                    Text(subtitle).font(.caption).foregroundStyle(Theme.muted)
+                    Text(app.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                    Text(subtitle).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Badge(text: pill, tone: !app.missing.isEmpty ? Theme.amber : checklist.isEmpty ? Theme.mutedSoft : Theme.success)
+                Badge(text: pill, tone: !app.missing.isEmpty ? Theme.amber : allReceived ? Theme.success : Theme.mutedSoft)
             }
             if app.decision.state == .hidden {
-                Text("A decision is posted. It shows here once \(name) opens it.").font(.subheadline).foregroundStyle(Theme.body)
+                Text("A decision is posted. The result stays private until \(name) opens it.").font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
             } else if let note = portalNote {
-                Text(note).font(.subheadline).foregroundStyle(Theme.body)
+                Text(note).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
             }
             ForEach(app.missing, id: \.self) { item in
-                Label(item, systemImage: "exclamationmark.circle").font(.subheadline).foregroundStyle(Theme.amber)
+                Label(item, systemImage: "exclamationmark.circle").font(.forgeSans(.subheadline)).foregroundStyle(Theme.amber)
             }
             if !checklist.isEmpty {
                 DisclosureGroup("\(checklist.filter(\.done).count) of \(checklist.count) items received") {
@@ -68,16 +68,20 @@ private struct ParentPortalCard: View {
                         ParentChecklistRow(item: item)
                     }
                 }
-                .font(.subheadline)
+                .font(.forgeSans(.subheadline))
                 .tint(Theme.ink)
             }
         }
         .padding(.vertical, 2)
     }
 
+    private var allReceived: Bool { !checklist.isEmpty && checklist.allSatisfy(\.done) }
+
     private var pill: String {
         if !app.missing.isEmpty { return "\(app.missing.count) missing" }
-        return checklist.isEmpty ? app.statusLabel : "All received"
+        if app.decision.state == .hidden { return "Posted" }
+        if app.portal == nil { return "Unavailable" }
+        return allReceived ? "All received" : "No missing items"
     }
 
     private var portalNote: String? {
@@ -103,42 +107,41 @@ private struct ParentChecklistRow: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(item.item).foregroundStyle(item.done ? Theme.muted : Theme.ink)
                 let notes = [item.optional ? "optional" : "", !item.done ? item.status : ""].filter { !$0.isEmpty }
-                if !notes.isEmpty { Text(notes.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.muted) }
+                if !notes.isEmpty { Text(notes.joined(separator: " · ")).font(.forgeSans(.caption)).foregroundStyle(Theme.muted) }
             }
         }
-        .font(.subheadline)
+        .font(.forgeSans(.subheadline))
         .accessibilityElement(children: .combine)
     }
 }
 
 /// Decisions: opened or recorded ones, posted but not opened (never what they say), then still waiting.
 struct ParentDecisionsSections: View {
-    let apps: [TrackedApplication]
+    let plan: ParentPlan
     let extras: [String: ParentAppExtra]
     let name: String
 
     var body: some View {
-        let groups = ParentTabsLogic.decisions(apps)
         Section {
-            if groups.decided.isEmpty { Text("No decisions opened yet.").foregroundStyle(Theme.muted) }
-            ForEach(groups.decided) { app in
+            if plan.opened.isEmpty { Text("No decisions opened yet.").foregroundStyle(Theme.muted) }
+            ForEach(plan.opened) { app in
                 if let outcome = ParentTabsLogic.outcome(app) { decidedRow(app, outcome) }
             }
         }
-        if !groups.posted.isEmpty {
+        if !plan.posted.isEmpty {
             Section {
-                ForEach(groups.posted) { app in
+                ForEach(plan.posted) { app in
                     LabeledContent(app.name, value: app.round == .none ? "" : app.round.label)
                 }
             } header: {
-                Text("Posted, not opened yet · \(groups.posted.count)")
+                Text("Posted, not opened yet · \(plan.posted.count)")
             } footer: {
-                Text("\(name) gets to open these first. What they say shows here after.")
+                Text("These results stay private until \(name) opens them.")
             }
         }
-        if !groups.waiting.isEmpty {
-            Section("Still waiting · \(groups.waiting.count)") {
-                ForEach(groups.waiting) { app in waitingRow(app) }
+        if !plan.waiting.isEmpty {
+            Section("Still waiting · \(plan.waiting.count)") {
+                ForEach(plan.waiting) { app in waitingRow(app) }
             }
         }
     }
@@ -147,18 +150,18 @@ struct ParentDecisionsSections: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(app.name).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
-                    if app.round != .none { Text(app.round.label).font(.caption).foregroundStyle(Theme.muted) }
+                    Text(app.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                    if app.round != .none { Text(app.round.label).font(.forgeSans(.caption)).foregroundStyle(Theme.muted) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Badge(text: outcome.label, tone: outcome.status.tone, showsDot: true)
             }
             let words = app.decision.portalText.trimmingCharacters(in: .whitespacesAndNewlines)
             if !words.isEmpty, words.lowercased() != outcome.label.lowercased() {
-                Text("“\(words)”").font(.subheadline).foregroundStyle(Theme.body)
+                Text("“\(words)”").font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
             }
             if !app.decisionNote.isEmpty {
-                Text("\(Text("\(name):").bold()) \(app.decisionNote)").font(.subheadline)
+                Text("\(Text("\(name):").bold()) \(app.decisionNote)").font(.forgeSans(.subheadline))
             }
         }
         .foregroundStyle(Theme.body)
@@ -166,40 +169,25 @@ struct ParentDecisionsSections: View {
     }
 
     private func waitingRow(_ app: TrackedApplication) -> some View {
-        let when = ParentTabsLogic.decisionWhen(app)
+        let when = ParentTabsLogic.decisionWhen(app, extra: extras[app.id])
         let odds = extras[app.id]?.odds
         let meta = [when.isEmpty ? "Decision date unknown" : "Decision \(when)", odds.map { "\($0.percent)% chance" } ?? ""]
             .filter { !$0.isEmpty }.joined(separator: " · ")
         return VStack(alignment: .leading, spacing: 2) {
-            Text(app.name).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
-            Text([app.round == .none ? "" : app.round.label, app.statusLabel].filter { !$0.isEmpty }.joined(separator: " · "))
-                .font(.caption).foregroundStyle(Theme.muted)
-            Text(meta).font(.subheadline).monospacedDigit().foregroundStyle(Theme.body)
+            Text(app.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+            Text([app.status == .deferred ? "Regular Decision" : app.round == .none ? "" : app.round.label, app.statusLabel].filter { !$0.isEmpty }.joined(separator: " · "))
+                .font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+            Text(meta).font(.forgeSans(.subheadline)).monospacedDigit().foregroundStyle(Theme.body)
         }
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Dates: deadlines still to meet and expected decision dates, soonest first.
+/// Dates: deadlines still to meet, follow-ups, aid forms and expected decision dates, soonest first.
 struct ParentDatesSection: View {
     let rows: [ParentTabsLogic.DateRow]
 
     var body: some View {
-        Section {
-            if rows.isEmpty { Text("No upcoming dates.").foregroundStyle(Theme.muted) }
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
-                    Text(ForgeDates.short(row.date)).font(.footnote).monospacedDigit().foregroundStyle(Theme.muted)
-                        .frame(minWidth: 56, alignment: .leading)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(row.title).foregroundStyle(Theme.ink)
-                        if !row.detail.isEmpty { Text(row.detail).font(.subheadline).foregroundStyle(Theme.muted) }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(ForgeDates.relative(row.date)).font(.caption).foregroundStyle(Theme.muted)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
+        Section { ParentDateRows(rows: rows) }
     }
 }

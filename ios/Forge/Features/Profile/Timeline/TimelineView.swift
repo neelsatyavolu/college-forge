@@ -91,7 +91,7 @@ struct TimelineView: View {
                 Section {
                     Label {
                         Text("**Estimated dates.** Schools haven't published deadlines for your application year yet, so these are this year's dates moved a year ahead (marked \"est.\"). Forge updates them when schools post new ones.")
-                            .font(.footnote)
+                            .font(.forgeSans(.footnote))
                     } icon: {
                         Image(systemName: "calendar.badge.clock").foregroundStyle(Theme.amber)
                     }
@@ -141,7 +141,7 @@ private struct TimelineTabBar: View {
                                 Text("\(count)").font(.forgeNumber(.caption)).foregroundStyle(selected ? Theme.canvas.opacity(0.8) : Theme.muted)
                             }
                         }
-                        .font(.subheadline.weight(.semibold))
+                        .font(.forgeSans(.subheadline).weight(.semibold))
                         .padding(.horizontal, Theme.Spacing.sm)
                         .padding(.vertical, Theme.Spacing.xs)
                         .foregroundStyle(selected ? Theme.canvas : Theme.ink)

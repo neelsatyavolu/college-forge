@@ -108,7 +108,7 @@ struct ApplicationRowContent: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(app.name)
-                        .font(.body.weight(.medium))
+                        .font(.forgeSans(.body).weight(.medium))
                         .foregroundStyle(Theme.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     StatusBadge(status: app.status)
@@ -133,7 +133,7 @@ struct ApplicationMetaLine: View {
         let parts = segments
         if !parts.isEmpty {
             Text(parts.joined(separator: " · "))
-                .font(.subheadline)
+                .font(.forgeSans(.subheadline))
                 .foregroundStyle(isSoon ? Theme.coral : Theme.muted)
                 .fontWeight(isSoon ? .medium : .regular)
         }
@@ -227,7 +227,7 @@ struct PortalSummaryLine: View {
                     .lineLimit(expanded ? 3 : 1)
             }
         }
-        .font(.footnote)
+        .font(.forgeSans(.footnote))
         // Status labels line up with the text lines above them instead of taking the list's icon column.
         .labelStyle(.inline)
     }
