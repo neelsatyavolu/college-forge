@@ -5,7 +5,7 @@ window.CF_DATA = {
   profile: {
     intended: "", hs: "", gradYear: "", location: "", counselor: "", residency: "",
     testing: { sat: "—", satNote: "", aps: [] },
-    coursework: { honors: [], aps: [], senior: [], dualEnrollment: [] },
+    coursework: { honors: [], aps: [], senior: [], dualEnrollment: [], transcript: [] },
     activities: [],
     honors: [],
   },

@@ -37,6 +37,19 @@ export const DUAL_COURSE_ITEM = {
   required: ["course", "college"],
   additionalProperties: false,
 } as const;
+/** One high school class from the transcript, shared with the MCP server's set_transcript. */
+export const HS_COURSE_ITEM = {
+  type: "object",
+  properties: {
+    course: { type: "string", description: "Class title as the transcript prints it, e.g. 'AP Calculus BC'" },
+    year: { type: "string", enum: ["9", "10", "11", "12"], description: "School year the class was taken" },
+    term: { type: "string", description: "When the transcript splits the year: 'Fall', 'Semester 1'; leave out for a full-year grade" },
+    level: { type: "string", enum: ["regular", "honors", "ap", "ib", "college"], description: "'college' for a dual-enrollment class the high school transcript lists" },
+    grade: { type: "string", description: "Grade as printed ('A-', '93', 'P'); leave out while in progress" },
+  },
+  required: ["course", "year"],
+  additionalProperties: false,
+} as const;
 const honorFields = {
   title: str, level: { type: "string", description: "National | International | State | Regional | School" },
   year: str, top: { type: "boolean", description: "one of the strongest honors" },
@@ -101,7 +114,7 @@ export const PROFILE_TOOL_SPECS: ToolSpec[] = [
   },
   {
     name: "set_coursework",
-    description: "Replace coursework lists shown on the Profile page. Each list you pass replaces that list; leave a list out to keep it. dualEnrollment is the student's college courses taken during high school (dual enrollment, e.g. Foothill College): pass every course, including ones already saved.",
+    description: "Replace coursework lists shown on the Profile page. Each list you pass replaces that list; leave a list out to keep it. dualEnrollment is the student's college courses taken during high school (dual enrollment, e.g. Foothill College): pass every course, including ones already saved. transcript is every high school class with its year, level and grade: pass every class, including ones already saved.",
     parameters: {
       type: "object",
       properties: {
@@ -109,6 +122,7 @@ export const PROFILE_TOOL_SPECS: ToolSpec[] = [
         aps: { type: "array", items: str },
         senior: { type: "array", items: str, description: "Senior-year / planned courses" },
         dualEnrollment: { type: "array", items: DUAL_COURSE_ITEM, description: "College courses taken during high school, from the college transcript or the student. Not part of the high school GPA." },
+        transcript: { type: "array", items: HS_COURSE_ITEM, description: "Every high school class from the transcript, one row per class per term, with its grade as printed." },
       },
       additionalProperties: false,
     },
@@ -259,7 +273,7 @@ export async function runProfileTool(name: string, a: Args, mutate: Mutate): Pro
       return savePatch(mutate, { profile: { testing } }, "Updated testing.");
     }
     case "set_coursework": {
-      const coursework = pick(a, ["honors", "aps", "senior", "dualEnrollment"].filter((k) => Array.isArray(a[k])));
+      const coursework = pick(a, ["honors", "aps", "senior", "dualEnrollment", "transcript"].filter((k) => Array.isArray(a[k])));
       return savePatch(mutate, { profile: { coursework } as WorkspacePatch["profile"] }, "Updated coursework.");
     }
     case "set_activities": {

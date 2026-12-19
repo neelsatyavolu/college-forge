@@ -1,6 +1,7 @@
 import { submittedSlugs } from "./application-rounds";
 import type { Workspace } from "./store";
 import { DUAL_ENROLLMENT_RULES, dualEnrollmentLine } from "./dual-enrollment";
+import { TRANSCRIPT_RULES, transcriptLine } from "./hs-transcript";
 import { recommendColleges } from "./college-recommendations";
 import { planReadiness } from "./plan-readiness";
 import { oddsTargets } from "./admission-odds";
@@ -50,6 +51,7 @@ export function snapshot(ws: Workspace): string {
   const courses = (list: string[] | undefined) => (list || []).join(", ").slice(0, 700) || "none saved";
   lines.push(`High school courses: AP ${courses(p.coursework.aps)}; honors ${courses(p.coursework.honors)}; senior year (planned) ${courses(p.coursework.senior)}`);
   lines.push(`AP exam scores: ${p.testing.aps.map((x) => `${x.course} ${x.score}`).join(", ") || "none saved"}`);
+  lines.push(`Transcript: ${transcriptLine(p.coursework.transcript) || "none saved"}`);
   lines.push(`Dual enrollment: ${dualEnrollmentLine(p.coursework.dualEnrollment) || "none saved"}`);
   lines.push(
     `Colleges (${ws.colleges.length}): ${ws.colleges.map((c) => {
@@ -175,6 +177,7 @@ ${hubGuide()}
 - You have **web_search** (Exa + TinyFish) and **web_fetch** (full page via TinyFish). Use web_search first for admit rates, deadlines, testing, rankings; use web_fetch on official URLs when you need the full page. Do not invent stats when a search can verify them.
 - If uploads are listed below, call read_upload on each relevant one, then extract structured data and write it with tools. From a transcript, save each school year's unweighted GPA as gpaByYear (set_applicant_snapshot): Forge works out the grade trend and the 10th-11th GPA from it.
 - ${GPA_SCALE_RULES.replace(/\n/g, "\n  ")}
+- ${TRANSCRIPT_RULES.replace(/\n/g, "\n  ")}
 - ${DUAL_ENROLLMENT_RULES.replace(/\n/g, "\n  ")}
 - When a saved GPA has no gpaScale (snapshot shows scale=—), confirm the scale with the student the next time grades come up, and fix the GPA if it wasn't on 4.0 unweighted.
 - For chances, tiers or "will I get in" questions, check the student's high school scattergrams (section below, or get_scattergrams) alongside published rates.
