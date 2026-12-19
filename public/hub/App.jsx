@@ -2,7 +2,7 @@ const { Button } = window.CollegeForgeDesignSystem_e95e63;
 const Onboarding = window.Onboarding;
 const OnboardingChat = window.OnboardingChat;
 
-const { NAV, PAGE_LINKS, ICONS: NAV_ICONS } = window.cfNav;
+const { NAV, ICONS: NAV_ICONS } = window.cfNav;
 // Tabs that were folded into others keep working as links.
 const VIEW_ALIASES = { portals: "applications", overview: "applications", planner: "timeline", compare: "shortlist" };
 
@@ -247,7 +247,6 @@ function App() {
                 <div>
                   <div className="cf-nav-group-label">Find colleges</div>
                   {links.colleges.map(menuLink)}
-                  {PAGE_LINKS.map(n => <a key={n.href} href={n.href} className="cf-nav-link"><NavIcon name={n.icon} />{n.label}</a>)}
                 </div>
                 <div className="quad-menu-footer">
                   <a href="/rankings/methodology">Ranking methodology</a>

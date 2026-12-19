@@ -89,11 +89,12 @@ function fillsSquare(img) {
     const size = 8;
     const canvas = document.createElement("canvas");
     canvas.width = size; canvas.height = size;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
     ctx.drawImage(img, 0, 0, size, size);
-    const corners = [[0, 0], [size - 1, 0], [0, size - 1], [size - 1, size - 1]];
-    return corners.every(([x, y]) => {
-      const [r, g, b, a] = ctx.getImageData(x, y, 1, 1).data;
+    const px = ctx.getImageData(0, 0, size, size).data;
+    const corners = [0, size - 1, size * (size - 1), size * size - 1];
+    return corners.every((i) => {
+      const [r, g, b, a] = px.slice(i * 4, i * 4 + 4);
       return a > 245 && Math.min(r, g, b) < 235;
     });
   } catch {

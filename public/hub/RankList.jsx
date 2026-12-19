@@ -59,6 +59,9 @@ function RankList({ tracker, data, onWorkspaceChange }) {
   };
   return (
     <div className="cf-page">
+      <nav className="cf-list-switch" aria-label="List">
+        {window.cfNav.LIST_SWITCH.map((s) => <a key={s.id} href={s.href} aria-current={s.id === "list" ? "page" : undefined}>{s.label}</a>)}
+      </nav>
       <header className="cf-page-header">
         <div>
           <h1 className="cf-page-title">Ranked list</h1>
