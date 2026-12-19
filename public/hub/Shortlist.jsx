@@ -48,7 +48,7 @@ function profileFingerprint(ws) {
     field(a.satNote) || field(t.satNote), field(p.intended).toLowerCase(), field(p.residency).toUpperCase(),
     ...(field(a.gpaRecent) ? [field(a.gpaRecent)] : []),
     ...(dual.length ? [`dual:${dual.length}:${collegeGpa(dual) ?? ""}`] : []),
-    ...(transcript.length ? [`hs:${transcript.map((c) => [c.course, c.year, c.level || "", c.term || "", c.grade || ""].join("|")).join(";")}`] : []),
+    ...(transcript.length ? [`hs:${transcript.map((c) => [c.course, c.year, c.level || "", c.term || "", c.grade || ""].join("|")).join(";")}${(p.coursework || {}).gpaMethod === "letter_only" ? ":letter_only" : ""}`] : []),
   ];
   let h = 0x811c9dc5;
   for (const ch of JSON.stringify(parts)) {

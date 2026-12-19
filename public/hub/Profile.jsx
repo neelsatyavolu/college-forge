@@ -149,18 +149,22 @@ function collegeGpa(list) {
   }
   return units > 0 ? (points / units).toFixed(2) : null;
 }
-/** Unweighted 4.0 points per high school grade, as lib/hs-transcript.ts gradePoints counts them (letters, or 100-point grades). */
-function hsPoints(grade) {
+/** Unweighted 4.0 points per high school grade, as lib/hs-transcript.ts gradePoints counts them (letters, or 100-point grades; letter_only ignores the sign). */
+const WHOLE_LETTER = { A: 4, B: 3, C: 2, D: 1, F: 0 };
+function hsPoints(grade, method) {
   const g = String(grade || "").trim().toUpperCase();
+  if (method === "letter_only" && g in COLLEGE_POINTS) return WHOLE_LETTER[g[0]];
   if (g in COLLEGE_POINTS) return COLLEGE_POINTS[g];
   if (!/^\d{1,3}(\.\d+)?$/.test(g) || Number(g) > 100) return null;
   const n = Number(g);
+  if (method === "letter_only") return n >= 90 ? 4 : n >= 80 ? 3 : n >= 70 ? 2 : n >= 65 ? 1 : 0;
   return n >= 93 ? 4 : n >= 90 ? 3.7 : n >= 87 ? 3.3 : n >= 83 ? 3 : n >= 80 ? 2.7 : n >= 77 ? 2.3 : n >= 73 ? 2 : n >= 70 ? 1.7 : n >= 65 ? 1 : 0;
 }
-function hsGpa(list) {
-  const points = list.map((c) => hsPoints(c.grade)).filter((x) => x !== null);
+function hsGpa(list, method) {
+  const points = list.map((c) => hsPoints(c.grade, method)).filter((x) => x !== null);
   return points.length ? (points.reduce((a, b) => a + b, 0) / points.length).toFixed(2) : null;
 }
+const GPA_METHODS = [["plus_minus", "Counts plus and minus (A- = 3.7)"], ["letter_only", "Whole letters only (A- = 4.0)"]];
 const HS_LEVELS = [["regular", "Regular"], ["honors", "Honors"], ["ap", "AP"], ["ib", "IB"], ["college", "College (dual enrollment)"]];
 const HS_LEVEL_TAG = { honors: "Honors", ap: "AP", ib: "IB", college: "College" };
 const MAX_HS_COURSES = 80;
@@ -249,6 +253,7 @@ function sectionPatch(draft, groups, checked, baseRevision) {
     ...(Object.keys(testing).length ? { testing } : {}),
     ...(has("coursework") || has("college") || has("transcript") ? { coursework: {
       ...(has("coursework") ? Object.fromEntries(Object.entries(draft.coursework).map(([key, value]) => [key, value.split("\n").map((course) => course.trim()).filter(Boolean)])) : {}),
+      ...(has("transcript") ? { gpaMethod: draft.gpaMethod } : {}),
       ...(has("transcript") ? { transcript: draft.transcript.map((c) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, String(v || "").trim()]).filter(([k, v]) => v && !(k === "level" && v === "regular")))) } : {}),
       ...(has("college") ? { dualEnrollment: draft.dual.map((c) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, String(v || "").trim()]).filter(([, v]) => v))) } : {}),
     } } : {}),
@@ -310,6 +315,7 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
       coursework: Object.fromEntries(["honors", "aps", "senior"].map((key) => [key, (p.coursework[key] || []).join("\n")])),
       dual: (p.coursework.dualEnrollment || []).map((c) => ({ course: "", college: "", term: "", grade: "", units: "", ...c })),
       transcript: (p.coursework.transcript || []).map((c) => ({ course: "", year: "9", term: "", level: "regular", grade: "", ...c })),
+      gpaMethod: p.coursework.gpaMethod || "plus_minus",
     });
     setBaseRevision(data.revision);
     setErr("");
@@ -454,6 +460,9 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
           </Panel> : null}
           {shows("transcript") ? <Panel title="Transcript">
             <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>Every high school class with its grade, as your transcript shows it. Use one row per class per term when your school grades by semester. Leave the grade blank while a class is in progress.</p>
+            <div style={{ maxWidth: 360, marginBottom: 16 }}>
+              <Choice label="How your school's GPA counts + and −" value={draft.gpaMethod} onChange={(value) => setDraft((d) => ({ ...d, gpaMethod: value }))} options={GPA_METHODS} />
+            </div>
             <div style={{ display: "grid", gap: 16 }}>
               {draft.transcript.map((c, index) => <EditorItem key={index} title={`Class ${index + 1}`} onRemove={() => removeItem("transcript", index)}>
                 <div style={transcriptGrid}>
@@ -515,7 +524,7 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
       ) : null}
 
       <div style={{ marginBottom: 16 }}>
-        <Transcript list={p.coursework.transcript || []} action={<EditButton section="transcript" label="transcript" onEdit={startEdit} disabled={busy || !!editing} />} />
+        <Transcript list={p.coursework.transcript || []} method={p.coursework.gpaMethod} action={<EditButton section="transcript" label="transcript" onEdit={startEdit} disabled={busy || !!editing} />} />
       </div>
 
       <div className="cf-grid-profile">
@@ -628,8 +637,8 @@ function CollegeCourses({ list, action }) {
   );
 }
 /** High school classes by year, with the unweighted GPA Forge works out from their grades. */
-function Transcript({ list, action }) {
-  const gpa = hsGpa(list);
+function Transcript({ list, method, action }) {
+  const gpa = hsGpa(list, method);
   const counts = Object.entries(HS_LEVEL_TAG).map(([k, label]) => [label, list.filter((c) => c.level === k).length]).filter(([, n]) => n);
   const years = GPA_YEARS.map(([y, label]) => [y, label, list.filter((c) => c.year === y)]).filter(([, , cs]) => cs.length);
   return (
@@ -639,11 +648,11 @@ function Transcript({ list, action }) {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div className="cf-nums" style={{ fontSize: 12.5, color: "var(--muted)" }}>
-            {list.length} class{list.length === 1 ? "" : "es"}{counts.map(([label, n]) => ` · ${n} ${label}`).join("")}{gpa ? ` · ${gpa} unweighted from these grades` : ""}
+            {list.length} class{list.length === 1 ? "" : "es"}{counts.map(([label, n]) => ` · ${n} ${label}`).join("")}{gpa ? ` · ${gpa} unweighted from these grades${method === "letter_only" ? ", whole letters (A- = 4.0)" : ""}` : ""}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "20px 24px", alignItems: "start" }}>
             {years.map(([y, label, cs]) => {
-              const yearGpa = hsGpa(cs);
+              const yearGpa = hsGpa(cs, method);
               return (
                 <div key={y}>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "1.2px", color: "var(--muted)", paddingBottom: 6, borderBottom: "1px solid var(--hairline)" }}>

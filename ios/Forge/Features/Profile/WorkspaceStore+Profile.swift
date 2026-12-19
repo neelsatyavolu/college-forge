@@ -131,6 +131,7 @@ extension WorkspaceStore {
         var local = clean
         local.dualEnrollment = coursework.dualEnrollment
         local.transcript = coursework.transcript
+        local.gpaMethod = coursework.gpaMethod
         try await patch(.with { $0.profile = .init(coursework: clean) }) { $0.profile.coursework = local }
     }
 

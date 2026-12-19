@@ -15,7 +15,7 @@ import { syncEssaySupplements } from "./essay-supplements";
 import { essayList, essayPromptsSchema, essayView, withEssayPrompts, withEssayVisibility } from "./essay-tools";
 import { isTestOptionalNote } from "./colleges";
 import { MAX_DUAL_COURSES, collegeGpa } from "./dual-enrollment";
-import { HS_LEVELS, HS_YEARS, MAX_HS_COURSES, transcriptGpa, transcriptGpaByYear } from "./hs-transcript";
+import { GPA_METHODS, HS_LEVELS, HS_YEARS, MAX_HS_COURSES, transcriptGpa, transcriptGpaByYear } from "./hs-transcript";
 import { ROUNDS, STATUSES, STATUS_IDS, findApp, todayIso } from "./tracker";
 import { MAJOR_MAX, setSchoolMajors } from "./school-majors";
 import { TEST_METHODS, TEST_PLANS, studentScores } from "./testing-plan";
@@ -194,8 +194,9 @@ function profileView(w: Workspace) {
     ap_scores: p.testing.aps,
     coursework: p.coursework,
     college_gpa_from_dual_enrollment: collegeGpa(p.coursework.dualEnrollment || []),
-    unweighted_gpa_from_transcript: transcriptGpa(p.coursework.transcript),
-    unweighted_gpa_from_transcript_by_year: transcriptGpaByYear(p.coursework.transcript),
+    transcript_gpa_method: p.coursework.gpaMethod || "plus_minus",
+    unweighted_gpa_from_transcript: transcriptGpa(p.coursework.transcript, p.coursework.gpaMethod),
+    unweighted_gpa_from_transcript_by_year: transcriptGpaByYear(p.coursework.transcript, p.coursework.gpaMethod),
     activities: p.activities.map((a) => ({
       rank: a.rank, name: a.name, type: a.type || null, organization: a.org || null, role: a.role || null,
       grades: a.years || null, hours_per_week: a.hpw || null, weeks_per_year: a.wpy || null, description: a.desc || null,
@@ -603,7 +604,7 @@ export const TOOLS: Tool[] = [
   tool({
     name: "set_transcript",
     title: "Save the student's high school transcript",
-    description: "Replaces the list of high school classes with their grades (the transcript), shown on the student's Forge profile and used for rigor, the grade trend, major readiness and chance estimates. Pass every class, including ones already saved (get_profile shows them under coursework.transcript); an empty list clears it. One row per class per term: title as printed, year 9-12, level (regular, honors, ap, ib, or college for a dual-enrollment class the high school transcript lists) and the grade as printed; leave grade out while a class is in progress. Forge works out an unweighted 4.0 GPA from these grades; still save the official GPAs with update_profile.",
+    description: "Replaces the list of high school classes with their grades (the transcript), shown on the student's Forge profile and used for rigor, the grade trend, major readiness and chance estimates. Pass every class, including ones already saved (get_profile shows them under coursework.transcript); an empty list clears it. One row per class per term: title as printed, year 9-12, level (regular, honors, ap, ib, or college for a dual-enrollment class the high school transcript lists) and the grade as printed; leave grade out while a class is in progress. Forge works out an unweighted 4.0 GPA from these grades, counting plus and minus unless gpa_method is letter_only: set letter_only when the school's own GPA ignores plus and minus (A- = 4.0), which you can check by recomputing the official GPA both ways. Leave courses out to change only gpa_method. Still save the official GPAs with update_profile.",
     input: z.object({
       courses: z.array(z.object({
         course: z.string().max(200),
@@ -611,11 +612,13 @@ export const TOOLS: Tool[] = [
         term: z.string().max(40).optional(),
         level: z.enum(HS_LEVELS).optional(),
         grade: z.string().max(10).optional(),
-      })).max(MAX_HS_COURSES),
+      })).max(MAX_HS_COURSES).optional(),
+      gpa_method: z.enum(GPA_METHODS).optional(),
     }),
     readOnly: false,
     run: async (ws, f) => {
-      const checked = checkWorkspacePatch({ profile: { coursework: { transcript: f.courses } } }, "tool");
+      if (!f.courses && !f.gpa_method) throw new ProfileInputError("Pass courses, gpa_method or both.");
+      const checked = checkWorkspacePatch({ profile: { coursework: { ...(f.courses ? { transcript: f.courses } : {}), ...(f.gpa_method ? { gpaMethod: f.gpa_method } : {}) } } }, "tool");
       if (!checked.ok) throw new ProfileInputError(checked.error);
       return profileView(await updateWorkspace(ws, (w) => applyWorkspacePatch(w, checked.value)));
     },

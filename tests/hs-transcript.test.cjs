@@ -117,6 +117,7 @@ test('the hub fingerprint matches the server fingerprint for transcript and coll
   ws.profile.coursework = {
     ...ws.profile.coursework,
     transcript: classes,
+    gpaMethod: 'letter_only',
     dualEnrollment: [{ course: 'MATH 1A', college: 'Foothill College', grade: 'A', units: '5' }],
   };
   assert.equal(hubFingerprint(ws), profileFingerprint(ws));
@@ -164,4 +165,41 @@ test('a graded transcript completes the school section without an upload', () =>
   ws.profile.coursework = { ...ws.profile.coursework, transcript: classes };
   assert.ok(!missingFields(ws, 'school').some((m) => /unweighted GPA or a transcript/.test(m)));
   assert.ok(missingFields(emptyWorkspace(), 'school').some((m) => /unweighted GPA or a transcript/.test(m)));
+});
+
+test('letter_only counts whole letters, as schools that ignore plus and minus do', () => {
+  assert.equal(gradePoints('A-', 'letter_only'), 4);
+  assert.equal(gradePoints('C-', 'letter_only'), 2);
+  assert.equal(gradePoints('B+', 'letter_only'), 3);
+  assert.equal(gradePoints('91', 'letter_only'), 4);
+  assert.equal(gradePoints('P', 'letter_only'), null);
+  const grades = [{ course: 'X', year: '9', grade: 'A-' }, { course: 'Y', year: '9', grade: 'B+' }, { course: 'Z', year: '10', grade: 'P' }];
+  assert.equal(transcriptGpa(grades), '3.50');
+  assert.equal(transcriptGpa(grades, 'letter_only'), '3.50');
+  assert.equal(transcriptGpa([{ course: 'X', year: '9', grade: 'A-' }], 'letter_only'), '4.00');
+  assert.match(transcriptLine(grades, 'letter_only'), /whole letters/);
+});
+
+test('the copilot sets the method, and estimates and the snapshot follow it', async () => {
+  let ws = emptyWorkspace();
+  ws.profile.coursework = { ...ws.profile.coursework, transcript: [{ course: 'AP Lit', year: '12', level: 'ap', grade: 'A-' }] };
+  const before = profileFingerprint(ws);
+  assert.equal(studentAcademics(ws).gpa, 3.7);
+  const mutate = async (fn) => (ws = fn(ws));
+  await runProfileTool('set_coursework', { gpaMethod: 'letter_only' }, mutate);
+  assert.equal(ws.profile.coursework.gpaMethod, 'letter_only');
+  assert.equal(ws.profile.coursework.transcript.length, 1, 'keeps the classes');
+  assert.equal(studentAcademics(ws).gpa, 4);
+  assert.match(snapshot(ws), /unweighted GPA from these grades 4\.00 \(whole letters/);
+  assert.notEqual(profileFingerprint(ws), before);
+  const bad = checkWorkspacePatch({ profile: { coursework: { gpaMethod: 'school' } } }, 'tool');
+  assert.equal(bad.ok, false);
+});
+
+test('plus_minus keeps the hash of transcripts saved before the method existed', () => {
+  const ws = emptyWorkspace();
+  ws.profile.coursework = { ...ws.profile.coursework, transcript: classes };
+  const before = profileFingerprint(ws);
+  ws.profile.coursework = { ...ws.profile.coursework, gpaMethod: 'plus_minus' };
+  assert.equal(profileFingerprint(ws), before);
 });
