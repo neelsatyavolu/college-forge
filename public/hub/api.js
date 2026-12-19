@@ -158,7 +158,20 @@ window.cfApi = {
   },
 
   async signOut() {
-    await fetch("/api/xanom/logout", { method: "POST", credentials: "same-origin" });
+    const res = await fetch("/api/xanom/logout", { method: "POST", credentials: "same-origin" });
+    if (!res.ok) throw new Error("Couldn't sign out. Try again.");
+  },
+
+  /**
+   * Deletes the Forge account and all its Forge data (app/api/me DELETE). The server signs this browser out.
+   * `expect` is what this page shows ({ email, draftStorageKey }); the server refuses if another account signed in since.
+   */
+  async deleteAccount(expect) {
+    const res = await fetch("/api/me", {
+      method: "DELETE", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ confirm: "DELETE", expect }),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || j.success === false) throw new Error(j.error || "Couldn't delete your account. Try again.");
   },
 
   exportUrl(format) {

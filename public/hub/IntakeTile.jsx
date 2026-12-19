@@ -222,9 +222,18 @@ function ikLoadDraft(data) {
     return saved && typeof saved === "object" && saved.f && typeof saved.f === "object" ? saved : null;
   } catch (e) { return null; }
 }
+/** Workspaces deleted in this tab (account deletion): their form is never written to this browser again. */
+const ikDiscarded = new Set();
 function ikSaveDraft(data, draft) {
+  if (ikDiscarded.has(ikDraftKey(data))) return;
   try { localStorage.setItem(ikDraftKey(data), JSON.stringify(draft)); } catch (e) { /* private mode: the form still works */ }
 }
+window.cfDiscardIntakeDraft = (draftStorageKey) => {
+  if (!draftStorageKey) return;
+  const key = ikDraftKey({ draftStorageKey });
+  ikDiscarded.add(key);
+  try { localStorage.removeItem(key); } catch (e) { /* nothing stored */ }
+};
 function ikClearDraft(data) {
   try { localStorage.removeItem(ikDraftKey(data)); } catch (e) { /* nothing stored */ }
 }

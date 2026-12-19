@@ -371,7 +371,9 @@ function ParentDashboard({ account, brand, theme, onToggleTheme }) {
     try { localStorage.setItem(ownKey(account), "1"); } catch (e) {}
     window.location.href = "/hub/index.html";
   };
-  const signOut = async () => { await window.cfApi.signOut(); window.location.href = "/"; };
+  const signOut = async () => {
+    try { await window.cfApi.signOut(); window.location.href = "/"; } catch (e) { window.alert(e.message); }
+  };
   const email = account && account.user ? account.user.email : "";
 
   return (

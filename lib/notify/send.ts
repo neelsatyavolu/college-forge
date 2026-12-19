@@ -1,12 +1,13 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { schoolLogo } from "../catalog";
-import { readDoc, updateDoc } from "../doc-store";
+import { deleteDoc, readDoc, updateDoc } from "../doc-store";
 import { sendEmail } from "../email";
 import { openJson, sealJson, type Sealed } from "../portal-logins";
 import { getAccount, ownerOf } from "../session";
 import type { PortalResult, TrackedApp } from "../tracker";
 import { pushToWorkspace } from "./apns";
 import { changesBetween, composeDigest, pushBody, stateAfter, type Change, type CheckOutcome, type CheckState } from "./changes";
+import { isWorkspaceDeleted } from "../workspace-tombstone";
 
 /**
  * Emails a workspace's owner when an automatic check finds something new: one email per sweep that lists
@@ -25,6 +26,11 @@ type NotifyState = { apps: Record<string, CheckState>; day: string; count: numbe
 const stateKey = (workspaceId: string) => `notify-state/${workspaceId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64)}.json`;
 const aad = (workspaceId: string) => `forge-notify:${workspaceId}`;
 const empty = (): NotifyState => ({ apps: {}, day: "", count: 0 });
+
+/** Account deletion: what the sweep remembered about this workspace's portals and emails. */
+export async function deleteNotifyState(workspaceId: string): Promise<void> {
+  await deleteDoc(stateKey(workspaceId));
+}
 
 function openState(workspaceId: string, sealed: Sealed | null): NotifyState {
   if (!sealed) return empty();
@@ -112,6 +118,8 @@ export async function notifyChanges(
   // When sending, a school whose news didn't go out keeps its old summary so the next sweep tries again.
   // With emails off, the push (or nothing) is all the student gets, so the state moves on as before.
   const moves = (p: Pending) => !opts.send || !emailOn || !p.changes.length || told.has(p.app.id);
+  // A deletion that finished while this check ran wins: nothing about the workspace is saved again.
+  if (await isWorkspaceDeleted(workspaceId)) return emailed;
   await updateDoc<Sealed>(stateKey(workspaceId), (cur) => {
     const latest = openState(workspaceId, cur);
     const apps = { ...latest.apps };

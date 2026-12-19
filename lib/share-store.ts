@@ -55,6 +55,17 @@ async function writeText(key: string, text: string): Promise<void> {
   await fs.writeFile(full, text, "utf8");
 }
 
+async function deleteText(key: string): Promise<void> {
+  if (useBlob()) {
+    const { del } = await import("@vercel/blob");
+    await del(key);
+    return;
+  }
+  await fs.unlink(path.join(dataDir(), key)).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== "ENOENT") throw error;
+  });
+}
+
 const shareKey = (token: string) => `shares/${token.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64)}.json`;
 const recoveryKey = (code: string) =>
   `recovery/${code.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 16)}.json`;
@@ -103,4 +114,13 @@ export async function getRecovery(code: string): Promise<{ workspaceId: string }
   } catch {
     return null;
   }
+}
+
+/** Account deletion only: the caller checked the record belongs to the workspace being deleted. */
+export async function deleteShare(token: string): Promise<void> {
+  await deleteText(shareKey(token));
+}
+
+export async function deleteRecovery(code: string): Promise<void> {
+  await deleteText(recoveryKey(code));
 }

@@ -106,7 +106,7 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-san
 .lp-close h2 { font-size: clamp(30px, 4vw, 52px); line-height: 1.05; letter-spacing: -0.015em; max-width: 18ch; }
 
 .lp-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; padding-block: 24px 40px; border-top: 1px solid var(--hairline); font-size: 14px; color: var(--muted); }
-.lp-foot nav { display: flex; gap: 20px; }
+.lp-foot nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 
 .lp a:focus-visible { outline: 2px solid var(--workspace-accent); outline-offset: 3px; border-radius: 4px; }
 

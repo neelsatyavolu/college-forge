@@ -1,5 +1,6 @@
 import { deleteDoc, listDocs, readDoc, writeDoc } from "./doc-store";
 import { openJson, sealJson, type Sealed } from "./portal-logins";
+import { refuseIfDeleted } from "./workspace-tombstone";
 
 /**
  * What a forwarded portal set-up email left for the student to finish by hand: the PIN, the activation link
@@ -26,6 +27,7 @@ const key = (workspaceId: string, appId: string) => `${prefix(workspaceId)}${saf
 const aad = (workspaceId: string, appId: string) => `forge-setup:${workspaceId}:${appId}`;
 
 export async function saveSetup(workspaceId: string, appId: string, details: SetupDetails): Promise<void> {
+  await refuseIfDeleted(workspaceId);
   await writeDoc(key(workspaceId, appId), sealJson(aad(workspaceId, appId), details));
 }
 

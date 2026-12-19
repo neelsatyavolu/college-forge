@@ -175,6 +175,21 @@ export async function removeAllParents(workspaceId: string): Promise<void> {
   await Promise.all(links.map((l) => forget(workspaceId, l)));
 }
 
+/**
+ * Account deletion: this account stops following every student. Its link comes off each student's list (only
+ * a link this account accepted, matched by id and account), then its own index goes.
+ */
+export async function leaveAllStudents(sub: string): Promise<void> {
+  const index = (await readDoc<ParentOf>(ofKey(sub)))?.students ?? [];
+  for (const entry of index) {
+    if (!ID.test(entry.workspaceId) || !(await readDoc<ParentList>(listKey(entry.workspaceId)))) continue;
+    await updateDoc<ParentList>(listKey(entry.workspaceId), (cur) => ({
+      links: (cur?.links ?? []).filter((l) => !(l.id === entry.linkId && l.parentSub === sub)),
+    }));
+  }
+  await deleteDoc(ofKey(sub));
+}
+
 async function forget(workspaceId: string, link: ParentLink): Promise<void> {
   if (link.inviteHash) await deleteDoc(inviteKey(link.inviteHash)).catch(() => undefined);
   if (link.parentSub) {

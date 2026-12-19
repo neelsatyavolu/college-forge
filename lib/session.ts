@@ -1,5 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { readDoc, updateDoc } from "./doc-store";
+import { deleteDoc, listDocs, readDoc, updateDoc, writeDoc } from "./doc-store";
+import { ownerKey, type OwnerRecord } from "./workspace-tombstone";
 import { getShare, putShare } from "./share-store";
 import { copyWorkspace, retireWorkspace, updateWorkspace } from "./store";
 import { revokeFeed } from "./calendar-feed";
@@ -60,7 +61,6 @@ const safe = (id: string) => {
   return id;
 };
 const accountKey = (sub: string) => `accounts/${safe(sub)}.json`;
-const ownerKey = (workspaceId: string) => `workspace-owner/${safe(workspaceId)}.json`;
 
 export const getAccount = (sub: string) => readDoc<Account>(accountKey(sub));
 
@@ -128,4 +128,61 @@ async function revokeCarriedLinks(workspaceId: string, now: number): Promise<voi
 /** Who owns a workspace (for the automatic-check sweep and summaries). */
 export async function ownerOf(workspaceId: string): Promise<string | null> {
   return (await readDoc<{ sub: string }>(ownerKey(workspaceId)))?.sub ?? null;
+}
+
+/**
+ * Account deletion, discovery (reads only, before anything changes): claims this account made on an anonymous
+ * workspace it brought along at first sign-in. They name the account but not its key, so each owner record is
+ * read. A read that fails throws, and the deletion stops with nothing changed.
+ */
+export async function findAnonymousClaims(sub: string): Promise<string[]> {
+  const keys = await listDocs("workspace-owner/");
+  const found: string[] = [];
+  for (let i = 0; i < keys.length; i += 25) {
+    const batch = keys.slice(i, i + 25);
+    const owners = await Promise.all(batch.map((k) => readDoc<OwnerRecord>(k)));
+    found.push(...batch.filter((_, j) => owners[j]?.sub === sub));
+  }
+  return found;
+}
+
+/**
+ * Account deletion, last step. The workspace's owner record is already a tombstone (lib/workspace-tombstone.ts);
+ * the anonymous claims found earlier become tombstones too, so those ids never open again. Then the account goes:
+ * the iPhone app's token and every browser's session for it stop working (proxy.ts), and the next sign-in starts
+ * a new, empty account.
+ */
+export async function deleteAccountRecords(sub: string, claims: string[], now = Date.now()): Promise<void> {
+  for (const key of claims) {
+    if (/^workspace-owner\/[A-Za-z0-9_-]{4,80}\.json$/.test(key)) await writeDoc(key, { deletedAt: now } satisfies OwnerRecord);
+  }
+  await deleteDoc(accountKey(sub));
+  forgetLiveSessions(sub);
+}
+
+/**
+ * Whether a signed session still belongs to a live account: the account exists and still owns that workspace.
+ * proxy.ts asks this for every browser request that reaches the app, so answers are kept for a short while
+ * in this process; deleting an account here forgets them at once (other instances within LIVE_CACHE_MS).
+ */
+const LIVE_CACHE_MS = 30_000;
+const liveGlobal = globalThis as typeof globalThis & { __forgeLiveSessions?: Map<string, number> };
+const liveSessions = (liveGlobal.__forgeLiveSessions ??= new Map<string, number>());
+
+export async function sessionAlive(s: Pick<Session, "sub" | "workspaceId">, now = Date.now()): Promise<boolean> {
+  const key = `${s.sub}\n${s.workspaceId}`;
+  if ((liveSessions.get(key) ?? 0) > now) return true;
+  const account = await getAccount(s.sub);
+  const alive = account?.workspaceId === s.workspaceId;
+  if (alive) {
+    if (liveSessions.size > 5000) liveSessions.clear();
+    liveSessions.set(key, now + LIVE_CACHE_MS);
+  } else {
+    liveSessions.delete(key);
+  }
+  return alive;
+}
+
+function forgetLiveSessions(sub: string): void {
+  for (const key of liveSessions.keys()) if (key.startsWith(`${sub}\n`)) liveSessions.delete(key);
 }

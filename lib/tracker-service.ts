@@ -189,6 +189,11 @@ export function shareTracker(tracker: Tracker, today = todayIso()) {
 
 const autocheckKey = (workspaceId: string) => `autocheck/${workspaceId.replace(/[^a-zA-Z0-9_-]/g, "")}.json`;
 
+/** Account deletion: off the automatic-check sweep's index. */
+export async function deleteAutocheckIndex(workspaceId: string): Promise<void> {
+  await deleteDoc(autocheckKey(workspaceId));
+}
+
 /** Keeps the sweep's index in step: listed while automatic checks are on and some login is saved. */
 async function syncAutocheckIndex(workspaceId: string, _after?: Tracker): Promise<void> {
   // Re-read rather than trust the caller's copy, so a slower request can't restore an index entry a newer one removed.

@@ -95,6 +95,7 @@ private struct MoreList: View {
             DeveloperSection()
             #endif
             MoreSignOutSection(chat: chat)
+            MoreDeleteAccountSection(chat: chat)
         }
         .refreshable { await store.refresh() }
     }

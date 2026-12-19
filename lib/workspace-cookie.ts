@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { newWorkspaceId } from "./store";
-import { SESSION_COOKIE, ownerOf, readSession, type Session } from "./session";
+import { SESSION_COOKIE, readSession, type Session } from "./session";
+import { isClaimed } from "./workspace-tombstone";
 
 const COOKIE = "cf_workspace";
 const MAX_AGE = 60 * 60 * 24 * 365; // 1 year
@@ -15,8 +16,8 @@ export async function getWorkspaceId(req: NextRequest): Promise<{ id: string; se
   const session = getSession(req);
   if (session) return { id: session.workspaceId };
   const existing = req.cookies.get(COOKIE)?.value;
-  // An id that belongs to an account only opens with that account's session.
-  if (existing && /^[a-zA-Z0-9_-]{8,64}$/.test(existing) && !(await ownerOf(existing))) {
+  // An id that belongs to an account only opens with that account's session; a deleted one never opens again.
+  if (existing && /^[a-zA-Z0-9_-]{8,64}$/.test(existing) && !(await isClaimed(existing))) {
     return { id: existing };
   }
   const id = newWorkspaceId();

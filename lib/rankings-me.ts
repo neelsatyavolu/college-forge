@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import data from "@/public/data/career-ranking.json";
 import { majorKeysOf, matchSchoolId, type CareerData } from "@/lib/career-ranking";
 import { expandAlias } from "@/lib/college-aliases";
-import { ownerOf } from "@/lib/session";
+import { isClaimed } from "@/lib/workspace-tombstone";
 import { parseCareerAi, type CareerAi } from "@/lib/career-ai";
 import { readCareerSettings, type CareerSettings } from "@/lib/career-settings";
 import { peekWorkspace, readCareerAiText, updateWorkspace } from "@/lib/store";
@@ -22,7 +22,7 @@ export const NO_RANKINGS_ME: RankingsMe = { workspace: false, account: false, in
 async function ownWorkspaceId(req: NextRequest): Promise<{ id: string | null; account: boolean }> {
   const session = getSession(req);
   const anon = session ? null : anonymousWorkspaceId(req);
-  return { id: session?.workspaceId ?? (anon && !(await ownerOf(anon)) ? anon : null), account: !!session };
+  return { id: session?.workspaceId ?? (anon && !(await isClaimed(anon)) ? anon : null), account: !!session };
 }
 
 /**

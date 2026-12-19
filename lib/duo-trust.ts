@@ -1,5 +1,6 @@
 import { deleteDoc, readDoc, updateDoc } from "./doc-store";
 import { openJson, sealJson, type Sealed } from "./portal-logins";
+import { refuseIfDeleted } from "./workspace-tombstone";
 
 /**
  * Duo's "remember this browser" cookies, per application. When a school's sign-in asks for a Duo push, the
@@ -50,6 +51,7 @@ export function trustFor(all: Record<string, DuoTrust>, appId: string, username:
 /** Sets (or with null, forgets) applications' Duo cookies. */
 export async function saveDuoTrust(workspaceId: string, changes: Record<string, DuoTrust | null>): Promise<void> {
   if (!Object.keys(changes).length) return;
+  await refuseIfDeleted(workspaceId);
   await updateDoc<Sealed>(docKey(workspaceId), (current) => {
     const next = { ...(current ? openJson<Record<string, DuoTrust>>(aad(workspaceId), current) : {}) };
     for (const [appId, trust] of Object.entries(changes)) {

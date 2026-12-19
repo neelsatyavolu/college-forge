@@ -1,6 +1,7 @@
 import { deleteDoc, readDoc, updateDoc, writeDoc } from "./doc-store";
 import { openJson, sealJson, type Sealed } from "./portal-logins";
 import { GptzeroError, signIn } from "./gptzero";
+import { refuseIfDeleted } from "./workspace-tombstone";
 
 /**
  * The student's GPTZero email, password and cached session token: one sealed document per workspace
@@ -29,6 +30,7 @@ export async function readGptzero(workspaceId: string): Promise<GptzeroLogin | n
 }
 
 export async function saveGptzero(workspaceId: string, login: GptzeroLogin): Promise<void> {
+  await refuseIfDeleted(workspaceId);
   const value: GptzeroLogin = {
     email: login.email.slice(0, 254),
     password: login.password.slice(0, 256),

@@ -117,3 +117,10 @@ export async function returnEntries(left: ReleaseEntry[]): Promise<void> {
     return { entries: [...entries, ...left.filter((e) => !entries.some((f) => sameEntry(e, f)))].sort((p, q) => p.at - q.at) };
   });
 }
+
+/** Account deletion: the workspace's upcoming release checks come off the index. */
+export async function dropReleaseChecks(workspaceId: string, now = Date.now()): Promise<void> {
+  const index = await readReleaseIndex();
+  if (!index?.entries.some((e) => e.w === workspaceId)) return;
+  await updateDoc<ReleaseIndex>(RELEASE_INDEX_KEY, (current) => withWorkspace(current, workspaceId, [], now));
+}
