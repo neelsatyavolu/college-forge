@@ -62,7 +62,7 @@ ws.tracker={...ws.tracker,apps:[{...newApp({name:first.name,slug:first.slug}),st
 const pts=Array.from({length:40},(_,i)=>({sat:1300+((i*37)%300),gpa:Math.round((3.4+((i*13)%60)/100)*100)/100,result:i%3?'Denied':'Accepted',round:i%4?'RD':'EA'}));
 const scatter={version:1,importedAt:Date.now(),classOfYears:'2023-2026',student:null,colleges:{[first.slug]:{slug:first.slug,name:first.name,rank:null,maiaTitle:first.name,fetchedAt:Date.now(),n:pts.length,counts:{Accepted:pts.filter(p=>p.result==='Accepted').length,Denied:pts.filter(p=>p.result==='Denied').length},averages:{sat:1450,gpa:3.7},points:pts}}};
 const publicDir=path.resolve('public');
-const types={'.html':'text/html','.js':'text/javascript','.jsx':'text/plain','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.png':'image/png'};
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm','.jsx':'text/plain','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.png':'image/png'};
 const server=createServer(async(req,res)=>{
  const url=new URL(req.url,'http://127.0.0.1');
  const json=(value,status=200)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(value));};

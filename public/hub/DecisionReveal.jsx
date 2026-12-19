@@ -78,7 +78,7 @@ function DecisionReveal({ app, reveal, heading, result, note, actions, onClose, 
             <h2 id="cf-reveal-title" className="cf-reveal__words">{words || (opened.letter ? "Your letter is below." : "Your decision is in the portal.")}</h2>
             {note(opened) ? <p className="cf-reveal__lede">{note(opened)}</p> : null}
             {opened.letter ? <LetterAwards app={opened} letter={opened.letter} onAdded={onWorkspaceChange} /> : null}
-            {opened.letter ? <DecisionLetter app={opened} school={opened.name} startOpen /> : null}
+            {opened.letter ? <DecisionLetter app={opened} school={opened.name} card /> : null}
             {opened.portalUrl && !opened.portalFromEmail ? (
               <a href={opened.portalUrl} target="_blank" rel="noopener noreferrer" className="cf-link-btn">{opened.letter ? "Open" : "Read the letter in"} {opened.portalName || "the portal"} ↗</a>
             ) : null}

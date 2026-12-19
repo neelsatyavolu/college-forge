@@ -1,7 +1,7 @@
-import { readFile, writeFile, mkdir, copyFile, readdir, rename } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile, cp, readdir, rename } from 'node:fs/promises';
 import { watchFile, unwatchFile } from 'node:fs';
 import { spawn } from 'node:child_process';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { Script } from 'node:vm';
@@ -21,6 +21,17 @@ async function buildHub() {
     const source = join(vendorReact, `${name}.production.min.js`);
     await copyFile(source, join(output, `${name}.production.min.js.tmp`));
     await rename(join(output, `${name}.production.min.js.tmp`), join(output, `${name}.production.min.js`));
+  }
+
+  // PDF.js for the letter viewer (DecisionLetter.jsx), loaded only when a PDF letter opens.
+  // With its image decoders (scanned letters use JPEG 2000 and JBIG2), standard fonts and colour profiles.
+  // QuickJS stays out: the viewer turns PDF scripting off.
+  const pdfjsRoot = dirname(require.resolve('pdfjs-dist/package.json'));
+  const pdfjsOut = join(output, 'pdfjs');
+  await mkdir(pdfjsOut, { recursive: true });
+  for (const name of ['pdf.min.mjs', 'pdf.worker.min.mjs']) await copyFile(join(pdfjsRoot, 'build', name), join(pdfjsOut, name));
+  for (const dir of ['wasm', 'standard_fonts', 'iccs']) {
+    await cp(join(pdfjsRoot, dir), join(pdfjsOut, dir), { recursive: true, filter: (src) => !/quickjs/i.test(src) });
   }
 
   for (const [page, bundle] of [['index.html', 'hub.js'], ['share.html', 'share.js']]) {
