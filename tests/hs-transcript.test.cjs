@@ -203,3 +203,11 @@ test('plus_minus keeps the hash of transcripts saved before the method existed',
   ws.profile.coursework = { ...ws.profile.coursework, gpaMethod: 'plus_minus' };
   assert.equal(profileFingerprint(ws), before);
 });
+
+test('set_coursework rejects an unknown GPA method instead of ignoring it', async () => {
+  let ws = emptyWorkspace();
+  const mutate = async (fn) => (ws = fn(ws));
+  const reply = await runProfileTool('set_coursework', { gpaMethod: 'weighted' }, mutate);
+  assert.doesNotMatch(reply, /Updated coursework/);
+  assert.equal(ws.profile.coursework.gpaMethod, undefined);
+});

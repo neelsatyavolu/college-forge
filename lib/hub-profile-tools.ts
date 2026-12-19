@@ -276,7 +276,8 @@ export async function runProfileTool(name: string, a: Args, mutate: Mutate): Pro
     case "set_coursework": {
       const coursework = {
         ...pick(a, ["honors", "aps", "senior", "dualEnrollment", "transcript"].filter((k) => Array.isArray(a[k]))),
-        ...(typeof a.gpaMethod === "string" && a.gpaMethod ? { gpaMethod: a.gpaMethod } : {}),
+        // "" is how some models fill an unused optional field; anything else goes to the schema check.
+        ...(a.gpaMethod !== undefined && a.gpaMethod !== "" ? { gpaMethod: a.gpaMethod } : {}),
       };
       return savePatch(mutate, { profile: { coursework } as WorkspacePatch["profile"] }, "Updated coursework.");
     }
