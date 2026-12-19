@@ -45,9 +45,10 @@ export default function WorkspaceShell({ theme, onToggleTheme, topline, section 
         <div className="quad-header-inner">
           {brand}
           <nav aria-label="Quick access" className="quad-links">
-            {links.tabs.map(item => item && <a key={item.id} href={"/hub/index.html#" + item.id}>{item.tab || item.label}</a>)}
+            {/* Career rankings is half of the List page, so the List tab is the current one here. */}
+            {links.tabs.map(item => item && <a key={item.id} href={"/hub/index.html#" + item.id} aria-current={item.id === "list" && section === "CAREER RANKINGS" ? "page" : undefined}>{item.tab || item.label}</a>)}
             <div className="quad-more">
-              <button ref={menuButton} type="button" className="quad-current" aria-expanded={menuOpen}
+              <button ref={menuButton} type="button" className={links.tabs.some(item => item?.id === "list") && section === "CAREER RANKINGS" ? "" : "quad-current"} aria-expanded={menuOpen}
                 aria-controls="quad-menu" onClick={() => setMenuOpen(v => !v)}>More
                 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
               </button>
@@ -61,7 +62,6 @@ export default function WorkspaceShell({ theme, onToggleTheme, topline, section 
                 <div>
                   <div className="cf-nav-group-label">Find colleges</div>
                   {links.colleges.map(menuLink)}
-                  {cfNav.PAGE_LINKS.map(n => <a key={n.href} href={n.href} className="cf-nav-link" aria-current={section === "CAREER RANKINGS" ? "page" : undefined}><NavIcon name={n.icon} />{n.label}</a>)}
                 </div>
                 <div className="quad-menu-footer">
                   <a href="/rankings/methodology">Ranking methodology</a>

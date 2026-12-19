@@ -11,6 +11,7 @@ import CareerSettings, { DEFAULT_FLAGS, type Flags } from "./CareerSettings";
 import KickstartView from "./KickstartView";
 import { useJson, useStored, useTheme } from "./hooks";
 import WorkspaceShell from "./WorkspaceShell";
+import cfNav from "@/public/hub/nav.js";
 import "./rankings.css";
 
 type Me = { workspace: boolean; account?: boolean; intended: string[]; schools: { id: number; major: string[]; admitted: boolean }[]; ai?: CareerAi | null; settings?: SavedSettings | null };
@@ -175,6 +176,9 @@ export default function RankingsClient() {
   return (
     <WorkspaceShell theme={theme} onToggleTheme={toggleTheme} topline={isKick ? "Kickstart · first jobs and internships" : `${total || "…"} colleges · cost never counts`}>
       <div className="cf-page rk-page" id="rankings-top">
+        <nav className="cf-list-switch" aria-label="List">
+          {cfNav.LIST_SWITCH.map((s) => <a key={s.id} href={s.href} aria-current={s.id === "rankings" ? "page" : undefined}>{s.label}</a>)}
+        </nav>
         <header className="rk-header">
           <h1 className="cf-page-title">Where you’d be set up best</h1>
           {isKick ? (

@@ -22,8 +22,14 @@
     { id: "settings", label: "Settings", group: "You", icon: "settings" },
   ];
   var GROUPS = ["Applications", "Materials", "Find colleges", "You"];
-  // Full pages outside the hash-routed views, listed after the views in their group.
+  // Full pages outside the hash-routed views. Career rankings is part of the List page: both carry the
+  // switch from LIST_SWITCH, so More doesn't list it again. Kept here so the copilot guide covers the page.
   var PAGE_LINKS = [{ href: "/rankings", label: "Career rankings", group: "Find colleges", icon: "chart" }];
+  // The List page's two halves: the student's schools (hub #list) and the career rankings (/rankings).
+  var LIST_SWITCH = [
+    { id: "list", label: "Your schools", href: "/hub/index.html#list" },
+    { id: "rankings", label: "Career rankings", href: "/rankings" },
+  ];
   var ICONS = {
     home: "M3 10 12 3l9 7M5 9v12h5v-7h4v7h5V9",
     inbox: "M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6Z",
@@ -88,7 +94,7 @@
     };
   }
 
-  var api = { navigation, dismissMore, NAV, GROUPS, PAGE_LINKS, ICONS };
+  var api = { navigation, dismissMore, NAV, GROUPS, PAGE_LINKS, LIST_SWITCH, ICONS };
   root.cfNav = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
