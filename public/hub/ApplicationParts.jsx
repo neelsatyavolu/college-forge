@@ -80,11 +80,33 @@ function initials(name) {
   return String(name || "?").replace(/\b(of|the|at|and|in)\b/gi, " ").split(/\s+/).filter(Boolean).slice(0, 3).map((w) => w[0]).join("").toUpperCase();
 }
 
+/**
+ * True when a logo fills its whole square with a colour (all four corners opaque and not white), like
+ * Case Western's blue tile. Those look framed when padded on white, so decision views show them edge to edge.
+ */
+function fillsSquare(img) {
+  try {
+    const size = 8;
+    const canvas = document.createElement("canvas");
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, size, size);
+    const corners = [[0, 0], [size - 1, 0], [0, size - 1], [size - 1, size - 1]];
+    return corners.every(([x, y]) => {
+      const [r, g, b, a] = ctx.getImageData(x, y, 1, 1).data;
+      return a > 245 && Math.min(r, g, b) < 235;
+    });
+  } catch {
+    return false;
+  }
+}
+
 function SchoolMark({ name, logo }) {
   const [broken, setBroken] = React.useState(false);
+  const [bleed, setBleed] = React.useState(false);
   return (
-    <span className="cf-school-mark" aria-hidden="true">
-      {logo && !broken ? <img src={logo} alt="" loading="lazy" onError={() => setBroken(true)} /> : <span style={{ color: "var(--muted)" }}>{initials(name)}</span>}
+    <span className={"cf-school-mark" + (bleed ? " is-bleed" : "")} aria-hidden="true">
+      {logo && !broken ? <img src={logo} alt="" loading="lazy" onLoad={(e) => setBleed(fillsSquare(e.currentTarget))} onError={() => setBroken(true)} /> : <span style={{ color: "var(--muted)" }}>{initials(name)}</span>}
     </span>
   );
 }
