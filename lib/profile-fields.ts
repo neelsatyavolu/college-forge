@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Activity, Honor, APScore } from "./store";
 import { MAX_DUAL_COURSES, type DualCourse } from "./dual-enrollment";
-import { HS_LEVELS, HS_YEARS, MAX_HS_COURSES, type HsCourse } from "./hs-transcript";
+import { GPA_METHODS, HS_LEVELS, HS_YEARS, MAX_HS_COURSES, type HsCourse } from "./hs-transcript";
 
 /**
  * Server-side rules for every profile write (Profile page, in-app copilot, MCP agents). They match the
@@ -162,6 +162,7 @@ export const profileFieldsSchema = z.object({
     honors: courseList.optional(), aps: courseList.optional(), senior: courseList.optional(),
     dualEnrollment: z.array(dualCourseSchema).max(MAX_DUAL_COURSES, `Keep the college course list to ${MAX_DUAL_COURSES} courses.`).optional(),
     transcript: z.array(hsCourseSchema).max(MAX_HS_COURSES, `Keep the transcript to ${MAX_HS_COURSES} classes.`).optional(),
+    gpaMethod: z.enum(GPA_METHODS).optional(),
   }).optional(),
   activities: z.array(activitySchema).max(MAX_ACTIVITIES, `Keep up to ${MAX_ACTIVITIES} activities.`).optional(),
   honors: z.array(honorSchema).max(MAX_HONORS, `Keep up to ${MAX_HONORS} honors.`).optional(),

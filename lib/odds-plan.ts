@@ -63,7 +63,7 @@ function profileText(ws: Workspace): string {
     `Intended: ${p.intended || "—"}; residency: ${p.residency || "—"}; class of ${p.gradYear || "—"}`,
     `AP scores: ${p.testing.aps.map((x) => `${x.course} ${x.score}`).join(", ") || "—"}`,
     `Coursework: APs ${p.coursework.aps.join(", ") || "—"}; honors ${p.coursework.honors.join(", ") || "—"}; senior year ${p.coursework.senior.join(", ") || "—"}`,
-    `High school transcript (every class with its grade): ${transcriptLine(p.coursework.transcript) || "none"}`,
+    `High school transcript (every class with its grade): ${transcriptLine(p.coursework.transcript, p.coursework.gpaMethod) || "none"}`,
     `Dual enrollment (college courses during high school; top rigor, not in the high school GPA): ${dualEnrollmentLine(p.coursework.dualEnrollment) || "none"}`,
     "Activities:",
     ...p.activities.map((x) => `- ${x.name}${x.role ? ` (${x.role})` : ""}${x.years ? `, ${x.years}` : ""}${x.hpw ? `, ${x.hpw} h/wk` : ""}: ${(x.desc || (x.bullets || []).join("; ") || "").slice(0, 300)}`),

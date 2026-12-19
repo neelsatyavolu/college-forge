@@ -123,6 +123,7 @@ export const PROFILE_TOOL_SPECS: ToolSpec[] = [
         senior: { type: "array", items: str, description: "Senior-year / planned courses" },
         dualEnrollment: { type: "array", items: DUAL_COURSE_ITEM, description: "College courses taken during high school, from the college transcript or the student. Not part of the high school GPA." },
         transcript: { type: "array", items: HS_COURSE_ITEM, description: "Every high school class from the transcript, one row per class per term, with its grade as printed." },
+        gpaMethod: { type: "string", enum: ["plus_minus", "letter_only"], description: "How the school's own GPA counts plus and minus: 'letter_only' when A- counts as 4.0 (sign ignored), 'plus_minus' when A- is 3.7. Forge's transcript GPA follows it." },
       },
       additionalProperties: false,
     },
@@ -273,7 +274,11 @@ export async function runProfileTool(name: string, a: Args, mutate: Mutate): Pro
       return savePatch(mutate, { profile: { testing } }, "Updated testing.");
     }
     case "set_coursework": {
-      const coursework = pick(a, ["honors", "aps", "senior", "dualEnrollment", "transcript"].filter((k) => Array.isArray(a[k])));
+      const coursework = {
+        ...pick(a, ["honors", "aps", "senior", "dualEnrollment", "transcript"].filter((k) => Array.isArray(a[k]))),
+        // "" is how some models fill an unused optional field; anything else goes to the schema check.
+        ...(a.gpaMethod !== undefined && a.gpaMethod !== "" ? { gpaMethod: a.gpaMethod } : {}),
+      };
       return savePatch(mutate, { profile: { coursework } as WorkspacePatch["profile"] }, "Updated coursework.");
     }
     case "set_activities": {

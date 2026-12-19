@@ -72,7 +72,7 @@ export function profileFingerprint(ws: Workspace): string {
     // College courses taken in high school, likewise only when there are some.
     ...(dual.length ? [`dual:${dual.length}:${collegeGpa(dual) ?? ""}`] : []),
     // High school transcript classes and grades, likewise only when there are some.
-    ...(transcript.length ? [transcriptFingerprint(transcript)] : []),
+    ...(transcript.length ? [transcriptFingerprint(transcript, p.coursework?.gpaMethod)] : []),
   ];
   // FNV-1a, 32 bits.
   let h = 0x811c9dc5;

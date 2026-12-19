@@ -45,6 +45,10 @@ struct CollegesStaleOddsTests {
             TranscriptClass(course: "English 9", year: "9", grade: "A")
         ]
         #expect(try CollegesOdds.profileFingerprint(applicant: Applicant(), profile: profile, act: "") == "453bb16f")
+        profile.coursework.gpaMethod = "letter_only"
+        #expect(try CollegesOdds.profileFingerprint(applicant: Applicant(), profile: profile, act: "") == "d4447e4e")
+        profile.coursework.gpaMethod = "plus_minus"
+        #expect(try CollegesOdds.profileFingerprint(applicant: Applicant(), profile: profile, act: "") == "453bb16f")
     }
 
     @Test func courseworkSaveLeavesCollegeCoursesAndTranscriptOut() throws {

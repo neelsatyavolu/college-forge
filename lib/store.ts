@@ -7,7 +7,7 @@ import { COMMON_APP_PERSONAL_PROMPTS } from "./common-app-prompts";
 import { refreshScrapedSupplements, syncEssaySupplements, syncSuppStatus } from "./essay-supplements";
 import { withGpaFromYears } from "./gpa-years";
 import type { DualCourse } from "./dual-enrollment";
-import type { HsCourse } from "./hs-transcript";
+import type { GpaMethod, HsCourse } from "./hs-transcript";
 import { keepValidCommonAppPrompt, visibleEssays } from "./essay-tools";
 import { linkListAndApplications, syncListAndApplications } from "./list-sync";
 import { cleanupApps, removedAppIds } from "./app-cleanup";
@@ -316,7 +316,7 @@ export type Workspace = {
     /** act: ACT composite as text ("—" or missing when none). */
     testing: { sat: string; satNote: string; act?: string; aps: APScore[] };
     /** dualEnrollment: college courses taken during high school (lib/dual-enrollment.ts); transcript: graded high school classes (lib/hs-transcript.ts). */
-    coursework: { honors: string[]; aps: string[]; senior: string[]; dualEnrollment: DualCourse[]; transcript: HsCourse[] };
+    coursework: { honors: string[]; aps: string[]; senior: string[]; dualEnrollment: DualCourse[]; transcript: HsCourse[]; gpaMethod?: GpaMethod };
     activities: Activity[];
     honors: Honor[];
     /** Majors the student plans to switch into after applying as `intended` (the decision board only). */

@@ -78,7 +78,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   profile: {
     label: "Your profile",
-    what: "Grades, GPA scale, the high school transcript (every class with its year, level and grade, and an unweighted GPA Forge works out from those grades, overall and by year), testing, coursework (honors, AP, senior year, and dual-enrollment college courses with their college, term, grade, units and a separate college GPA), activities, honors, intended major and the application read.",
+    what: "Grades, GPA scale, the high school transcript (every class with its year, level and grade, and an unweighted GPA Forge works out from those grades, overall and by year, counting plus and minus or whole letters only to match how the school counts its GPA; set_coursework gpaMethod changes that), testing, coursework (honors, AP, senior year, and dual-enrollment college courses with their college, term, grade, units and a separate college GPA), activities, honors, intended major and the application read.",
     tools: ["get_profile", "set_applicant_snapshot", "set_testing", "set_coursework", "set_profile_identity", "upsert_activity", "upsert_honor", "read_application"],
   },
   share: {

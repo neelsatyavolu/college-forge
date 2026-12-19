@@ -66,6 +66,8 @@ struct Coursework: Codable, Hashable, Sendable {
     /// Read-only here (the web and copilot edit them); nil is left out when encoding, so a save never clears them.
     var dualEnrollment: [DualCourse]?
     var transcript: [TranscriptClass]?
+    /// "plus_minus" or "letter_only": how the school's GPA counts + and − (lib/hs-transcript.ts).
+    var gpaMethod: String?
 }
 
 extension Coursework {
@@ -76,6 +78,7 @@ extension Coursework {
         senior = c.array(.senior)
         dualEnrollment = c.contains(.dualEnrollment) ? c.array(.dualEnrollment) : nil
         transcript = c.contains(.transcript) ? c.array(.transcript) : nil
+        gpaMethod = c.optionalString(.gpaMethod)
     }
 }
 

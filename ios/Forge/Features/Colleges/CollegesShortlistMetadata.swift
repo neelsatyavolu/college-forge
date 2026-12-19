@@ -72,7 +72,7 @@ extension CollegesOdds {
             field(profile.intended).lowercased(), field(profile.residency).uppercased()
         ] + (recent.isEmpty ? [] : [recent])
             + dualPart(profile.coursework.dualEnrollment ?? [])
-            + transcriptPart(profile.coursework.transcript ?? [])
+            + transcriptPart(profile.coursework.transcript ?? [], method: profile.coursework.gpaMethod)
         let encoder = JSONEncoder()
         encoder.outputFormatting = .withoutEscapingSlashes
         let json = String(decoding: try encoder.encode(parts), as: UTF8.self)
@@ -108,9 +108,10 @@ extension CollegesOdds {
     }
 
     /// lib/hs-transcript.ts transcriptFingerprint, when there are transcript classes.
-    static func transcriptPart(_ list: [TranscriptClass]) -> [String] {
+    static func transcriptPart(_ list: [TranscriptClass], method: String? = nil) -> [String] {
         guard !list.isEmpty else { return [] }
-        return ["hs:" + list.map { [$0.course, $0.year, $0.level ?? "", $0.term ?? "", $0.grade ?? ""].joined(separator: "|") }.joined(separator: ";")]
+        let suffix = method == "letter_only" ? ":letter_only" : ""
+        return ["hs:" + list.map { [$0.course, $0.year, $0.level ?? "", $0.term ?? "", $0.grade ?? ""].joined(separator: "|") }.joined(separator: ";") + suffix]
     }
 }
 
