@@ -23,7 +23,7 @@ test('the hub and the rankings page build their navigation from the one list in 
 });
 
 test('Quad splits links between the top bar and More without hiding or repeating tools', () => {
-  for (const width of [320, 365, 366, 390, 499, 500, 739, 740, 900, 1440]) {
+  for (const width of [320, 365, 366, 390, 499, 500, 739, 740, 900, 1099, 1100, 1440]) {
     for (const hasOffer of [true, false]) {
       const { tabs, work, colleges, account } = nav.navigation(width, hasOffer);
       const ids = [...tabs, ...work, ...colleges, ...account].map(item => item.id);
@@ -33,6 +33,8 @@ test('Quad splits links between the top bar and More without hiding or repeating
       assert.equal(tabs.some(t => t.id === 'essays'), width >= 366);
       assert.equal(tabs.some(t => t.id === 'timeline'), width >= 740);
       assert.equal(tabs.some(t => t.id === 'shortlist'), width >= 740);
+      assert.equal(tabs.some(t => t.id === 'list'), width >= 1100);
+      assert.equal(tabs.some(t => t.id === 'profile'), width >= 1100);
     }
   }
 });

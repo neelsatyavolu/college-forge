@@ -11,13 +11,13 @@
     { id: "essays", label: "Essays", group: "Materials", icon: "edit" },
     { id: "track", label: "Recs & aid", group: "Materials", icon: "folder" },
     { id: "recommendations", label: "Colleges for you", group: "Find colleges", icon: "spark" },
-    { id: "shortlist", label: "Your shortlist", group: "Find colleges", icon: "bookmark" },
+    { id: "shortlist", label: "Your shortlist", tab: "Shortlist", group: "Find colleges", icon: "bookmark" },
     { id: "explore", label: "Explore colleges", group: "Find colleges", icon: "search" },
     { id: "official", label: "Official rankings", group: "Find colleges", icon: "award" },
-    { id: "list", label: "Ranked list", group: "Find colleges", icon: "list" },
+    { id: "list", label: "Ranked list", tab: "List", group: "Find colleges", icon: "list" },
     // Maia Learning imports. Always listed, so students without an import can find the steps.
     { id: "scattergrams", label: "Scattergrams", group: "Find colleges", icon: "scatter" },
-    { id: "profile", label: "Your profile", group: "You", icon: "user" },
+    { id: "profile", label: "Your profile", tab: "Profile", group: "You", icon: "user" },
     { id: "share", label: "Share & export", group: "You", icon: "share" },
     { id: "settings", label: "Settings", group: "You", icon: "settings" },
   ];
@@ -46,10 +46,13 @@
     settings: "M3 6h18M3 12h18M3 18h18M8 3v6m8 0v6m-8 0v6",
   };
 
-  var QUICK = ["today", "progress", "applications", "timeline", "decisions", "essays", "shortlist"];
+  // `tab` is a tab's shorter name in the top bar; More uses `label`.
+  var QUICK = ["today", "progress", "applications", "timeline", "decisions", "essays", "shortlist", "list", "profile"];
   // Both shells use the same partition. Every tab has exactly one home at each width.
+  var WIDE = 1100;
   function navigation(width, showBoard) {
     var quick = QUICK.filter(function (id) {
+      if (id === "list" || id === "profile") return width >= WIDE;
       if (id === "timeline" || id === "shortlist") return width >= 740;
       if (id === "applications") return width >= 500;
       if (id === "essays") return width >= 366;

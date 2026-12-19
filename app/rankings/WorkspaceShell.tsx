@@ -45,7 +45,7 @@ export default function WorkspaceShell({ theme, onToggleTheme, topline, section 
         <div className="quad-header-inner">
           {brand}
           <nav aria-label="Quick access" className="quad-links">
-            {links.tabs.map(item => item && <a key={item.id} href={"/hub/index.html#" + item.id}>{item.id === "shortlist" ? "Shortlist" : item.label}</a>)}
+            {links.tabs.map(item => item && <a key={item.id} href={"/hub/index.html#" + item.id}>{item.tab || item.label}</a>)}
             <div className="quad-more">
               <button ref={menuButton} type="button" className="quad-current" aria-expanded={menuOpen}
                 aria-controls="quad-menu" onClick={() => setMenuOpen(v => !v)}>More
