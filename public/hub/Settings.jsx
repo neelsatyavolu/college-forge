@@ -177,6 +177,7 @@ function CopyField({ value, label }) {
 
 function AccountPanel({ account }) {
   const [busy, setBusy] = React.useState(false);
+  const [signOutError, setSignOutError] = React.useState("");
   const user = account && account.user;
   return (
     <Panel title="Account">
@@ -184,10 +185,80 @@ function AccountPanel({ account }) {
         <p className="cf-help" style={{ color: "var(--body)" }}>Signed in with Xanom as <strong style={{ color: "var(--ink)" }}>{user ? user.email : "…"}</strong>. Your applications, essays and lists follow this account to any device.</p>
         <div className="cf-row-actions">
           <a className="cf-link-btn" href="https://accounts.xanom.co/" target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center" }}>Manage at accounts.xanom.co ↗</a>
-          <Button size="sm" variant="secondary" disabled={busy} onClick={async () => { setBusy(true); await window.cfApi.signOut(); window.location.reload(); }}>{busy ? "Signing out…" : "Sign out of Forge"}</Button>
+          <Button size="sm" variant="secondary" disabled={busy} onClick={async () => {
+            setBusy(true); setSignOutError("");
+            try { await window.cfApi.signOut(); window.location.reload(); } catch (e) { setSignOutError(e.message); setBusy(false); }
+          }}>{busy ? "Signing out…" : "Sign out of Forge"}</Button>
         </div>
+        {signOutError ? <p role="alert" className="cf-help" style={{ margin: 0, color: "var(--error)" }}>{signOutError}</p> : null}
+        <DeleteAccount email={user ? user.email : ""} />
       </div>
     </Panel>
+  );
+}
+
+/**
+ * This browser's copies of a workspace's data, keyed by its draftStorageKey: essay recovery, the setup form,
+ * and small per-workspace view settings. All go once the account is deleted.
+ */
+function forgetWorkspaceInBrowser(key) {
+  if (!key) return;
+  if (window.cfDiscardEssayDrafts) window.cfDiscardEssayDrafts(key);
+  if (window.cfDiscardIntakeDraft) window.cfDiscardIntakeDraft(key);
+  try {
+    const mine = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.includes(key)) mine.push(k);
+    }
+    mine.forEach((k) => localStorage.removeItem(k));
+  } catch (e) { /* storage unavailable: nothing was kept */ }
+}
+
+/** Deletes the Forge account and everything Forge keeps for it, after the student types DELETE. */
+function DeleteAccount({ email }) {
+  const [open, setOpen] = React.useState(false);
+  const [typed, setTyped] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [err, setErr] = React.useState("");
+  const confirmed = typed.trim() === "DELETE" && !!email;
+  const run = async () => {
+    // What this page shows, so a tab left open on another account can't delete the one signed in now.
+    const key = (window.CF_DATA && window.CF_DATA.draftStorageKey) || "";
+    setBusy(true); setErr("");
+    try {
+      await window.cfApi.deleteAccount({ email, draftStorageKey: key });
+      forgetWorkspaceInBrowser(key);
+      window.location.replace("/?home");
+    } catch (e) {
+      setErr(e.message || "Couldn't delete your account. Try again.");
+      setBusy(false);
+    }
+  };
+  return (
+    <div style={{ borderTop: "1px solid var(--hairline)", paddingTop: 12, display: "grid", gap: 8 }}>
+      {!open ? (
+        <div><button type="button" className="cf-link-btn cf-link-btn--danger" onClick={() => setOpen(true)}>Delete account…</button></div>
+      ) : (
+        <>
+          <div style={{ fontSize: 14, fontWeight: 500, color: "var(--error)" }}>Delete your Forge account</div>
+          <p className="cf-help" style={{ margin: 0, color: "var(--body)" }}>
+            This permanently deletes your Forge account and everything in it: your profile, list, applications, essays, uploads, copilot chats, saved portal logins, share links, calendar feed, parent and counselor access, and notifications. It can't be undone. Your Xanom sign-in account stays; manage it at accounts.xanom.co.
+          </p>
+          <label style={{ display: "grid", gap: 4, fontSize: 13, color: "var(--body)", maxWidth: 320 }}>
+            Type DELETE to confirm
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoCapitalize="characters" spellCheck={false} disabled={busy}
+              onKeyDown={(e) => { if (e.key === "Enter" && confirmed && !busy) { e.preventDefault(); run(); } }}
+              style={{ borderRadius: "var(--radius-sm)", border: "1px solid var(--hairline)", background: "var(--canvas)", padding: "8px 10px", fontSize: 13, color: "var(--ink)", fontFamily: "var(--font-body)" }} />
+          </label>
+          <div className="cf-row-actions">
+            <Button size="sm" variant="secondary" disabled={!confirmed || busy} onClick={run} style={confirmed && !busy ? { color: "var(--error)" } : undefined}>{busy ? "Deleting…" : "Delete my account"}</Button>
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => { setOpen(false); setTyped(""); setErr(""); }}>Cancel</Button>
+          </div>
+          {err ? <p role="alert" className="cf-help" style={{ margin: 0, color: "var(--error)" }}>{err}</p> : null}
+        </>
+      )}
+    </div>
   );
 }
 
@@ -572,4 +643,38 @@ function Settings({ theme, account, onToggleTheme, onStartOnboarding, onRevisit,
   );
 }
 
+/**
+ * Shown instead of the hub when a deletion stopped part way (the workspace is already marked deleted, so it
+ * can't load). The student confirmed with DELETE before; this finishes the same deletion.
+ */
+function FinishDeleting({ email }) {
+  const [busy, setBusy] = React.useState(false);
+  const [err, setErr] = React.useState("");
+  const finish = async () => {
+    setBusy(true); setErr("");
+    try {
+      await window.cfApi.deleteAccount({ email, draftStorageKey: "" });
+      window.location.replace("/?home");
+    } catch (e) {
+      setErr(e.message || "Couldn't delete your account. Try again.");
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="cf-loading-screen">
+      <div style={{ maxWidth: 460, display: "grid", gap: 12, textAlign: "left" }}>
+        <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 26, color: "var(--ink)" }}>Your account is being deleted</h1>
+        <p className="cf-help" style={{ margin: 0, color: "var(--body)" }}>
+          Deleting {email || "your Forge account"} stopped before it finished, so your workspace can't open. Finish the deletion to remove what's left. Your Xanom sign-in account stays.
+        </p>
+        <div className="cf-row-actions">
+          <Button size="sm" variant="secondary" disabled={busy || !email} onClick={finish} style={busy || !email ? undefined : { color: "var(--error)" }}>{busy ? "Deleting…" : "Finish deleting your account"}</Button>
+        </div>
+        {err ? <p role="alert" className="cf-help" style={{ margin: 0, color: "var(--error)" }}>{err}</p> : null}
+      </div>
+    </div>
+  );
+}
+
 window.Settings = Settings;
+window.CfFinishDeleting = FinishDeleting;

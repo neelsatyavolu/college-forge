@@ -42,6 +42,8 @@ final class Router {
     /// (simulator screenshots without UI automation).
     func applyLaunchTab() {
         if let tab = UserDefaults.standard.string(forKey: "ForgeTab").flatMap(AppTab.init(rawValue:)) { selectedTab = tab }
+        // `-ForgeApplicationsMode today` picks the Applications view the same way.
+        if let mode = UserDefaults.standard.string(forKey: "ForgeApplicationsMode") { pendingApplicationsMode = mode }
     }
     #endif
 

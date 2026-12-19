@@ -1,6 +1,7 @@
 import { deleteDoc, listDocs, readDoc, writeDoc } from "./doc-store";
 import { openJson, sealJson, type Sealed } from "./portal-logins";
 import type { CleanLetter } from "./decision-letter";
+import { refuseIfDeleted } from "./workspace-tombstone";
 
 /**
  * Decision letter bodies, one sealed document per posted decision at `letters/<ws>/<appId>.<letterId>.json`.
@@ -18,6 +19,7 @@ const key = (workspaceId: string, appId: string, letterId: string) => `${prefix(
 const aad = (workspaceId: string, appId: string) => `forge-letter:${workspaceId}:${appId}`;
 
 export async function saveLetter(workspaceId: string, appId: string, letterId: string, letter: StoredLetter): Promise<void> {
+  await refuseIfDeleted(workspaceId);
   await writeDoc(key(workspaceId, appId, letterId), sealJson(aad(workspaceId, appId), letter));
 }
 

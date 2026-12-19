@@ -64,3 +64,8 @@ export async function resolveFeed(token: string): Promise<Workspace | null> {
   const ws = await peekWorkspace(rec.workspaceId);
   return ws && ws.calendarFeed?.token === token ? ws : null;
 }
+
+/** Account deletion: the feed record alone (the workspace document is deleted with everything else). */
+export async function deleteFeedRecord(token: string): Promise<void> {
+  if (FEED_TOKEN.test(token)) await deleteDoc(feedKey(token));
+}

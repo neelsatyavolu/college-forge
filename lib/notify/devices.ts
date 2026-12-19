@@ -56,6 +56,16 @@ export async function removeDevice(workspaceId: string, rawToken: string): Promi
   return saved;
 }
 
+/** Account deletion: every device of the workspace, the tokens' owner records that still point here, and the push switch. */
+export async function deleteAllDevices(workspaceId: string): Promise<void> {
+  const { devices } = await readDevices(workspaceId);
+  for (const { token } of devices) {
+    const owner = await readDoc<{ workspaceId: string }>(ownerKey(token));
+    if (owner?.workspaceId === workspaceId) await deleteDoc(ownerKey(token));
+  }
+  await deleteDoc(listKey(workspaceId));
+}
+
 /** Removes tokens APNs no longer accepts (or that moved to another workspace). */
 export function dropTokens(workspaceId: string, tokens: string[]): Promise<DeviceList> {
   const gone = new Set(tokens.map((t) => t.toLowerCase()));

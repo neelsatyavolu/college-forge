@@ -1,6 +1,7 @@
 import { deleteDoc, readDoc, updateDoc, writeDoc } from "./doc-store";
 import { openJson, sealJson, type Sealed } from "./portal-logins";
 import { PangramError, signIn, type PangramSession } from "./pangram";
+import { refuseIfDeleted } from "./workspace-tombstone";
 
 /**
  * The student's Pangram email, password and cached dashboard session: one sealed document per workspace
@@ -29,6 +30,7 @@ export async function readPangram(workspaceId: string): Promise<PangramLogin | n
 }
 
 export async function savePangram(workspaceId: string, login: PangramLogin): Promise<void> {
+  await refuseIfDeleted(workspaceId);
   const value: PangramLogin = {
     email: login.email.slice(0, 254),
     password: login.password.slice(0, 256),

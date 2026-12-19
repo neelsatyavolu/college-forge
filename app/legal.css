@@ -1,0 +1,40 @@
+/* Privacy and support pages: built on the landing page (landing.css) and the hub tokens. */
+
+.lg-head { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 20px 56px; align-items: end; padding-block: clamp(40px, 7vw, 88px) clamp(32px, 4vw, 48px); }
+.lg-head h1 { font-size: clamp(44px, 6vw, 80px); line-height: 1; letter-spacing: -0.025em; }
+.lg-lede p { font-size: 18px; line-height: 1.6; color: var(--body); max-width: 60ch; }
+.lg-lede p + p { margin-top: 12px; }
+.lp .lg-lede .lg-meta { font-size: 14px; color: var(--muted); }
+
+.lg-body { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 24px 56px; padding-block: 0 clamp(32px, 5vw, 56px); border-top: 1px solid var(--hairline); }
+.lg-toc { position: sticky; top: 24px; align-self: start; padding-top: 28px; }
+.lg-toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; counter-reset: lg; }
+.lg-toc li { counter-increment: lg; display: flex; gap: 12px; }
+.lg-toc li::before { content: counter(lg, decimal-leading-zero); font-size: 13px; line-height: 1.6; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lp .lg-toc a:not(.lp-btn):not(.cf-brand) { text-decoration-color: transparent; color: var(--body); }
+.lp .lg-toc a:not(.lp-btn):not(.cf-brand):hover { color: var(--ink); text-decoration-color: var(--coral); }
+
+.lg-section { padding-block: 28px; border-bottom: 1px solid var(--hairline); scroll-margin-top: 16px; }
+.lg-section:last-child { border-bottom: 0; }
+.lg-section h2 { font-size: clamp(26px, 2.6vw, 32px); line-height: 1.15; letter-spacing: -0.01em; }
+.lg-prose { margin-top: 14px; font-size: 16px; line-height: 1.65; color: var(--body); max-width: 68ch; }
+.lp .lg-prose p + p, .lg-prose p + ul, .lg-prose ul + p, .lg-prose p + dl, .lg-prose dl + p { margin-top: 12px; }
+.lg-prose ul { margin: 0; padding-left: 20px; }
+.lg-prose li + li { margin-top: 8px; }
+.lg-prose strong { color: var(--ink); font-weight: 600; }
+.lg-prose code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 14px; }
+.lg-prose dl { margin: 0; }
+.lg-prose dl > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 4px 24px; padding-block: 12px; border-top: 1px solid var(--hairline); }
+.lg-prose dl > div:last-child { border-bottom: 1px solid var(--hairline); }
+.lg-prose dt { font-weight: 600; color: var(--ink); }
+.lg-prose dd { margin: 0; }
+
+@media (max-width: 900px) {
+  .lg-head, .lg-body { grid-template-columns: minmax(0, 1fr); }
+  .lg-toc { position: static; padding-top: 24px; }
+  .lg-toc ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 24px; }
+}
+
+@media (max-width: 640px) {
+  .lg-prose dl > div { grid-template-columns: minmax(0, 1fr); }
+}

@@ -17,7 +17,7 @@ import { startInterview } from "@/lib/interview-checklist";
 import { splitStoryNotes } from "@/lib/story-notes";
 import { syncEssaySupplements } from "@/lib/essay-supplements";
 import { getSession, getWorkspaceId } from "@/lib/workspace-cookie";
-import { ownerOf } from "@/lib/session";
+import { isClaimed } from "@/lib/workspace-tombstone";
 import { sameSite } from "@/lib/same-site";
 import { VIEW_HEADER, withoutCapabilities } from "@/lib/view-as";
 import { deleteAllLogins } from "@/lib/portal-logins";
@@ -228,7 +228,7 @@ export async function POST(req: NextRequest) {
       return withCookie({ success: false, error: "Unknown or expired recovery code." }, setCookie, 404);
     }
     // An account's workspace opens only with that account's session, so its code reads as unknown.
-    if (await ownerOf(rec.workspaceId)) {
+    if (await isClaimed(rec.workspaceId)) {
       return withCookie({ success: false, error: "Unknown or expired recovery code." }, setCookie, 404);
     }
     const ws = await getWorkspace(rec.workspaceId);

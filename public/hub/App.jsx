@@ -95,6 +95,7 @@ function App() {
       const me = await window.cfApi.me();
       setAccount(me);
       if (!me.signedIn) { setLoading(false); return; }
+      if (me.deleting) { setLoading(false); return; }
       if (window.cfWantsParentDashboard(me)) { setParentMode(true); setLoading(false); return; }
       const [ws, apps] = await Promise.all([window.cfApi.getWorkspace(), window.cfApi.applications()]);
       let setupDismissed = false;
@@ -212,6 +213,7 @@ function App() {
   );
   if (loading) return <div className="cf-loading-screen" role="status"><span className="cf-loading-mark">✱</span>Opening your workspace…</div>;
   if (account && !account.signedIn) return <SignIn />;
+  if (account && account.deleting) return <window.CfFinishDeleting email={account.user ? account.user.email : ""} />;
   if (parentMode) return <ParentDashboard account={account} brand={<ForgeBrand href="/hub/index.html?view=parent" />} theme={theme} onToggleTheme={toggleTheme} />;
   if (loadError) return <div className="cf-loading-screen"><div role="alert">{loadError}</div><Button onClick={refresh}>Try again</Button></div>;
   if (runOnboarding) return <OnboardingChat data={data} revisit={runOnboarding === "revisit"} onComplete={completeOnboarding} onCancel={async () => { await refresh(); setRunOnboarding(false); }} />;

@@ -1,5 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { deleteDoc, readDoc, updateDoc } from "./doc-store";
+import { refuseIfDeleted } from "./workspace-tombstone";
 
 /**
  * Portal usernames and passwords, one encrypted document per workspace (AES-256-GCM, key from
@@ -52,6 +53,7 @@ export async function readLogins(workspaceId: string): Promise<Record<string, Po
 
 /** Sets (or with null, removes) logins by application id. */
 export async function saveLogins(workspaceId: string, changes: Record<string, PortalLogin | null>): Promise<void> {
+  await refuseIfDeleted(workspaceId);
   await updateDoc<Sealed>(docKey(workspaceId), (current) => {
     const next = { ...open(workspaceId, current) };
     for (const [appId, login] of Object.entries(changes)) {
@@ -90,6 +92,7 @@ export async function readMaster(workspaceId: string): Promise<MasterLogin | nul
 
 /** Changes the master document in one write; returning null deletes it. */
 async function changeMaster(workspaceId: string, change: (current: MasterLogin | null) => MasterLogin | null): Promise<MasterLogin | null> {
+  await refuseIfDeleted(workspaceId);
   let next: MasterLogin | null = null;
   let remove = false;
   await updateDoc<Sealed | null>(masterKey(workspaceId), (sealed) => {

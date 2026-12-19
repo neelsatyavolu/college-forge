@@ -236,6 +236,8 @@ export default function LandingPage() {
             <a href="/rankings">Rankings</a>
             <a href="/rankings/methodology">Methodology</a>
             <a href={HUB}>Workspace</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/support">Support</a>
           </nav>
         </footer>
       </div>

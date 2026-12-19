@@ -237,3 +237,9 @@ export async function listGrants(sub: string): Promise<Grant[]> {
 export async function revokeGrant(sub: string, grantId: string): Promise<void> {
   if (safe(sub) && safe(grantId)) await deleteDoc(grantKey(sub, grantId));
 }
+
+/** Account deletion: every grant (the iPhone app, assistants, CLI). Their tokens stop working on their next use. */
+export async function revokeAllGrants(sub: string): Promise<void> {
+  if (!safe(sub)) return;
+  for (const key of await listDocs(`oauth-grants/${sub}/`)) await deleteDoc(key);
+}

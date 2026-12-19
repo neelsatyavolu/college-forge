@@ -20,6 +20,7 @@ import type { SchoolResearch } from "./school-research";
 import type { AidProfile } from "./aid-profile";
 import type { CalendarPrefsEdit } from "./calendar-prefs";
 import { sharedScholarship } from "./aid-validate";
+import { refuseIfDeleted } from "./workspace-tombstone";
 
 // ── Workspace data model ──────────────────────────────────────────────────
 // Mirrors the shape the hub UI renders (window.CF_DATA). Everything starts
@@ -720,7 +721,10 @@ async function mutateWorkspace(id: string, mutate?: WorkspaceMutation): Promise<
   const key = workspaceKey(id);
   if (!useBlob()) {
     return withWorkspaceLock(key, async () => {
-      const { workspace, needsWrite } = decodeWorkspace(await readText(key));
+      const raw = await readText(key);
+      // Creating a workspace is the one write that could bring a deleted one back.
+      if (raw === null) await refuseIfDeleted(id);
+      const { workspace, needsWrite } = decodeWorkspace(raw);
       const revision = workspace.revision;
       const next = mutate ? { ...await applyMutation(workspace, mutate), revision: revision + 1 } : workspace;
       if (mutate || needsWrite) await writeLocalText(key, JSON.stringify(next, null, 2));
@@ -732,6 +736,7 @@ async function mutateWorkspace(id: string, mutate?: WorkspaceMutation): Promise<
   const { put, BlobError, BlobPreconditionFailedError } = await import("@vercel/blob");
   for (let attempt = 0; attempt < WORKSPACE_RETRIES; attempt++) {
     const snapshot = await readBlobText(key);
+    if (!snapshot) await refuseIfDeleted(id);
     const { workspace, needsWrite } = decodeWorkspace(snapshot?.text ?? null);
     if (!mutate && !needsWrite) return workspace;
     if (snapshot && !snapshot.etag) throw new Error("Workspace storage did not return an ETag; update was not attempted.");
@@ -796,6 +801,22 @@ export async function retireWorkspace(anonymousId: string): Promise<void> {
   await deleteText(scatterConnectionKey(anonymousId)).catch(() => undefined);
 }
 
+/**
+ * Account deletion (lib/account-delete.ts): the workspace document, its uploads and every file kept beside it
+ * (scattergrams, copilot chats, Scoir/Maia sign-in, AI vault, judged ranking). Not best-effort: a failure
+ * throws so the caller can report it and the student can try again; deleting what is already gone is fine.
+ */
+export async function deleteWorkspaceData(id: string): Promise<void> {
+  const uploads = `uploads/${safeId(id)}/`;
+  for (const key of await listDocs(uploads)) await deleteText(key);
+  await deleteText(scattergramKey(id));
+  await deleteText(copilotChatsKey(id));
+  await deleteText(scatterConnectionKey(id));
+  await deleteText(aiVaultKey(id));
+  await deleteText(careerAiKey(id));
+  await deleteText(workspaceKey(id));
+}
+
 /** Read only: null when no workspace is stored under this id. Migrations apply in memory and are never written. */
 export async function peekWorkspace(id: string): Promise<Workspace | null> {
   const raw = await readText(workspaceKey(id));
@@ -828,6 +849,7 @@ export async function readScatterConnectionText(id: string): Promise<string | nu
 }
 
 export async function writeScatterConnectionText(id: string, text: string): Promise<void> {
+  await refuseIfDeleted(id);
   await writeText(scatterConnectionKey(id), text, "application/json");
 }
 
@@ -840,6 +862,7 @@ export async function readAiVaultText(id: string): Promise<string | null> {
 }
 
 export async function writeAiVaultText(id: string, text: string): Promise<void> {
+  await refuseIfDeleted(id);
   await writeText(aiVaultKey(id), text, "application/json");
 }
 
@@ -853,6 +876,7 @@ export async function readCopilotChatsText(id: string): Promise<string | null> {
 
 /** Read-modify-write of the saved conversations, safe against a save racing another tab's (doc-store updateDoc). */
 export async function updateCopilotChats<T>(id: string, mutate: (current: T | null) => T): Promise<T> {
+  await refuseIfDeleted(id);
   return updateDoc<T>(copilotChatsKey(id), mutate);
 }
 
@@ -866,6 +890,7 @@ export async function readScattergramText(id: string): Promise<string | null> {
 }
 
 export async function writeScattergramText(id: string, text: string): Promise<void> {
+  await refuseIfDeleted(id);
   await writeText(scattergramKey(id), text, "application/json");
 }
 
@@ -879,6 +904,7 @@ export async function readCareerAiText(id: string): Promise<string | null> {
 }
 
 export async function saveCareerAiText(id: string, text: string): Promise<void> {
+  await refuseIfDeleted(id);
   await writeText(careerAiKey(id), text, "application/json");
 }
 
@@ -887,6 +913,7 @@ export async function deleteCareerAiText(id: string): Promise<void> {
 }
 
 export async function saveUpload(id: string, name: string, text: string): Promise<UploadMeta> {
+  await refuseIfDeleted(id);
   const file = safeName(name);
   await writeText(uploadKey(id, file), text, "text/plain");
   const meta: UploadMeta = { name: file, chars: text.length, uploadedAt: Date.now() };

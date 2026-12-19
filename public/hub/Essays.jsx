@@ -44,6 +44,7 @@ function getEssayQueue(key) {
   return queue;
 }
 function journalEssayQueue(queue) {
+  if (queue.discarded) return;
   if (!queue.key) { queue.storageError = true; return; }
   try {
     const key = "cf.essay-recovery." + queue.key;
@@ -54,6 +55,7 @@ function journalEssayQueue(queue) {
 }
 function notifyEssayQueue(queue) { queue.listeners.forEach((notify) => notify()); }
 async function flushEssayQueue(queue) {
+  if (queue.discarded) return;
   if (queue.key && window.CF_DATA && window.CF_DATA.draftStorageKey !== queue.key) return;
   clearTimeout(queue.timer);
   if (queue.inFlight || !Object.keys(queue.drafts).length) return;
@@ -77,6 +79,15 @@ async function flushEssayQueue(queue) {
   }
   notifyEssayQueue(queue);
 }
+// Account deletion: unsaved drafts for that workspace are dropped, never sent, and removed from this browser.
+window.cfDiscardEssayDrafts = (key) => {
+  if (!key) return;
+  const queue = getEssayQueue(key);
+  clearTimeout(queue.timer);
+  queue.discarded = true;
+  queue.drafts = {};
+  try { localStorage.removeItem("cf.essay-recovery." + key); } catch (_) { /* nothing stored */ }
+};
 // Exports and workspace switching must wait for the current draft queue.
 window.cfFlushEssayDrafts = async () => {
   const key = window.CF_DATA && window.CF_DATA.draftStorageKey;

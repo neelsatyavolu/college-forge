@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { deleteDoc, readDoc, updateDoc, writeDoc } from "./doc-store";
+import { deleteDoc, listDocs, readDoc, updateDoc, writeDoc } from "./doc-store";
 import { sendEmail } from "./email";
 import { arrivalEmail, notPortalEmail } from "./notify/inbox-mail";
 import { recipientOf } from "./notify/send";
@@ -309,4 +309,37 @@ async function tell(workspaceId: string, email: { subject: string; text: string;
   } catch (err) {
     console.error("inbox email failed", err instanceof Error ? err.name : "unknown");
   }
+}
+
+/** What account deletion removes from forwarding, found before anything changes (a read that fails throws). */
+export type InboxFound = { token: string | null; arrivals: string[] };
+
+/**
+ * Account deletion, discovery: the forwarding address and any forwarded email still in progress for this
+ * workspace (its record may hold a sealed password). A profile that no longer opens (the key changed) still
+ * goes; its address is then unknown, but workspaceOf ignores an address whose profile is gone.
+ */
+export async function findInbox(workspaceId: string): Promise<InboxFound> {
+  const sealed = await readDoc<Sealed>(profileKey(workspaceId));
+  let token: string | null = null;
+  if (sealed) {
+    try {
+      const profile = openJson<Profile>(aad(workspaceId), sealed);
+      token = TOKEN.test(profile.token) ? profile.token : null;
+    } catch {
+      token = null;
+    }
+  }
+  const arrivals: string[] = [];
+  for (const key of await listDocs("inbox-arrival/")) {
+    if ((await readDoc<ArrivalRecord>(key))?.workspaceId === workspaceId) arrivals.push(key);
+  }
+  return { token, arrivals };
+}
+
+/** Account deletion: mail to the address finds no one, and the profile and in-progress records go. */
+export async function deleteInbox(workspaceId: string, found: InboxFound): Promise<void> {
+  if (found.token) await deleteDoc(tokenKey(found.token));
+  await deleteDoc(profileKey(workspaceId));
+  for (const key of found.arrivals) if (key.startsWith("inbox-arrival/")) await deleteDoc(key);
 }
