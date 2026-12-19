@@ -71,6 +71,8 @@ extension CollegesOdds {
             note.isEmpty ? field(profile.testing.satNote) : note,
             field(profile.intended).lowercased(), field(profile.residency).uppercased()
         ] + (recent.isEmpty ? [] : [recent])
+            + dualPart(profile.coursework.dualEnrollment ?? [])
+            + transcriptPart(profile.coursework.transcript ?? [])
         let encoder = JSONEncoder()
         encoder.outputFormatting = .withoutEscapingSlashes
         let json = String(decoding: try encoder.encode(parts), as: UTF8.self)
@@ -81,6 +83,34 @@ extension CollegesOdds {
             hash = (hash ^ firstUnit) &* 0x01000193
         }
         return String(format: "%08x", hash)
+    }
+}
+
+extension CollegesOdds {
+    /// lib/dual-enrollment.ts collegeGpa: unit-weighted, letter grades only (A+ = 4.0).
+    private static let collegePoints: [String: Double] = [
+        "A+": 4, "A": 4, "A-": 3.7, "B+": 3.3, "B": 3, "B-": 2.7, "C+": 2.3, "C": 2, "C-": 1.7, "D+": 1.3, "D": 1, "D-": 0.7, "F": 0
+    ]
+
+    /// `dual:<count>:<college GPA>` when there are college courses, as lib/admission-odds.ts adds it.
+    static func dualPart(_ list: [DualCourse]) -> [String] {
+        guard !list.isEmpty else { return [] }
+        var points = 0.0, units = 0.0
+        for course in list {
+            let grade = (course.grade ?? "").trimmingCharacters(in: fingerprintWhitespace).uppercased()
+            // parseFloat reads a leading number; units are saved as plain numbers.
+            guard let p = collegePoints[grade], let u = Double((course.units ?? "").trimmingCharacters(in: fingerprintWhitespace)), u > 0 else { continue }
+            points += p * u
+            units += u
+        }
+        let gpa = units > 0 ? String(format: "%.2f", points / units) : ""
+        return ["dual:\(list.count):\(gpa)"]
+    }
+
+    /// lib/hs-transcript.ts transcriptFingerprint, when there are transcript classes.
+    static func transcriptPart(_ list: [TranscriptClass]) -> [String] {
+        guard !list.isEmpty else { return [] }
+        return ["hs:" + list.map { [$0.course, $0.year, $0.level ?? "", $0.term ?? "", $0.grade ?? ""].joined(separator: "|") }.joined(separator: ";")]
     }
 }
 

@@ -68,7 +68,9 @@ export function missingFields(ws: Workspace, section: InterviewSection): string[
       if (!prefs?.citizenship) out.push("citizenship (or not sure)");
       break;
     case "school": {
-      const readTranscript = ws.uploads.length > 0 && (p.coursework.aps.length + p.coursework.honors.length + p.coursework.senior.length + (p.coursework.dualEnrollment?.length ?? 0) + (p.coursework.transcript?.length ?? 0)) > 0;
+      // A saved transcript with grades counts however it got there (Profile, copilot, connector).
+      const gradedTranscript = (p.coursework.transcript || []).some((c) => !!c.grade);
+      const readTranscript = gradedTranscript || (ws.uploads.length > 0 && (p.coursework.aps.length + p.coursework.honors.length + p.coursework.senior.length + (p.coursework.dualEnrollment?.length ?? 0)) > 0);
       if (!has(ws.applicant.gpaUnweighted) && !readTranscript) out.push("unweighted GPA or a transcript");
       // A GPA means little until Forge knows the school's scale (4.33, 100-point…) it was converted from.
       if ((has(ws.applicant.gpaUnweighted) || has(ws.applicant.gpaWeighted)) && !has(ws.applicant.gpaScale)) out.push("the high school's grading scale (4.0, 4.33, 100-point…)");

@@ -127,7 +127,11 @@ extension WorkspaceStore {
             aps: coursework.aps.map(\.profileTrimmed).filter { !$0.isEmpty },
             senior: coursework.senior.map(\.profileTrimmed).filter { !$0.isEmpty }
         )
-        try await patch(.with { $0.profile = .init(coursework: clean) }) { $0.profile.coursework = clean }
+        // The patch sends only the three lists; the local copy keeps college courses and the transcript.
+        var local = clean
+        local.dualEnrollment = coursework.dualEnrollment
+        local.transcript = coursework.transcript
+        try await patch(.with { $0.profile = .init(coursework: clean) }) { $0.profile.coursework = local }
     }
 
     /// Adds a tracker flag ("Flag something that needs attention").

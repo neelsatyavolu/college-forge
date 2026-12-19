@@ -31,7 +31,7 @@ const LETTER: Record<string, number> = {
 export function gradePoints(grade: string | undefined): number | null {
   const g = (grade || "").trim().toUpperCase();
   if (g in LETTER) return LETTER[g];
-  if (!/^\d{2,3}(\.\d+)?$/.test(g)) return null;
+  if (!/^\d{1,3}(\.\d+)?$/.test(g)) return null;
   const n = Number(g);
   if (n > 100) return null;
   if (n >= 93) return 4;
@@ -99,7 +99,10 @@ export const TRANSCRIPT_RULES = `High school transcript (every class with its gr
 - Save the AP, honors and planned senior-year names in their own coursework lists too, and each year's unweighted GPA as gpaByYear, as before.
 - Read the transcript when judging rigor, the grade trend, readiness for the intended major and chances: name the actual classes and grades (a B in AP Chemistry in 11th grade, four years of math through Calculus BC), not just the GPA. Forge works out an unweighted GPA from the saved grades; when no unweighted GPA is saved, chance estimates use that one.`;
 
-/** The transcript's part of profileFingerprint (lib/admission-odds.ts): class count and grades. public/hub/Shortlist.jsx repeats it. */
+/**
+ * The transcript's part of profileFingerprint (lib/admission-odds.ts): every class as saved, so a new class, a
+ * changed level or a changed grade marks estimates stale. public/hub/Shortlist.jsx and the iOS app repeat it.
+ */
 export function transcriptFingerprint(list: HsCourse[]): string {
-  return `hs:${list.length}:${list.map((c) => (c.grade || "").trim().toUpperCase()).join(",")}`;
+  return `hs:${list.map((c) => [c.course, c.year, c.level || "", c.term || "", c.grade || ""].join("|")).join(";")}`;
 }

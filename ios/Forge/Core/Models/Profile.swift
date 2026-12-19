@@ -63,6 +63,9 @@ struct Coursework: Codable, Hashable, Sendable {
     var honors: [String] = []
     var aps: [String] = []
     var senior: [String] = []
+    /// Read-only here (the web and copilot edit them); nil is left out when encoding, so a save never clears them.
+    var dualEnrollment: [DualCourse]?
+    var transcript: [TranscriptClass]?
 }
 
 extension Coursework {
@@ -71,7 +74,27 @@ extension Coursework {
         honors = c.array(.honors)
         aps = c.array(.aps)
         senior = c.array(.senior)
+        dualEnrollment = c.contains(.dualEnrollment) ? c.array(.dualEnrollment) : nil
+        transcript = c.contains(.transcript) ? c.array(.transcript) : nil
     }
+}
+
+/// A college course taken during high school (lib/dual-enrollment.ts).
+struct DualCourse: Codable, Hashable, Sendable {
+    var course = ""
+    var college = ""
+    var term: String?
+    var grade: String?
+    var units: String?
+}
+
+/// One high school class from the transcript (lib/hs-transcript.ts).
+struct TranscriptClass: Codable, Hashable, Sendable {
+    var course = ""
+    var year = ""
+    var term: String?
+    var level: String?
+    var grade: String?
 }
 
 /// One activity, in Common App order (`rank` 1 is first).

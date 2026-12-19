@@ -11,6 +11,7 @@
 import careerData from "../public/data/career-ranking.json";
 import type { CareerData } from "./career-ranking";
 import type { Workspace } from "./store";
+import { gradePoints } from "./hs-transcript";
 
 const CAREER = careerData as unknown as CareerData;
 
@@ -160,19 +161,30 @@ function caution(key: string, label: string, readiness: MajorSuggestion["readine
 /** Everything on the profile that can show preparation: course names, AP scores of 4-5, activities. */
 function profileEvidence(ws: Workspace): { label: string; search: string; strong: boolean }[] {
   const p = ws.profile;
-  const courses = [...p.coursework.aps, ...p.coursework.honors, ...p.coursework.senior].map((c) => ({ label: c, search: c, strong: false }));
+  const transcript = p.coursework.transcript || [];
+  // A class on the transcript counts there, with its grade, not a second time from the name lists.
+  const onTranscript = new Set(transcript.map((c) => c.course.trim().toLowerCase()));
+  const courses = [...p.coursework.aps, ...p.coursework.honors, ...p.coursework.senior]
+    .filter((c) => !onTranscript.has(c.trim().toLowerCase()))
+    .map((c) => ({ label: c, search: c, strong: false }));
   // A college course passed with a B or better is college-level proof, worth as much as an AP 4-5.
   const college = (p.coursework.dualEnrollment || []).map((c) => ({
     label: `${c.course} (${c.college})`, search: c.course, strong: /^(A|B)/i.test((c.grade || "").trim()),
   }));
-  // A transcript class passed with a B or better is proof of preparation; at AP, IB or college level it counts as strong.
-  const transcript = (p.coursework.transcript || []).map((c) => ({
-    label: `${c.course} (${c.grade || "in progress"})`, search: c.course,
-    strong: (c.level === "ap" || c.level === "ib" || c.level === "college") && /^(A|B)/i.test((c.grade || "").trim()),
-  }));
+  // Each transcript class counts once (semester rows merged), unless every grade is below a C. At AP, IB or
+  // college level with a B- or better throughout, it counts as strong.
+  const byClass = new Map<string, typeof transcript>();
+  for (const c of transcript) byClass.set(c.course.trim().toLowerCase(), [...(byClass.get(c.course.trim().toLowerCase()) || []), c]);
+  const classes = [...byClass.values()].flatMap((rows) => {
+    const points = rows.map((c) => gradePoints(c.grade)).filter((x): x is number => x !== null);
+    if (points.length && points.every((x) => x < 2)) return [];
+    const advanced = rows.some((c) => c.level === "ap" || c.level === "ib" || c.level === "college");
+    const grades = rows.map((c) => c.grade || "in progress").join(", ");
+    return [{ label: `${rows[0].course} (${grades})`, search: rows[0].course, strong: advanced && points.length > 0 && points.every((x) => x >= 2.7) }];
+  });
   const aps = p.testing.aps.filter((a) => Number(a.score) >= 4).map((a) => ({ label: `AP ${a.course} (${a.score})`, search: a.course, strong: true }));
   const acts = p.activities.map((a) => ({ label: a.name, search: [a.name, a.type, a.role, a.desc].filter(Boolean).join(" "), strong: false }));
-  return [...courses, ...transcript, ...college, ...aps, ...acts].map((e) => ({ ...e, search: e.search.toLowerCase() }));
+  return [...courses, ...classes, ...college, ...aps, ...acts].map((e) => ({ ...e, search: e.search.toLowerCase() }));
 }
 
 const clean = (keys: unknown): string[] =>

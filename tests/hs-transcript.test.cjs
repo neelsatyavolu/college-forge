@@ -131,3 +131,37 @@ test('suggest_majors counts strong transcript classes as readiness', () => {
   assert.notEqual(cs.readiness, 'none');
   assert.ok(cs.evidence.some((e) => /AP Computer Science A/.test(e)));
 });
+
+test('a single-digit or zero grade counts on the 100-point scale', () => {
+  assert.equal(gradePoints('0'), 0);
+  assert.equal(transcriptGpa([{ course: 'A', year: '9', grade: '95' }, { course: 'B', year: '9', grade: '0' }]), '2.00');
+});
+
+test('changing a class level marks estimates stale even when the grade stays', () => {
+  const ws = emptyWorkspace();
+  const at = (level) => ({ ...ws, profile: { ...ws.profile, coursework: { ...ws.profile.coursework, transcript: [{ course: 'Chemistry', year: '11', grade: 'A', ...(level ? { level } : {}) }] } } });
+  assert.notEqual(profileFingerprint(at('ap')), profileFingerprint(at()));
+});
+
+test('failing semesters of an AP class are not strong preparation, and a listed AP is not counted twice', () => {
+  const ws = emptyWorkspace();
+  ws.profile.intended = 'Undecided';
+  ws.profile.coursework = {
+    ...ws.profile.coursework,
+    aps: ['AP Computer Science A'],
+    transcript: [
+      { course: 'AP Computer Science A', year: '11', level: 'ap', term: 'Fall', grade: 'F' },
+      { course: 'AP Computer Science A', year: '11', level: 'ap', term: 'Spring', grade: 'D' },
+    ],
+  };
+  const cs = suggestMajors(ws, { interests: ['build'] }, 20).find((m) => /computer/i.test(m.label));
+  assert.notEqual(cs && cs.readiness, 'strong');
+});
+
+test('a graded transcript completes the school section without an upload', () => {
+  const { missingFields } = require('../lib/interview-checklist.ts');
+  const ws = emptyWorkspace();
+  ws.profile.coursework = { ...ws.profile.coursework, transcript: classes };
+  assert.ok(!missingFields(ws, 'school').some((m) => /unweighted GPA or a transcript/.test(m)));
+  assert.ok(missingFields(emptyWorkspace(), 'school').some((m) => /unweighted GPA or a transcript/.test(m)));
+});

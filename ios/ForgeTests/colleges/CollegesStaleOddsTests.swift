@@ -31,6 +31,30 @@ struct CollegesStaleOddsTests {
         #expect(try CollegesOdds.profileFingerprint(applicant: applicant, profile: profile, act: "31") == initial)
     }
 
+    @Test func fingerprintsMatchWebWithCollegeCoursesAndTranscript() throws {
+        // Hashes from lib/admission-odds.ts profileFingerprint for the same synthetic profile.
+        var profile = Profile()
+        profile.coursework.dualEnrollment = [
+            DualCourse(course: "MATH 1A", college: "Foothill College", grade: "A", units: "5"),
+            DualCourse(course: "ENGL 1A", college: "Foothill College", grade: "B+", units: "4.5"),
+            DualCourse(course: "PSYC 1", college: "Foothill College", grade: "P", units: "4")
+        ]
+        #expect(try CollegesOdds.profileFingerprint(applicant: Applicant(), profile: profile, act: "") == "071a0b46")
+        profile.coursework.transcript = [
+            TranscriptClass(course: "AP Calculus BC", year: "11", term: "Fall", level: "ap", grade: "A-"),
+            TranscriptClass(course: "English 9", year: "9", grade: "A")
+        ]
+        #expect(try CollegesOdds.profileFingerprint(applicant: Applicant(), profile: profile, act: "") == "453bb16f")
+    }
+
+    @Test func courseworkSaveLeavesCollegeCoursesAndTranscriptOut() throws {
+        let json = try JSONEncoder().encode(Coursework(honors: ["Chemistry"]))
+        let text = String(decoding: json, as: UTF8.self)
+        #expect(!text.contains("transcript") && !text.contains("dualEnrollment"))
+        let decoded: JSONValue = ["transcript": [["course": "English 9", "year": "9", "grade": "A"]]]
+        #expect(try decoded.decode(Coursework.self).transcript?.first?.grade == "A")
+    }
+
     @Test func countsAllSavedEstimatesIncludingTrackedAndLegacy() throws {
         let json: JSONValue = [
             "admissionOdds": [

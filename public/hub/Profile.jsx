@@ -153,7 +153,7 @@ function collegeGpa(list) {
 function hsPoints(grade) {
   const g = String(grade || "").trim().toUpperCase();
   if (g in COLLEGE_POINTS) return COLLEGE_POINTS[g];
-  if (!/^\d{2,3}(\.\d+)?$/.test(g) || Number(g) > 100) return null;
+  if (!/^\d{1,3}(\.\d+)?$/.test(g) || Number(g) > 100) return null;
   const n = Number(g);
   return n >= 93 ? 4 : n >= 90 ? 3.7 : n >= 87 ? 3.3 : n >= 83 ? 3 : n >= 80 ? 2.7 : n >= 77 ? 2.3 : n >= 73 ? 2 : n >= 70 ? 1.7 : n >= 65 ? 1 : 0;
 }
