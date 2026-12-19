@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The Decision board, pushed from Decisions: the AI's picks, the two side by side, then every offer with
-/// its advantages and disadvantages. Read only apart from asking for new picks; aid offers are entered on the web.
+/// its advantages and disadvantages. The student can ask for new picks and enter each school's aid offer.
 struct DecisionBoardView: View {
     @Environment(WorkspaceStore.self) private var store
     @Environment(SessionModel.self) private var session
@@ -10,6 +10,7 @@ struct DecisionBoardView: View {
     @State private var running = false
     @State private var progress = ""
     @State private var pickError: String?
+    @State private var editingAid: DecisionBoardResponse.School?
 
     var body: some View {
         List { content }
@@ -27,6 +28,9 @@ struct DecisionBoardView: View {
                             .disabled(running)
                     }
                 }
+            }
+            .sheet(item: $editingAid) { school in
+                AidOfferEditor(schoolId: school.id, schoolName: school.name, offer: school.aidOffer) { Task { await load() } }
             }
             .alert("Couldn’t get picks", isPresented: Binding(get: { pickError != nil }, set: { if !$0 { pickError = nil } })) {
                 Button("OK", role: .cancel) {}
@@ -47,7 +51,13 @@ struct DecisionBoardView: View {
             if let picks = board.picks { picksSection(picks, board: board) }
             if !board.schools.isEmpty {
                 Section {
-                    ForEach(board.schools) { DecisionBoardSchoolRow(school: $0, config: store.config) }
+                    ForEach(board.schools) { school in
+                        DecisionBoardSchoolRow(school: school, config: store.config)
+                        if school.pickable {
+                            Button(school.aidOffer == nil ? "Add aid offer" : "Edit aid offer") { editingAid = school }
+                                .font(.forgeSans(.subheadline).weight(.medium))
+                        }
+                    }
                 } header: {
                     ApplicationsSectionHeader(title: "Every offer", count: board.schools.count, tone: nil)
                 } footer: {
@@ -72,23 +82,23 @@ struct DecisionBoardView: View {
         Section {
             if board.stale {
                 Label("Something changed since these picks were made. Refresh to include it.", systemImage: "clock.arrow.circlepath")
-                    .font(.footnote)
+                    .font(.forgeSans(.footnote))
                     .foregroundStyle(Theme.coral)
             }
             ForEach(Array(picks.picks.enumerated()), id: \.element.appId) { index, pick in
                 VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     Text("\(index + 1). \(name(pick.appId, in: board))").font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
-                    Text(pick.headline).font(.subheadline.weight(.medium)).foregroundStyle(Theme.ink)
-                    Text(pick.why).font(.subheadline).foregroundStyle(Theme.body)
+                    Text(pick.headline).font(.forgeSans(.subheadline).weight(.medium)).foregroundStyle(Theme.ink)
+                    Text(pick.why).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
                     if !pick.watchOut.isEmpty {
-                        Text("Watch out: \(pick.watchOut)").font(.footnote).foregroundStyle(Theme.muted)
+                        Text("Watch out: \(pick.watchOut)").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                     }
                 }
                 .padding(.vertical, Theme.Spacing.xxs)
                 .accessibilityElement(children: .combine)
             }
             if !picks.summary.isEmpty {
-                Text(picks.summary).font(.subheadline).foregroundStyle(Theme.ink)
+                Text(picks.summary).font(.forgeSans(.subheadline)).foregroundStyle(Theme.ink)
             }
         } header: {
             ApplicationsSectionHeader(title: picks.picks.count > 1 ? "Your two best picks" : "Your best pick", count: nil, tone: nil)
@@ -98,7 +108,7 @@ struct DecisionBoardView: View {
             Section {
                 ForEach(Array(compareRows(picks, board: board).enumerated()), id: \.offset) { _, row in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(row.label).font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
+                        Text(row.label).font(.forgeSans(.caption).weight(.semibold)).foregroundStyle(Theme.muted)
                         ViewThatFits(in: .horizontal) {
                             HStack(alignment: .top, spacing: Theme.Spacing.md) {
                                 cell(a, row.a).frame(maxWidth: .infinity, alignment: .leading)
@@ -118,8 +128,8 @@ struct DecisionBoardView: View {
 
     private func cell(_ school: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(school).font(.caption2).foregroundStyle(Theme.mutedSoft)
-            Text(value.isEmpty ? "—" : value).font(.subheadline).foregroundStyle(Theme.body)
+            Text(school).font(.forgeSans(.caption2)).foregroundStyle(Theme.mutedSoft)
+            Text(value.isEmpty ? "—" : value).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
         }
     }
 
@@ -137,7 +147,7 @@ struct DecisionBoardView: View {
 
     private func footer(_ board: DecisionBoardResponse) -> String {
         let judged = board.targets.isEmpty ? "" : "Judged for \(board.targets.joined(separator: ", ")). "
-        return judged + "Waitlisted and deferred schools are shown but never picked. Add aid offers on the website. Only you see this."
+        return judged + "Waitlisted and deferred schools are shown but never picked. Only you see this."
     }
 
     private func name(_ id: String, in board: DecisionBoardResponse) -> String {
@@ -145,7 +155,7 @@ struct DecisionBoardView: View {
     }
 
     private var reloadKey: [String] {
-        store.applications.map { "\($0.id)|\($0.status.rawValue)|\($0.notes)" }
+        store.applications.map { "\($0.id)|\($0.status.rawValue)|\($0.notes)|\($0.aidOffer?.updatedAt ?? 0)" }
     }
 
     private func load() async {
@@ -196,38 +206,38 @@ private struct DecisionBoardSchoolRow: View {
     var body: some View {
         NavigationLink(value: ApplicationRoute(id: school.id)) {
             HStack(alignment: .top, spacing: Theme.Spacing.sm) {
-                SchoolLogo(name: school.name, path: school.logo, config: config, size: 36)
+                SchoolLogo(name: school.name, path: school.logo, config: config, size: 36, bleedsFilledTiles: true)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(school.name).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
+                        Text(school.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
                         Spacer(minLength: Theme.Spacing.xs)
                         Text(school.average.map { String(format: "#%.1f", $0) } ?? "Unranked")
-                            .font(.footnote.monospacedDigit())
+                            .font(.forgeSans(.footnote).monospacedDigit())
                             .foregroundStyle(Theme.ink)
                     }
-                    Text(school.standingLabel).font(.caption.weight(.semibold)).foregroundStyle(school.pickable ? Theme.accent : Theme.coral)
-                    Text(school.costText).font(.footnote.monospacedDigit()).foregroundStyle(Theme.body)
+                    Text(school.standingLabel).font(.forgeSans(.caption).weight(.semibold)).foregroundStyle(school.pickable ? Theme.accent : Theme.coral)
+                    Text(school.costText).font(.forgeSans(.footnote).monospacedDigit()).foregroundStyle(Theme.body)
                     if let details = school.aidOffer?.boardDetails {
-                        Text(details).font(.footnote).foregroundStyle(Theme.muted)
+                        Text(details).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                     }
                     if !school.awards.isEmpty {
                         Text("Awards: " + school.awards.map { $0.amount.isEmpty ? $0.name : "\($0.name) (\($0.amount))" }.joined(separator: ", "))
-                            .font(.footnote).foregroundStyle(Theme.muted)
+                            .font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                     }
                     if !school.careerCovered {
-                        Text("Not in the career data, so no pay or switching facts.").font(.footnote).foregroundStyle(Theme.muted)
+                        Text("Not in the career data, so no pay or switching facts.").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                     }
-                    ForEach(school.pros, id: \.self) { Text("+ \($0)").font(.footnote).foregroundStyle(Theme.body) }
-                    ForEach(school.cons, id: \.self) { Text("− \($0)").font(.footnote).foregroundStyle(Theme.muted) }
+                    ForEach(school.pros, id: \.self) { Text("+ \($0)").font(.forgeSans(.footnote)).foregroundStyle(Theme.body) }
+                    ForEach(school.cons, id: \.self) { Text("− \($0)").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted) }
                     if !school.switch.isEmpty {
                         Text("Switching: " + school.switch.map { "\($0.major) \($0.label)" }.joined(separator: " · "))
-                            .font(.footnote).foregroundStyle(Theme.muted)
+                            .font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                     }
                     if !school.notes.isEmpty {
-                        Text("Your notes: \(school.notes)").font(.footnote).foregroundStyle(Theme.body).lineLimit(3)
+                        Text("Your notes: \(school.notes)").font(.forgeSans(.footnote)).foregroundStyle(Theme.body).lineLimit(3)
                     }
                     if !school.decisionNote.isEmpty {
-                        Text(school.decisionNote).font(.footnote).foregroundStyle(Theme.body).lineLimit(3)
+                        Text(school.decisionNote).font(.forgeSans(.footnote)).foregroundStyle(Theme.body).lineLimit(3)
                     }
                 }
             }

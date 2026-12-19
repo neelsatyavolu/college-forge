@@ -106,7 +106,7 @@ private struct ApplicationsSummary: View {
         ForEach(counts, id: \.stage) { item in
             HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xxs) {
                 Text("\(item.count)").font(.forgeNumber(.title3, weight: .semibold)).foregroundStyle(item.stage.tone)
-                Text(item.stage.label.lowercased()).font(.footnote).foregroundStyle(Theme.muted)
+                Text(item.stage.label.lowercased()).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
             }
         }
     }

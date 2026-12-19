@@ -9,7 +9,7 @@ struct RankListResponse: Decodable, Sendable {
         let position: Int?
         /// Weighted average rank, to one decimal; nil when unranked.
         let average: Double?
-        /// "USN #12 · Niche #9 · …", or "Not ranked".
+        /// "USN #12 · Forbes #9 · …", or "Not ranked".
         let summary: String
         /// The same ranks spelled out, for VoiceOver.
         let detail: String
@@ -27,10 +27,15 @@ extension APIClient {
     }
 }
 
-/// "List" view: every application ordered by a weighted average of six rankings, like the website's List tab.
+
+/// "List" view: every application ordered by the average of five rankings, like the website's List tab.
+/// "Rank + chances" re-sorts it by average rank ÷ the chance estimate.
 struct ApplicationsRankList: View {
     let picker: ApplicationsModePicker
     @Environment(WorkspaceStore.self) private var store
+    @Environment(Router.self) private var router
+    @AppStorage("forge.rankList.mode") private var mode: ListRankMode = .rank
+    @AppStorage("forge.colleges.segment") private var collegesSegment: CollegesSegment = .forYou
     @State private var response: RankListResponse?
     @State private var error: APIError?
     @State private var copied = false
@@ -38,6 +43,7 @@ struct ApplicationsRankList: View {
     var body: some View {
         List {
             Section { picker }
+            Section { careerRankingsLink }
             content
         }
         .listStyle(.insetGrouped)
@@ -50,30 +56,36 @@ struct ApplicationsRankList: View {
         .task(id: reloadKey) { await load() }
     }
 
+    /// The website's List switch ("Your schools / Career rankings"): career rankings live on the Colleges tab.
+    private var careerRankingsLink: some View {
+        Button {
+            collegesSegment = .rankings
+            router.popToRoot(.colleges)
+            router.selectedTab = .colleges
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Career rankings").font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                    Text("Every college ranked on careers in your majors").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.forgeSans(.footnote).weight(.semibold)).foregroundStyle(Theme.mutedSoft)
+            }
+        }
+        .accessibilityHint("Opens Career rankings on the Colleges tab")
+    }
+
     @ViewBuilder private var content: some View {
         if store.applications.isEmpty {
             ContentUnavailableView(
                 "No schools yet",
                 systemImage: "list.number",
-                description: Text("Add schools and they’ll show up here, best average rank first.")
+                description: Text("Add schools and they’ll show up here, ranked.")
             )
             .listRowBackground(Color.clear)
         } else if let response {
-            Section {
-                ForEach(response.rows) { row in
-                    NavigationLink(value: ApplicationRoute(id: row.id)) { RankListRow(row: row, logo: logo(for: row.id), config: store.config) }
-                }
-            } header: {
-                HStack {
-                    ApplicationsSectionHeader(title: "By average rank", count: nil, tone: nil)
-                    Spacer()
-                    Button(copied ? "Copied" : "Copy colleges", action: { copy(response.copyText) })
-                        .font(.footnote.weight(.medium))
-                        .textCase(nil)
-                }
-            } footer: {
-                Text("U.S. News, Forbes and your career ranking (My path) count fully; Niche ¾, since part of it is student reviews; WSJ ½, since it swings year to year; the Princeton Review ¼, since it rates cost and aid. Liberal arts, Princeton Review and career ranks count at the national rank of the same standing, and a list a school isn’t on is left out.")
-            }
+            modeSection
+            rows(response)
         } else if error != nil {
             ContentUnavailableView {
                 Label("Couldn’t load the rankings", systemImage: "exclamationmark.triangle")
@@ -88,12 +100,71 @@ struct ApplicationsRankList: View {
         }
     }
 
-    private var reloadKey: [String] {
-        store.applications.map { "\($0.id)|\($0.name)|\($0.status.rawValue)|\($0.round)" }
+    private var modeSection: some View {
+        Section {
+            Picker("Order the list by", selection: $mode.animation(.snappy)) {
+                ForEach(ListRankMode.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+            .sensoryFeedback(.selection, trigger: mode)
+        } footer: {
+            if mode == .chances {
+                Text(noEstimates
+                     ? "No chance estimates yet. Run them on your Shortlist."
+                     : "Average rank ÷ your chance: a #10 school at 50% sits level with a #20 at 100%.")
+            }
+        }
     }
 
-    private func logo(for id: String) -> String? {
-        store.applications.first { $0.id == id }?.logo
+    private func rows(_ response: RankListResponse) -> some View {
+        Section {
+            if mode == .chances {
+                ForEach(Array(chanceRows.enumerated()), id: \.element.id) { index, item in
+                    link(item.row, position: item.row.average == nil || item.group > 1 ? nil : index + 1, chance: .some(item.chance))
+                }
+            } else {
+                ForEach(response.rows) { row in link(row, position: row.position, chance: nil) }
+            }
+        } header: {
+            HStack {
+                ApplicationsSectionHeader(title: "Ranked list", count: nil, tone: nil)
+                Spacer()
+                Button(copied ? "Copied" : "Copy colleges", action: { copy(copyText(response)) })
+                    .font(.forgeSans(.footnote).weight(.medium))
+                    .textCase(nil)
+            }
+        } footer: {
+            Text("U.S. News, Forbes, WSJ, your own career ranking (My path, with the majors you picked there) and the Kickstart ranking (how well a college launches careers) count equally. Liberal arts, career and Kickstart ranks count at the national rank of the same standing, and a list a school isn’t on is left out.")
+        }
+    }
+
+    private func link(_ row: RankListResponse.Row, position: Int?, chance: Int??) -> some View {
+        NavigationLink(value: ApplicationRoute(id: row.id)) {
+            ListRankRow(row: row, position: position, chance: chance, logo: app(row.id)?.logo, config: store.config)
+        }
+    }
+
+    private var chanceRows: [ListChanceRow] {
+        ListRankOrder.chanceOrder(response?.rows ?? [], stage: stage, estimate: estimate)
+    }
+
+    private var noEstimates: Bool { ListRankOrder.noEstimates(chanceRows, stage: stage) }
+
+    private func copyText(_ response: RankListResponse) -> String {
+        guard mode == .chances else { return response.copyText }
+        return ListRankOrder.copyText(response.copyText, rows: response.rows, order: chanceRows.map(\.id))
+    }
+
+    private func app(_ id: String) -> TrackedApplication? { store.application(id: id) }
+    private func stage(_ id: String) -> AppStage? { app(id)?.status.stage }
+    private func estimate(_ id: String) -> Int? {
+        app(id).flatMap { CollegesOdds.forApp($0, in: store.workspace) }?.percent
+    }
+
+    private var reloadKey: [String] {
+        store.applications.map { "\($0.id)|\($0.name)|\($0.status.rawValue)|\($0.round)" }
     }
 
     private func load() async {
@@ -117,47 +188,5 @@ struct ApplicationsRankList: View {
             try? await Task.sleep(for: .seconds(1.8))
             copied = false
         }
-    }
-}
-
-private struct RankListRow: View {
-    let row: RankListResponse.Row
-    let logo: String?
-    let config: AppConfig
-
-    var body: some View {
-        HStack(spacing: Theme.Spacing.sm) {
-            Text(row.position.map(String.init) ?? "")
-                .font(.forgeNumber(.subheadline, weight: .semibold))
-                .foregroundStyle(Theme.muted)
-                .frame(width: 24, alignment: .trailing)
-            SchoolLogo(name: row.name, path: logo, config: config, size: 36)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: Theme.Spacing.xxs) {
-                    Text(row.name).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
-                    if let outcome = row.outcome {
-                        Text(outcome == "committed" ? "Committed" : "Admitted")
-                            .font(.caption2.weight(.semibold))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .foregroundStyle(Theme.success)
-                            .background(Theme.success.opacity(0.14), in: Capsule())
-                    }
-                }
-                Text(row.summary).font(.caption).foregroundStyle(Theme.muted)
-            }
-            Spacer(minLength: Theme.Spacing.xs)
-            Text(row.average.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "—")
-                .font(.forgeNumber(.headline, weight: .semibold))
-                .foregroundStyle(Theme.ink)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(accessibilityText)
-    }
-
-    private var accessibilityText: String {
-        guard let position = row.position, let average = row.average else { return "\(row.name), not ranked" }
-        let outcome = row.outcome.map { $0 == "committed" ? ", committed" : ", admitted" } ?? ""
-        return "\(position). \(row.name)\(outcome). Average rank \(average.formatted(.number.precision(.fractionLength(1)))). \(row.detail)"
     }
 }

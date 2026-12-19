@@ -116,7 +116,7 @@ private struct MoreAttachmentChip: View {
             Button(action: remove) { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.mutedSoft) }
                 .accessibilityLabel("Remove \(name)")
         }
-        .font(.footnote)
+        .font(.forgeSans(.footnote))
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .background(Theme.card, in: Capsule())

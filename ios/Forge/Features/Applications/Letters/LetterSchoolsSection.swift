@@ -53,6 +53,6 @@ struct ReceiptLabel: View {
         case .unclear: ("\(receipt.done) of \(receipt.total) in, unnamed", Theme.muted)
         case .noPortalData: ("No portal data", Theme.mutedSoft)
         }
-        Text(text).font(.caption).foregroundStyle(tone)
+        Text(text).font(.forgeSans(.caption)).foregroundStyle(tone)
     }
 }

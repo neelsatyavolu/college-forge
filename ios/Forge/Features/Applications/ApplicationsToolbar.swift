@@ -60,7 +60,7 @@ struct ApplicationsToolbar: ToolbarContent {
             ToolbarItem(placement: .bottomBar) {
                 HStack(spacing: Theme.Spacing.xs) {
                     ProgressView().controlSize(.small)
-                    Text(progress).font(.footnote).foregroundStyle(Theme.muted)
+                    Text(progress).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                 }
             }
         }

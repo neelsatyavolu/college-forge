@@ -23,10 +23,10 @@ struct RecommendationCard: View {
                         Text(college.name).font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
                             .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.mutedSoft)
+                        Image(systemName: "chevron.right").font(.forgeSans(.footnote).weight(.semibold)).foregroundStyle(Theme.mutedSoft)
                     }
                     Text([college.location, CollegesFormat.capitalized(college.setting)].compactMap { $0 }.joined(separator: " · "))
-                        .font(.subheadline)
+                        .font(.forgeSans(.subheadline))
                         .foregroundStyle(Theme.muted)
                 }
             }
@@ -38,7 +38,7 @@ struct RecommendationCard: View {
             Button("Ask AI") {
                 router.openChat(prompt: "Use the recommendation evidence to explain whether \(college.name) fits my profile. Use the published evidence and flag uncertainty. Do not change my shortlist.")
             }
-            .font(.subheadline.weight(.medium))
+            .font(.forgeSans(.subheadline).weight(.medium))
         }
         .forgeCard()
         .errorAlert($error)
@@ -65,8 +65,8 @@ struct RecommendationCard: View {
     private func metric(value: String, label: String, note: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).font(.forgeNumber(.title3, weight: .semibold)).foregroundStyle(Theme.ink)
-            Text(label).font(.caption.weight(.medium)).foregroundStyle(Theme.body)
-            Text(note).font(.caption2).foregroundStyle(Theme.mutedSoft)
+            Text(label).font(.forgeSans(.caption).weight(.medium)).foregroundStyle(Theme.body)
+            Text(note).font(.forgeSans(.caption2)).foregroundStyle(Theme.mutedSoft)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -92,7 +92,7 @@ struct RecommendationCard: View {
             }
             .padding(.top, Theme.Spacing.xs)
         } label: {
-            Text("What to verify before applying").font(.subheadline.weight(.medium)).foregroundStyle(Theme.ink)
+            Text("What to verify before applying").font(.forgeSans(.subheadline).weight(.medium)).foregroundStyle(Theme.ink)
         }
         .tint(Theme.muted)
     }

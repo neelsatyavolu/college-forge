@@ -6,7 +6,7 @@ struct ForgePrimaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
+            .font(.forgeSans(.body).weight(.semibold))
             .foregroundStyle(Theme.canvas)
             .padding(.horizontal, Theme.Spacing.lg)
             .padding(.vertical, 14)
@@ -24,7 +24,7 @@ struct ForgeSecondaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.medium))
+            .font(.forgeSans(.body).weight(.medium))
             .foregroundStyle(Theme.accent.opacity(isEnabled ? 1 : 0.4))
             .padding(.horizontal, Theme.Spacing.lg)
             .padding(.vertical, 13)

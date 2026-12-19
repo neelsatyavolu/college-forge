@@ -71,7 +71,7 @@ struct EssaySchoolsSheet: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(row.title)
                                 if !row.subtitle.isEmpty {
-                                    Text(row.subtitle).font(.caption).foregroundStyle(Theme.muted)
+                                    Text(row.subtitle).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                                 }
                             }
                         }

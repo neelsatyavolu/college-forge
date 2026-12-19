@@ -28,7 +28,7 @@ struct TimelineStepChip: View {
 
     var body: some View {
         Text(step.label)
-            .font(.caption.weight(.semibold))
+            .font(.forgeSans(.caption).weight(.semibold))
             .foregroundStyle(step.tint)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
@@ -50,12 +50,12 @@ struct TimelineStepRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(step.label).foregroundStyle(Theme.ink)
                     Text([step.school, step.limitText].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.footnote)
+                        .font(.forgeSans(.footnote))
                         .foregroundStyle(Theme.muted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if step.date < today {
-                    Text("Overdue").font(.caption.weight(.semibold)).foregroundStyle(Theme.danger)
+                    Text("Overdue").font(.forgeSans(.caption).weight(.semibold)).foregroundStyle(Theme.danger)
                 }
             }
         }
@@ -86,25 +86,25 @@ struct TimelineEventRow: View {
     private var content: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(TimelineDates.weekday(event.date)).font(.caption2).foregroundStyle(Theme.muted)
+                Text(TimelineDates.weekday(event.date)).font(.forgeSans(.caption2)).foregroundStyle(Theme.muted)
                 Text(TimelineDates.shortDate(event.date))
                     .font(.forgeNumber(.subheadline, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                 if event.est {
-                    Text("est.").font(.caption2.italic()).foregroundStyle(Theme.amber)
+                    Text("est.").font(.forgeSans(.caption2).italic()).foregroundStyle(Theme.amber)
                         .accessibilityLabel("estimated")
                 }
             }
             .frame(width: dateWidth, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                Text(event.title).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
+                Text(event.title).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
                 if !detail.isEmpty {
-                    Text(detail).font(.footnote).foregroundStyle(Theme.muted)
+                    Text(detail).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Text(kindText ?? event.kindLabel)
-                .font(.caption.weight(.semibold))
+                .font(.forgeSans(.caption).weight(.semibold))
                 .foregroundStyle(event.kind == .otherRound ? Theme.muted : event.kind.tint)
                 .multilineTextAlignment(.trailing)
         }
@@ -120,6 +120,6 @@ struct TimelineNote: View {
     init(_ text: LocalizedStringKey) { self.text = text }
 
     var body: some View {
-        Text(text).font(.footnote).foregroundStyle(Theme.muted)
+        Text(text).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
     }
 }

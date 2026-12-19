@@ -19,7 +19,7 @@ struct ForwardEmailsSheet: View {
             Form {
                 Section {
                     Text("After you apply, schools email you a link or PIN to set up your applicant portal. Forward that email to your private address and Forge sets up the portal with a strong password, saves the login and starts checking it.")
-                        .font(.subheadline)
+                        .font(.forgeSans(.subheadline))
                         .foregroundStyle(Theme.body)
                 }
                 content
@@ -45,7 +45,7 @@ struct ForwardEmailsSheet: View {
     @ViewBuilder private var content: some View {
         if let inbox, let address = inbox.address {
             Section("Your forwarding address") {
-                Text(address).font(.body.monospaced()).foregroundStyle(Theme.ink).textSelection(.enabled)
+                Text(address).font(.forgeSans(.body).monospaced()).foregroundStyle(Theme.ink).textSelection(.enabled)
                 Button {
                     UIPasteboard.general.string = address
                     copied = true
@@ -84,9 +84,9 @@ struct ForwardEmailsSheet: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(r.name).foregroundStyle(Theme.ink)
                             Text("\(r.stateLabel) · \(r.receivedDate.formatted(.relative(presentation: .named)))")
-                                .font(.footnote).foregroundStyle(Theme.muted)
+                                .font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                             if r.state != "verified", !r.reason.isEmpty {
-                                Text(r.reason).font(.footnote).foregroundStyle(Theme.body)
+                                Text(r.reason).font(.forgeSans(.footnote)).foregroundStyle(Theme.body)
                             }
                         }
                     }

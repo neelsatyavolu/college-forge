@@ -50,7 +50,7 @@ struct EssayRow: View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             if isFinal {
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.caption)
+                    .font(.forgeSans(.caption))
                     .foregroundStyle(Theme.ink)
                     .accessibilityLabel("Marked final")
             } else {
@@ -62,12 +62,12 @@ struct EssayRow: View {
             let short = EssayLabels.sidebarLabel(essay)
             VStack(alignment: .leading, spacing: 6) {
                 Text(group.map { "\($0) · \(short.text)" } ?? short.text)
-                    .font(.body)
+                    .font(.forgeSans(.body))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(3)
                 if let tag = short.tag {
                     Text(tag)
-                        .font(.caption)
+                        .font(.forgeSans(.caption))
                         .foregroundStyle(Theme.muted)
                 }
                 HStack(spacing: Theme.Spacing.xs) {
@@ -101,26 +101,26 @@ struct EssayGroupHeader: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text(group.title)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.forgeSans(.subheadline).weight(.semibold))
                             .foregroundStyle(group.kind == .orphan ? Theme.mutedSoft : Theme.ink)
                             .textCase(nil)
                         if done {
                             Image(systemName: "checkmark")
-                                .font(.caption.weight(.bold))
+                                .font(.forgeSans(.caption).weight(.bold))
                                 .foregroundStyle(Theme.ink)
                                 .accessibilityHidden(true)
                         }
                     }
                     if let subtitle = group.subtitle {
                         Text(subtitle)
-                            .font(.caption)
+                            .font(.forgeSans(.caption))
                             .foregroundStyle(Theme.muted)
                             .lineLimit(2)
                             .textCase(nil)
                     }
                     if let due = group.due {
                         Text("Due \(due.shortDate) · \(due.round)\(group.kind == .school ? "" : " · " + due.school)")
-                            .font(.caption)
+                            .font(.forgeSans(.caption))
                             .foregroundStyle(Theme.body)
                             .textCase(nil)
                         if unfinished, let days = ForgeDates.daysUntil(due.date), days < 14 {
@@ -134,7 +134,7 @@ struct EssayGroupHeader: View {
                     .font(.forgeNumber(.caption))
                     .foregroundStyle(Theme.mutedSoft)
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
+                    .font(.forgeSans(.caption).weight(.semibold))
                     .foregroundStyle(Theme.muted)
                     .rotationEffect(.degrees(isExpanded ? 90 : 0))
             }
@@ -165,7 +165,7 @@ struct EssaySaveStatusLabel: View {
                 Text("Not saved")
             }
         }
-        .font(.caption)
+        .font(.forgeSans(.caption))
         .foregroundStyle(Theme.muted)
         .accessibilityElement(children: .combine)
     }

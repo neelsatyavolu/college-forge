@@ -140,7 +140,7 @@ private struct ShortlistSchoolHeader: View {
                         .font(.forgeDisplay(.title2))
                         .foregroundStyle(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(meta).font(.subheadline).foregroundStyle(Theme.muted)
+                    Text(meta).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
                     badges
                 }
             }
@@ -228,9 +228,9 @@ struct ShortlistSchoolRow<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-            Text(label).font(.caption.weight(.medium)).foregroundStyle(Theme.muted)
+            Text(label).font(.forgeSans(.caption).weight(.medium)).foregroundStyle(Theme.muted)
             VStack(alignment: .leading, spacing: Theme.Spacing.xxs) { content }
-                .font(.subheadline)
+                .font(.forgeSans(.subheadline))
                 .foregroundStyle(Theme.body)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -254,7 +254,7 @@ struct ShortlistFactText: View {
                     }
                     ForEach(tags, id: \.self) { Text($0).foregroundStyle(Theme.mutedSoft) }
                 }
-                .font(.caption)
+                .font(.forgeSans(.caption))
             }
         }
     }

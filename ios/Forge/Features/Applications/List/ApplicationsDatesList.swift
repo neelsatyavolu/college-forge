@@ -46,7 +46,7 @@ private struct AgendaRow: View {
         HStack(spacing: Theme.Spacing.sm) {
             VStack(spacing: 0) {
                 Text(date.formatted(.dateTime.weekday(.abbreviated)).uppercased())
-                    .font(.caption2.weight(.semibold))
+                    .font(.forgeSans(.caption2).weight(.semibold))
                     .foregroundStyle(days <= 7 ? Theme.coral : Theme.muted)
                 Text(date.formatted(.dateTime.day()))
                     .font(.forgeNumber(.title2, weight: .semibold))
@@ -55,8 +55,8 @@ private struct AgendaRow: View {
             .frame(minWidth: 44)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
-                Text(subtitle(days: days)).font(.subheadline).foregroundStyle(Theme.muted)
+                Text(item.title).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                Text(subtitle(days: days)).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
             }
         }
         .accessibilityElement(children: .combine)

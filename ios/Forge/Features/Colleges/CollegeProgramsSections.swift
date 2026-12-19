@@ -13,11 +13,11 @@ struct CollegeProgramsSection: View {
                 HStack { ProgressView(); Text("Loading programs…").foregroundStyle(Theme.muted) }
             } else if isUnavailable, programs.isEmpty {
                 Text("Program data is unavailable right now. Try again later.")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.muted)
             } else if programs.isEmpty {
                 Text("No bachelor’s program data published for this school.")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.muted)
             } else {
                 ForEach(CollegesPrograms.areas(programs)) { area in
@@ -28,13 +28,13 @@ struct CollegeProgramsSection: View {
                                     .font(.forgeNumber(.caption, weight: .regular))
                                     .foregroundStyle(Theme.mutedSoft)
                             } label: {
-                                Text(program.title).font(.subheadline).foregroundStyle(Theme.body)
+                                Text(program.title).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
                             }
                         }
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(area.area).foregroundStyle(Theme.ink)
-                            Text(summary(area)).font(.caption).foregroundStyle(Theme.muted)
+                            Text(summary(area)).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                         }
                     }
                 }
@@ -67,7 +67,7 @@ struct CollegeEarningsSection: View {
                 HStack { ProgressView(); Text("Loading…").foregroundStyle(Theme.muted) }
             } else if rows.isEmpty {
                 Text("No field-of-study earnings published for this school’s bachelor’s programs.")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.muted)
             } else {
                 ForEach(rows) { EarningsRow(program: $0, maxValue: maxValue) }
@@ -91,7 +91,7 @@ private struct EarningsRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(program.title).font(.subheadline).foregroundStyle(Theme.ink)
+                Text(program.title).font(.forgeSans(.subheadline)).foregroundStyle(Theme.ink)
                 Spacer(minLength: Theme.Spacing.xs)
                 Text(CollegesFormat.money(program.earnings4))
                     .font(.forgeNumber(.subheadline))
@@ -108,7 +108,7 @@ private struct EarningsRow: View {
             .frame(height: 6)
             if let national = program.national4, let delta = CollegesPrograms.versusNational(program) {
                 Text("National median \(CollegesFormat.money(national)) · \(delta > 0 ? "+" : "")\(delta)%")
-                    .font(.caption)
+                    .font(.forgeSans(.caption))
                     .foregroundStyle(Theme.mutedSoft)
             }
         }

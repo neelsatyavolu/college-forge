@@ -51,11 +51,11 @@ struct CountdownView: View {
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text("\(days)")
-                            .font(.system(size: 46, weight: .bold).monospacedDigit())
+                            .font(.custom(ForgeFonts.Face.mono.family, fixedSize: 46).weight(.bold))
                             .foregroundStyle(days <= 3 ? Theme.coral : Theme.ink)
                             .minimumScaleFactor(0.6)
                         Text(days == 1 ? "day" : "days")
-                            .font(.subheadline.weight(.medium))
+                            .font(.forgeSans(.subheadline).weight(.medium))
                             .foregroundStyle(Theme.muted)
                     }
                 }
@@ -65,7 +65,7 @@ struct CountdownView: View {
                     .foregroundStyle(Theme.ink)
                     .lineLimit(2)
                 Text("Due " + ForgeDates.short(next.date, now: entry.date))
-                    .font(.caption2)
+                    .font(.forgeSans(.caption2))
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
             }
@@ -79,27 +79,27 @@ struct CountdownView: View {
         if next != nil {
             VStack(spacing: -2) {
                 Text(days == 0 ? "!" : "\(days)")
-                    .font(.system(.title, design: .rounded, weight: .bold).monospacedDigit())
+                    .font(.forgeNumber(.title, weight: .bold))
                     .minimumScaleFactor(0.5)
                 Text(days == 0 ? "today" : days == 1 ? "day" : "days")
-                    .font(.caption2)
+                    .font(.forgeSans(.caption2))
             }
             .widgetAccentable()
         } else {
-            Image(systemName: "checkmark").font(.title2.weight(.semibold))
+            Image(systemName: "checkmark").font(.forgeSans(.title2).weight(.semibold))
         }
     }
 
     @ViewBuilder private var rectangular: some View {
         if let next {
             VStack(alignment: .leading, spacing: 0) {
-                Text(next.headline(now: entry.date)).font(.caption.weight(.semibold)).widgetAccentable()
-                Text(next.title).font(.headline).lineLimit(1)
-                Text(ForgeDates.short(next.date, now: entry.date)).font(.caption).foregroundStyle(.secondary)
+                Text(next.headline(now: entry.date)).font(.forgeSans(.caption).weight(.semibold)).widgetAccentable()
+                Text(next.title).font(.forgeSans(.headline, weight: .semibold)).lineLimit(1)
+                Text(ForgeDates.short(next.date, now: entry.date)).font(.forgeSans(.caption)).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            Text(entry.snapshot == nil ? "Sign in to Forge" : "No deadlines ahead").font(.caption)
+            Text(entry.snapshot == nil ? "Sign in to Forge" : "No deadlines ahead").font(.forgeSans(.caption))
         }
     }
 }

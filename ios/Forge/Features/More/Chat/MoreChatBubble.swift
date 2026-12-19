@@ -11,7 +11,7 @@ struct MoreChatBubble: View {
         HStack {
             if isUser { Spacer(minLength: 48) }
             content
-                .font(.body)
+                .font(.forgeSans(.body))
                 .foregroundStyle(isUser ? Theme.canvas : Theme.ink)
                 .tint(isUser ? Theme.canvas : Theme.accent)
                 .textSelection(.enabled)

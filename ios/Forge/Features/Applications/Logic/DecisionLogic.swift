@@ -49,7 +49,8 @@ enum DecisionLogic {
         Sections(
             hidden: apps.filter { $0.decision.state == .hidden },
             known: apps.filter { $0.decision.state == .revealed || $0.decision.state == .recorded },
-            waiting: apps.filter { $0.decision.state == .none && $0.stage == .waiting }
+            // A deferred school waits again, on its Regular Decision date, so it is listed here too.
+            waiting: apps.filter { ($0.decision.state == .none && $0.stage == .waiting) || $0.status == .deferred }
                 .sorted(by: byExpectedDecision)
         )
     }
@@ -62,9 +63,32 @@ enum DecisionLogic {
         return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
     }
 
-    /// "Expected Mar 28, going by last year" / "No decision date yet".
-    static func expectation(_ app: TrackedApplication) -> String {
+    /// "Expected Mar 26, 4:00 PM PDT" in the student's own zone when the release time is known,
+    /// "Expected Mar 28, going by last year", or "No decision date yet" (expectedText in Decisions.jsx).
+    static func expectation(_ app: TrackedApplication, release: DecisionsRelease? = nil) -> String {
         guard let date = app.decisionDate, !date.date.isEmpty else { return "No decision date yet" }
-        return "Expected \(ForgeDates.short(date.date))" + (date.estimated ? ", going by last year" : "")
+        let when = release?.at.map { $0.formatted(.dateTime.month(.abbreviated).day().hour().minute().timeZone(.specificName(.short))) }
+            ?? ForgeDates.short(date.date)
+        let basis = date.estimated ? ", going by last year" : release?.projected == true ? ", projected from past years" : ""
+        return "Expected \(when)\(basis)"
     }
+
+    /// The Still waiting line: a deferral is read again with Regular Decision.
+    static func waitingLine(_ app: TrackedApplication, release: DecisionsRelease? = nil) -> String {
+        let expected = expectation(app, release: release)
+        return app.status == .deferred ? "Deferred to Regular Decision · \(expected)" : expected
+    }
+
+    /// "Open Wolverine Access", or "Open the portal" when the school's portal has no name.
+    static func portalLabel(_ app: TrackedApplication) -> String {
+        "Open \(app.portalName.isEmpty ? "the portal" : app.portalName)"
+    }
+
+    /// Whether "Research decisions" has anything to look up: a deferral, or a school with no decision yet.
+    static func researchable(_ apps: [TrackedApplication]) -> Bool {
+        apps.contains { $0.status == .deferred || ($0.decision.state == .none && ($0.stage == .waiting || $0.stage == .working)) }
+    }
+
+    /// The copilot prompt behind "Research decisions" (RESEARCH_PROMPT in Decisions.jsx, word for word).
+    static let researchPrompt = "Research when my decisions come out. Call get_decision_dates, then for each school still waiting (skip ones already saved with a source unless the date is only an estimate; a deferred school waits on its Regular Decision date, so research that one), search the school's admissions site and reliable news for this cycle's release date and time for my round. If it isn't announced, project it from the last two or three cycles and save it with projected: true. Give a time and its IANA time zone only when the school or a reliable report states one; if you're unsure of the time, save just the day. Save each with set_decision_release and its source_url, then list what you found in a short table: school, date, time, and whether it's announced or projected."
 }

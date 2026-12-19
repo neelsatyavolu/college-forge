@@ -56,7 +56,7 @@ struct MoreProviderConnectSheet: View {
             Text(provider == .grok
                  ? "Paste the authorization code or the full callback URL."
                  : "Paste the full URL of the page that failed to load.")
-                .font(.footnote)
+                .font(.forgeSans(.footnote))
                 .foregroundStyle(Theme.muted)
             HStack {
                 TextField(provider == .grok ? "Code or callback URL" : "http://localhost:1455/…", text: $pasted)

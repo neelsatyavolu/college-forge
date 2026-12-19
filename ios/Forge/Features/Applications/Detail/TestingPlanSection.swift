@@ -12,11 +12,11 @@ struct TestingPlanSection: View {
             Section {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     Text(plan.recommendation.label)
-                        .font(.headline)
+                        .font(.forgeSans(.headline, weight: .semibold))
                         .foregroundStyle(tone(plan.recommendation.advice))
                     if !plan.recommendation.reason.isEmpty {
                         Text(plan.recommendation.reason)
-                            .font(.subheadline)
+                            .font(.forgeSans(.subheadline))
                             .foregroundStyle(Theme.body)
                             .fixedSize(horizontal: false, vertical: true)
                     }

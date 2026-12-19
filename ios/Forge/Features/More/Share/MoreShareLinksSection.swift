@@ -121,10 +121,10 @@ private struct MoreNewLinkRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Label("Link created and copied", systemImage: "checkmark.circle.fill")
-                .font(.subheadline.weight(.medium))
+                .font(.forgeSans(.subheadline).weight(.medium))
                 .foregroundStyle(Theme.success)
             Text(url.absoluteString)
-                .font(.footnote.monospaced())
+                .font(.forgeSans(.footnote).monospaced())
                 .foregroundStyle(Theme.body)
                 .textSelection(.enabled)
             ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
@@ -147,10 +147,10 @@ private struct MoreShareRow: View {
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(share.label.isEmpty ? scope.defaultLabel : share.label)
-                    .font(.body.weight(.medium))
+                    .font(.forgeSans(.body).weight(.medium))
                     .foregroundStyle(Theme.ink)
                 Text("\(scope.summary) · \(ForgeDates.ago(milliseconds: share.createdAt))")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             Spacer()

@@ -47,20 +47,24 @@ struct ParentTabsTests {
         #expect(ParentTabsLogic.outcome(apps[4])?.status == .denied)
     }
 
-    @Test func summaryCountsLikeTheWeb() throws {
-        let s = ParentTabsLogic.summary(try dashboard().progress.apps, today: "2026-11-30")
-        #expect(s.submitted == 4 && s.total == 5)
-        #expect(s.missing == 2, "only active applications count; a denied one's old item doesn't")
-        #expect(s.decided == 2)
-        #expect(s.nextDeadline == "2026-12-15" && s.nextName == "Alpha U")
+    @Test func planCountsLikeTheWeb() throws {
+        let plan = ParentPlan(try dashboard(), today: "2026-11-30")
+        #expect(plan.submitted == 4, "sent or decided, not still being written")
+        #expect(plan.posted.map(\.id) == ["a3"])
+        #expect(plan.opened.map(\.id) == ["a4", "a5"])
     }
 
     @Test func tabsFollowTheLevel() throws {
-        let basic = ParentTabsLogic.tabs(for: try dashboard())
-        #expect(basic.map(\.tab) == [.progress, .portals, .decisions, .dates])
-        #expect(basic.map(\.count) == [5, 2, 2, nil])
-        let full = ParentTabsLogic.tabs(for: try dashboard(level: "full", extra: #","colleges":[],"profile":{},"essays":{"commonApp":[],"supplements":{}}"#))
-        #expect(full.map(\.tab) == [.progress, .portals, .decisions, .dates, .more, .profile])
+        let d = try dashboard()
+        let basic = ParentTabsLogic.tabs(for: d, plan: ParentPlan(d))
+        #expect(basic.map(\.tab) == [.overview, .progress, .portals, .decisions, .dates])
+        #expect(basic.map(\.count) == [nil, 5, nil, 3, nil], "decisions counts opened and posted")
+        let fullData = try dashboard(level: "full", extra: #","colleges":[],"profile":{},"essays":{"commonApp":[],"supplements":{}}"#)
+        let full = ParentTabsLogic.tabs(for: fullData, plan: ParentPlan(fullData))
+        #expect(full.map(\.tab) == [.overview, .progress, .portals, .decisions, .dates, .more, .profile])
+        let counselorData = try dashboard(extra: #","role":"counselor","notes":[{"id":"n1","body":"Hi","author":"Ms. Lee","createdAt":1,"mine":true}]"#)
+        let counselor = ParentTabsLogic.tabs(for: counselorData, plan: ParentPlan(counselorData))
+        #expect(counselor.map(\.tab).contains(.notes) && counselor.first { $0.tab == .notes }?.count == 1)
     }
 
     @Test func portalsPutMissingFirstAndListUnlinked() throws {
@@ -71,15 +75,17 @@ struct ParentTabsTests {
     }
 
     @Test func decisionsSplitOpenedPostedAndWaiting() throws {
-        let groups = ParentTabsLogic.decisions(try dashboard().progress.apps)
-        #expect(groups.decided.map(\.id) == ["a4", "a5"])
-        #expect(groups.posted.map(\.id) == ["a3"])
-        #expect(groups.waiting.map(\.id) == ["a2", "a1"], "a known decision date sorts before an unknown one")
-        #expect(ParentTabsLogic.decisionWhen(groups.waiting[0]).hasSuffix("(est.)"))
+        let d = try dashboard()
+        let plan = ParentPlan(d, today: "2026-11-30")
+        #expect(plan.opened.map(\.id) == ["a4", "a5"])
+        #expect(plan.posted.map(\.id) == ["a3"])
+        #expect(plan.waiting.map(\.id) == ["a2"], "only sent applications wait for a decision")
+        #expect(ParentTabsLogic.decisionWhen(plan.waiting[0], extra: d.extras["a2"]).hasSuffix("(est.)"))
     }
 
     @Test func datesMergeDeadlinesAndDecisionsAndDropPastOnes() throws {
-        let rows = ParentTabsLogic.dates(try dashboard(), today: "2026-11-30")
-        #expect(rows.map(\.title) == ["FAFSA check", "Alpha U EA deadline", "Beta College decision (estimated from past years)"])
+        let rows = ParentPlan(try dashboard(), today: "2026-11-30").dates
+        #expect(rows.map(\.title) == ["FAFSA check", "EA · Application deadline", "Decision release · estimated"])
+        #expect(rows.map(\.detail) == ["", "Alpha U", "Beta College"])
     }
 }

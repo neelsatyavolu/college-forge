@@ -53,7 +53,7 @@ struct UpNextView: View {
             if items.count > 1 {
                 Spacer(minLength: 4)
                 Text("\(items.count - 1) more")
-                    .font(.caption2)
+                    .font(.forgeSans(.caption2))
                     .foregroundStyle(Theme.mutedSoft)
             }
         }
@@ -86,17 +86,17 @@ struct UpNextView: View {
         if let first = items.first {
             VStack(alignment: .leading, spacing: 0) {
                 Label(first.headline(now: entry.date), systemImage: first.symbol)
-                    .font(.caption.weight(.semibold))
+                    .font(.forgeSans(.caption).weight(.semibold))
                     .widgetAccentable()
-                Text(first.title).font(.headline).lineLimit(1)
-                Text(first.detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(first.title).font(.forgeSans(.headline, weight: .semibold)).lineLimit(1)
+                Text(first.detail).font(.forgeSans(.caption)).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .widgetURL(WidgetLinks.open(first))
         } else {
             VStack(alignment: .leading) {
-                Text("Forge").font(.headline).widgetAccentable()
-                Text(entry.snapshot == nil ? "Sign in to see your applications" : "Nothing due").font(.caption)
+                Text("Forge").font(.forgeSans(.headline, weight: .semibold)).widgetAccentable()
+                Text(entry.snapshot == nil ? "Sign in to see your applications" : "Nothing due").font(.forgeSans(.caption))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

@@ -29,9 +29,9 @@ struct MoreParentsSection: View {
             if let sent {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     Label(sent.emailed ? "Invite emailed to \(sent.email)" : "The email didn't send. Share the link yourself.", systemImage: sent.emailed ? "checkmark.circle.fill" : "exclamationmark.circle")
-                        .font(.subheadline.weight(.medium))
+                        .font(.forgeSans(.subheadline).weight(.medium))
                         .foregroundStyle(sent.emailed ? Theme.success : Theme.amber)
-                    Text("It works once, for 14 days.").font(.footnote).foregroundStyle(Theme.muted)
+                    Text("It works once, for 14 days.").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                     ShareLink(item: sent.url) { Label("Share invite link", systemImage: "square.and.arrow.up") }
                         .buttonStyle(.forgeSecondary)
                         .fixedSize()
@@ -110,8 +110,8 @@ private struct MoreParentRow: View {
                 .foregroundStyle(Theme.accent)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
-                Text(parent.displayName).font(.body.weight(.medium)).foregroundStyle(Theme.ink).lineLimit(1)
-                Text(detail).font(.subheadline).foregroundStyle(Theme.muted).lineLimit(2)
+                Text(parent.displayName).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink).lineLimit(1)
+                Text(detail).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted).lineLimit(2)
             }
             Spacer()
             Menu {
@@ -129,7 +129,7 @@ private struct MoreParentRow: View {
                 }
             } label: {
                 Text(ParentLevel(rawValue: parent.level)?.label ?? "Basic")
-                    .font(.subheadline.weight(.medium))
+                    .font(.forgeSans(.subheadline).weight(.medium))
             }
             .disabled(busy)
         }

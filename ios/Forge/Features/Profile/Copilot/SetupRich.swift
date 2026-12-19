@@ -60,7 +60,7 @@ struct SetupBubble: View {
         HStack {
             if isUser { Spacer(minLength: 48) }
             Text(isUser ? AttributedString(content) : SetupRich.render(content))
-                .font(.body)
+                .font(.forgeSans(.body))
                 .foregroundStyle(isUser ? Theme.canvas : Theme.ink)
                 .tint(isUser ? Theme.canvas : Theme.accent)
                 .textSelection(.enabled)

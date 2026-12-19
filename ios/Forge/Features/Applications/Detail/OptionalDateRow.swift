@@ -24,7 +24,7 @@ struct OptionalDateRow: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                    if let hint { Text(hint).font(.footnote).foregroundStyle(Theme.muted) }
+                    if let hint { Text(hint).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted) }
                 }
                 Spacer()
                 Button("Add") { date = ForgeDates.today() }

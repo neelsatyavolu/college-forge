@@ -62,10 +62,10 @@ struct OfficialRankingsView: View {
                 }
             } header: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(list.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                    Text(list.title).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
                     Text(sourceLine(data, rows: rows.count)).foregroundStyle(Theme.muted)
                 }
-                .font(.footnote)
+                .font(.forgeSans(.footnote))
                 .textCase(nil)
                 .padding(.bottom, Theme.Spacing.xxs)
             } footer: {
@@ -101,7 +101,7 @@ private struct OfficialListStrip: View {
                             selected = item
                         } label: {
                             Text(item.label)
-                                .font(.subheadline.weight(isOn ? .semibold : .regular))
+                                .font(.forgeSans(.subheadline).weight(isOn ? .semibold : .regular))
                                 .padding(.horizontal, Theme.Spacing.sm)
                                 .padding(.vertical, 7)
                                 .foregroundStyle(isOn ? Theme.canvas : Theme.body)
@@ -132,8 +132,8 @@ private struct OfficialRankingRowView: View {
                 .frame(width: 40)
             SchoolLogo(name: row.name, path: row.logo, config: config, size: 36)
             VStack(alignment: .leading, spacing: 2) {
-                Text(row.name).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
-                if !row.place.isEmpty { Text(row.place).font(.caption).foregroundStyle(Theme.muted) }
+                Text(row.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                if !row.place.isEmpty { Text(row.place).font(.forgeSans(.caption)).foregroundStyle(Theme.muted) }
             }
         }
         .padding(.vertical, 2)
@@ -157,8 +157,8 @@ struct OfficialRankingDetailView: View {
                     SchoolLogo(name: row.name, path: row.logo, config: store.config, size: 56)
                     VStack(alignment: .leading, spacing: 4) {
                         Text("#\(row.rank)").font(.forgeDisplay(.title, weight: .semibold)).foregroundStyle(Theme.ink)
-                        Text(OfficialRankingList.otherLabel(list)).font(.subheadline).foregroundStyle(Theme.muted)
-                        if !row.place.isEmpty { Text(row.place).font(.caption).foregroundStyle(Theme.mutedSoft) }
+                        Text(OfficialRankingList.otherLabel(list)).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                        if !row.place.isEmpty { Text(row.place).font(.forgeSans(.caption)).foregroundStyle(Theme.mutedSoft) }
                     }
                 }
                 .padding(.vertical, Theme.Spacing.xxs)
@@ -262,6 +262,6 @@ struct OfficialRankingDetailView: View {
         LabeledContent(label) {
             Text(value).font(.forgeNumber(.subheadline)).foregroundStyle(Theme.ink).multilineTextAlignment(.trailing)
         }
-        .font(.subheadline)
+        .font(.forgeSans(.subheadline))
     }
 }

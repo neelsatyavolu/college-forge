@@ -64,13 +64,14 @@ struct ShortlistView: View {
             Section {
                 NavigationLink(value: ScattergramsRoute()) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Scattergrams").font(.body.weight(.medium)).foregroundStyle(Theme.ink)
+                        Text("Scattergrams").font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
                         Text("Where past applicants from your high school landed, from Maia Learning")
-                            .font(.caption)
+                            .font(.forgeSans(.caption))
                             .foregroundStyle(Theme.muted)
                     }
                 }
             }
+            ListShortlistActionsSection()
             ShortlistBalanceSection()
             ShortlistChancesSection()
             ShortlistAssessStatusSection()

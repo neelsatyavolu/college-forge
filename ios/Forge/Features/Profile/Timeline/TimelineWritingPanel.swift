@@ -51,7 +51,7 @@ private struct WeekLoad: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text(week.index == 0 ? "This week" : "Week of \(TimelineDates.shortDate(week.start))")
-                        .font(.subheadline.weight(.medium))
+                        .font(.forgeSans(.subheadline).weight(.medium))
                     Spacer()
                     Text("\(week.words.formatted()) words").font(.forgeNumber(.subheadline)).foregroundStyle(Theme.muted)
                 }
@@ -59,7 +59,7 @@ private struct WeekLoad: View {
                     .frame(maxWidth: .infinity, minHeight: 6, maxHeight: 6)
                     .scaleEffect(x: max(0.04, CGFloat(week.words) / CGFloat(most)), y: 1, anchor: .leading)
                 .accessibilityHidden(true)
-                Text(schools(week)).font(.caption).foregroundStyle(Theme.muted)
+                Text(schools(week)).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
             }
             .accessibilityElement(children: .combine)
         }
@@ -117,7 +117,7 @@ private struct SchoolPlan: View {
             }
             if !group.finished.isEmpty {
                 Text("Finished: \(group.finished.map(\.label).joined(separator: ", "))")
-                    .font(.footnote)
+                    .font(.forgeSans(.footnote))
                     .foregroundStyle(Theme.success)
             }
         } header: {
@@ -147,15 +147,15 @@ private struct EssayPlanRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-            Text(essay.label).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
-            Text("\(essay.limitLabel) · \(essay.stateLabel)").font(.footnote).foregroundStyle(Theme.muted)
+            Text(essay.label).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+            Text("\(essay.limitLabel) · \(essay.stateLabel)").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: Theme.Spacing.sm) { targets }
                 VStack(alignment: .leading, spacing: 2) { targets }
             }
             if essay.behind {
                 Text("Behind: needs more than the plan's pace to finish by \(TimelineDates.shortDate(finishBy))")
-                    .font(.footnote.weight(.medium))
+                    .font(.forgeSans(.footnote).weight(.medium))
                     .foregroundStyle(Theme.danger)
             }
         }

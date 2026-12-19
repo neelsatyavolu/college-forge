@@ -45,7 +45,7 @@ struct DecisionsView: View {
                     Spacer(minLength: 0)
                     if let nextExpected {
                         Text("Next: \(nextExpected.title), \(WidgetAgenda.when(nextExpected.date, now: entry.date))")
-                            .font(.caption2)
+                            .font(.forgeSans(.caption2))
                             .foregroundStyle(Theme.muted)
                             .lineLimit(2)
                     }
@@ -66,7 +66,7 @@ struct DecisionsView: View {
                 bigNumber(tally.admitted, tally.admitted == 1 ? "admission" : "admissions", tint: tally.admitted > 0 ? Theme.success : Theme.ink)
                 Spacer(minLength: 4)
                 Text(tally.waiting > 0 ? "Waiting on \(tally.waiting) \(tally.waiting == 1 ? "school" : "schools")" : "\(tally.submitted) of \(tally.total) sent")
-                    .font(.caption)
+                    .font(.forgeSans(.caption))
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
             } else {
@@ -77,7 +77,7 @@ struct DecisionsView: View {
                     .foregroundStyle(Theme.ink)
                     .lineLimit(2)
                 Text("Open Forge to see it")
-                    .font(.caption2)
+                    .font(.forgeSans(.caption2))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -87,10 +87,10 @@ struct DecisionsView: View {
     private func bigNumber(_ n: Int, _ label: String, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("\(n)")
-                .font(.system(size: 42, weight: .bold).monospacedDigit())
+                .font(.custom(ForgeFonts.Face.mono.family, fixedSize: 42).weight(.bold))
                 .foregroundStyle(tint)
             Text(label)
-                .font(.caption.weight(.medium))
+                .font(.forgeSans(.caption).weight(.medium))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -107,7 +107,7 @@ struct DecisionsView: View {
     private func countRow(_ label: String, _ n: Int, _ tint: Color) -> some View {
         HStack {
             Circle().fill(tint).frame(width: 6, height: 6)
-            Text(label).font(.caption).foregroundStyle(Theme.body)
+            Text(label).font(.forgeSans(.caption)).foregroundStyle(Theme.body)
             Spacer()
             Text("\(n)").font(.forgeNumber(.caption, weight: .semibold)).foregroundStyle(Theme.ink)
         }
@@ -116,14 +116,14 @@ struct DecisionsView: View {
     @ViewBuilder private var circular: some View {
         if !posted.isEmpty {
             VStack(spacing: -1) {
-                Image(systemName: "envelope.badge.fill").font(.body)
-                Text("\(posted.count)").font(.system(.title3, design: .rounded, weight: .bold))
+                Image(systemName: "envelope.badge.fill").font(.forgeSans(.body))
+                Text("\(posted.count)").font(.forgeNumber(.title3, weight: .bold))
             }
             .widgetAccentable()
         } else {
             VStack(spacing: -1) {
-                Text("\(tally.admitted)").font(.system(.title2, design: .rounded, weight: .bold)).widgetAccentable()
-                Text("in").font(.caption2)
+                Text("\(tally.admitted)").font(.forgeNumber(.title2, weight: .bold)).widgetAccentable()
+                Text("in").font(.forgeSans(.caption2))
             }
         }
     }

@@ -19,19 +19,19 @@ struct SetupActivitiesTile: View {
             Eyebrow(text: "Activities")
             ForEach(rows.indices, id: \.self) { i in activityRow(i) }
             if rows.count < Self.maxActivities {
-                Button("Add activity", systemImage: "plus") { rows.append(Activity()) }.font(.subheadline)
+                Button("Add activity", systemImage: "plus") { rows.append(Activity()) }.font(.forgeSans(.subheadline))
             }
             Eyebrow(text: "Awards and honors").padding(.top, Theme.Spacing.xs)
             ForEach(honors.indices, id: \.self) { i in honorRow(i) }
             if honors.count < Self.maxHonors {
-                Button("Add honor", systemImage: "plus") { honors.append(Honor()) }.font(.subheadline)
+                Button("Add honor", systemImage: "plus") { honors.append(Honor()) }.font(.forgeSans(.subheadline))
             }
             PrimaryButton(title: "Save my list", isLoading: saving, action: save)
                 .padding(.top, Theme.Spacing.xs)
             Text("Up to \(Self.maxActivities) activities and \(Self.maxHonors) honors, like the Common App. Rough is fine.")
-                .font(.caption).foregroundStyle(Theme.muted)
-            if let error { Text(error).font(.footnote).foregroundStyle(Theme.danger) }
-            Text("Have a resume or activities list already?").font(.subheadline).foregroundStyle(Theme.body)
+                .font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+            if let error { Text(error).font(.forgeSans(.footnote)).foregroundStyle(Theme.danger) }
+            Text("Have a resume or activities list already?").font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
             SetupUploadTile(model: model, compact: true, answer: { msg in
                 answer("\(msg) It has my activities and awards; please read it and fill in my list.")
             })
@@ -53,7 +53,7 @@ struct SetupActivitiesTile: View {
                 TextField("Grades", text: optional($rows[i].years)).frame(maxWidth: 70)
                 TextField("Hrs/wk", text: optional($rows[i].hpw)).keyboardType(.numberPad).frame(maxWidth: 64)
             }
-            .font(.subheadline)
+            .font(.forgeSans(.subheadline))
         }
         .textFieldStyle(.roundedBorder)
         .padding(Theme.Spacing.xs)
@@ -72,7 +72,7 @@ struct SetupActivitiesTile: View {
                 TextField("Level: School, State, National…", text: $honors[i].level)
                 TextField("Year", text: optional($honors[i].year)).frame(maxWidth: 70)
             }
-            .font(.subheadline)
+            .font(.forgeSans(.subheadline))
         }
         .textFieldStyle(.roundedBorder)
         .padding(Theme.Spacing.xs)

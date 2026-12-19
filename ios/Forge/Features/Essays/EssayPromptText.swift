@@ -20,7 +20,7 @@ struct EssayPromptText: View {
                 VStack(alignment: .leading, spacing: 4) {
                     label("You’re answering option \(picked + 1) of \(options.count)")
                     paragraph(options[picked])
-                    Button("Change") { changing = true }.font(.subheadline)
+                    Button("Change") { changing = true }.font(.forgeSans(.subheadline))
                 }
             }
             if options.count > 1 && (picked == nil || changing) {
@@ -34,7 +34,7 @@ struct EssayPromptText: View {
             if options.count == 1 { paragraph(options[0]) }
             ForEach(Array(parts.notes.enumerated()), id: \.offset) { note in
                 Text(note.element)
-                    .font(.footnote)
+                    .font(.forgeSans(.footnote))
                     .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -44,7 +44,7 @@ struct EssayPromptText: View {
 
     private func paragraph(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline)
+            .font(.forgeSans(.subheadline))
             .foregroundStyle(Theme.body)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -53,7 +53,7 @@ struct EssayPromptText: View {
 
     private func label(_ text: String) -> some View {
         Text(text)
-            .font(.caption.weight(.semibold))
+            .font(.forgeSans(.caption).weight(.semibold))
             .foregroundStyle(Theme.muted)
     }
 
@@ -67,7 +67,7 @@ struct EssayPromptText: View {
                     .font(.forgeNumber(.caption))
                     .foregroundStyle(picked ? Theme.accent : Theme.muted)
                 Text(text)
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)

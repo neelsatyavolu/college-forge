@@ -25,7 +25,7 @@ struct AddSchoolSheet: View {
                 }
                 if catalogFailed {
                     Text("Couldn't load the school list. You can still add a school by name.")
-                        .font(.footnote).foregroundStyle(Theme.muted)
+                        .font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                 }
                 if !results.shortlist.isEmpty {
                     Section(query.isEmpty ? "From your shortlist" : "On your shortlist") {

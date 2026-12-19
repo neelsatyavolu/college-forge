@@ -61,7 +61,7 @@ private struct FollowUpRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             Button(action: done) {
-                Image(systemName: "circle").font(.title3).foregroundStyle(Theme.accent)
+                Image(systemName: "circle").font(.forgeSans(.title3)).foregroundStyle(Theme.accent)
             }
             .buttonStyle(.borderless)
             .accessibilityLabel("Mark done")
@@ -70,7 +70,7 @@ private struct FollowUpRow: View {
                 if !followUp.due.isEmpty {
                     let overdue = (ForgeDates.daysUntil(followUp.due) ?? 0) < 0
                     Text("Due \(ForgeDates.short(followUp.due)), \(ForgeDates.relative(followUp.due))")
-                        .font(.footnote)
+                        .font(.forgeSans(.footnote))
                         .foregroundStyle(overdue ? Theme.danger : Theme.muted)
                 }
             }

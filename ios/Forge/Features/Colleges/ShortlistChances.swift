@@ -16,7 +16,7 @@ struct ShortlistChancesSection: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                 Text("Your chances").font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
                 Text("The AI reads your profile, essays and uploads, looks at each school’s published admission rates and what it weighs, and counts decisions you already have. Each estimate starts from the school’s published rate for your round and moves at most threefold. Treat it as a rough guide.")
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.body)
                     .fixedSize(horizontal: false, vertical: true)
                 if let error = chances.metadataError {
@@ -35,7 +35,7 @@ struct ShortlistChancesSection: View {
                 .buttonStyle(.forgePrimary)
                 .disabled(chances.isBusy)
                 if !chances.isRunning, let message = chances.metadata(for: store.workspace)?.staleNotice {
-                    Text(message).font(.footnote).foregroundStyle(Theme.amber)
+                    Text(message).font(.forgeSans(.footnote)).foregroundStyle(Theme.amber)
                 }
             }
             .padding(.vertical, Theme.Spacing.xxs)
@@ -49,7 +49,7 @@ struct ShortlistChancesSection: View {
             ChancesProgress(fraction: chances.fraction, text: chances.progress)
         } else if let outcome = chances.outcome {
             Label(outcome.text, systemImage: outcome.isError ? "exclamationmark.circle" : "checkmark.circle")
-                .font(.footnote)
+                .font(.forgeSans(.footnote))
                 .foregroundStyle(outcome.isError ? Theme.danger : Theme.success)
         }
     }
@@ -72,7 +72,7 @@ struct ChancesProgress: View {
                     .frame(minWidth: 36, alignment: .trailing)
             }
             Text(text)
-                .font(.footnote)
+                .font(.forgeSans(.footnote))
                 .foregroundStyle(Theme.muted)
                 .lineLimit(2)
                 .contentTransition(.opacity)
@@ -97,11 +97,11 @@ struct ShortlistOddsSheet: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(odds.percent)%").font(.forgeDisplay(.largeTitle)).monospacedDigit().foregroundStyle(Theme.ink)
                         Text("Likely range \(odds.low)–\(odds.high)% · from \(odds.baselineSource)")
-                            .font(.subheadline)
+                            .font(.forgeSans(.subheadline))
                             .foregroundStyle(Theme.muted)
                     }
                     if !odds.summary.isEmpty {
-                        Text(odds.summary).font(.body).foregroundStyle(Theme.body)
+                        Text(odds.summary).font(.forgeSans(.body)).foregroundStyle(Theme.body)
                     }
                 }
                 if !odds.factors.isEmpty {
@@ -149,9 +149,9 @@ private struct FactorRow: View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             Image(systemName: mark.0).foregroundStyle(mark.1).accessibilityLabel(mark.2)
             VStack(alignment: .leading, spacing: 2) {
-                Text(factor.label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                Text(factor.label).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
                 if !factor.detail.isEmpty {
-                    Text(factor.detail).font(.subheadline).foregroundStyle(Theme.body)
+                    Text(factor.detail).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
                 }
             }
         }

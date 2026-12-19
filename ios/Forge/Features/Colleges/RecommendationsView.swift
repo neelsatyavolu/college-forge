@@ -73,7 +73,7 @@ private struct RecommendationsIntro: View {
             Text(intended.isEmpty
                  ? "Add your major and academics to make this list more personal."
                  : "A starting list grounded in graduate outcomes, your academics and what matters to you. Major evidence appears where published data exists.")
-                .font(.subheadline)
+                .font(.forgeSans(.subheadline))
                 .foregroundStyle(Theme.body)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: Theme.Spacing.md) {
@@ -83,7 +83,7 @@ private struct RecommendationsIntro: View {
                     router.openChat(prompt: "Review my recommended colleges using the ranking evidence. Explain the best fits, compare the source evidence, flag missing information, and help me build a balanced list. Do not change my saved list until I ask.")
                 }
             }
-            .font(.subheadline.weight(.medium))
+            .font(.forgeSans(.subheadline).weight(.medium))
             .tint(Theme.accent)
             .padding(.top, 2)
         }
@@ -103,7 +103,7 @@ private struct RecommendationGaps: View {
             .padding(.top, Theme.Spacing.xs)
         } label: {
             Label("Make this list more useful · \(gaps.count) to check", systemImage: "lightbulb")
-                .font(.subheadline.weight(.medium))
+                .font(.forgeSans(.subheadline).weight(.medium))
                 .foregroundStyle(Theme.ink)
         }
         .tint(Theme.muted)
@@ -120,19 +120,19 @@ private struct RecommendationMethodology: View {
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
             VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-                Text(set.methodology).font(.subheadline).foregroundStyle(Theme.body)
+                Text(set.methodology).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
                 ForEach(set.limitations, id: \.self) { CollegesBullet(text: $0) }
                 ForEach(set.sources, id: \.url) { source in
                     if let url = store.config.resolve(source.url) {
                         Link(destination: url) { Label(source.label, systemImage: "arrow.up.right.square") }
-                            .font(.subheadline)
+                            .font(.forgeSans(.subheadline))
                     }
                 }
             }
             .padding(.top, Theme.Spacing.xs)
         } label: {
             Text("How this list is made · sources and limits")
-                .font(.subheadline.weight(.medium))
+                .font(.forgeSans(.subheadline).weight(.medium))
                 .foregroundStyle(Theme.ink)
         }
         .tint(Theme.muted)

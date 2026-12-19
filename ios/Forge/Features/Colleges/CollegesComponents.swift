@@ -13,7 +13,7 @@ struct CollegePhoto: View {
                 ZStack {
                     Theme.accentSoft
                     Text(SchoolLogo.initials(for: name))
-                        .font(.system(.title, design: .serif, weight: .semibold))
+                        .font(.forgeDisplay(.title, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                         .minimumScaleFactor(0.4)
                         .padding(4)
@@ -59,7 +59,7 @@ struct CollegesBullet: View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
             Circle().fill(tone).frame(width: 5, height: 5).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
             Text(text)
-                .font(.subheadline)
+                .font(.forgeSans(.subheadline))
                 .foregroundStyle(Theme.body)
                 .fixedSize(horizontal: false, vertical: true)
         }

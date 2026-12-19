@@ -49,12 +49,12 @@ struct ProgressWidgetView: View {
                     )
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(tally.submitted)").font(.forgeNumber(.title2, weight: .bold)).foregroundStyle(Theme.ink)
-                        Text("sent").font(.caption).foregroundStyle(Theme.muted)
+                        Text("sent").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                     }
                 }
                 Spacer(minLength: 6)
                 Text(tally.working == 0 ? "All sent" : "\(tally.working) still to go")
-                    .font(.caption.weight(.medium))
+                    .font(.forgeSans(.caption).weight(.medium))
                     .foregroundStyle(tally.working == 0 ? Theme.success : Theme.body)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

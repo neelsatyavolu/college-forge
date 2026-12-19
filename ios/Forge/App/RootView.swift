@@ -3,6 +3,8 @@ import SwiftUI
 /// Launch → sign-in → the tabs, depending on the session.
 struct RootView: View {
     @Environment(SessionModel.self) private var session
+    /// The accent picked in More. Theme.accent reads it; changing it redraws the app in the new colour.
+    @AppStorage(AccentChoice.storageKey) private var accent = AccentChoice.blue.rawValue
 
     var body: some View {
         ZStack {
@@ -22,6 +24,8 @@ struct RootView: View {
                 }
             }
         }
+        .tint(Theme.accent)
+        .id(accent)
         .animation(.easeInOut(duration: 0.25), value: session.phase)
         .task { await session.bootstrap() }
     }

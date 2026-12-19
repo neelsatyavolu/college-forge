@@ -23,7 +23,7 @@ struct SetupIntakeTile: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.md) {
             SetupAgentPaste { text in Task { _ = await answer(text) } }
             Text("Or fill in what you know. Skip anything you're not sure about, and upload files right where they fit.")
-                .font(.subheadline).foregroundStyle(Theme.body)
+                .font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
 
             group("You") {
                 field("Name") { TextField("Name", text: $form.name).textContentType(.name) }
@@ -49,7 +49,7 @@ struct SetupIntakeTile: View {
                     field("Weighted GPA") { TextField("4.2", text: $form.gpaWeighted).keyboardType(.decimalPad) }
                 }
                 Button(showYears ? "Hide grades by year" : "Grades by year (optional)") { withAnimation { showYears.toggle() } }
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
                 if showYears {
                     field("9th grade GPA", hint: "unweighted, if you know it") { TextField("", text: $form.gpa9).keyboardType(.decimalPad) }
                     HStack(spacing: Theme.Spacing.sm) {
@@ -62,7 +62,7 @@ struct SetupIntakeTile: View {
                     field("SAT") { TextField("", text: $form.sat).keyboardType(.numberPad).disabled(form.testOptional) }
                     field("ACT") { TextField("", text: $form.act).keyboardType(.numberPad).disabled(form.testOptional) }
                 }
-                Toggle("Not sending scores", isOn: $form.testOptional).font(.subheadline)
+                Toggle("Not sending scores", isOn: $form.testOptional).font(.forgeSans(.subheadline))
                 field("My grades are") { chips("gpaTrend", $form.gpaTrend) }
                 upload(slot: "grades", fallback: "Or just upload your transcripts")
             }
@@ -89,7 +89,7 @@ struct SetupIntakeTile: View {
 
             group("Money") {
                 Text("Colleges price by family income, so this is how Forge estimates what each school would really cost you. It's saved in your Forge workspace and shared with the AI you connected (ChatGPT or Grok) so it can build your list.")
-                    .font(.caption).foregroundStyle(Theme.muted)
+                    .font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                 field("Family income per year") { chips("incomeBracket", $form.incomeBracket) }
                 field("What your family can pay per year") { chips("budget", $form.budget) }
                 field("Applying for need-based aid?") { chips("needAid", $form.needAid) }
@@ -106,14 +106,14 @@ struct SetupIntakeTile: View {
                         TextField("2–5", text: $form.noSuppCount).keyboardType(.numberPad).disabled(form.recommendCounts)
                     }
                 }
-                Toggle("Not sure: recommend for me", isOn: $form.recommendCounts).font(.subheadline)
+                Toggle("Not sure: recommend for me", isOn: $form.recommendCounts).font(.forgeSans(.subheadline))
                 field("Early Decision (binding)?") { chips("ed", $form.ed) }
             }
 
             if !files.isEmpty { attached }
             PrimaryButton(title: "Save and continue", isLoading: saving, action: save)
-            Text("You can change any of this later in your profile.").font(.caption).foregroundStyle(Theme.muted)
-            if let error { Text(error).font(.footnote).foregroundStyle(Theme.danger) }
+            Text("You can change any of this later in your profile.").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+            if let error { Text(error).font(.forgeSans(.footnote)).foregroundStyle(Theme.danger) }
         }
         .textFieldStyle(.roundedBorder)
         .disabled(saving)
@@ -160,13 +160,13 @@ struct SetupIntakeTile: View {
             FlowLayout(spacing: Theme.Spacing.xs) {
                 ForEach(files, id: \.name) { file in
                     Button { files.removeAll { $0.name == file.name } } label: {
-                        Label(file.name, systemImage: "xmark").labelStyle(.titleAndIcon).font(.footnote)
+                        Label(file.name, systemImage: "xmark").labelStyle(.titleAndIcon).font(.forgeSans(.footnote))
                     }
                     .buttonStyle(.bordered)
                     .accessibilityLabel("Don't send \(file.name)")
                 }
             }
-            Text("Sent with your answers when you save.").font(.caption).foregroundStyle(Theme.muted)
+            Text("Sent with your answers when you save.").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
         }
     }
 
@@ -184,8 +184,8 @@ struct SetupIntakeTile: View {
     private func field(_ label: String, hint: String? = nil, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
-                Text(label).font(.footnote.weight(.medium)).foregroundStyle(Theme.body)
-                if let hint { Text(hint).font(.caption).foregroundStyle(Theme.muted) }
+                Text(label).font(.forgeSans(.footnote).weight(.medium)).foregroundStyle(Theme.body)
+                if let hint { Text(hint).font(.forgeSans(.caption)).foregroundStyle(Theme.muted) }
             }
             content()
         }
@@ -252,7 +252,7 @@ struct SetupChip: View {
             action()
         } label: {
             Text(label)
-                .font(.footnote.weight(.medium))
+                .font(.forgeSans(.footnote).weight(.medium))
                 .foregroundStyle(on ? Theme.canvas : Theme.ink)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -272,9 +272,9 @@ private struct SetupAgentPaste: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            Text("Have an AI that knows you?").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+            Text("Have an AI that knows you?").font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
             Text("Copy this prompt into ChatGPT, Claude or another assistant, then paste its summary here. Forge fills in what it can and asks about the rest.")
-                .font(.footnote).foregroundStyle(Theme.body)
+                .font(.forgeSans(.footnote)).foregroundStyle(Theme.body)
             HStack(spacing: Theme.Spacing.sm) {
                 Button(copied ? "Copied" : "Copy prompt", systemImage: copied ? "checkmark" : "doc.on.doc") {
                     UIPasteboard.general.string = SetupIntakeForm.agentPrompt
@@ -284,7 +284,7 @@ private struct SetupAgentPaste: View {
                 .buttonStyle(.forgeSecondary)
                 .fixedSize()
                 Button(open ? "Hide" : "Paste a summary") { withAnimation { open.toggle() } }
-                    .font(.subheadline)
+                    .font(.forgeSans(.subheadline))
             }
             if open {
                 TextField("Paste what your AI wrote about you", text: $text, axis: .vertical)

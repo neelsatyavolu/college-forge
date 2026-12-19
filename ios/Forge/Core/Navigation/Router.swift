@@ -54,6 +54,9 @@ final class Router {
     /// A prompt another tab wants the copilot to start with. The More tab opens its chat, puts the prompt
     /// in the composer and clears this.
     var pendingChatPrompt: String?
+    /// A view of the Applications tab (`ApplicationsMode` raw value, e.g. "list") another tab wants shown.
+    /// The Applications screen switches to it and clears this.
+    var pendingApplicationsMode: String?
 
     /// Shows one application on the Applications tab, replacing whatever was pushed there.
     func openApplication(id: String) {
@@ -61,6 +64,13 @@ final class Router {
         var path = NavigationPath()
         path.append(ApplicationRoute(id: id))
         applicationsPath = path
+    }
+
+    /// Switches to the Applications tab showing one of its views, like the web's List switch.
+    func openApplications(mode: String) {
+        pendingApplicationsMode = mode
+        applicationsPath = NavigationPath()
+        selectedTab = .applications
     }
 
     /// Switches to the copilot on the More tab with `prompt` ready to send.

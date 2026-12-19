@@ -28,7 +28,7 @@ struct ShortlistBalanceSection: View {
     var body: some View {
         Section {
             Text("More ambitious and Safer preview a new mix; nothing changes until you rebalance. Rebalancing swaps only the schools Forge picked for you. Schools you added and priority schools stay.")
-                .font(.subheadline)
+                .font(.forgeSans(.subheadline))
             Button("More ambitious") { showPreview(up: true) }
                 .disabled(isSaving || shown.moreAmbitious == nil)
             Button("Safer") { showPreview(up: false) }
@@ -36,21 +36,21 @@ struct ShortlistBalanceSection: View {
             Button("Rebalance list") { start(preview?.ambition) }
                 .disabled(isSaving)
             if let preview {
-                Text(preview.summary).font(.footnote).foregroundStyle(Theme.body)
+                Text(preview.summary).font(.forgeSans(.footnote)).foregroundStyle(Theme.body)
                 Button("Cancel preview", role: .cancel) { self.preview = nil }
                     .disabled(isSaving)
             }
             ForEach(warnings, id: \.self) { warning in
                 Label(warning, systemImage: "exclamationmark.triangle")
-                    .font(.footnote)
+                    .font(.forgeSans(.footnote))
                     .foregroundStyle(Theme.amber)
             }
             if isSaving {
                 ProgressView(busyText)
             } else if let error {
-                Text(error.message).font(.footnote).foregroundStyle(Theme.danger)
+                Text(error.message).font(.forgeSans(.footnote)).foregroundStyle(Theme.danger)
             } else if let notice {
-                Text(notice).font(.footnote).foregroundStyle(Theme.body)
+                Text(notice).font(.forgeSans(.footnote)).foregroundStyle(Theme.body)
             }
         } header: {
             Text("List balance: \(shown.label)\(preview == nil ? "" : " (preview)")").textCase(nil)

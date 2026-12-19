@@ -62,14 +62,14 @@ private struct MoreChatTable: View {
             Grid(alignment: .leading, horizontalSpacing: Theme.Spacing.sm, verticalSpacing: Theme.Spacing.xxs) {
                 GridRow {
                     ForEach(header.indices, id: \.self) { i in
-                        cell(header[i], column: i).font(.subheadline.weight(.semibold))
+                        cell(header[i], column: i).font(.forgeSans(.subheadline).weight(.semibold))
                     }
                 }
                 Divider().gridCellUnsizedAxes(.horizontal)
                 ForEach(rows.indices, id: \.self) { r in
                     GridRow {
                         ForEach(header.indices, id: \.self) { i in
-                            cell(i < rows[r].count ? rows[r][i] : AttributedString(), column: i).font(.subheadline)
+                            cell(i < rows[r].count ? rows[r][i] : AttributedString(), column: i).font(.forgeSans(.subheadline))
                         }
                     }
                 }

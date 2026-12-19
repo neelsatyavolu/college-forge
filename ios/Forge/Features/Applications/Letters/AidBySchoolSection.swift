@@ -67,7 +67,7 @@ private struct AidSchoolRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Text(school.name).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
+                Text(school.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
                 Spacer()
                 if school.ignoreAid {
                     Badge(text: "No aid", tone: Theme.mutedSoft)
@@ -78,19 +78,19 @@ private struct AidSchoolRow: View {
             }
             ForEach(nextDates, id: \.self) { d in
                 Text("\(d.plan) · \(ForgeDates.short(d.date).isEmpty ? d.date : ForgeDates.short(d.date))")
-                    .font(.subheadline).foregroundStyle(Theme.muted)
+                    .font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
             }
             ForEach(school.followUps) { f in
-                Label(f.text, systemImage: "circle").font(.subheadline).foregroundStyle(Theme.muted)
+                Label(f.text, systemImage: "circle").font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
             }
             HStack {
                 if let source = URL(string: school.cssSource), !school.cssSource.isEmpty {
-                    Link(destination: source) { Label("Source", systemImage: "arrow.up.right.square") }.font(.subheadline)
+                    Link(destination: source) { Label("Source", systemImage: "arrow.up.right.square") }.font(.forgeSans(.subheadline))
                 }
                 Spacer()
                 if !school.todos.isEmpty {
                     Button(adding ? "Adding…" : (school.todos.count == 1 ? "Add to-do" : "Add \(school.todos.count) to-dos"), action: onAdd)
-                        .buttonStyle(.bordered).font(.subheadline)
+                        .buttonStyle(.bordered).font(.forgeSans(.subheadline))
                 }
             }
         }

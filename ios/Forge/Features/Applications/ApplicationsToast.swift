@@ -8,7 +8,7 @@ private struct ApplicationsToast: ViewModifier {
         content.overlay(alignment: .bottom) {
             if let message {
                 Text(message)
-                    .font(.subheadline.weight(.medium))
+                    .font(.forgeSans(.subheadline).weight(.medium))
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, Theme.Spacing.md)

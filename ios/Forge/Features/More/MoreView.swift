@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Screens reachable from the More tab.
 enum MoreRoute: Hashable {
-    case chat, notifications, share, assistants, providers
+    case chat, notifications, share, assistants, providers, detectors
 }
 
 /// Account, copilot, notifications, sharing, connected assistants and AI providers.
@@ -25,6 +25,7 @@ struct MoreView: View {
                     case .share: MoreShareExportView()
                     case .assistants: MoreAssistantsView()
                     case .providers: MoreProvidersView(model: chat)
+                    case .detectors: MoreDetectorsView()
                     }
                 }
         }
@@ -56,6 +57,7 @@ private struct MoreList: View {
     var body: some View {
         List {
             MoreAccountSection()
+            MoreAppearanceSection()
             Section {
                 NavigationLink(value: MoreRoute.chat) {
                     MoreNavRow(title: "Copilot", detail: copilotDetail, systemImage: "sparkles", tint: Theme.coral)
@@ -83,6 +85,9 @@ private struct MoreList: View {
                     MoreNavRow(title: "AI providers", detail: accountKnown ? "The account the copilot runs on" : "Available once you're online", systemImage: "cpu", tint: Theme.accent)
                 }
                 .disabled(!accountKnown)
+                NavigationLink(value: MoreRoute.detectors) {
+                    MoreNavRow(title: "AI writing checks", detail: "Connect GPTZero or Pangram to check essay drafts", systemImage: "text.magnifyingglass", tint: Theme.accent)
+                }
             }
             MoreSetupSection()
             MoreAboutSection()
@@ -128,14 +133,14 @@ struct MoreNavRow: View {
     var body: some View {
         HStack(spacing: Theme.Spacing.sm) {
             Image(systemName: systemImage)
-                .font(.body.weight(.medium))
+                .font(.forgeSans(.body).weight(.medium))
                 .foregroundStyle(tint)
                 .frame(width: 32, height: 32)
                 .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).foregroundStyle(Theme.ink)
                 if let detail, !detail.isEmpty {
-                    Text(detail).font(.subheadline).foregroundStyle(Theme.muted).lineLimit(2)
+                    Text(detail).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted).lineLimit(2)
                 }
             }
         }

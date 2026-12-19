@@ -41,7 +41,7 @@ struct RankingsSettingsSheet: View {
                         model.toggleTarget(major.key, current: model.request.targets ?? current.targets, order: current.majors.map(\.key))
                     } label: {
                         Label(major.label, systemImage: isOn ? "checkmark" : "plus")
-                            .font(.subheadline)
+                            .font(.forgeSans(.subheadline))
                             .padding(.horizontal, Theme.Spacing.sm)
                             .padding(.vertical, 7)
                             .foregroundStyle(isOn ? Theme.canvas : Theme.body)
@@ -67,8 +67,8 @@ struct RankingsSettingsSheet: View {
                 let value = weights[pillar.key] ?? 0
                 VStack(alignment: .leading, spacing: 2) {
                     HStack {
-                        Text(pillar.label).font(.subheadline.weight(.medium))
-                        Text(pillar.sub).font(.caption).foregroundStyle(Theme.muted)
+                        Text(pillar.label).font(.forgeSans(.subheadline).weight(.medium))
+                        Text(pillar.sub).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                         Spacer()
                         Text("\(Int((100 * value / total).rounded()))%").font(.forgeNumber(.subheadline)).foregroundStyle(Theme.ink)
                     }
@@ -115,20 +115,20 @@ struct RankingsMethodSheet: View {
             List {
                 Section {
                     Text("One question: if you went here, how well set up would you be for a good career? Career counts 75% and campus life 25% by default. Cost, aid and debt never count. Each school is scored on the major you can actually reach there where it does best, compared with the same major at the other \(max(0, total - 1)) schools.")
-                        .font(.callout)
+                        .font(.forgeSans(.callout))
                 }
                 Section("What counts") {
                     ForEach(parts, id: \.0) { part in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(part.0).font(.subheadline.weight(.semibold))
-                            Text(part.1).font(.footnote).foregroundStyle(Theme.muted)
+                            Text(part.0).font(.forgeSans(.subheadline).weight(.semibold))
+                            Text(part.1).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                         }
                         .padding(.vertical, 2)
                     }
                 }
                 Section {
                     Text("A rank of T-N means schools within a few points share a place. The small range under a rank is where the school lands if any one career measure is dropped.")
-                        .font(.footnote)
+                        .font(.forgeSans(.footnote))
                         .foregroundStyle(Theme.muted)
                 }
             }

@@ -9,7 +9,7 @@ struct MoreAccountSection: View {
         Section {
             HStack(spacing: Theme.Spacing.sm) {
                 Text(SchoolLogo.initials(for: displayName))
-                    .font(.headline)
+                    .font(.forgeSans(.headline, weight: .semibold))
                     .foregroundStyle(Theme.canvas)
                     .frame(width: 48, height: 48)
                     .background(Theme.accent, in: Circle())
@@ -17,7 +17,7 @@ struct MoreAccountSection: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(displayName).font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
                     if let email = session.user?.email, !email.isEmpty {
-                        Text(email).font(.subheadline).foregroundStyle(Theme.muted)
+                        Text(email).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
                     }
                 }
             }
@@ -95,7 +95,7 @@ struct MoreAboutSection: View {
     var body: some View {
         Section {
             MoreAboutPoint(systemImage: "lock", text: "Your work is saved to your Xanom account. Portal passwords are encrypted and only used to check your portals.")
-            MoreAboutPoint(systemImage: "cpu", text: "AI sign-ins and copilot choices are kept on this iPhone. Connect only the account you want the copilot to use.")
+            MoreAboutPoint(systemImage: "cpu", text: "AI sign-ins, copilot choices and your accent color are kept on this iPhone. Connect only the account you want the copilot to use.")
             Link(destination: store.config.baseURL) {
                 Label("Forge on the web", systemImage: "safari")
             }
@@ -124,7 +124,7 @@ private struct MoreAboutPoint: View {
 
     var body: some View {
         Label {
-            Text(text).font(.subheadline).foregroundStyle(Theme.body)
+            Text(text).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
         } icon: {
             Image(systemName: systemImage).foregroundStyle(Theme.muted)
         }

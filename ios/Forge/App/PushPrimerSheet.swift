@@ -26,7 +26,7 @@ struct PushPrimerSheet: View {
                     .font(.forgeDisplay(.title2))
                     .multilineTextAlignment(.center)
                 Text("Forge checks your portals on your schedule. Get a notification when a decision is posted, a status changes or a document goes missing.")
-                    .font(.body)
+                    .font(.forgeSans(.body))
                     .foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
             }
@@ -40,7 +40,7 @@ struct PushPrimerSheet: View {
                     }
                 }
                 Button("Not now") { dismiss() }
-                    .font(.body.weight(.medium))
+                    .font(.forgeSans(.body).weight(.medium))
                     .foregroundStyle(Theme.muted)
                     .frame(minHeight: 44)
             }

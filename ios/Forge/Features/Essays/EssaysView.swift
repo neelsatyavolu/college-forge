@@ -278,8 +278,8 @@ private struct EssaysList: View {
     private func placeholderRow(_ group: EssayGroup) -> some View {
         Button { promptForm = .new(in: group.key) } label: {
             VStack(alignment: .leading, spacing: 4) {
-                Text("No prompts yet").font(.subheadline).foregroundStyle(Theme.ink)
-                Text("Add one from this school's application.").font(.caption).foregroundStyle(Theme.muted)
+                Text("No prompts yet").font(.forgeSans(.subheadline)).foregroundStyle(Theme.ink)
+                Text("Add one from this school's application.").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

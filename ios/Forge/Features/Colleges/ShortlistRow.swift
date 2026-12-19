@@ -23,7 +23,7 @@ struct ShortlistRow: View {
                 }
             }
             if !subtitle.isEmpty {
-                Text(subtitle).font(.subheadline).foregroundStyle(Theme.body)
+                Text(subtitle).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
             }
             badges
             if let admit = college.admit, !admit.isEmpty {
@@ -35,13 +35,13 @@ struct ShortlistRow: View {
                 oddsLine(odds)
                 if chances.metadata(for: store.workspace)?.staleKeys.contains(college.slug) == true {
                     Text("Estimated before your profile changed")
-                        .font(.caption)
+                        .font(.forgeSans(.caption))
                         .foregroundStyle(Theme.amber)
                 }
             }
             if let app = store.shortlistTrackedApplication(for: college) {
                 Label("Applying · \(app.statusLabel)", systemImage: "paperplane.fill")
-                    .font(.caption.weight(.medium))
+                    .font(.forgeSans(.caption).weight(.medium))
                     .foregroundStyle(Theme.accent)
             }
         }
@@ -75,7 +75,7 @@ struct ShortlistRow: View {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("\(odds.percent)% chance").font(.forgeNumber(.subheadline, weight: .semibold)).foregroundStyle(Theme.ink)
                 Text("range \(odds.low)–\(odds.high)%").font(.forgeNumber(.caption, weight: .regular)).foregroundStyle(Theme.muted)
-                Text("Why").font(.caption.weight(.medium)).foregroundStyle(Theme.accent)
+                Text("Why").font(.forgeSans(.caption).weight(.medium)).foregroundStyle(Theme.accent)
             }
         }
         .buttonStyle(.borderless)

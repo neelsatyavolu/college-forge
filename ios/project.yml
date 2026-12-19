@@ -45,6 +45,10 @@ targets:
       path: Forge/Info.plist
       properties:
         CFBundleDisplayName: Forge
+        UIAppFonts:
+          - Newsreader.ttf
+          - Geist.ttf
+          - GeistMono.ttf
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
@@ -79,6 +83,7 @@ targets:
       - path: ForgeWidgets
       - path: Shared
       - path: Forge/DesignSystem/Theme.swift
+      - path: Forge/Resources/Fonts
       - path: Forge/DesignSystem/Components/ProgressRing.swift
       - path: Forge/Core/Util/ForgeDates.swift
       - path: Forge/Core/Auth/Keychain.swift
@@ -99,6 +104,10 @@ targets:
       path: ForgeWidgets/Info.plist
       properties:
         CFBundleDisplayName: Forge
+        UIAppFonts:
+          - Newsreader.ttf
+          - Geist.ttf
+          - GeistMono.ttf
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ForgeSharedKeychainGroup: $(AppIdentifierPrefix)co.xanom.forge.shared

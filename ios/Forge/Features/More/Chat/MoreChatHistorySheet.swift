@@ -54,7 +54,7 @@ struct MoreChatHistorySheet: View {
             if history.isEmpty {
                 Section {
                     Text("No saved chats yet. Each conversation is saved here after the Copilot replies.")
-                        .font(.subheadline)
+                        .font(.forgeSans(.subheadline))
                         .foregroundStyle(Theme.muted)
                 }
             } else {
@@ -75,9 +75,9 @@ struct MoreChatHistorySheet: View {
             Task { if await model.openChat(chat.id) { dismiss() } }
         } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(chat.title).font(.body).foregroundStyle(Theme.ink).lineLimit(2)
+                Text(chat.title).font(.forgeSans(.body)).foregroundStyle(Theme.ink).lineLimit(2)
                 Text(MoreChatHistory.meta(chat, isCurrent: chat.id == model.chatID))
-                    .font(.footnote)
+                    .font(.forgeSans(.footnote))
                     .monospacedDigit()
                     .foregroundStyle(Theme.muted)
             }

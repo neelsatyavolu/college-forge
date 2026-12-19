@@ -50,6 +50,9 @@ struct CollegesView: View {
             .navigationDestination(for: RankingsDetailRoute.self) { route in
                 RankingsDetailView(row: route.row, path: route.path)
             }
+            .navigationDestination(for: KickstartDetailRoute.self) { route in
+                KickstartDetailView(route: route)
+            }
             .navigationDestination(for: OfficialRankingsRoute.self) { _ in
                 OfficialRankingsView()
             }

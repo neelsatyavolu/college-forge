@@ -90,10 +90,10 @@ private struct ActivityRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(activity.name).font(.forgeDisplay(.headline)).foregroundStyle(Theme.ink)
                 if !meta.isEmpty {
-                    Text(meta).font(.footnote).foregroundStyle(Theme.muted)
+                    Text(meta).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                 }
                 if let desc = activity.desc, !desc.isEmpty {
-                    Text(desc).font(.subheadline).foregroundStyle(Theme.body).lineLimit(3)
+                    Text(desc).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body).lineLimit(3)
                 }
                 badges
             }

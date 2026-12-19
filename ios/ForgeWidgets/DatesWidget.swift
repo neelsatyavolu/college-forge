@@ -48,17 +48,17 @@ struct DatesView: View {
     private func row(_ item: WidgetItem) -> some View {
         HStack(alignment: .center, spacing: 10) {
             VStack(spacing: -1) {
-                Text(month(item.date)).font(.system(size: 9, weight: .semibold)).foregroundStyle(item.tint)
+                Text(month(item.date)).font(.custom(ForgeFonts.Face.mono.family, fixedSize: 9).weight(.semibold)).foregroundStyle(item.tint)
                 Text(day(item.date)).font(.forgeNumber(.subheadline, weight: .bold)).foregroundStyle(Theme.ink)
             }
             .frame(width: 30)
             VStack(alignment: .leading, spacing: 0) {
-                Text(item.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(1)
-                Text(rowDetail(item)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+                Text(item.title).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(1)
+                Text(rowDetail(item)).font(.forgeSans(.caption)).foregroundStyle(Theme.muted).lineLimit(1)
             }
             Spacer(minLength: 4)
             Text(WidgetAgenda.when(item.date, now: entry.date))
-                .font(.caption2.weight(.medium))
+                .font(.forgeSans(.caption2).weight(.medium))
                 .foregroundStyle(item.tier <= 1 ? item.tint : Theme.mutedSoft)
                 .lineLimit(1)
         }

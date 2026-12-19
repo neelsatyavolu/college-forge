@@ -92,7 +92,7 @@ private struct SetupConnectGate: View {
                 Text("Forge runs on your own AI. Connect ChatGPT or Grok and it will interview you, build a college list that fits, and research every school on it.")
                     .foregroundStyle(Theme.body)
                 Text("Your answers, including what you share about money, are sent to the AI you connect. It runs on your own ChatGPT or Grok plan.")
-                    .font(.footnote)
+                    .font(.forgeSans(.footnote))
                     .foregroundStyle(Theme.muted)
                 if let error = model.error {
                     ErrorBanner(message: error, dismiss: { model.error = nil })
@@ -195,7 +195,7 @@ private struct SetupThread: View {
     @ViewBuilder private var standing: some View {
         if let list = model.standingList {
             VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-                Text("Your draft list, as it stands:").font(.footnote).foregroundStyle(Theme.muted)
+                Text("Your draft list, as it stands:").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                 SetupListTiles(schools: list, edIdea: model.snapshot?.edIdea, warning: nil, rounds: model.snapshot?.listRounds ?? [:],
                                disabled: model.busy,
                                approve: { keep, drop in Task { await model.approve(keep: keep, drop: drop) } },
@@ -204,7 +204,7 @@ private struct SetupThread: View {
         }
         if let saved = model.standingStrategy {
             VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-                Text("Your early plan, as it stands:").font(.footnote).foregroundStyle(Theme.muted)
+                Text("Your early plan, as it stands:").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
                 SetupStrategyTiles(strategy: saved.strategy, rounds: saved.rounds, disabled: model.busy,
                                    confirm: { Task { await model.confirmStrategy() } },
                                    change: { Task { await model.send("I'd like to change the early plan.") } })
@@ -221,12 +221,12 @@ private struct SetupThread: View {
     /// form away, so the answer box steps aside. The student can still choose to chat.
     private var formNote: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Fill in the form above and tap Save and continue.").font(.footnote).foregroundStyle(Theme.muted)
+            Text("Fill in the form above and tap Save and continue.").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
             Button("Skip the form and just chat") {
                 chatOpen = true
                 composerFocused = true
             }
-            .font(.subheadline)
+            .font(.forgeSans(.subheadline))
             .disabled(model.busy)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -280,7 +280,7 @@ private struct SetupErrorView: View {
                     model.editRetry()
                     edit()
                 }
-                .font(.subheadline)
+                .font(.forgeSans(.subheadline))
                 .disabled(model.busy)
             }
         }
@@ -326,7 +326,7 @@ private struct SetupStatusLine: View {
         HStack(spacing: Theme.Spacing.xs) {
             ProgressView().controlSize(.small)
             Text(text)
-                .font(.footnote)
+                .font(.forgeSans(.footnote))
                 .foregroundStyle(Theme.muted)
                 .contentTransition(.opacity)
                 .animation(.easeInOut, value: text)
