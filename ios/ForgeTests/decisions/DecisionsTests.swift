@@ -105,6 +105,21 @@ struct DecisionsTextTests {
         #expect(DecisionLogic.waitingLine(app).hasPrefix("Deferred to Regular Decision · Expected "))
     }
 
+    @Test func waitingSortsByReleaseTime() {
+        func waiting(_ id: String, _ date: String, at: String?) -> TrackedApplication {
+            var app = AppFixture.make(id, status: .deferred)
+            app.decisionDate = KeyDate(date: date, kind: "Decision", estimated: false, at: at)
+            return app
+        }
+        let s = DecisionLogic.sections([
+            waiting("a-untimed", "2027-03-19", at: nil),
+            waiting("b-late", "2027-03-19", at: "2027-03-20T00:00:00Z"),
+            waiting("c-early", "2027-03-19", at: "2027-03-19T21:00:00Z"),
+            waiting("d-before", "2027-03-18", at: nil),
+        ])
+        #expect(s.waiting.map(\.id) == ["d-before", "c-early", "b-late", "a-untimed"])
+    }
+
     @Test func deferredWaitsAgain() {
         let deferred = AppFixture.make("d", status: .deferred, decision: .recorded)
         let s = DecisionLogic.sections([deferred])

@@ -55,11 +55,15 @@ enum DecisionLogic {
         )
     }
 
-    /// Soonest expected decision first; schools with no date yet go last, then by name (public/hub/Decisions.jsx).
+    /// Soonest expected decision first, by release time within a day (a day with no time goes after the timed
+    /// ones); schools with no date yet go last, then by name (public/hub/Decisions.jsx).
     static func byExpectedDecision(_ a: TrackedApplication, _ b: TrackedApplication) -> Bool {
         let da = a.decisionDate.map(\.date).flatMap { $0.isEmpty ? nil : $0 } ?? "9999"
         let db = b.decisionDate.map(\.date).flatMap { $0.isEmpty ? nil : $0 } ?? "9999"
         if da != db { return da < db }
+        let ta = a.decisionDate?.at.flatMap(DecisionsRelease.instant) ?? .distantFuture
+        let tb = b.decisionDate?.at.flatMap(DecisionsRelease.instant) ?? .distantFuture
+        if ta != tb { return ta < tb }
         return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
     }
 
