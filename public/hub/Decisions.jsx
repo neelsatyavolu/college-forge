@@ -218,11 +218,14 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
   const hidden = apps.filter((a) => a.decision.state === "hidden");
   // The decision being revealed stays off the page behind the pop-up, so nothing gives it away.
   const known = apps.filter((a) => (a.decision.state === "revealed" || a.decision.state === "recorded") && !(revealing && a.id === revealing.id));
-  // Soonest expected decision first; schools with no date yet go last.
+  // Soonest expected decision first, by release time within a day (a day with no time goes after the timed
+  // ones); schools with no date yet go last.
   const dateOf = (a) => (a.decisionDate && a.decisionDate.date) || "9999";
+  const timeOf = (a) => { const at = a.decisionDate && a.decisionDate.at ? Date.parse(a.decisionDate.at) : NaN; return Number.isNaN(at) ? Infinity : at; };
+  const byTime = (x, y) => { const tx = timeOf(x), ty = timeOf(y); return tx === ty ? 0 : tx < ty ? -1 : 1; };
   // A deferred school waits again, on its Regular Decision date, so it is listed here too.
   const waiting = apps.filter((a) => (a.decision.state === "none" && a.stage === "waiting") || a.status === "deferred")
-    .sort((x, y) => dateOf(x).localeCompare(dateOf(y)) || x.name.localeCompare(y.name));
+    .sort((x, y) => dateOf(x).localeCompare(dateOf(y)) || byTime(x, y) || x.name.localeCompare(y.name));
   const researchable = apps.some((a) => a.status === "deferred") || apps.some((a) => a.decision.state === "none" && (a.stage === "waiting" || a.stage === "working"));
   const ask = typeof window.cfAsk === "function" ? window.cfAsk : null;
 
