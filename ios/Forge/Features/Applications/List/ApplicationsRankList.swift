@@ -28,7 +28,7 @@ extension APIClient {
 }
 
 
-/// "List" view: every application ordered by the average of five rankings, like the website's List tab.
+/// "List" view: every application ordered by the average of three rankings, like the website's List tab.
 /// "Rank + chances" re-sorts it by average rank ÷ the chance estimate.
 struct ApplicationsRankList: View {
     let picker: ApplicationsModePicker
@@ -136,7 +136,7 @@ struct ApplicationsRankList: View {
                     .textCase(nil)
             }
         } footer: {
-            Text("U.S. News, Forbes, WSJ, your own career ranking (My path, with the majors you picked there) and the Kickstart ranking (how well a college launches careers) count equally. Liberal arts, career and Kickstart ranks count at the national rank of the same standing, and a list a school isn’t on is left out.")
+            Text("U.S. News, Forbes and your own career ranking (My path, with the majors you picked there) count equally. Liberal arts and career ranks count at the national rank of the same standing, and a list a school isn’t on is left out.")
         }
     }
 

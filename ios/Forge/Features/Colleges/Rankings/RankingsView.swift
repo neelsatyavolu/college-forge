@@ -70,7 +70,7 @@ struct RankingsView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Your schools").font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-                            Text("Your applications ranked on all five rankings").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                            Text("Your applications ranked on U.S. News, Forbes and career").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         Image(systemName: "chevron.right").font(.forgeSans(.footnote).weight(.semibold)).foregroundStyle(Theme.mutedSoft)

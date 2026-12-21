@@ -113,8 +113,8 @@ test('schools outside the career file fall back to the official rankings', () =>
   assert.equal(mich.ranks.niche, m.niche.rank);
 });
 
-test('the Ranked list weighs U.S. News, Forbes, WSJ, career and Kickstart equally, without Niche or Princeton Review', () => {
-  assert.deepEqual(W, { usn: 1, forbes: 1, wsj: 1, career: 1, kickstart: 1 });
+test('the Ranked list weighs U.S. News, Forbes and career equally, without WSJ, Kickstart, Niche or Princeton Review', () => {
+  assert.deepEqual(W, { usn: 1, forbes: 1, career: 1 });
 });
 
 test('the Forge ranking keeps its own weights: U.S. News and Forbes first and Princeton Review last', () => {
@@ -122,7 +122,7 @@ test('the Forge ranking keeps its own weights: U.S. News and Forbes first and Pr
   assert.ok(F.usn === F.forbes && F.forbes > F.niche && F.niche > F.wsj && F.wsj > F.pr && F.pr > 0);
 });
 
-test('WSJ joins the average; Princeton Review ranks are found but not averaged', () => {
+test('WSJ and Princeton Review ranks are found but not averaged', () => {
   const { officialSchools } = require('../public/hub/rank-list.js');
   const data = require('../public/data/official-rankings.json');
   const official = officialSchools(data);
@@ -139,8 +139,8 @@ test('WSJ joins the average; Princeton Review ranks are found but not averaged',
   // A Princeton Review rank counts as a national rank at the same standing.
   for (const r of Object.values(byId)) assert.ok(r.ranks.pr.national > 0);
   const p = byId.p.ranks;
-  // Niche and the Princeton Review are found but left out of the Ranked list's average.
-  assert.equal(byId.p.avg, wavg([p.usnNational, W.usn], [p.forbes, W.forbes], [p.wsj, W.wsj]));
+  // WSJ, Niche and the Princeton Review are found but left out of the Ranked list's average.
+  assert.equal(byId.p.avg, wavg([p.usnNational, W.usn], [p.forbes, W.forbes]));
 });
 
 test('the Princeton Review links keep order on both lists', () => {
@@ -212,7 +212,7 @@ test('the student’s career rank joins the average at the national rank of the 
   const cornell = schools.find((s) => s.name === nameOf('Cornell University'));
   assert.equal(c.career.rank, career.find((x) => x.id === cornell.id).rank);
   assert.ok(c.career.national > 0);
-  assert.equal(byId.c.avg, wavg([c.usnNational, W.usn], [c.niche, W.niche], [c.forbes, W.forbes], [c.career.national, W.career]));
+  assert.equal(byId.c.avg, wavg([c.usnNational, W.usn], [c.forbes, W.forbes], [c.career.national, W.career]));
   assert.equal(byId.u.ranks.career, null);
   assert.ok(lacLink(schools));
 });
@@ -222,4 +222,21 @@ test('without a career ranking the average is unchanged', () => {
   const [b] = rankList([{ id: 'c', name: 'Cornell University' }], schools, null, null, null);
   assert.equal(a.ranks.career, null);
   assert.equal(a.avg, b.avg);
+});
+
+test('the rank line names U.S. News, Forbes and career, not WSJ or Kickstart', () => {
+  const { rankSummary } = require('../public/hub/rank-list.js');
+  const career = [...schools].sort((a, b) => (a.forbes || 999) - (b.forbes || 999)).map((s, i) => ({ id: s.id, rank: i + 1 }));
+  const data = require('../public/data/official-rankings.json');
+  const { officialSchools } = require('../public/hub/rank-list.js');
+  const [row] = rankList([{ id: 'c', name: 'Cornell University' }], schools, officialSchools(data), data.extra, career);
+  const summary = rankSummary(row.ranks);
+  assert.match(summary.text, /USN #/);
+  assert.match(summary.text, /Forbes #/);
+  assert.match(summary.text, /Career #/);
+  assert.doesNotMatch(summary.text, /WSJ|Kickstart|Niche/);
+  assert.match(summary.title, /U\.S\. News/);
+  assert.match(summary.title, /Forbes/);
+  assert.match(summary.title, /career ranking/);
+  assert.doesNotMatch(summary.title, /WSJ|Kickstart/);
 });
