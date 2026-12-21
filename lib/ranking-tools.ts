@@ -16,7 +16,7 @@ import { pathRanks } from "./career-settings";
 import { listInputs } from "./decision-board";
 import { majorKeysOf } from "./career-ranking";
 import { readCareerSettings } from "./career-settings";
-import { appMajors, buildRankListView } from "./rank-list-view";
+import { buildRankListView } from "./rank-list-view";
 
 type Entry = { rank: number; name: string; state?: string };
 type Official = {
@@ -55,7 +55,7 @@ export const RANKING_TOOL_SPECS: ToolSpec[] = [
   {
     name: "get_ranked_list",
     description:
-      "The Ranked list tab: the student's applications (Portals/Progress, not the shortlist) ordered best first by the plain average of their U.S. News, Forbes and WSJ ranks, the student's own career ranking (My path) and the Kickstart ranking (how well the college launches careers), all weighted equally; Niche and Princeton Review are not counted. It measures reputation and outcomes, not admission chances. Use it when the student asks about the Ranked list, the order of their schools, or why one school sits above another.",
+      "The Ranked list tab: the student's applications (Portals/Progress, not the shortlist) ordered best first by the plain average of their U.S. News and Forbes ranks and the student's own career ranking (My path), all weighted equally; WSJ, Kickstart, Niche and Princeton Review are not counted. It measures reputation and outcomes, not admission chances. Use it when the student asks about the Ranked list, the order of their schools, or why one school sits above another.",
     parameters: { type: "object", properties: {}, additionalProperties: false },
   },
   {
@@ -80,7 +80,7 @@ export function rankedList(ws: Workspace) {
   const apps = ws.tracker.apps;
   const me = { intended: majorKeysOf(ws.profile.intended), settings: readCareerSettings(ws.careerSettings), schools: listInputs(ws, data.schools) };
   const career = apps.length ? pathRanks(data, me) : null;
-  return buildRankListView(apps, careerData as unknown as { schools: Record<string, unknown>[] }, officialData, career, appMajors(apps, ws.colleges));
+  return buildRankListView(apps, careerData as unknown as { schools: Record<string, unknown>[] }, officialData, career);
 }
 
 const asSchools = (rows: { name: string }[]) => rows.map((r) => ({ ...r, full: r.name }));
@@ -108,7 +108,7 @@ export function rankedListResult(ws: Workspace): { empty: string } | { how: stri
   const view = rankedList(ws);
   if (!view.rows.length) return { empty: "The Ranked list is empty: it lists the student's applications (Portals/Progress), and they have none yet." };
   return {
-    how: `Applications ordered by the average rank (weights ${JSON.stringify(RL.WEIGHTS)}; usn = U.S. News national, a liberal arts rank converted to its national equivalent; career = the student's My path career ranking, converted; kickstart = the Kickstart ranking, or the school inside the college that holds the student's saved major, converted). Lower is better. It is not an admission-chance order: a school high on this list can still be a reach.`,
+    how: `Applications ordered by the average rank (weights ${JSON.stringify(RL.WEIGHTS)}; usn = U.S. News national, a liberal arts rank converted to its national equivalent; forbes = Forbes America's Top Colleges; career = the student's My path career ranking, converted). Lower is better. It is not an admission-chance order: a school high on this list can still be a reach.`,
     rows: view.rows.map((r) => ({ position: r.position, name: r.name, average: r.average, ranks: r.detail, outcome: r.outcome })),
   };
 }

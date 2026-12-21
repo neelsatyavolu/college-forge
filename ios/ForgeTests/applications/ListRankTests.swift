@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Forge
 
-@Suite("Ranked list: Rank + chances order and Kickstart wording")
+@Suite("Ranked list: Rank + chances order")
 struct ListRankTests {
     private func row(_ id: String, _ average: Double?) -> RankListResponse.Row {
         RankListResponse.Row(id: id, name: "School \(id)", position: nil, average: average, summary: "", detail: "", outcome: nil)

@@ -38,9 +38,9 @@ export default function ForgeMethodology({ editions }: { editions: Record<string
       </ol>
       <h3 className="rk-method__sub">Your Ranked list</h3>
       <p className="rk-method__lede">
-        <a href="/hub/index.html#list">Ranked list</a> orders your own schools by a different average: U.S. News, Forbes, WSJ,
-        your career ranking (My path, with the majors and weights you picked) and the <a href="#kickstart">Kickstart ranking</a>,
-        each at weight {LIST_WEIGHTS.usn}. Niche and the Princeton Review are left out. Career and Kickstart ranks are converted to the
+        <a href="/hub/index.html#list">Ranked list</a> orders your own schools by a different average: U.S. News, Forbes and
+        your career ranking (My path, with the majors and weights you picked),
+        each at weight {LIST_WEIGHTS.usn}. WSJ, Kickstart, Niche and the Princeton Review are left out. Career ranks are converted to the
         national scale the same way as a liberal arts rank.
       </p>
     </section>

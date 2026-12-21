@@ -500,7 +500,7 @@ export const TOOLS: Tool[] = [
   tool({
     name: "get_ranked_list",
     title: "Get the Ranked list",
-    description: "The Ranked list tab: the student's applications (not the shortlist) ordered best first by the plain average of their U.S. News, Forbes and WSJ ranks, the student's own career ranking (My path) and the Kickstart ranking (how well the college launches careers), all weighted equally; Niche and Princeton Review are not counted. It measures reputation and outcomes, not admission chances. Use it whenever the student mentions their ranked list or asks how their schools rank.",
+    description: "The Ranked list tab: the student's applications (not the shortlist) ordered best first by the plain average of their U.S. News and Forbes ranks and the student's own career ranking (My path), all weighted equally; WSJ, Kickstart, Niche and Princeton Review are not counted. It measures reputation and outcomes, not admission chances. Use it whenever the student mentions their ranked list or asks how their schools rank.",
     input: z.object({}),
     readOnly: true,
     run: async (ws) => rankedListResult(await getWorkspace(ws)),

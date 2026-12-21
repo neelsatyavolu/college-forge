@@ -1,15 +1,15 @@
-// The List tab: applications ordered by the plain average of their U.S. News,
-// Forbes and WSJ ranks (/data/career-ranking.json and /data/official-rankings.json),
-// their Kickstart rank (/data/kickstart-ranking.json) and the student's own career
-// ranking (My path, /api/rankings/path) when they have one. The Forge ranking on the
-// Official rankings tab keeps its own weights (FORGE_WEIGHTS).
+// The List tab: applications ordered by the plain average of their U.S. News and
+// Forbes ranks (/data/career-ranking.json and /data/official-rankings.json) and
+// the student's own career ranking (My path, /api/rankings/path) when they have
+// one. The Forge ranking on the Official rankings tab keeps its own weights
+// (FORGE_WEIGHTS).
 // Plain script so the List tab and the node tests share it.
 (function (root) {
   /**
-   * The Ranked list: U.S. News, Forbes, WSJ, the student's career ranking and the Kickstart
-   * ranking count equally. Niche and the Princeton Review are left out (the student's choice).
+   * The Ranked list: U.S. News, Forbes and the student's career ranking count
+   * equally. WSJ, Kickstart, Niche and the Princeton Review are left out.
    */
-  var WEIGHTS = { usn: 1, forbes: 1, wsj: 1, career: 1, kickstart: 1 };
+  var WEIGHTS = { usn: 1, forbes: 1, career: 1 };
 
   /**
    * The Forge ranking (Official rankings tab): how much each published list counts, fixed before
@@ -360,17 +360,15 @@
 
   function rankText(n) { return n == null ? "\u2014" : "#" + n; }
 
-  /** The short rank line under a school ("USN #12 · Niche #9 · …") and its longer spoken version. */
+  /** The short rank line under a school ("USN #12 · Forbes #9 · …") and its longer spoken version. */
   function rankSummary(ranks) {
     var usn = "USN " + rankText(ranks.usn) + (ranks.lac ? (ranks.usnNational ? " LAC \u2248" + Math.round(ranks.usnNational) : " LAC") : "");
-    var parts = [usn, "Forbes " + rankText(ranks.forbes), "WSJ " + rankText(ranks.wsj)];
+    var parts = [usn, "Forbes " + rankText(ranks.forbes)];
     if (ranks.career) parts.push("Career #" + ranks.career.rank);
-    if (ranks.kickstart) parts.push("Kickstart #" + ranks.kickstart.rank);
     var title = [
       ranks.lac ? (ranks.usnNational ? "U.S. News #" + ranks.usn + " liberal arts, counted as about #" + Math.round(ranks.usnNational) + " national" : "U.S. News liberal arts (not averaged)") : "U.S. News",
-      "Forbes", "WSJ/College Pulse",
+      "Forbes",
       ranks.career ? "Your career ranking (My path) #" + ranks.career.rank + (ranks.career.national ? ", counted as about #" + Math.round(ranks.career.national) : "") : null,
-      ranks.kickstart ? "Kickstart #" + ranks.kickstart.rank + (ranks.kickstart.school ? " (" + ranks.kickstart.school + ")" : "") + (ranks.kickstart.national ? ", counted as about #" + Math.round(ranks.kickstart.national) : "") : null,
     ].filter(Boolean).join(" \u00b7 ");
     return { text: parts.join(" \u00b7 "), title: title };
   }
