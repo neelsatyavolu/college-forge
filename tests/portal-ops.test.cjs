@@ -77,9 +77,9 @@ test('the automatic sweep runs once per slot, and missed slots catch up once', (
   assert.equal(t.lastSlotAt, schedule.latestSlot(schedule.normalizeSchedule(t.schedule), Date.now()));
 }));
 
-test('the sweep skips withdrawn schools, though a manual check still runs', () => isolated(async ({ calls }) => {
-  const ws = 'ops-slot-withdrawn';
-  const a = await service.addApp(ws, { name: 'Purdue University', status: 'withdrawn' });
+for (const status of ['withdrawn', 'denied']) test(`the sweep skips ${status} schools, though a manual check still runs`, () => isolated(async ({ calls }) => {
+  const ws = `ops-slot-${status}`;
+  const a = await service.addApp(ws, { name: 'Purdue University', status });
   await service.setLogin(ws, a.id, { username: 'u', password: 'p' });
   await setLastSlot(ws, 0);
   assert.deepEqual(await runChecks(ws, { onlyDue: true }), []);

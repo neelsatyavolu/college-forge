@@ -292,9 +292,9 @@ const DECIDED_EVERY_MS = 5 * 24 * 60 * 60 * 1000;
 /** A deferral or waitlist is still waiting on news, so it keeps the regular schedule. */
 const STILL_WAITING = /\b(defer(red)?|wait ?list(ed)?)\b/i;
 
-/** Whether the automatic sweep checks this school now: never a withdrawn one, a decided one every 5 days. */
+/** Whether the automatic sweep checks this school now: never a withdrawn or denied one, a decided one every 5 days. */
 export function sweepWants(app: TrackedApp, now = Date.now()): boolean {
-  if (app.status === "withdrawn") return false;
+  if (app.status === "withdrawn" || app.status === "denied") return false;
   const p = app.portal;
   const decided = !!portalDecisionKey(app) && !STILL_WAITING.test(`${p?.statusText ?? ""} ${p?.outcome ?? ""}`);
   return !decided || !app.lastChecked || now - app.lastChecked >= DECIDED_EVERY_MS;
