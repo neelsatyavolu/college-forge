@@ -502,7 +502,7 @@ export function makeHubTools(
       if (decisionReply !== null) return decisionReply;
       const aidReply = await runAidTool(name, a, mutate, scopedWorkspace);
       if (aidReply !== null) return aidReply;
-      const rankingReply = await runRankingTool(name, a, scopedWorkspace);
+      const rankingReply = await runRankingTool(name, a, scopedWorkspace, mutate);
       if (rankingReply !== null) return rankingReply;
       switch (name) {
         case "get_college_recommendations": {

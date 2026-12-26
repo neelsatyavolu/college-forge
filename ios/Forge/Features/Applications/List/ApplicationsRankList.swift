@@ -19,11 +19,21 @@ struct RankListResponse: Decodable, Sendable {
 
     let rows: [Row]
     let copyText: String
+    /// How much each ranking counts, saved with the student’s list and shared with the website.
+    var weights: ListWeights?
 }
 
 extension APIClient {
     func rankList() async throws -> RankListResponse {
         try await get("/api/rankings/list")
+    }
+
+    /// Saves how much each ranking counts, for the website too.
+    func saveListWeights(_ weights: ListWeights) async throws {
+        struct Body: Encodable { let listWeights: ListWeights }
+        struct Reply: Decodable { let saved: Bool }
+        let reply = try await decode(Reply.self, from: .json("PUT", "/api/rankings/me", Body(listWeights: weights)))
+        guard reply.saved else { throw APIError.server(status: 200, message: "Couldn’t save your weights.") }
     }
 }
 
@@ -39,6 +49,10 @@ struct ApplicationsRankList: View {
     @State private var response: RankListResponse?
     @State private var error: APIError?
     @State private var copied = false
+    /// Weights changed here and not yet confirmed by the server.
+    @State private var editedWeights: ListWeights?
+    @State private var weightsTask: Task<Void, Never>?
+    @State private var weightsFailed = false
 
     var body: some View {
         List {
@@ -85,6 +99,9 @@ struct ApplicationsRankList: View {
             .listRowBackground(Color.clear)
         } else if let response {
             modeSection
+            if let weights = editedWeights ?? response.weights {
+                ListWeightsSection(weights: weights, failed: weightsFailed, onChange: changeWeights)
+            }
             rows(response)
         } else if error != nil {
             ContentUnavailableView {
@@ -136,7 +153,7 @@ struct ApplicationsRankList: View {
                     .textCase(nil)
             }
         } footer: {
-            Text("U.S. News, Forbes and your own career ranking (My path, with the majors you picked there) count equally. Liberal arts and career ranks count at the national rank of the same standing, and a list a school isn’t on is left out.")
+            Text("U.S. News, Forbes and your own career ranking (My path, with the majors you picked there) count by the weights you set, equally to start. Liberal arts and career ranks count at the national rank of the same standing, and a list a school isn’t on is left out.")
         }
     }
 
@@ -177,6 +194,27 @@ struct ApplicationsRankList: View {
             let apiError = APIError.wrap(error)
             guard apiError != .cancelled, !Task.isCancelled else { return }
             if response == nil { self.error = apiError }
+        }
+    }
+
+    /// Shows the new weights right away, then saves them and reloads the order a moment after the last change.
+    private func changeWeights(_ weights: ListWeights) {
+        editedWeights = weights
+        weightsFailed = false
+        weightsTask?.cancel()
+        weightsTask = Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            do {
+                try await store.api.saveListWeights(weights)
+                guard !Task.isCancelled else { return }
+                await load()
+                guard !Task.isCancelled else { return }
+                editedWeights = nil
+            } catch {
+                guard !Task.isCancelled else { return }
+                weightsFailed = true
+            }
         }
     }
 

@@ -68,8 +68,8 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   list: {
     label: "Ranked list",
-    what: "The List tab (\"Ranked list\" in More): a switch at the top moves between Your schools (this view) and Career rankings (/rankings). Your schools shows the student's applications (not the shortlist) ordered by the plain average of their U.S. News and Forbes ranks and the student's own career ranking (My path), all weighted equally; WSJ, Kickstart, Niche and Princeton Review are not counted. Reputation and outcomes, not admission chances: a school first here can still be a reach. A \"Rank + chances\" toggle instead orders by average rank divided by the student's estimated chance from Progress (admitted = 100%), so strong schools they can likely get into rise; schools with no estimate, denials and unranked schools follow.",
-    tools: ["get_ranked_list"],
+    what: "The List tab (\"Ranked list\" in More): a switch at the top moves between Your schools (this view) and Career rankings (/rankings). Your schools shows the student's applications (not the shortlist) ordered by the average of their U.S. News and Forbes ranks and the student's own career ranking (My path); WSJ, Kickstart, Niche and Princeton Review are not counted. The three count equally until the student moves the sliders under Weights (0 leaves a ranking out), which also changes the average rank on Decisions. Reputation and outcomes, not admission chances: a school first here can still be a reach. A \"Rank + chances\" toggle instead orders by average rank divided by the student's estimated chance from Progress (admitted = 100%), so strong schools they can likely get into rise; schools with no estimate, denials and unranked schools follow.",
+    tools: ["get_ranked_list", "set_ranked_list_weights"],
   },
   scattergrams: {
     label: "Scattergrams",

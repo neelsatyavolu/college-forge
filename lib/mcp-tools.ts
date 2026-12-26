@@ -1,6 +1,6 @@
 import { z } from "zod";
 import daily from "../public/hub/today-plan.js";
-import { RANKING_LISTS, kickstartResult, officialRankingsResult, rankedListResult } from "./ranking-tools";
+import { RANKING_LISTS, kickstartResult, officialRankingsResult, rankedListResult, setRankedListWeights, SET_LIST_WEIGHTS_DESCRIPTION } from "./ranking-tools";
 import { cycleShift } from "./cycle-dates";
 import { runChecks } from "./portal-check";
 import { allow } from "./rate-limit";
@@ -500,10 +500,22 @@ export const TOOLS: Tool[] = [
   tool({
     name: "get_ranked_list",
     title: "Get the Ranked list",
-    description: "The Ranked list tab: the student's applications (not the shortlist) ordered best first by the plain average of their U.S. News and Forbes ranks and the student's own career ranking (My path), all weighted equally; WSJ, Kickstart, Niche and Princeton Review are not counted. It measures reputation and outcomes, not admission chances. Use it whenever the student mentions their ranked list or asks how their schools rank.",
+    description: "The Ranked list tab: the student's applications (not the shortlist) ordered best first by the average of their U.S. News and Forbes ranks and the student's own career ranking (My path), using the weights the student set (equal unless changed; returned as weights); WSJ, Kickstart, Niche and Princeton Review are not counted. It measures reputation and outcomes, not admission chances. Use it whenever the student mentions their ranked list or asks how their schools rank.",
     input: z.object({}),
     readOnly: true,
     run: async (ws) => rankedListResult(await getWorkspace(ws)),
+  }),
+  tool({
+    name: "set_ranked_list_weights",
+    title: "Set the Ranked list weights",
+    description: SET_LIST_WEIGHTS_DESCRIPTION,
+    input: z.object({ usn: z.number().min(0).max(100).optional(), forbes: z.number().min(0).max(100).optional(), career: z.number().min(0).max(100).optional() }),
+    readOnly: false,
+    run: async (ws, f) => {
+      const r = await setRankedListWeights(f, (fn) => updateWorkspace(ws, fn));
+      if ("error" in r) throw new ProfileInputError(r.error);
+      return r;
+    },
   }),
   tool({
     name: "get_official_rankings",

@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   return Response.json(await readRankingsMe(req), { headers: HEADERS });
 }
 
-/** PUT {targets?, weights?, flags?}: saves the career-ranking settings on the visitor's own workspace. */
+/** PUT {targets?, weights?, flags?, listWeights?}: saves the career-ranking settings on the visitor's own workspace. */
 export async function PUT(req: NextRequest) {
   if (!sameSite(req)) return fail(403, "Not allowed.");
   const text = await req.text().catch(() => "");

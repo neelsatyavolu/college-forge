@@ -768,6 +768,15 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 /* Ranked list: by rank alone, or rank weighed against the student's chances. */
 .cf-rank-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 14px; }
 .cf-rank-modes__note { margin-left: 6px; font-size: 13px; color: var(--muted); }
+.cf-rank-weights { margin-bottom: 14px; font-size: 13px; color: var(--ink); }
+.cf-rank-weights > summary { width: fit-content; padding: 6px 0; cursor: pointer; }
+.cf-rank-weights__sum { margin-left: 6px; color: var(--muted); }
+.cf-rank-weights__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 28px; padding-top: 8px; }
+.cf-rank-weight { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; }
+.cf-rank-weight output { font: 400 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+.cf-rank-weight input { grid-column: 1 / -1; width: 100%; margin: 0; min-height: 28px; accent-color: var(--workspace-accent); }
+.cf-rank-weights__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 36px; margin: 0; color: var(--muted); }
+@media (max-width: 600px) { .cf-rank-weights__grid { grid-template-columns: 1fr; } }
 
 /* Decision reveal: a full-screen moment that waits, builds up, then shows the outcome (DecisionReveal.jsx). */
 .cf-reveal { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); overflow-y: auto; }

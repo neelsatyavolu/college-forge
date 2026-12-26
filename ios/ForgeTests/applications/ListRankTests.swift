@@ -31,6 +31,18 @@ struct ListRankTests {
         #expect(out[4].chance == 50)
     }
 
+    @Test func weightsShowSharesAndNeverAllReachZero() throws {
+        let w = ListWeights(usn: 100, forbes: 50, career: 50)
+        #expect(w.percent(\.usn) == 50)
+        #expect(w.percent(\.career) == 25)
+        #expect(ListWeights.equal.isEqual && !w.isEqual)
+        #expect(ListWeights(usn: 5, forbes: 0, career: 0).setting(\.usn, to: 0) == nil)
+        #expect(w.setting(\.usn, to: 0) == ListWeights(usn: 0, forbes: 50, career: 50))
+        // An older server's answer has no weights.
+        let old = try JSONDecoder().decode(RankListResponse.self, from: Data(#"{"rows":[],"copyText":""}"#.utf8))
+        #expect(old.weights == nil)
+    }
+
     @Test func zeroOrOverHundredEstimates() {
         let out = ListRankOrder.chanceOrder([row("a", 10), row("b", 12)], stage: { _ in .working }, estimate: { $0 == "a" ? 0 : 140 })
         #expect(out.map(\.id) == ["b", "a"])

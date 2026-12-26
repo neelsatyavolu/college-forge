@@ -3,17 +3,24 @@ import { DEFAULT_WEIGHTS, PILLARS, createRanker, type CareerData, type Pillar, t
 
 /**
  * The student's career-ranking settings, saved on their workspace so the website, the iOS app and the
- * List tab all rank the same way: the majors they want to end up in, the weights and the adjustments.
+ * List tab all rank the same way: the majors they want to end up in, the weights and the adjustments, and how
+ * much each ranking counts in the List tab's average.
  * Anything missing falls back: targets to the profile's intended majors, then every major; the rest to defaults.
  */
 
 export type CareerFlags = { col: boolean; va: boolean; stretch: boolean };
-export type CareerSettings = { targets?: string[]; weights?: Weights; flags?: CareerFlags };
+/** How much each ranking counts in the Ranked list's average (0 leaves it out). Only the ratio matters. */
+export type ListWeights = { usn: number; forbes: number; career: number };
+export type CareerSettings = { targets?: string[]; weights?: Weights; flags?: CareerFlags; listWeights?: ListWeights };
 
 export const CAREER_DEFAULT_FLAGS: CareerFlags = { col: true, va: false, stretch: false };
 
 export const careerWeightsSchema = z.object(Object.fromEntries(PILLARS.map((k) => [k, z.number().min(0).max(100)])) as Record<Pillar, z.ZodNumber>)
   .refine((w) => PILLARS.some((k) => w[k] > 0));
+const listWeight = z.number().min(0).max(100);
+export const listWeightsSchema = z.object({ usn: listWeight, forbes: listWeight, career: listWeight }).strict()
+  .refine((w) => w.usn + w.forbes + w.career > 0, "At least one weight must be above 0.");
+export const LIST_DEFAULT_WEIGHTS: ListWeights = { usn: 50, forbes: 50, career: 50 };
 export const careerFlagsSchema = z.object({ col: z.boolean(), va: z.boolean(), stretch: z.boolean() });
 export const careerTargetsSchema = z.array(z.string().max(40)).max(40);
 
@@ -21,12 +28,18 @@ export const careerSettingsSchema = z.object({
   targets: careerTargetsSchema.optional(),
   weights: careerWeightsSchema.optional(),
   flags: careerFlagsSchema.optional(),
+  listWeights: listWeightsSchema.optional(),
 }).strict();
 
 /** Saved settings read back from a workspace, dropping anything that no longer fits. */
 export function readCareerSettings(raw: unknown): CareerSettings | null {
   const parsed = careerSettingsSchema.safeParse(raw);
   return parsed.success ? parsed.data : null;
+}
+
+/** The Ranked list weights saved on a workspace's careerSettings, or equal ones. */
+export function readListWeights(raw: unknown): ListWeights {
+  return readCareerSettings(raw)?.listWeights ?? { ...LIST_DEFAULT_WEIGHTS };
 }
 
 /** The target majors: picked ones that still exist, else the intended majors, else every major. */
