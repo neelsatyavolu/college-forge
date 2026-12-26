@@ -1,115 +1,191 @@
 import SwiftUI
 
-/// Push this on the Colleges tab to show the imported Maia scattergrams.
+/// Push this on the Colleges tab to show the scattergrams.
 struct ScattergramsRoute: Hashable {}
 
-/// Where past applicants from the student's high school landed, by GPA and SAT, for each school imported
-/// from Maia Learning on the website. Read-only here: importing needs a computer's browser. The data stays in
-/// this view's memory only.
+/// Where past applicants from the student's high school landed, by GPA and SAT: every college on the list, and any
+/// other school looked up from a connected Scoir or Maia. Connecting needs a computer's browser.
 struct ScattergramsView: View {
-    private enum LoadState {
-        case loading, loaded(ScattergramDoc?), failed(APIError)
-    }
+    @Environment(WorkspaceStore.self) private var store
+    @State private var model: ScattergramsModel?
 
+    var body: some View {
+        Group {
+            if let model { ScattergramsContent(model: model) } else { LoadingView(label: "Loading scattergrams…") }
+        }
+        .navigationTitle("Scattergrams")
+        .navigationBarTitleDisplayMode(.inline)
+        .forgeScreenBackground()
+        .onAppear {
+            if model == nil { model = ScattergramsModel(api: store.api, onSignedOut: { store.onSignedOut?() }) }
+        }
+    }
+}
+
+private struct ScattergramsContent: View {
     private static let othersPage = 12
 
+    @Bindable var model: ScattergramsModel
     @Environment(WorkspaceStore.self) private var store
-    @State private var state = LoadState.loading
-    /// The Ranked list's application ids in order; the charts follow it once it loads.
-    @State private var rankedAppIDs: [String]?
+    @Environment(\.scenePhase) private var scenePhase
     @State private var query = ""
+    /// Any school matching the search, from the college catalog; only used while connected.
+    @State private var found: [College] = []
     @State private var othersShown = Self.othersPage
     @State private var confirmingDelete = false
-    @State private var deleting = false
-    @State private var error: APIError?
+    @State private var confirmingDisconnect = false
+    @State private var busy = false
 
     var body: some View {
         content
-            .navigationTitle("Scattergrams")
-            .navigationBarTitleDisplayMode(.inline)
-            .forgeScreenBackground()
-            .task { await load() }
+            // Also runs on coming back to the app, since connecting happens on a computer.
+            .task(id: scenePhase == .active) { if scenePhase == .active { await model.load() } }
             .toolbar {
-                if doc != nil {
+                if model.doc != nil {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
-                            Button("Delete imported data", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                            Button("Delete saved data", systemImage: "trash", role: .destructive) { confirmingDelete = true }
                         } label: {
                             Label("Options", systemImage: "ellipsis.circle")
                         }
-                        .disabled(deleting)
+                        .disabled(busy || model.isBatching)
                     }
                 }
             }
-            .confirmationDialog(
-                "Delete all imported Maia scattergram data from this workspace?",
-                isPresented: $confirmingDelete,
-                titleVisibility: .visible
-            ) {
-                Button("Delete imported data", role: .destructive) { Task { await delete() } }
+            .confirmationDialog("Delete all saved scattergram data from this workspace?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("Delete saved data", role: .destructive) { run { await model.deleteAll() } }
                 Button("Cancel", role: .cancel) {}
             }
-            .errorAlert($error)
-    }
-
-    private var doc: ScattergramDoc? {
-        if case .loaded(let doc) = state { return doc }
-        return nil
+            .confirmationDialog("Disconnect?", isPresented: $confirmingDisconnect, titleVisibility: .visible) {
+                Button("Disconnect", role: .destructive) { run { await model.disconnect() } }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("College Forge forgets your sign-in. Schools you already looked up stay saved.")
+            }
+            .errorAlert($model.error)
     }
 
     @ViewBuilder private var content: some View {
-        switch state {
-        case .loading:
+        if let error = model.loadError {
+            ErrorStateView(error: error) { await model.load() }
+        } else if !model.loaded {
             LoadingView(label: "Loading scattergrams…")
-        case .failed(let apiError):
-            ErrorStateView(error: apiError) { await load() }
-        case .loaded(nil):
+        } else if model.doc == nil, model.connection == nil {
             ScrollView {
-                EmptyStateView(systemImage: "chart.dots.scatter", title: "No scattergrams yet", message: Self.emptyMessage)
+                EmptyStateView(systemImage: "chart.dots.scatter", title: "No scattergrams yet",
+                               message: model.reconnectMessage ?? Self.emptyMessage)
                     .padding(.top, Theme.Spacing.xl)
             }
-            .refreshable { await load() }
-        case .loaded(let doc?):
-            list(doc)
+            .refreshable { await model.load() }
+        } else {
+            list(model.doc ?? ScattergramDoc(colleges: [:]))
         }
     }
 
     private func list(_ doc: ScattergramDoc) -> some View {
         let student = ScattergramLogic.studentMarker(doc: doc, applicant: store.workspace.applicant)
-        let ordered = ScattergramLogic.rankedOrder(store.workspace.colleges, rankedAppIDs: rankedAppIDs, apps: store.applications)
-        let sections = ScattergramLogic.sections(doc: doc, list: ordered, query: query)
+        let sections = ScattergramLogic.sections(doc: doc, list: store.workspace.colleges, query: query)
         return List {
-            Section {
-                ScattergramsIntro(doc: doc, student: student)
-            } footer: {
-                Text(Self.privacyNote)
+            connectionSection
+            if model.doc != nil {
+                Section {
+                    ScattergramsIntro(doc: doc, student: student)
+                } footer: {
+                    Text(Self.privacyNote)
+                }
             }
+            searchSection(doc)
             ForEach(sections.onList) { college in
                 Section { ScattergramCard(college: college, student: student) }
             }
-            if !sections.notImported.isEmpty {
+            missingSection(sections.missing)
+            othersSection(sections.others, student: student)
+            if sections.onList.isEmpty, sections.others.isEmpty, !query.isEmpty, model.connection == nil {
+                Section { Text("No saved school matches “\(query)”.").foregroundStyle(Theme.muted) }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .searchable(text: $query, prompt: model.connection == nil ? "Find a saved school" : "Look up any school")
+        .task(id: query) { await search() }
+        .refreshable { await model.load() }
+    }
+
+    // MARK: Connection
+
+    @ViewBuilder private var connectionSection: some View {
+        if let connection = model.connection {
+            Section {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(connection.label()).foregroundStyle(Theme.ink)
+                    if let progress = model.progress { Text(progress).font(.forgeSans(.footnote)).monospacedDigit().foregroundStyle(Theme.muted) }
+                }
+                Button("Refresh my list", systemImage: "arrow.triangle.2.circlepath") {
+                    Task { await model.refreshList(store.workspace.colleges.map(\.slug)) }
+                }
+                .disabled(model.isBatching || busy || store.workspace.colleges.isEmpty)
+                Button("Disconnect", systemImage: "xmark.circle", role: .destructive) { confirmingDisconnect = true }
+                    .disabled(model.isBatching || busy)
+            }
+        } else if let message = model.reconnectMessage {
+            Section {
+                Label("\(message) Do this on a computer.", systemImage: "exclamationmark.triangle").foregroundStyle(Theme.amber)
+            }
+        } else {
+            Section {
+                Text("To look up any school from here, connect Scoir or Maia once on a computer, from Scattergrams on the College Forge website.")
+                    .font(.forgeSans(.footnote))
+                    .foregroundStyle(Theme.muted)
+            }
+        }
+    }
+
+    // MARK: Lookups
+
+    /// Schools matching the search that have no data yet; the saved ones show as charts below.
+    @ViewBuilder private func searchSection(_ doc: ScattergramDoc) -> some View {
+        let unsaved = found.filter { doc.colleges[$0.slug] == nil }
+        if let connection = model.connection, !query.isEmpty, !unsaved.isEmpty {
+            Section("Look up in \(connection.platform.name)") {
+                ForEach(unsaved, id: \.slug) { ScatterLookupRow(college: $0, model: model) }
+            }
+        }
+    }
+
+    @ViewBuilder private func missingSection(_ missing: [College]) -> some View {
+        if !missing.isEmpty {
+            if let connection = model.connection {
                 Section {
-                    Text("Not imported yet: \(sections.notImported.joined(separator: ", ")). Run the Maia bookmark from the website again to add them.")
+                    Button(missing.count == 1 ? "Look it up" : "Look up these \(missing.count)") {
+                        Task { await model.lookUpAll(missing.map(\.slug)) }
+                    }
+                    .disabled(model.isBatching || busy)
+                    ForEach(missing, id: \.slug) { ScatterLookupRow(college: $0, model: model) }
+                } header: {
+                    Text("\(missing.count) on your list \(missing.count == 1 ? "has" : "have") no \(connection.platform.name) data yet").textCase(nil)
+                }
+            } else {
+                Section {
+                    Text("Not looked up yet: \(missing.map { $0.short.isEmpty ? $0.name : $0.short }.joined(separator: ", ")).")
                         .font(.forgeSans(.footnote))
                         .foregroundStyle(Theme.muted)
                 }
             }
-            othersSection(sections.others, student: student)
-            if sections.onList.isEmpty, sections.others.isEmpty, !query.isEmpty {
-                Section {
-                    Text("No imported school matches “\(query)”.").foregroundStyle(Theme.muted)
-                }
-            }
         }
-        .listStyle(.insetGrouped)
-        .searchable(text: $query, prompt: "Find an imported school")
-        .refreshable { await load() }
+    }
+
+    private func search() async {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard model.connection != nil, q.count >= 2 else { found = []; return }
+        try? await Task.sleep(for: .milliseconds(250))
+        guard !Task.isCancelled else { return }
+        let results = (try? await store.api.collegesSearch(q))?.colleges ?? []
+        if !Task.isCancelled { found = Array(results.prefix(8)) }
     }
 
     @ViewBuilder private func othersSection(_ others: [CollegeScattergram], student: ScatterStudentMarker?) -> some View {
         if !others.isEmpty {
             Section {
-                Text("\(others.count) imported school\(others.count == 1 ? "" : "s") not on your list, ranked schools first.")
+                Text("\(others.count) saved school\(others.count == 1 ? "" : "s") not on your list, ranked schools first.")
                     .font(.forgeSans(.footnote))
                     .foregroundStyle(Theme.muted)
             } header: {
@@ -127,37 +203,47 @@ struct ScattergramsView: View {
         }
     }
 
-    private func load() async {
-        let api = store.api
-        async let ranking = try? api.rankList()
-        do {
-            let loaded = try await api.scattergrams()
-            state = .loaded(loaded)
-            if let rows = await ranking?.rows { rankedAppIDs = rows.filter { $0.position != nil }.map(\.id) }
-        } catch {
-            let apiError = APIError.wrap(error)
-            guard apiError != .cancelled else { return }
-            if doc == nil { state = .failed(apiError) } else { self.error = apiError }
+    private func run(_ operation: @escaping @MainActor () async -> Void) {
+        busy = true
+        Task {
+            await operation()
+            busy = false
+            model.error == nil ? Haptics.success() : Haptics.error()
         }
     }
 
-    private func delete() async {
-        deleting = true
-        defer { deleting = false }
-        do {
-            try await store.api.deleteScattergrams()
-            state = .loaded(nil)
-            othersShown = Self.othersPage
-            Haptics.success()
-        } catch {
-            self.error = APIError.wrap(error)
-            Haptics.error()
-        }
-    }
-
-    static let emptyMessage = "If your high school uses Maia Learning, you can bring in its scattergrams: where past applicants from your school landed, by GPA and SAT. Import them on a computer from Scattergrams on the College Forge website, using the Maia bookmark there. They show up here once imported."
+    static let emptyMessage = "If your high school uses Scoir or Maia Learning, you can see its scattergrams here: where past applicants from your school landed, by GPA and SAT. Connect once on a computer, from Scattergrams on the College Forge website. Then you can look up any school from this screen."
 
     static let privacyNote = "The data describes real students from your school, so it stays private to your workspace and is left out of share links and exports."
+}
+
+/// A school with no data yet: tap to look it up, then pick from the platform's matches when it has several.
+private struct ScatterLookupRow: View {
+    let college: College
+    let model: ScattergramsModel
+
+    var body: some View {
+        let state = model.lookups[college.slug]
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+            Button { Task { await model.lookUp(college.slug) } } label: {
+                HStack {
+                    Text(college.name).foregroundStyle(Theme.ink).frame(maxWidth: .infinity, alignment: .leading)
+                    if state == .loading { ProgressView() } else { Image(systemName: "magnifyingglass").foregroundStyle(Theme.accent) }
+                }
+            }
+            .disabled(state == .loading || model.isBatching)
+            .accessibilityLabel("Look up \(college.name)")
+            if case .failed(let failure) = state {
+                Text(failure.message).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                ForEach(failure.candidates) { candidate in
+                    Button(candidate.label) { Task { await model.lookUp(college.slug, scid: candidate.scid) } }
+                        .font(.forgeSans(.subheadline))
+                        .disabled(model.isBatching)
+                }
+            }
+        }
+        .buttonStyle(.borderless)
+    }
 }
 
 /// The lede, import date, the student's own numbers and the legend.
@@ -167,7 +253,7 @@ private struct ScattergramsIntro: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            Text("Where past applicants from your high school landed, by GPA and SAT, in your Ranked list’s order.")
+            Text("Where past applicants from your high school landed, by GPA and SAT, best U.S. News rank first.")
                 .font(.forgeSans(.subheadline))
                 .foregroundStyle(Theme.body)
             if let imported = ScattergramLogic.importedLabel(doc) {
@@ -176,7 +262,7 @@ private struct ScattergramsIntro: View {
             if let student {
                 Text(ScattergramLogic.studentLine(student)).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
             }
-            ScattergramLegend(hasStudent: student != nil)
+            ScattergramLegend(hasStudent: student != nil, source: doc.source)
         }
         .padding(.vertical, Theme.Spacing.xxs)
     }
@@ -196,9 +282,9 @@ private struct ScattergramCard: View {
                 Text(college.name).font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
             }
             .accessibilityElement(children: .combine)
-            Text(ScattergramLogic.headline(college)).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+            Text(ScattergramLogic.headline(college, student: student)).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
             if college.n == 0 {
-                Text("Maia has no past applicants from your school for this college.")
+                Text("\(college.source.name) has no past applicants from your school for this college.")
                     .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.muted)
             } else {

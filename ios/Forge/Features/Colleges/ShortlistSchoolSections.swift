@@ -44,7 +44,7 @@ struct ShortlistSchoolForYou: View {
             if let scatter, scatter.n > 0 {
                 ShortlistSchoolRow(label: "Past applicants from your school") {
                     ScattergramChart(college: scatter, student: scatterStudent)
-                    Text(ScattergramLogic.headline(scatter)).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                    Text(ScattergramLogic.headline(scatter, student: scatterStudent)).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
                 }
             }
         } header: {

@@ -16,6 +16,16 @@ struct PortalStatusSection: View {
                     .font(.forgeSans(.subheadline))
                     .foregroundStyle(Theme.danger)
             }
+            if checks.duoAppID == app.id {
+                DuoWaitingRow(code: checks.duoCode)
+            } else if PortalPresentation.needsDuo(app) {
+                Button {
+                    Task { await checks.verifyDuo(app, store: store) }
+                } label: {
+                    Label("Verify with Duo", systemImage: "iphone.radiowaves.left.and.right")
+                }
+                .disabled(checks.isChecking(app.id) || checks.duoAppID != nil)
+            }
             // Missing items show once, here: first in the checklist, which opens when anything is missing.
             if !checklistRows.isEmpty {
                 DisclosureGroup(checklistTitle, isExpanded: checklistOpen) {
@@ -100,6 +110,27 @@ struct PortalStatusSection: View {
         } else {
             Text("Save the portal login below and Forge will check it for you.").foregroundStyle(Theme.muted)
         }
+    }
+}
+
+/// While a Duo push waits: what to do on the phone, with Duo's number when it asks for one.
+private struct DuoWaitingRow: View {
+    let code: String?
+
+    var body: some View {
+        HStack(spacing: Theme.Spacing.sm) {
+            if let code {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(code).font(.forgeNumber(.title, weight: .semibold)).foregroundStyle(Theme.ink).textSelection(.enabled)
+                    Text("Enter this in Duo Mobile to approve the push.").font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                }
+            } else {
+                Text("Sending a Duo push to your phone…").foregroundStyle(Theme.body)
+            }
+            Spacer()
+            ProgressView()
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

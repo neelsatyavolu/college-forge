@@ -111,6 +111,27 @@ enum AccentChoice: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+// MARK: Light and dark
+
+/// Light, dark or the iPhone's own setting. The web keeps its choice per device too (localStorage "cf.theme").
+enum AppearanceChoice: String, CaseIterable, Identifiable, Sendable {
+    case system, light, dark
+
+    static let storageKey = "forgeAppearance"
+
+    var id: String { rawValue }
+    var label: String { self == .system ? "Automatic" : rawValue.capitalized }
+
+    /// Nil follows the iPhone.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+}
+
 // MARK: Typography
 
 /// The web's three faces, bundled in Resources/Fonts: Newsreader for headings, Geist for interface text,

@@ -7,6 +7,9 @@ import Observation
 @Observable
 final class PortalCheckModel {
     private(set) var checking: Set<String> = []
+    /// The school waiting on a Duo push, and the number to type into Duo Mobile once Duo gives one.
+    private(set) var duoAppID: String?
+    private(set) var duoCode: String?
     /// "Checked 2 of 5…" while a batch runs.
     private(set) var progress: String?
     /// The result of the last batch, shown as a toast.
@@ -49,6 +52,28 @@ final class PortalCheckModel {
         } else {
             notice = ApplicationsValidation.checkSummary(total: ids.count, failed: failed)
             failed > 0 ? Haptics.warning() : Haptics.success()
+        }
+    }
+
+    /// Sends a Duo push for one school and waits for the student to approve it, like verifyDuo in Applications.jsx.
+    func verifyDuo(_ app: TrackedApplication, store: WorkspaceStore) async {
+        guard duoAppID == nil, !checking.contains(app.id) else { return }
+        checking.insert(app.id)
+        duoAppID = app.id
+        notice = nil
+        defer {
+            checking.remove(app.id)
+            duoAppID = nil
+            duoCode = nil
+        }
+        do {
+            let response = try await store.verifyDuo(id: app.id) { self.duoCode = $0 }
+            let result = PortalPresentation.duoResult(name: app.name, checked: response.checked?.first)
+            notice = result.text
+            result.ok ? Haptics.success() : Haptics.warning()
+        } catch {
+            self.error = APIError.wrap(error)
+            Haptics.error()
         }
     }
 

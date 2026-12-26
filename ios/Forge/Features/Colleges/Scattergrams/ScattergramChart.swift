@@ -26,7 +26,7 @@ enum ScatterStyle {
     }
 }
 
-/// One school's GPA-versus-SAT plot: past applicants coloured by outcome, Maia's average and the student.
+/// One school's GPA-versus-SAT plot: past applicants coloured by outcome, the platform's average and the student.
 struct ScattergramChart: View {
     private let college: CollegeScattergram
     private let student: ScatterStudentMarker?
@@ -37,7 +37,7 @@ struct ScattergramChart: View {
         self.college = college
         self.student = student
         points = ScattergramLogic.plotted(college)
-        domain = ScattergramLogic.domain(points: points, student: student)
+        domain = ScattergramLogic.domain(points: points, student: student, gpaMax: college.gpaMax)
     }
 
     var body: some View {
@@ -57,7 +57,7 @@ struct ScattergramChart: View {
                     .foregroundStyle(ScatterStyle.color(point.result).opacity(0.8))
             }
             if let sat = college.averages.sat, let gpa = college.averages.gpa {
-                PointMark(x: .value("Maia average SAT", sat), y: .value("Maia average GPA", gpa))
+                PointMark(x: .value("Average SAT", sat), y: .value("Average GPA", gpa))
                     .symbol(.plus)
                     .symbolSize(140)
                     .foregroundStyle(Theme.ink)
@@ -102,6 +102,7 @@ struct ScattergramChart: View {
 /// What the colours and shapes mean.
 struct ScattergramLegend: View {
     let hasStudent: Bool
+    let source: ScatterPlatform
 
     var body: some View {
         FlowLayout(spacing: Theme.Spacing.sm) {
@@ -112,7 +113,7 @@ struct ScattergramLegend: View {
             item("Early Action", systemImage: "triangle.fill", tint: Theme.muted)
             item("Regular / other", systemImage: "circle.fill", tint: Theme.muted)
             if hasStudent { item("You", systemImage: "diamond.fill", tint: Theme.coral) }
-            item("Maia average", systemImage: "plus", tint: Theme.ink)
+            item("\(source.name) average", systemImage: "plus", tint: Theme.ink)
         }
         .accessibilityElement(children: .combine)
     }

@@ -215,6 +215,8 @@ struct PortalSnapshot: Codable, Hashable, Sendable {
     /// Why a failed check failed ("signin", "mfa", "sso", "not_slate", "unreachable", "other"); nil when the
     /// server doesn't say.
     var code: String? = nil
+    /// The check stopped at Duo, so a push the student approves can finish it.
+    var duo = false
 
     var checkedDate: Date { Date(milliseconds: checkedAt) }
 }
@@ -223,12 +225,14 @@ extension PortalSnapshot {
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         checkedAt = c.double(.checkedAt)
-        ok = c.bool(.ok)
+        // Shared views only carry good checks and drop `ok`, so only an explicit false is a failure.
+        ok = c.bool(.ok, true)
         error = c.string(.error)
         statusText = c.string(.statusText)
         update = c.string(.update)
         checklist = c.array(.checklist)
         code = c.optionalString(.code)
+        duo = c.bool(.duo)
     }
 }
 
@@ -255,6 +259,8 @@ extension PortalItem {
 struct PortalFailure: Codable, Hashable, Sendable {
     var at: Double
     var error: String
+    /// The check stopped at Duo (see `PortalSnapshot.duo`).
+    var duo = false
 }
 
 extension PortalFailure {
@@ -262,6 +268,7 @@ extension PortalFailure {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         at = c.double(.at)
         error = c.string(.error)
+        duo = c.bool(.duo)
     }
 }
 

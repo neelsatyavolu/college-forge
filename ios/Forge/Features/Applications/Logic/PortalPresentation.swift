@@ -9,10 +9,26 @@ enum PortalPresentation {
     /// Shown beside mid-year items the portal lists before Jan 5.
     static let notDueNote = "Not due until Jan 5"
 
-    /// The last check failed because of the login (wrong password, a code or single sign-on).
+    /// The last check failed because of the login (wrong password, a code or single sign-on). Duo isn't one: the
+    /// login is right and only needs a push approved.
     static func isLoginProblem(_ portal: PortalSnapshot?) -> Bool {
-        guard let portal, !portal.ok, let code = portal.code else { return false }
+        guard let portal, !portal.ok, !portal.duo, let code = portal.code else { return false }
         return loginProblemCodes.contains(code)
+    }
+
+    /// The latest check stopped at Duo, so "Verify with Duo" can finish it.
+    static func needsDuo(_ app: TrackedApplication) -> Bool {
+        guard let portal = app.portal else { return false }
+        return portal.ok ? app.lastFailure?.duo == true : portal.duo
+    }
+
+    /// What to say after a Duo push, and whether it worked.
+    static func duoResult(name: String, checked: TrackedApplication?) -> (ok: Bool, text: String) {
+        if let checked, checked.portal?.ok == true, checked.lastFailure == nil {
+            return (true, "\(name) verified. Forge remembers it, so later checks skip Duo until \(name) asks again.")
+        }
+        let reasons = [checked?.lastFailure?.error, checked?.portal?.error].compactMap { $0 }.filter { !$0.isEmpty }
+        return (false, "\(name): \(reasons.first ?? "Duo didn’t finish.")")
     }
 
     /// The failed check's message. For a login problem the service's "Update the login on this school's page"

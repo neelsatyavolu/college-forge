@@ -55,7 +55,11 @@ struct ParentApplicationRow: View {
                     Text(subtitle).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                StatusBadge(status: app.status)
+                if app.decision.state == .hidden {
+                    Badge(text: "Posted", tone: Theme.coral)
+                } else {
+                    StatusBadge(status: app.status)
+                }
             }
             if app.decision.state == .revealed || app.decision.state == .recorded, !app.decision.portalText.isEmpty {
                 Text(app.decision.portalText).font(.forgeSans(.subheadline)).foregroundStyle(Theme.ink)
@@ -100,7 +104,7 @@ struct ParentApplicationRow: View {
 
     private var subtitle: String {
         let round = app.round == .none ? "" : app.round.label
-        let date = app.deadline.isEmpty ? "" : "Due \(ForgeDates.short(app.deadline))"
+        let date = ProgressWhen.text(for: app).text
         return [round, date].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }

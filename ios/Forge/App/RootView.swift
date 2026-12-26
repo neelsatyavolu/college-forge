@@ -5,6 +5,7 @@ struct RootView: View {
     @Environment(SessionModel.self) private var session
     /// The accent picked in More. Theme.accent reads it; changing it redraws the app in the new colour.
     @AppStorage(AccentChoice.storageKey) private var accent = AccentChoice.blue.rawValue
+    @AppStorage(AppearanceChoice.storageKey) private var appearance = AppearanceChoice.system
 
     var body: some View {
         ZStack {
@@ -26,6 +27,7 @@ struct RootView: View {
         }
         .tint(Theme.accent)
         .id(accent)
+        .preferredColorScheme(appearance.colorScheme)
         .animation(.easeInOut(duration: 0.25), value: session.phase)
         .task { await session.bootstrap() }
     }
