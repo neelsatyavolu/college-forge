@@ -1,8 +1,15 @@
 import Foundation
 
-// GET /api/workspace/scattergrams (lib/scattergrams.ts `ScattergramDoc`): the student's Maia Learning
-// scattergrams, imported on the website with a bookmark in Maia. Each point is a past applicant from the
+// GET /api/workspace/scattergrams (lib/scattergrams.ts `ScattergramDoc`): the student's Scoir or
+// Maia Learning scattergrams, looked up live once connected or imported from Maia with a bookmark. Each point is a past applicant from the
 // student's high school, so this stays in memory on the screen that shows it: never cached, logged or exported.
+
+/// Where scattergrams come from.
+enum ScatterPlatform: String, Decodable, Hashable, Sendable {
+    case scoir, maia
+
+    var name: String { self == .scoir ? "Scoir" : "Maia" }
+}
 
 /// A past applicant's outcome. The server collapses Maia's text to these five values.
 enum ScatterOutcome: String, CaseIterable, Hashable, Sendable {
@@ -44,7 +51,7 @@ struct ScatterPoint: Decodable, Hashable, Sendable {
     }
 }
 
-/// Maia's average GPA and SAT for a school, or the student's own marker.
+/// The platform's average GPA and SAT for a school, or the student's own marker.
 struct ScatterStats: Decodable, Hashable, Sendable {
     var gpa: Double?
     var sat: Int?
@@ -73,10 +80,14 @@ struct CollegeScattergram: Decodable, Hashable, Identifiable, Sendable {
     var counts: [String: Int]
     var averages: ScatterStats
     var points: [ScatterPoint]
+    var source = ScatterPlatform.maia
+    /// The top of the platform's GPA scale (4, 4.33 or 5), when known.
+    var gpaMax: Double?
+    var fetchedAt: Date?
 
     var id: String { slug }
 
-    private enum CodingKeys: String, CodingKey { case slug, name, rank, n, counts, averages, points }
+    private enum CodingKeys: String, CodingKey { case slug, name, rank, n, counts, averages, points, source, gpaMax, fetchedAt }
 
     init(slug: String, name: String, rank: Int? = nil, counts: [String: Int] = [:], averages: ScatterStats = ScatterStats(), points: [ScatterPoint]) {
         self.slug = slug
@@ -97,6 +108,9 @@ struct CollegeScattergram: Decodable, Hashable, Identifiable, Sendable {
         n = c.optionalInt(.n) ?? points.count
         counts = c.dictionary(.counts)
         averages = c.value(.averages, ScatterStats())
+        source = ScatterPlatform(rawValue: c.string(.source)) ?? .maia
+        gpaMax = c.optionalDouble(.gpaMax).flatMap { $0.isFinite && $0 <= 5 ? $0 : nil }
+        fetchedAt = c.scatterDate(.fetchedAt)
     }
 
     var accepted: Int { counts[ScatterOutcome.accepted.rawValue] ?? 0 }
@@ -105,12 +119,14 @@ struct CollegeScattergram: Decodable, Hashable, Identifiable, Sendable {
 /// The whole imported file. `importedAt` is milliseconds since 1970.
 struct ScattergramDoc: Decodable, Hashable, Sendable {
     var importedAt: Date?
-    /// How many graduating classes Maia covered, e.g. "3".
+    /// How many graduating classes the import covered, e.g. "3".
     var classOfYears: String?
     var student: ScatterStats?
     var colleges: [String: CollegeScattergram]
+    /// The platform whose colleges and marker the server sent.
+    var source = ScatterPlatform.maia
 
-    private enum CodingKeys: String, CodingKey { case importedAt, classOfYears, student, colleges }
+    private enum CodingKeys: String, CodingKey { case importedAt, classOfYears, student, colleges, activeSource }
 
     init(importedAt: Date? = nil, classOfYears: String? = nil, student: ScatterStats? = nil, colleges: [String: CollegeScattergram]) {
         self.importedAt = importedAt
@@ -121,7 +137,8 @@ struct ScattergramDoc: Decodable, Hashable, Sendable {
 
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        importedAt = c.optionalDouble(.importedAt).flatMap { $0.isFinite ? $0 : nil }.map { Date(timeIntervalSince1970: $0 / 1000) }
+        importedAt = c.scatterDate(.importedAt)
+        source = ScatterPlatform(rawValue: c.string(.activeSource)) ?? .maia
         classOfYears = c.optionalString(.classOfYears).flatMap { $0.isEmpty ? nil : $0 }
         student = c.optional(ScatterStats.self, .student)
         // Keyed by slug; a record missing its own slug takes the key.
@@ -131,6 +148,13 @@ struct ScattergramDoc: Decodable, Hashable, Sendable {
             if copy.name.isEmpty { copy.name = key }
             return (key, copy)
         })
+    }
+}
+
+private extension KeyedDecodingContainer {
+    /// Milliseconds since 1970.
+    func scatterDate(_ key: Key) -> Date? {
+        optionalDouble(key).flatMap { $0.isFinite ? Date(timeIntervalSince1970: $0 / 1000) : nil }
     }
 }
 

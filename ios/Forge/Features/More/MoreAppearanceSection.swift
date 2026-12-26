@@ -1,12 +1,18 @@
 import SwiftUI
 
-/// Accent color (AccentPicker in public/hub/Settings.jsx). Like the web, the choice stays on this device; it isn't
-/// saved to the workspace. Theme.accent reads the same key.
+/// Light or dark and the accent color (Appearance in public/hub/Settings.jsx). Like the web, the choices stay on this
+/// device; they aren't saved to the workspace. Theme.accent reads the same key.
 struct MoreAppearanceSection: View {
     @AppStorage(AccentChoice.storageKey) private var accent = AccentChoice.blue.rawValue
+    @AppStorage(AppearanceChoice.storageKey) private var appearance = AppearanceChoice.system
 
     var body: some View {
         Section {
+            Picker("Theme", selection: $appearance) {
+                ForEach(AppearanceChoice.allCases) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .onChange(of: appearance) { Haptics.selection() }
             HStack(spacing: 0) {
                 ForEach(AccentChoice.allCases) { choice in
                     MoreAccentSwatch(choice: choice, selected: accent == choice.rawValue) {
@@ -20,7 +26,7 @@ struct MoreAppearanceSection: View {
         } header: {
             Text("Appearance")
         } footer: {
-            Text("Accent color. Saved on this iPhone. Light and dark follow your iPhone's setting.")
+            Text("Theme and accent color are saved on this iPhone. Automatic follows your iPhone's light or dark setting.")
         }
     }
 }

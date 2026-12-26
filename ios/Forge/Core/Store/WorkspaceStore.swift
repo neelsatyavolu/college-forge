@@ -211,6 +211,35 @@ final class WorkspaceStore {
         }
     }
 
+    /// Sends a Duo push for one school's portal and waits for the student to approve it. `onCode` gets the number to
+    /// type into Duo Mobile, when Duo asks for one.
+    func verifyDuo(id: String, onCode: @MainActor (String) -> Void) async throws -> ApplicationsResponse {
+        let started = generation
+        do {
+            let response = try await api.verifyDuo(id: id, onCode: onCode)
+            guard generation == started else { throw APIError.cancelled }
+            if let tracker = response.data { trackerState.receive(tracker) }
+            return response
+        } catch {
+            guard generation == started else { throw APIError.cancelled }
+            throw handle(APIError.wrap(error))
+        }
+    }
+
+    /// Checks one saved essay draft for AI writing. The reply's workspace carries the saved totals.
+    func scanEssay(id: String, with detector: MoreDetector) async throws -> EssayScanResult {
+        let started = generation
+        do {
+            let reply = try await api.scanEssay(id: id, with: detector)
+            guard generation == started else { throw APIError.cancelled }
+            workspaceState.receive(reply.data)
+            return reply.result
+        } catch {
+            guard generation == started else { throw APIError.cancelled }
+            throw handle(APIError.wrap(error))
+        }
+    }
+
     /// Marks a request in flight, applying the optimistic change when there is data to change.
     private static func start<V>(_ state: inout Reconciled<V>, _ change: ((inout V) -> Void)?) {
         if let change, state.begin(change) { return }

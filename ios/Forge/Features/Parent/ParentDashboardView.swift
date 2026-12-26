@@ -54,7 +54,7 @@ private struct ParentDashboardList: View {
 
             switch tab {
             case .overview: ParentOverviewSections(plan: plan, total: apps.count, name: data.firstName, config: config) { tab = $0 }
-            case .progress: progressSection
+            case .progress: ParentProgressSections(data: data, config: config)
             case .portals: ParentPortalsSections(apps: apps, extras: data.extras, name: data.firstName, config: config)
             case .decisions: ParentDecisionsSections(plan: plan, extras: data.extras, name: data.firstName)
             case .dates: ParentDatesSection(rows: plan.dates)
@@ -107,22 +107,6 @@ private struct ParentDashboardList: View {
             }
         }
         .padding(.vertical, Theme.Spacing.xs)
-    }
-
-    @ViewBuilder private var progressSection: some View {
-        Section {
-            if apps.isEmpty {
-                Text("No applications yet.").foregroundStyle(Theme.muted)
-            }
-            ForEach(apps) { app in
-                ParentApplicationRow(app: app, logo: config.resolve(app.logo), odds: data.extras[app.id]?.odds, showsReasons: data.level == "full")
-            }
-        }
-        if !data.progress.flags.isEmpty {
-            Section("Needs attention") {
-                ForEach(data.progress.flags) { Label($0.text, systemImage: "flag").foregroundStyle(Theme.ink) }
-            }
-        }
     }
 }
 

@@ -138,10 +138,11 @@ private struct EssayEditorContent: View {
         .disabled(!metadata.loaded || (!final && !text.contains(where: { !$0.isWhitespace })))
         .padding(.horizontal, Theme.Spacing.md)
 
-        Text("The AI writing check (GPTZero or Pangram) is on the web for now.")
-            .font(.forgeSans(.footnote))
-            .foregroundStyle(Theme.muted)
-            .padding(.horizontal, Theme.Spacing.md)
+        EssayAiCheckPanel(essayID: item.id, words: EssayMetrics.wordCount(text)) {
+            await queue.flush()
+            return queue.isCurrent() && queue.state == .saved
+        }
+        .padding(.horizontal, Theme.Spacing.md)
     }
 
     private func askCopilot(_ action: EssayCopilotAction) {

@@ -291,15 +291,16 @@ Validated on the server by `lib/aid-validate.ts`; derived by `lib/aid-plan.ts`. 
 - Forwarded-email Worker (College Apps) contract for `POST /api/service/inbox`: `op: "lookup"` must send `collegeId` plus every URL it will type a password into (`portalUrl`, `link`); with no URL, or any URL off that catalog school's own hosts, no `usePassword` comes back. The Worker must not type any password after a redirect that leaves those hosts (`college.hosts`, `loginUrl`'s host); it aborts and reports `state: "todo"`. A catalog school's emailed `portalUrl` off its own hosts is replaced by the catalog `loginUrl`. `arrival.reason` is shown to the student and kept in notes as plain text, never as a link.
 - `InboxStatus` adds `useMasterForNew` (set with `.inbox(on: true, useMasterForNew:)`) and `recent: [RecentArrival {name, state, reason, receivedAt}]` (last 20, no secrets).
 
-## AI writing check: GPTZero and Pangram (web only for now)
+## AI writing check: GPTZero and Pangram (`Features/Essays/EssayAiCheck*.swift`)
 
 - `GET /api/gptzero` → `{connected, email?}` (email partly hidden). `POST {action:"connect", email, password}` saves the login only if GPTZero accepts it; `{action:"disconnect"}`. The password never comes back and must not be cached on the device.
 - `POST /api/gptzero/scan {essayId}` → `{data: workspace, result: {verdict: "ai"|"mixed"|"human"|"unknown", confidence, ai, mixed, human, message, sentences, flagged: [{sentence, prob}], scanId, version}}`. The server checks the saved draft, so save the draft first. Needs 50+ words. 409 = saved login no longer works, 429 = rate or GPTZero quota.
 - `GET /api/pangram` and `POST /api/pangram` work the same way with the student's Pangram email and password (Forge signs in to the Pangram dashboard; checks spend the account's Pangram credits).
 - `POST /api/pangram/scan {essayId}` → `{data: workspace, result: {verdict: "ai"|"mixed"|"human"|"unknown", headline, ai, mixed, human, message, segments, flaggedCount, flagged: [{sentence, prob, label}], version}}`. Here `mixed` is Pangram's AI-assisted share and `flagged` holds passages, not single sentences. Same 50-word minimum and 409/429 meanings.
 - `Workspace.essayAiChecks?: {[essayId]: {checkedAt, source?: "gptzero"|"pangram", verdict, ai, mixed, human, words}}`: the latest totals only, from whichever detector ran last. No `source` means GPTZero. Optional; decode leniently.
+- `EssayAiCheckPanel` saves the draft, then calls `store.scanEssay(id:with:)` (180 s timeout: Pangram can take over two minutes). Flagged passages stay in the view's memory; never save them.
 
-## Writing coaches (web only for now)
+## Writing coaches (the coach's view is in the app; inviting one is web only)
 
 - A writing coach is a follower link with `role: "coach"` on the parent invite flow: `POST /api/parents {action:"invite", role:"coach", email}` (no level; it's always `"essays"`), accepted at `/parent/accept`. Up to 3. `set-level` on a coach is refused.
 - `GET /api/parent` rows gain `role` (`"parent"` | `"coach"`); a coach's row has the first name only and no `applications`. `me.parent.coach` is `true` when any followed student made this account their coach.
@@ -344,12 +345,15 @@ Portal checks can capture the decision letter. Its body stays sealed on the serv
 - Choose-N sets (UC: 4 of 8) and per-college prompts (Cornell, Tufts, an honors-college opt-in) are chosen with `essayHidden` patches built by `EssayChoiceRules.pickPatch` and `audiencePatch`, as on the web.
 - Schools whose every required essay is final (or, with only optional essays, every shown one) get a checkmark and sort after open schools (`EssayWritingProgress.finishedGroups`, `sidebarOrder`). Expanded schools are remembered on the device per workspace (`EssayExpansionMemory`).
 
-## Maia scattergrams (`Features/Colleges/Scattergrams/`)
+## Scattergrams (`Features/Colleges/Scattergrams/`)
 
 - `GET /api/workspace/scattergrams` → `{success, data: ScattergramDoc | null}` (lib/scattergrams.ts): `{version: 1, importedAt (ms), classOfYears, student: {gpa, wgpa, sat} | null, colleges: {[slug]: {slug, name, rank?, n, counts: {Accepted|Denied|Waitlisted|Deferred|Other: n}, averages: {gpa, sat}, points: [{sat, gpa, result, round}]}}}`. SAT only (no ACT); either number on a point can be null, and only points with both are plotted. `DELETE` clears it all.
-- Importing is web-only (a bookmark run in Maia on a computer, public/maia/import.js); the app only views and deletes. Entry: a "Scattergrams" row on Shortlist, pushing `ScattergramsRoute`.
+- The doc also has `activeSource` (`"scoir"|"maia"`, missing means Maia), and each college `source`, `gpaMax` and `fetchedAt` (ms). The server sends only the active platform's colleges and marker.
+- Connecting Scoir or Maia, and the older Maia import, are web-only (bookmarks in a computer's browser). The app uses a connection: `GET /api/workspace/scattergrams/connect` → `{data: {platform, connectedAt, expiresAt (ms)} | null}`, `DELETE` forgets the sign-in.
+- `POST /api/workspace/scattergrams/lookup {slug, refresh?, scid?}` → `{success, data: {slug, cached, platform, scattergrams}}`, or `{success: false, error, code, platform, candidates?: [{scid, name, state}]}`, mostly with HTTP 200, so don't run it through `checkEnvelope`. Codes `reconnect`, `not_connected`, `not_enabled`, `busy`, `rate_limited` and `full` end a batch. Leave 1.1 s between lookups; Refresh my list skips schools fetched within the hour.
+- Charts go best U.S. News rank first, unranked last. "Near you" is within 0.1 GPA and 50 SAT, final results only. Entry: a "Scattergrams" row on Shortlist, pushing `ScattergramsRoute`.
 - Each point is a real past applicant from the student's school: keep the doc in the screen's memory only. Never log, cache, export or put it in widgets. The AI reads it server-side (lib/scattergram-summary.ts); nothing to send from the app.
-- The student's marker follows the web page: Maia's numbers where present, else `applicant.gpaUnweighted` / `applicant.sat` (`ScattergramLogic.studentMarker`).
+- The student's marker follows the web page: the platform's numbers where present, else `applicant.gpaUnweighted` / `applicant.sat` (`ScattergramLogic.studentMarker`).
 
 ## Explore catalog (PR #61)
 
@@ -357,3 +361,12 @@ Portal checks can capture the decision letter. Its body stays sealed on the serv
 - Sort and filters are client-side: `ExploreFilters` mirrors public/hub/ExploreFilters.jsx. A school without data never passes a filter. Search keeps relevance order unless a sort is picked. Filters persist in UserDefaults (`forge.colleges.exploreFilters`).
 - `GET /api/colleges/detail` adds `exploreExtras`: `credit {by, license, page}`, `lacRank`, `rankings {usn, lac, forbes, niche, wsj, prPublic, prPrivate, forge}`, `research {checkedAt, notes, byIncome, deadlines, essays}` or null, `intlAid`, `nursing`, `niche`, `switching`, `earningsRange`, `hbcu`, `women`, and `partial: true` when the live Scorecard record was unavailable. iOS decodes it as `CollegesDetail.extras` (`ExploreDetailExtras`).
 - A Wikimedia photo is shown with its credit ("Photo: author, license, via Wikimedia Commons", linking to the file page) on the school page. Open only http(s) links (`ExploreLinks.safeURL`).
+
+## Verify with Duo (`Core/Networking/APIClient+Duo.swift`)
+
+- `PortalSnapshot.duo` and `PortalFailure.duo`: the check stopped at Duo. Show "Verify with Duo", not "Update login".
+- `POST /api/applications {action: "verify-duo", id}` streams JSON lines: `{"duoCode": "123"}` once the push is out (only when Duo asks for a number), then `{success, checked, data}` like `check`, or `{success: false, error}`. It waits for the student, up to two minutes; 10 an hour. Use `store.verifyDuo(id:onCode:)`.
+
+## Parent Progress (`Features/Parent/ParentProgress*.swift`)
+
+- Read-only version of public/hub/ProgressView.jsx with the same groups. Shared portal checks are only ever good ones and leave out `ok`, so a missing `ok` means the check worked.

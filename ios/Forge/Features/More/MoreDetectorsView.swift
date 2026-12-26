@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The AI-writing detectors a student connects with their own account (DetectorPanel in public/hub/AiCheck.jsx):
 /// GET /api/<detector> for status, POST {action: "connect", email, password} or {action: "disconnect"}.
-enum MoreDetector: String, CaseIterable, Identifiable, Sendable {
+enum MoreDetector: String, Codable, CaseIterable, Identifiable, Sendable {
     case gptzero, pangram
 
     var id: String { rawValue }

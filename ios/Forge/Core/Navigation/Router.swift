@@ -81,6 +81,14 @@ final class Router {
         selectedTab = .more
     }
 
+    /// Switches to the More tab with one of its screens open.
+    func openMore(_ route: MoreRoute) {
+        var path = NavigationPath()
+        path.append(route)
+        morePath = path
+        selectedTab = .more
+    }
+
     func popToRoot(_ tab: AppTab) {
         switch tab {
         case .applications: applicationsPath = NavigationPath()

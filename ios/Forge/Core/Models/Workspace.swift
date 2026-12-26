@@ -37,6 +37,8 @@ struct Workspace: Codable, Hashable, Sendable {
     var essaySchools: [String: Bool] = [:]
     /// Which option (0-based) of a choose-one prompt the student answers, by essay id.
     var essayOption: [String: Int] = [:]
+    /// The latest AI writing check of each essay, by essay id (totals only).
+    var essayAiChecks: [String: EssayAiCheck] = [:]
 
     /// True while the onboarding wizard should cover the app (mirrors `needsOnboarding` in lib/store.ts).
     var needsOnboarding: Bool {
@@ -83,6 +85,7 @@ extension Workspace {
         commonAppPrompt = c.optionalString(.commonAppPrompt)
         essaySchools = c.dictionary(.essaySchools)
         essayOption = c.dictionary(.essayOption)
+        essayAiChecks = c.dictionary(.essayAiChecks)
     }
 }
 
