@@ -15,7 +15,7 @@ import type { CareerData } from "./career-ranking";
 import { pathRanks } from "./career-settings";
 import { listInputs } from "./decision-board";
 import { majorKeysOf } from "./career-ranking";
-import { readCareerSettings } from "./career-settings";
+import { listWeightsSchema, readCareerSettings, readListWeights, type ListWeights } from "./career-settings";
 import { buildRankListView } from "./rank-list-view";
 
 type Entry = { rank: number; name: string; state?: string };
@@ -25,7 +25,7 @@ type Official = {
   extra: { schools?: { name: string; usn?: number; lac?: number; forbes?: number; niche?: number }[] };
 };
 const OFFICIAL = officialData as unknown as Official;
-const RL = rankListModule as unknown as { matchSchool: (name: string, schools: { name: string; full: string }[]) => { name: string } | null; WEIGHTS: Record<string, number> };
+const RL = rankListModule as unknown as { matchSchool: (name: string, schools: { name: string; full: string }[]) => { name: string } | null };
 
 const LISTS: Record<string, string> = {
   forge: "Forge ranking (weighted average of the published lists)",
@@ -37,6 +37,9 @@ const LISTS: Record<string, string> = {
   prPublic: "Princeton Review Best Value (public)",
   prPrivate: "Princeton Review Best Value (private)",
 };
+
+export const SET_LIST_WEIGHTS_DESCRIPTION =
+  "Sets how much each ranking counts in the student's Ranked list average: usn (U.S. News), forbes and career (My path), each 0-100. Only the ratio matters, 0 leaves a ranking out, one left out of the call keeps its value, and at least one must stay above 0. Equal values restore the default. Only when the student asks to change the weights.";
 
 export const RANKING_TOOL_SPECS: ToolSpec[] = [
   {
@@ -55,8 +58,17 @@ export const RANKING_TOOL_SPECS: ToolSpec[] = [
   {
     name: "get_ranked_list",
     description:
-      "The Ranked list tab: the student's applications (Portals/Progress, not the shortlist) ordered best first by the plain average of their U.S. News and Forbes ranks and the student's own career ranking (My path), all weighted equally; WSJ, Kickstart, Niche and Princeton Review are not counted. It measures reputation and outcomes, not admission chances. Use it when the student asks about the Ranked list, the order of their schools, or why one school sits above another.",
+      "The Ranked list tab: the student's applications (Portals/Progress, not the shortlist) ordered best first by the average of their U.S. News and Forbes ranks and the student's own career ranking (My path), using the weights the student set (equal unless changed; returned as weights); WSJ, Kickstart, Niche and Princeton Review are not counted. It measures reputation and outcomes, not admission chances. Use it when the student asks about the Ranked list, the order of their schools, or why one school sits above another.",
     parameters: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
+    name: "set_ranked_list_weights",
+    description: SET_LIST_WEIGHTS_DESCRIPTION,
+    parameters: {
+      type: "object",
+      properties: Object.fromEntries(["usn", "forbes", "career"].map((k) => [k, { type: "number", minimum: 0, maximum: 100 }])),
+      additionalProperties: false,
+    },
   },
   {
     name: "get_official_rankings",
@@ -80,7 +92,22 @@ export function rankedList(ws: Workspace) {
   const apps = ws.tracker.apps;
   const me = { intended: majorKeysOf(ws.profile.intended), settings: readCareerSettings(ws.careerSettings), schools: listInputs(ws, data.schools) };
   const career = apps.length ? pathRanks(data, me) : null;
-  return buildRankListView(apps, careerData as unknown as { schools: Record<string, unknown>[] }, officialData, career);
+  return buildRankListView(apps, careerData as unknown as { schools: Record<string, unknown>[] }, officialData, career, readListWeights(ws.careerSettings));
+}
+
+/** set_ranked_list_weights (also the MCP server's): the given weights over the saved ones, or why they can't be saved. */
+export async function setRankedListWeights(a: Record<string, unknown>, mutate: (fn: (ws: Workspace) => Workspace) => Promise<unknown>): Promise<{ saved: ListWeights } | { error: string }> {
+  let out: { saved: ListWeights } | { error: string } = { error: "Nothing was saved." };
+  await mutate((ws) => {
+    const next = listWeightsSchema.safeParse({ ...readListWeights(ws.careerSettings), ...a });
+    if (!next.success) {
+      out = { error: "Not saved: usn, forbes and career must each be 0-100, with at least one above 0." };
+      return ws;
+    }
+    out = { saved: next.data };
+    return { ...ws, careerSettings: { ...(readCareerSettings(ws.careerSettings) ?? {}), listWeights: next.data } };
+  });
+  return out;
 }
 
 const asSchools = (rows: { name: string }[]) => rows.map((r) => ({ ...r, full: r.name }));
@@ -104,11 +131,13 @@ export function officialRanksOf(name: string): { school: string; ranks: Record<s
 }
 
 /** get_ranked_list's answer for this workspace (also the MCP server's). */
-export function rankedListResult(ws: Workspace): { empty: string } | { how: string; rows: unknown[] } {
+export function rankedListResult(ws: Workspace): { empty: string } | { how: string; weights: ListWeights; rows: unknown[] } {
   const view = rankedList(ws);
   if (!view.rows.length) return { empty: "The Ranked list is empty: it lists the student's applications (Portals/Progress), and they have none yet." };
+  const weights = readListWeights(ws.careerSettings);
   return {
-    how: `Applications ordered by the average rank (weights ${JSON.stringify(RL.WEIGHTS)}; usn = U.S. News national, a liberal arts rank converted to its national equivalent; forbes = Forbes America's Top Colleges; career = the student's My path career ranking, converted). Lower is better. It is not an admission-chance order: a school high on this list can still be a reach.`,
+    how: `Applications ordered by the average rank, each ranking counted by its share of weights (the student can change them on the tab; usn = U.S. News national, a liberal arts rank converted to its national equivalent; forbes = Forbes America's Top Colleges; career = the student's My path career ranking, converted). Lower is better. It is not an admission-chance order: a school high on this list can still be a reach.`,
+    weights,
     rows: view.rows.map((r) => ({ position: r.position, name: r.name, average: r.average, ranks: r.detail, outcome: r.outcome })),
   };
 }
@@ -162,11 +191,12 @@ export function kickstartResult(a: { schools?: unknown; top?: unknown }) {
   return { how, top: KICK.colleges.slice(0, top).map((c) => ({ rank: c.rank, name: c.name, likelyRange: c.range, score: c.score })) };
 }
 
-export async function runRankingTool(name: string, a: Record<string, unknown>, read: () => Promise<Workspace>): Promise<string | null> {
+export async function runRankingTool(name: string, a: Record<string, unknown>, read: () => Promise<Workspace>, mutate: (fn: (ws: Workspace) => Workspace) => Promise<unknown>): Promise<string | null> {
   if (name === "get_ranked_list") {
     const r = rankedListResult(await read());
     return "empty" in r ? r.empty : JSON.stringify(r);
   }
+  if (name === "set_ranked_list_weights") return JSON.stringify(await setRankedListWeights(a, mutate));
   if (name === "get_official_rankings") return JSON.stringify(officialRankingsResult(a));
   if (name === "get_kickstart_ranking") return JSON.stringify(kickstartResult(a));
   return null;

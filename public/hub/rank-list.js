@@ -1,4 +1,4 @@
-// The List tab: applications ordered by the plain average of their U.S. News and
+// The List tab: applications ordered by the average of their U.S. News and
 // Forbes ranks (/data/career-ranking.json and /data/official-rankings.json) and
 // the student's own career ranking (My path, /api/rankings/path) when they have
 // one. The Forge ranking on the Official rankings tab keeps its own weights
@@ -6,8 +6,8 @@
 // Plain script so the List tab and the node tests share it.
 (function (root) {
   /**
-   * The Ranked list: U.S. News, Forbes and the student's career ranking count
-   * equally. WSJ, Kickstart, Niche and the Princeton Review are left out.
+   * The Ranked list's default: U.S. News, Forbes and the student's career ranking count
+   * equally until the student sets their own weights (lib/career-settings.ts listWeights). WSJ, Kickstart, Niche and the Princeton Review are left out.
    */
   var WEIGHTS = { usn: 1, forbes: 1, career: 1 };
 

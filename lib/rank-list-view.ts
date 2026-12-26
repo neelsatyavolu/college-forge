@@ -1,4 +1,5 @@
 import rankListModule from "../public/hub/rank-list.js";
+import { LIST_DEFAULT_WEIGHTS, type ListWeights } from "./career-settings";
 import { statusInfo, type TrackedApp } from "./tracker";
 
 // The web List tab's ranking code (public/hub/rank-list.js), shared so the app and the site order schools the same way.
@@ -8,7 +9,7 @@ type Ranks = Record<string, unknown>;
 type RankRow = { app: { id: string; name: string; round: string; majors?: string[] }; ranks: Ranks; avg: number | null };
 type School = Record<string, unknown>;
 type RankListJs = {
-  rankList: (apps: RankRow["app"][], schools: School[], fallback: School[], extra: unknown, career: { id: number; rank: number }[] | null, kickstart?: unknown[] | null) => RankRow[];
+  rankList: (apps: RankRow["app"][], schools: School[], fallback: School[], extra: unknown, career: { id: number; rank: number }[] | null, kickstart: unknown[] | null, weights: ListWeights) => RankRow[];
   officialSchools: (data: unknown) => School[];
   rankSummary: (ranks: Ranks) => { text: string; title: string };
   copyText: (rows: RankRow[]) => string;
@@ -34,16 +35,18 @@ export type RankListView = { rows: RankListRow[]; copyText: string };
 /**
  * The List tab for a set of applications: best weighted average rank first, unranked schools last.
  * `career` is the student's My path rank for each career-list school, or null to leave it out.
+ * `weights` are the student's own (readListWeights); equal when not given.
  */
 export function buildRankListView(
   apps: TrackedApp[],
   careerData: { schools: School[] },
   officialData: unknown,
   career: { id: number; rank: number }[] | null,
+  weights: ListWeights = LIST_DEFAULT_WEIGHTS,
 ): RankListView {
   const extra = (officialData as { extra?: unknown } | null)?.extra ?? null;
   const input = apps.map((a) => ({ id: a.id, name: a.name, round: a.round }));
-  const ranked = rankListJs.rankList(input, careerData.schools, rankListJs.officialSchools(officialData), extra, career);
+  const ranked = rankListJs.rankList(input, careerData.schools, rankListJs.officialSchools(officialData), extra, career, null, weights);
   const byId = new Map(apps.map((a) => [a.id, a]));
   const rows = ranked.map((r, i): RankListRow => {
     const app = byId.get(r.app.id);
