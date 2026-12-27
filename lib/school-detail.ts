@@ -12,6 +12,7 @@ import { majorKeysOf, SWITCH_LABELS, type CareerData } from "./career-ranking";
 import { schoolLogo } from "./catalog";
 import { matchCatalog } from "./tracker";
 import { catalogRow } from "./explore-catalog";
+import { offersMajor } from "./forge-list";
 
 const CAREER = careerData as unknown as CareerData;
 const CAREER_BY_ID = new Map(CAREER.schools.map((s) => [s.id, s]));
@@ -91,7 +92,7 @@ export function majorFitFor(unitid: number | undefined, intended: string): Major
       .filter(({ lv }) => lv > 0 && SWITCH_LABELS[String(lv)])
       .map(({ k, lv }) => ({ major: MAJOR_LABEL.get(k) ?? k, label: SWITCH_LABELS[String(lv)], level: lv }))
     : [];
-  return { intended: text, offered: keys.some((k) => Boolean(school.tracks[k])), switching, checked };
+  return { intended: text, offered: keys.some((k) => Boolean(school.tracks[k]) || offersMajor(unitid, k)), switching, checked };
 }
 
 /** The detail page's personalized numbers for one school on the student's list, or null when it isn't on the list. */

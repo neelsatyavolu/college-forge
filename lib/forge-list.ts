@@ -30,6 +30,9 @@ export function forgeSchoolId(name: string, scorecardId?: number | null): number
   return (RL.matchSchool(name, NAMED) ?? (alias ? RL.matchSchool(alias, NAMED) : null))?.id ?? null;
 }
 
+/** Whether the ranking has graduates in this major there. */
+export const offersMajor = (id: number | undefined, key: string): boolean => id != null && !!BY_ID.get(id)?.majors[key];
+
 export type ForgePicks = {
   majors: string[];
   schoolMajors: Record<string, string[]>;

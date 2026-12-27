@@ -47,6 +47,8 @@ The government withholds a figure when too few graduates are behind it. A withhe
 
 A program counts toward every major its federal title names, so Economics and Computer Science counts for both. A major that is several programs is their average, weighted by graduates; a shown figure is labeled an estimate when programs holding more than a tenth of the graduates are withheld.
 
+The government publishes pay for "general computing" as one program, and colleges file different degrees under it: computer science at UT Austin, informatics at Washington. Where at least two thirds of a college's graduates under that code are in its information technology or informatics codes (IPEDS Completions, the classes behind the pay figures), it counts as information science and IT there, not as computer science. A college with no separate computer science program needs 95%, so a mixed program that includes its computer science still counts as that.
+
 ### Campus life
 
 Niche's campus, dorm and food grades (campus 1, dorms 0.3, food 0.3). A school without grades gets an estimate from how campus grades track the career and published parts (least squares over the ranked schools with grades), and that estimate's error widens its range. A school on neither published list is estimated from its career part the same way. The 66/15/19 split therefore holds for every school.
@@ -85,5 +87,6 @@ All are defects found by review or by checking inputs, not by where a school pla
 - Programs with no national figure are estimated; they had been dropped.
 - Job measures moved from years 1 and 4 to 1 and 5, because the year-4 counts mix two classes.
 - Joint programs count toward each major they name.
+- A college's general computing program counts as information science where that is what it is. It had counted as computer science everywhere, which mixed Informatics into Washington's computer science and Information Science into Cornell's.
 - With no major picked, schools were compared on their average pay lead, scaled afterwards. Majors where pay varies a lot between schools, such as business, then counted for more than the rest. Each major is now put on its own scale first.
 - School-wide pay in year 4 is no longer used to estimate withheld majors, or for the overall Pay list, which uses year 5. The Department of Education says a code error put some graduate students into it; program figures and the other years are unaffected ([erratum, October 15, 2026](https://collegescorecard.ed.gov/files/GraduateStudentsEarningsErrata.pdf)).
