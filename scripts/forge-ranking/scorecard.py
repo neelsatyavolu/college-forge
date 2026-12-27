@@ -58,7 +58,7 @@ def national(p: pd.DataFrame) -> pd.DataFrame:
         ok = main[main[f"EARN_COUNT_WNE_{y}"].gt(0) & main[f"EARN_GT_THRESHOLD_{y}"].notna()]
         g = ok.groupby("CIPCODE")
         t, w = g[f"EARN_GT_THRESHOLD_{y}"].sum(), g[f"EARN_COUNT_WNE_{y}"].sum()
-        out[f"above_{y}"] = logit((t + 1) / (w + 2))
+        out[f"above_{y}"] = logit((np.minimum(t, w) + 1) / (w + 2))  # disclosure noise can push t past w
     return fill_national(p, pd.DataFrame(out).reindex(sorted(p["CIPCODE"].unique())))
 
 
