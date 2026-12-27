@@ -3,12 +3,14 @@
 import * as React from "react";
 import WorkspaceShell from "./WorkspaceShell";
 import { useTheme } from "./hooks";
+import type { SharedList } from "@/lib/shared-list";
 import "./rankings.css";
 
-type ListProps = { apps: null; title: string };
+type Shared = SharedList["view"];
+type ListProps = { apps: null; title: string; shared?: Shared };
 
 /** Shows the hub's own ranking list (public/hub/ForgeList.jsx), which expects React as a global like every hub file. */
-export default function RankingsPageClient({ children }: { children: React.ReactNode }) {
+export default function RankingsPageClient({ children, title = "College rankings", shared }: { children: React.ReactNode; title?: string; shared?: Shared }) {
   const [theme, toggleTheme] = useTheme();
   const [List, setList] = React.useState<React.ComponentType<ListProps> | null>(null);
   React.useEffect(() => {
@@ -20,8 +22,8 @@ export default function RankingsPageClient({ children }: { children: React.React
     return () => { live = false; };
   }, []);
   return (
-    <WorkspaceShell theme={theme} onToggleTheme={toggleTheme} section="RANKINGS" topline="Forge ranking">
-      {List ? <List apps={null} title="College rankings" /> : children}
+    <WorkspaceShell theme={theme} onToggleTheme={toggleTheme}>
+      {List ? <List apps={null} title={title} shared={shared} /> : children}
     </WorkspaceShell>
   );
 }

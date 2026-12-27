@@ -25,7 +25,16 @@
 .fl-bar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin-bottom: 8px; }
 .fl-bar-row .cf-orank__search { margin-left: auto; }
 .fl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.fl-tools .cf-link-btn { margin-left: 8px; }
+.fl-tools .cf-link-btn { margin: 0 8px; }
+.fl-bar-row > .cf-link-btn { display: inline-flex; align-items: center; }
+.fl-share-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-sm); background: var(--workspace-accent); color: var(--canvas); font: 500 13px/1 var(--font-sans); cursor: pointer; }
+.fl-share-btn:disabled { opacity: .6; cursor: default; }
+.fl-share { margin: 4px 0 14px; padding: 12px 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); font-size: 13px; line-height: 1.6; color: var(--muted); }
+.fl-share p { margin: 0; overflow-wrap: anywhere; }
+.fl-share b { font-weight: 500; color: var(--ink); }
+.fl-share a { color: var(--workspace-accent); }
+.fl-share .cf-link-btn { min-height: 0; }
+.fl-share__error { color: var(--error); }
 .fl-more { margin-top: 14px; }
 .fl-list { transition: opacity 140ms; }
 .fl-list[aria-busy="true"] { opacity: .6; }

@@ -19,8 +19,8 @@ function FlMark({ name, logo }) {
 }
 
 /** Loads the ranking and saves majors; only the newest request's answer is shown. */
-function useForgeRanking(refreshKey) {
-  const [state, setState] = React.useState({ view: null, error: "", busy: false });
+function useForgeRanking(refreshKey, shared) {
+  const [state, setState] = React.useState({ view: shared || null, error: "", busy: false });
   const seq = React.useRef(0);
   const load = React.useCallback(async (majors) => {
     const mine = ++seq.current;
@@ -38,7 +38,7 @@ function useForgeRanking(refreshKey) {
       if (mine === seq.current) setState({ view, error: "", busy: false });
     } catch (e) { if (mine === seq.current) setState((s) => ({ ...s, error: e.message, busy: false })); }
   }, []);
-  React.useEffect(() => { load(); }, [load, refreshKey]);
+  React.useEffect(() => { if (!shared) load(); }, [load, refreshKey, shared]);
   const save = async (body) => {
     if (state.view && !state.view.workspace) {
       if (body.targets) { flStore(FL_MAJORS_KEY, body.targets.join(",")); await load(body.targets); }
@@ -80,10 +80,10 @@ function MajorsBar({ view, busy, onSave, prompt }) {
     <section className={"fl-majors" + (open ? " is-open" : "")} aria-label="Majors that count">
       <div className="fl-majors__line">
         <span className="fl-majors__label">Scored on</span>
-        {majors.length ? majors.map((k) => (
+        {view.readOnly && majors.length ? majors.map((k) => <span key={k} className="fl-chip">{labelOf(k)}</span>) : majors.length ? majors.map((k) => (
           <button key={k} type="button" className="fl-chip" disabled={busy} aria-label={`Remove ${labelOf(k)}`} onClick={() => onSave({ targets: majors.filter((x) => x !== k) })}>{labelOf(k)}<span aria-hidden="true">×</span></button>
         )) : <span className="fl-majors__none">all majors</span>}
-        <button type="button" className="cf-link-btn" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Done" : majors.length ? "Change majors" : "Pick your majors"}</button>
+        {view.readOnly ? null : <button type="button" className="cf-link-btn" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Done" : majors.length ? "Change majors" : "Pick your majors"}</button>}
         {prompt ? <button type="button" className="cf-link-btn" title="For an AI agent connected to Forge: it checks which majors you could switch into at each school and sets them" onClick={copyPrompt}>{copied || "Copy prompt to select majors"}</button> : null}
       </div>
       {open ? <MajorChoices majors={view.majors} chosen={majors} disabled={busy} label="Majors that count" onChange={(targets) => onSave({ targets })} /> : null}
@@ -136,7 +136,7 @@ function RowDetail({ row, view, busy, onSave }) {
           <dl className="fl-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       </div>
-      {view.picks.majors.length ? <SchoolMajors row={row} view={view} busy={busy} onSave={onSave} /> : null}
+      {view.picks.majors.length && !view.readOnly ? <SchoolMajors row={row} view={view} busy={busy} onSave={onSave} /> : null}
       <p className="fl-note">* Estimated: the government doesn’t publish top-quarter pay by college, and withholds other figures when too few graduates are behind them. Median pay and jobs: College Scorecard, 2024 dollars. <a href="/rankings/methodology">Sources and method</a></p>
     </div>
   );
@@ -185,24 +185,65 @@ function ForgeHead({ chances, extra }) {
   );
 }
 
+/** Makes (or finds) the link that shows this list to anyone, copies it, and turns it off again. */
+function useListLink(shares, onWorkspaceChange) {
+  const [state, setState] = React.useState({ open: false, busy: false, copied: false, error: "" });
+  const link = (shares || []).find((s) => s.scope === "list" && !s.revokedAt);
+  const url = link ? `${window.location.origin}/rankings/shared/${encodeURIComponent(link.token)}` : "";
+  const act = async (fn) => {
+    setState((s) => ({ ...s, busy: true, error: "" }));
+    try { setState({ open: true, busy: false, copied: false, error: "", ...(await fn()) }); } catch (e) { setState((s) => ({ ...s, open: true, busy: false, error: e.message || "Couldn’t do that. Try again." })); }
+  };
+  const share = () => act(async () => {
+    let to = url;
+    if (!to) {
+      const j = await window.cfApi.postAction("create-share", { scope: "list", label: "Ranked list" });
+      to = `${window.location.origin}/rankings/shared/${encodeURIComponent(j.token)}`;
+      if (j.data) onWorkspaceChange(j.data);
+    }
+    return { copied: await navigator.clipboard.writeText(to).then(() => true, () => false) };
+  });
+  const stop = () => act(async () => {
+    const j = await window.cfApi.postAction("revoke-share", { token: link.token });
+    if (j.data) onWorkspaceChange(j.data);
+    return { open: false };
+  });
+  return { ...state, url, share, stop };
+}
+
+function ListLinkNote({ link }) {
+  if (!link.open) return null;
+  return (
+    <div className="fl-share" role="status">
+      {link.error ? <p className="fl-share__error">{link.error}</p> : null}
+      {link.url ? <>
+        <p><b>{link.copied ? "Link copied." : "Your link:"}</b> <a href={link.url} target="_blank" rel="noopener noreferrer">{link.url.replace(/^https?:\/\//, "")}</a></p>
+        <p>Anyone with it sees your schools, their ranks and your majors. Your decisions, chances and essays stay private. <button type="button" className="cf-link-btn" disabled={link.busy} onClick={link.stop}>Stop sharing</button></p>
+      </> : null}
+    </div>
+  );
+}
+
 /**
  * apps: the student's applications (null on the public page). chanceOf(app) and extraFor(app) add the student's
- * estimated chance and an extra control to their rows. refreshKey reloads when the workspace changes.
+ * estimated chance and an extra control to their rows. refreshKey reloads when the workspace changes. shares and onWorkspaceChange let them
+ * share the list; shared is someone else's list, read only.
  */
-function ForgeList({ apps, chanceOf, extraFor, refreshKey, title }) {
-  const { view, error, busy, save } = useForgeRanking(refreshKey);
-  const has = !!(apps && apps.length);
+function ForgeList({ apps, chanceOf, extraFor, refreshKey, title, shares, onWorkspaceChange, shared }) {
+  const { view, error, busy, save } = useForgeRanking(refreshKey, shared);
+  const link = useListLink(shares, onWorkspaceChange);
+  const has = shared ? shared.mine.length > 0 : !!(apps && apps.length);
   const [tab, setTab] = React.useState(null);
-  const showMine = (tab || (has ? "mine" : "all")) === "mine";
+  const showMine = !!shared || (tab || (has ? "mine" : "all")) === "mine";
   const [mode, setMode] = React.useState(() => (flStored(FL_MODE_KEY) === "chances" ? "chances" : "rank"));
   const [query, setQuery] = React.useState("");
   const [shown, setShown] = React.useState(FL_STEP);
   const [open, setOpen] = React.useState(null);
   const [copied, setCopied] = React.useState("");
-  const chances = showMine && mode === "chances";
+  const chances = !shared && showMine && mode === "chances";
 
   const byId = new Map(view ? view.rows.map((r) => [r.id, r]) : []);
-  const appOf = new Map((apps || []).map((a) => [a.id, a]));
+  const appOf = new Map((shared ? shared.mine.map((m) => ({ id: m.appId, name: m.name })) : apps || []).map((a) => [a.id, a]));
   const base = view ? view.mine.filter((m) => appOf.has(m.appId)).map((m) => { const row = byId.get(m.school) || null; return { app: appOf.get(m.appId), row, avg: row ? row.rank : null, outcome: m.outcome }; }) : [];
   const mine = chances ? window.cfRankList.chanceOrder(base, chanceOf) : base;
   const hasExtras = !!extraFor && mine.some((r) => extraFor(r.app));
@@ -230,13 +271,15 @@ function ForgeList({ apps, chanceOf, extraFor, refreshKey, title }) {
       {view ? <>
         <div className="fl-bar-row">
           <MajorsBar view={view} busy={busy} onSave={save} prompt={showMine ? view.majorsPrompt : null} />
-          {showMine ? (has ? <div className="fl-tools">
+          {shared ? <a className="cf-link-btn" href="/rankings">See all {view.count} colleges</a> : showMine ? (has ? <div className="fl-tools">
             {[["rank", "By rank"], ["chances", "Rank + chances"]].map(([id, label]) => <button key={id} type="button" className={"cf-filter-pill cf-press" + (mode === id ? " is-active" : "")} aria-pressed={mode === id} onClick={() => { setMode(id); flStore(FL_MODE_KEY, id); }}>{label}</button>)}
             <button type="button" className="cf-link-btn" onClick={copy}>{copied || "Copy colleges"}</button>
+            {onWorkspaceChange ? <button type="button" className="fl-share-btn cf-press" disabled={link.busy} onClick={link.share}><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>Share</button> : null}
           </div> : null) : <label className="cf-orank__search"><span className="cf-sr-only">Search colleges</span><input type="search" value={query} placeholder="Search colleges" onChange={(e) => { setQuery(e.target.value); setShown(FL_STEP); }} /></label>}
         </div>
+        {showMine ? <ListLinkNote link={link} /> : null}
         {chances ? <p className="fl-note">{noEstimates ? <>No chance estimates yet. Run them on <a href="#progress">Progress</a>.</> : "Rank ÷ your chance: a #10 college at 50% sits level with a #20 at 100%."}</p> : null}
-        {showMine && !has ? <div className="cf-empty">Add schools on <a href="#shortlist">Your shortlist</a> and they’ll show up here, ranked.</div> : null}
+        {shared && !has ? <div className="cf-empty">No schools on this list yet.</div> : showMine && !has ? <div className="cf-empty">Add schools on <a href="#shortlist">Your shortlist</a> and they’ll show up here, ranked.</div> : null}
         {(showMine ? has : all.length) ? <ForgeHead chances={chances} extra={showMine && hasExtras} /> : null}
         {showMine ? (has ? <ol className="cf-apps-list fl-list" aria-busy={busy}>
           {mine.map((r) => <ForgeRow key={r.app.id} row={r.row} name={r.app.name} lead={r.row ? (r.row.listed ? r.row.rank : `~${r.row.rank}`) : "—"} tag={r.outcome === "committed" ? "Committed" : r.outcome ? "Admitted" : null}

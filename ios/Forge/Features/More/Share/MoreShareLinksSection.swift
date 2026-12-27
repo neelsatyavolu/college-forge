@@ -34,11 +34,11 @@ struct MoreShareLinksSection: View {
                 MoreNewLinkRow(url: newLink)
             }
             ForEach(activeShares) { share in
-                MoreShareRow(share: share, url: store.config.shareURL(token: share.token))
+                MoreShareRow(share: share, url: store.config.shareURL(token: share.token, scope: share.scope))
                     .swipeActions { Button("Revoke", role: .destructive) { revoking = share } }
                     .contextMenu {
                         Button("Copy link", systemImage: "doc.on.doc") {
-                            UIPasteboard.general.url = store.config.shareURL(token: share.token)
+                            UIPasteboard.general.url = store.config.shareURL(token: share.token, scope: share.scope)
                             Haptics.success()
                         }
                         Button("Revoke", systemImage: "xmark.circle", role: .destructive) { revoking = share }
@@ -47,7 +47,7 @@ struct MoreShareLinksSection: View {
         } header: {
             Text("Advisor links")
         } footer: {
-            Text("A progress link shows your applications: schools, statuses, dates, follow-ups, flags and decisions. A full link also shows your profile, school list and essay drafts. Anyone with a link can leave you notes. Neither shows portal logins or a decision you haven't opened.")
+            Text("A progress link shows your applications: schools, statuses, dates, follow-ups, flags and decisions. A ranked list link shows only your schools, their ranks and your majors. A full link also shows your profile, school list and essay drafts. Anyone with a progress or full link can leave you notes. Neither shows portal logins or a decision you haven't opened.")
         }
         .alert(creating?.createTitle ?? "", isPresented: Binding(get: { creating != nil }, set: { if !$0 { creating = nil } }), presenting: creating) { scope in
             TextField(scope.defaultLabel, text: $label)
@@ -74,7 +74,7 @@ struct MoreShareLinksSection: View {
                     "label": .string(name.isEmpty ? scope.defaultLabel : String(name.prefix(60))),
                 ])
                 if let token = reply.token {
-                    let url = store.config.shareURL(token: token)
+                    let url = store.config.shareURL(token: token, scope: scope.rawValue)
                     UIPasteboard.general.url = url
                     withAnimation { newLink = url }
                 }
@@ -102,16 +102,40 @@ struct MoreShareLinksSection: View {
 }
 
 enum MoreShareScope: String, CaseIterable, Identifiable {
-    case progress, full
+    case progress, list, full
 
     var id: String { rawValue }
-    var createTitle: String { self == .progress ? "Progress link" : "Full advisor link" }
-    var defaultLabel: String { self == .progress ? "Progress link" : "Advisor link" }
-    var systemImage: String { self == .progress ? "list.bullet.clipboard" : "person.2" }
-    var summary: String { self == .progress ? "Progress only" : "Full hub" }
+    var createTitle: String {
+        switch self {
+        case .progress: "Progress link"
+        case .list: "Ranked list link"
+        case .full: "Full advisor link"
+        }
+    }
+    var defaultLabel: String {
+        switch self {
+        case .progress: "Progress link"
+        case .list: "Ranked list"
+        case .full: "Advisor link"
+        }
+    }
+    var systemImage: String {
+        switch self {
+        case .progress: "list.bullet.clipboard"
+        case .list: "list.number"
+        case .full: "person.2"
+        }
+    }
+    var summary: String {
+        switch self {
+        case .progress: "Progress only"
+        case .list: "Ranked list only"
+        case .full: "Full hub"
+        }
+    }
 
     init(serverValue: String?) {
-        self = serverValue == "progress" ? .progress : .full
+        self = serverValue.flatMap(Self.init(rawValue:)) ?? .full
     }
 }
 

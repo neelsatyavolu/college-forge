@@ -11,9 +11,9 @@ function NavIcon({ name }: { name: string }) {
   );
 }
 
-type Props = { theme: string; onToggleTheme: () => void; topline: string; section?: string; children: ReactNode };
+type Props = { theme: string; onToggleTheme: () => void; children: ReactNode };
 
-export default function WorkspaceShell({ theme, onToggleTheme, topline, section = "RANKINGS", children }: Props) {
+export default function WorkspaceShell({ theme, onToggleTheme, children }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const [width, setWidth] = useState(1200);
@@ -73,10 +73,6 @@ export default function WorkspaceShell({ theme, onToggleTheme, topline, section 
         </div>
       </header>
       <div className="cf-workspace-body">
-        <div className="cf-workspace-topline">
-          <span>{section}</span>
-          <span>{topline}</span>
-        </div>
         <main id="rankings-main" className="cf-hub-main" tabIndex={-1}>{children}</main>
         <footer className="cf-workspace-footer">
           <span>College Forge</span>

@@ -89,6 +89,7 @@ struct MoreExportTests {
 
     @Test func shareScopeReadsServerValues() {
         #expect(MoreShareScope(serverValue: "progress") == .progress)
+        #expect(MoreShareScope(serverValue: "list") == .list)
         #expect(MoreShareScope(serverValue: nil) == .full)
         #expect(MoreShareScope(serverValue: "full") == .full)
     }

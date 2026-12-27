@@ -242,7 +242,8 @@ export async function POST(req: NextRequest) {
   }
 
   if (action === "create-share") {
-    const scope = (body as { scope?: string }).scope === "progress" ? "progress" : "full";
+    const asked = (body as { scope?: string }).scope;
+    const scope = asked === "progress" || asked === "list" ? asked : "full";
     const { token, workspace } = await createShareLink(id, scope, str(body.label));
     return withCookie({ success: true, token, data: workspace }, setCookie);
   }

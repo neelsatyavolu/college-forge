@@ -288,8 +288,8 @@ export type EssayAiCheck = {
 export type ShareMeta = {
   token: string;
   label: string;
-  /** "progress": applications, decisions and follow-ups only (parents, counselors). "full": the whole hub (advisors). */
-  scope?: "progress" | "full";
+  /** "progress": applications, decisions and follow-ups only (parents, counselors). "full": the whole hub (advisors). "list": the ranked list alone (lib/shared-list.ts). */
+  scope?: "progress" | "full" | "list";
   createdAt: number;
   revokedAt?: number;
 };

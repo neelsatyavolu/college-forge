@@ -27,7 +27,7 @@ function SharePanel({ data, onWorkspaceChange, onClose }) {
         <div><Button type="submit" size="sm" disabled={busy}>Create link</Button></div>
       </form>
       {error ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>{error}</p> : null}
-      {(data.shares || []).some((s) => !s.revokedAt && s.scope !== "progress") ? (
+      {(data.shares || []).some((s) => !s.revokedAt && s.scope !== "progress" && s.scope !== "list") ? (
         <p className="cf-help">You also have full advisor links, which include essays. Manage them in <a href="#share">Share &amp; export</a>.</p>
       ) : null}
       {links.length ? (

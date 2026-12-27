@@ -6,7 +6,7 @@ export type ShareRecord = {
   token: string;
   workspaceId: string;
   label: string;
-  scope?: "progress" | "full";
+  scope?: "progress" | "full" | "list";
   createdAt: number;
   revokedAt?: number;
 };

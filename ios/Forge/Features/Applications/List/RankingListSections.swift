@@ -24,16 +24,17 @@ struct RankingMineSection: View {
             )
             .listRowBackground(Color.clear)
         } else {
-            if let majorsPrompt {
-                Section {
+            Section {
+                RankingShareRow()
+                if let majorsPrompt {
                     Button { copyPrompt(majorsPrompt) } label: {
                         Label(copiedPrompt ? "Copied. Paste it into your AI agent." : "Copy prompt to select majors", systemImage: copiedPrompt ? "checkmark" : "doc.on.doc")
                     }
-                    .font(.forgeSans(.subheadline).weight(.medium))
-                } footer: {
-                    Text("For an AI agent connected to Forge: it checks which majors you could switch into at each school and sets them.")
                 }
+            } footer: {
+                Text("Your link shows your schools, their ranks and your majors, never decisions, chances or essays." + (majorsPrompt == nil ? "" : " The prompt has an AI agent connected to Forge set the majors you could switch into at each school."))
             }
+            .font(.forgeSans(.subheadline).weight(.medium))
             section
         }
     }

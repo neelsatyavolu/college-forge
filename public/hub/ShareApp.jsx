@@ -28,6 +28,7 @@ function ShareApp() {
         setState({ loading: false, error: j.error || "Link invalid", data: null, label: "" });
         return;
       }
+      if (j.data.scope === "list") return window.location.replace("/rankings/shared/" + encodeURIComponent(token));
       setState({ loading: false, error: "", data: j.data, label: j.label || "Shared hub" });
     } catch (e) {
       setState({ loading: false, error: "Could not load this share link.", data: null, label: "" });
