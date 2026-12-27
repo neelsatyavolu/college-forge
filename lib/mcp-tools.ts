@@ -419,26 +419,26 @@ export const TOOLS: Tool[] = [
   tool({
     name: "list_share_links",
     title: "List share links",
-    description: "The student's active share links. Progress links (for parents or counselors) show the progress page: statuses, dates, follow-ups, flags and opened decisions. Full advisor links exist too, but their addresses are only shown in Forge, since they include essays.",
+    description: "The student's active share links. Progress links (for parents or counselors) show the progress page: statuses, dates, follow-ups, flags and opened decisions. List links show only the ranked list (List tab). Full advisor links exist too, but their addresses are only shown in Forge, since they include essays.",
     input: z.object({}),
     readOnly: true,
     run: async (ws) => ({
       links: (await activeShareLinks(ws)).map((l) => ({
         id: l.token.slice(0, 10), label: l.label, scope: l.scope ?? "full",
-        url: l.scope === "progress" ? shareUrl(ORIGIN, l.token) : null,
+        url: l.scope === "progress" || l.scope === "list" ? shareUrl(ORIGIN, l.token, l.scope) : null,
         created: new Date(l.createdAt).toISOString(),
       })),
     }),
   }),
   tool({
     name: "create_share_link",
-    title: "Create a progress link",
-    description: "Makes a read-only progress link for a parent or counselor: the student's applications, statuses, dates, follow-ups, flags and opened decisions, never essays, logins or unopened decisions. Ask the student first and say who it's for in `label`. Anyone with the link can see it until it's turned off. Full advisor links can only be made in Forge.",
-    input: z.object({ label: z.string().min(1).max(60) }),
+    title: "Create a share link",
+    description: "Makes a read-only link. kind \"list\" shows only the student's ranked list: their schools, ranks and majors, for anyone they want to show it to. The default, \"progress\", is for a parent or counselor: the student's applications, statuses, dates, follow-ups, flags and opened decisions, never essays, logins or unopened decisions. Ask the student first and say who it's for in `label`. Anyone with the link can see it until it's turned off. Full advisor links can only be made in Forge.",
+    input: z.object({ label: z.string().min(1).max(60), kind: z.enum(["progress", "list"]).optional() }),
     readOnly: false,
-    run: async (ws, { label }) => {
-      const { token } = await createShareLink(ws, "progress", label);
-      return { label, scope: "progress", url: shareUrl(ORIGIN, token) };
+    run: async (ws, { label, kind = "progress" }) => {
+      const { token } = await createShareLink(ws, kind, label);
+      return { label, scope: kind, url: shareUrl(ORIGIN, token, kind) };
     },
   }),
   tool({

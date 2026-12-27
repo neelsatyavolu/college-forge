@@ -133,6 +133,7 @@ struct RoutingTests {
         #expect(testConfig.resolve("https://cdn.example/x.png")?.absoluteString == "https://cdn.example/x.png")
         #expect(testConfig.resolve("") == nil)
         #expect(testConfig.shareURL(token: "abc").absoluteString == "https://forge.example/hub/share.html?t=abc")
+        #expect(testConfig.shareURL(token: "abc", scope: "list").absoluteString == "https://forge.example/rankings/shared/abc")
     }
 
     @Test func dates() {

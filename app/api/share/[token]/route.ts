@@ -43,6 +43,8 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
   if (!share || share.revokedAt) {
     return json({ success: false, error: "This share link is invalid or has been revoked." }, 404);
   }
+  // A list link opens at /rankings/shared/<token> and gives nothing else away here.
+  if (share.scope === "list") return json({ success: true, data: { scope: "list" } });
   const ws = await getWorkspace(share.workspaceId);
   if (!ws.shares.some((entry) => entry.token === token && !entry.revokedAt)) {
     return json({ success: false, error: "This share link is invalid or has been revoked." }, 404);
@@ -62,6 +64,8 @@ export async function POST(req: NextRequest, ctx: Ctx) {
   if (!share || share.revokedAt) {
     return json({ success: false, error: "This share link is invalid or has been revoked." }, 404);
   }
+
+  if (share.scope === "list") return json({ success: false, error: "This link can’t leave notes." }, 403);
 
   let body: { body?: string; author?: string; essayId?: string; action?: string } = {};
   try {

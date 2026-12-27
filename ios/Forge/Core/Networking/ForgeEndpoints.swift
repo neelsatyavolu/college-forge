@@ -44,7 +44,7 @@ extension APIClient {
         try await self.patch("/api/workspace", body: patch, as: DataEnvelope<Workspace>.self).data
     }
 
-    /// POST /api/workspace {action, ...fields}. Actions: create-share {label, scope:"progress"|"full"},
+    /// POST /api/workspace {action, ...fields}. Actions: create-share {label, scope:"progress"|"full"|"list"},
     /// revoke-share {token}, create-recovery, complete-onboarding {applicant, profile, testing, storyNotes,
     /// listPrefs, activities, honors}. For reset use `resetWorkspace()`.
     func workspaceAction(_ action: String, fields: [String: JSONValue] = [:]) async throws -> WorkspaceActionResponse {

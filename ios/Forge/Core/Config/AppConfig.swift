@@ -73,8 +73,9 @@ struct AppConfig: Sendable {
         return URL(string: path, relativeTo: baseURL)?.absoluteURL
     }
 
-    /// The public link for a share token.
-    func shareURL(token: String) -> URL {
+    /// The public link for a share token. A "list" link has a page of its own.
+    func shareURL(token: String, scope: String? = nil) -> URL {
+        if scope == "list" { return baseURL.appending(path: "rankings/shared/\(token)") }
         var components = URLComponents(url: baseURL.appending(path: "hub/share.html"), resolvingAgainstBaseURL: false)!
         components.queryItems = [URLQueryItem(name: "t", value: token)]
         return components.url!
