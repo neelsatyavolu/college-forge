@@ -74,6 +74,9 @@ struct ForgeSchoolRankingView: View {
 
     @ViewBuilder private func majorsRow(_ row: ForgeRankingRow, _ response: ForgeRankingResponse) -> some View {
         RankingFact("Scored on", ForgeRankingFormat.scoredOn(row, in: response))
+        ForEach(row.also ?? [], id: \.self) { other in
+            RankingFact("\(response.majorLabel(other.major)) would be", "#\(other.career) for career")
+        }
         if response.canPickMajors(at: row) {
             Button { pickingMajors = true } label: {
                 HStack(spacing: Theme.Spacing.xs) {

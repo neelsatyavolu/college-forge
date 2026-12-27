@@ -1,5 +1,5 @@
-// Puts the Forge ranking's top 100 (no majors picked) into public/data/official-rankings.json as lists.forge.
-// The website reads the ranking itself; this list feeds Explore's "Forge" rank and iPhone apps released before it.
+// Puts the whole Forge ranking (no majors picked) into public/data/official-rankings.json as lists.forge.
+// It feeds the Forge list on Official rankings, Explore's "Forge" rank and older iPhone apps.
 //   node scripts/forge-ranking/write-list.mjs
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -10,7 +10,6 @@ import { schoolKey } from "../rankings/official.mjs";
 
 const root = (p) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 const OUT = root("public/data/official-rankings.json");
-const TOP = 100;
 
 async function ranked() {
   const dir = await mkdtemp(join(tmpdir(), "forge-list-"));
@@ -18,7 +17,7 @@ async function ranked() {
     const out = join(dir, "list.mjs");
     await build({ entryPoints: [root("lib/forge-list.ts")], bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "error", alias: { "@": root(".") } });
     const { forgeList } = await import(pathToFileURL(out).href);
-    return forgeList(null, { majors: [], schoolMajors: {}, source: "none" }).rows.filter((r) => r.listed).slice(0, TOP);
+    return forgeList(null, { majors: [], schoolMajors: {}, source: "none" }).rows.filter((r) => r.listed);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

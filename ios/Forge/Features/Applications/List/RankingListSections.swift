@@ -10,8 +10,10 @@ struct ForgeSchoolRoute: Hashable {
 struct RankingMineSection: View {
     let items: [ListRankItem]
     let mode: ListRankMode
+    var majorsPrompt: String?
     @Environment(WorkspaceStore.self) private var store
     @State private var copied = false
+    @State private var copiedPrompt = false
 
     var body: some View {
         if items.isEmpty {
@@ -22,6 +24,16 @@ struct RankingMineSection: View {
             )
             .listRowBackground(Color.clear)
         } else {
+            if let majorsPrompt {
+                Section {
+                    Button { copyPrompt(majorsPrompt) } label: {
+                        Label(copiedPrompt ? "Copied. Paste it into your AI agent." : "Copy prompt to select majors", systemImage: copiedPrompt ? "checkmark" : "doc.on.doc")
+                    }
+                    .font(.forgeSans(.subheadline).weight(.medium))
+                } footer: {
+                    Text("For an AI agent connected to Forge: it checks which majors you could switch into at each school and sets them.")
+                }
+            }
             section
         }
     }
@@ -72,6 +84,16 @@ struct RankingMineSection: View {
 
     private func estimate(_ id: String) -> Int? {
         store.application(id: id).flatMap { CollegesOdds.forApp($0, in: store.workspace) }?.percent
+    }
+
+    private func copyPrompt(_ prompt: String) {
+        UIPasteboard.general.string = prompt
+        Haptics.selection()
+        copiedPrompt = true
+        Task {
+            try? await Task.sleep(for: .seconds(3))
+            copiedPrompt = false
+        }
     }
 
     private func copy(_ items: [ListRankItem]) {

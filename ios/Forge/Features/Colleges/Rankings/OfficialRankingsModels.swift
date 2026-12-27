@@ -41,11 +41,12 @@ struct OfficialRankingFacts: Decodable, Hashable, Sendable {
 }
 
 enum OfficialRankingList: String, CaseIterable, Identifiable, Sendable {
-    case usn, lac, forbes, niche, wsj, prPublic, prPrivate, pay
+    case forge, usn, lac, forbes, niche, wsj, prPublic, prPrivate, pay
     var id: String { rawValue }
 
     var label: String {
         switch self {
+        case .forge: "Forge"
         case .usn: "U.S. News"
         case .lac: "Liberal arts"
         case .forbes: "Forbes"
@@ -59,6 +60,7 @@ enum OfficialRankingList: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
+        case .forge: "Forge ranking, all majors"
         case .usn: "U.S. News National Universities"
         case .lac: "U.S. News National Liberal Arts Colleges"
         case .forbes: "Forbes America’s Top Colleges"

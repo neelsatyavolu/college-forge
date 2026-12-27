@@ -89,7 +89,7 @@ test('cost prefers the aid offer over the estimate, and school awards show besid
   const apps = ws.tracker.apps.map((a) => (a.id === 'c' ? editApp(a, { aidOffer: { costOfAttendance: 78000, grants: 60000, loans: 5500 } }) : a));
   ws = { ...ws, tracker: { ...ws.tracker, apps }, scholarships: [{ id: 's1', name: 'Cornell Tradition', amount: '$5,000', status: 'won', kind: 'school', slug: 'cornell' }] };
   const c = decisionBoard(ws, careerData).schools.find((s) => s.id === 'c');
-  assert.deepEqual(c.cost, { amount: 18000, basis: 'offer', label: '$18,000 a year after grants, from your aid offer' });
+  assert.deepEqual(c.cost, { amount: 18000, basis: 'offer', label: '$18,000 a year, $78,000 cost of attendance minus $60,000 in grants, from your aid offer' });
   assert.deepEqual(c.awards, [{ name: 'Cornell Tradition', amount: '$5,000' }]);
 });
 
@@ -208,8 +208,8 @@ test('a nonresident at a public never gets the resident sticker price as an esti
   let ws = workspace([app('b', 'University of California, Berkeley', 'admitted', { slug: 'university-of-california-berkeley' })], { residency: 'OR' });
   ws = { ...ws, onboarding: { ...ws.onboarding, listPrefs: { ambition: 'balanced', settings: [], size: 'any', regions: [], notes: '', needAid: false } } };
   const s = decisionBoard(ws, careerData).schools[0];
-  assert.equal(s.cost, null);
-  assert.match(s.costNote, /Out-of-state/);
+  assert.match(s.cost.label, /out-of-state price/);
+  assert.ok(s.cost.amount > 80000, 'resident price plus nonresident tuition');
 });
 
 test('a revealed decision.result puts a still-pending school on the board; a hidden one never does', () => {

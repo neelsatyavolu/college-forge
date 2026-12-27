@@ -5,8 +5,10 @@ import { majorKeysOf, matchSchoolId, SWITCH_LABELS, type CareerData, type Career
 import { forgeList, LISTED_COUNT, MAJOR_KEYS, majorLabel, picksFor, rankFor, summaryOf } from "./forge-list";
 import type { ForgeRow, Pillar } from "./forge-ranking";
 import { expandAlias } from "./college-aliases";
-import { outOfStatePublic, studentFacts } from "./list-facts";
-import { schoolPlace } from "./college-recommendations";
+import { studentFacts } from "./list-facts";
+import { fullPrice, type FullPrice, placeOf } from "./school-price";
+import { loadSchoolResearch } from "./school-research";
+import { schoolScholarships, takenOff } from "./school-scholarships";
 import { boardApps, boardFingerprint, schoolAwards, standingOf, type Standing } from "./decision-board-inputs";
 import { readSavedPicks, type DecisionPicks } from "./decision-picks";
 import { DEFAULT_DECISION_WEIGHTS, fitScores, PRIORITIES, PRIORITY_ABOUT, PRIORITY_LABELS, priorityScores, readDecisionWeights, type DecisionWeights, type Fit, type Priority } from "./decision-weights";
@@ -123,26 +125,36 @@ export function pickOrder(board: Pick<DecisionBoardView, "schools">): BoardSchoo
   return board.schools.filter((s) => s.pickable).sort(byFit).slice(0, 2);
 }
 
-/** A year's cost after the offer's grants (loans and work-study are still paid); null without a cost of attendance. */
-export function offerNet(offer: TrackedApp["aidOffer"]): number | null {
-  if (offer?.costOfAttendance == null) return null;
-  return Math.max(0, offer.costOfAttendance - (offer.grants ?? 0));
-}
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+const PRICE_NAME: Record<FullPrice["kind"], string> = { nonresident: "out-of-state price", resident: "in-state price", private: "full price" };
 
-function costOf(ws: Workspace, app: TrackedApp): { cost: BoardCost | null; note: string } {
-  const net = offerNet(app.aidOffer);
-  if (net != null) {
-    return { cost: { amount: net, basis: "offer", label: `$${net.toLocaleString("en-US")} a year after grants, from your aid offer` }, note: "" };
+/**
+ * What a year would cost: the aid offer where there is one, else the full price for where the student lives, less
+ * the scholarships they saved for this school. Families applying for need-based aid get the average for their
+ * income where that is lower; it already includes grants, so scholarships aren't taken off it again.
+ */
+export function costOf(ws: Workspace, app: TrackedApp): { cost: BoardCost | null; note: string } {
+  const offer = app.aidOffer;
+  const international = ws.onboarding.listPrefs?.citizenship === "international";
+  const research = loadSchoolResearch(app.slug || app.name) ?? loadSchoolResearch(app.name);
+  const full = fullPrice(app.name, app.slug, research, ws.profile.residency, international);
+  const won = schoolScholarships(ws, app);
+  const price = offer?.costOfAttendance ?? full?.amount ?? null;
+  const scholarships = price == null ? 0 : takenOff(won, price, full?.tuition ?? null);
+  const grants = offer?.grants ?? scholarships;
+  const named = offer?.costOfAttendance != null ? "cost of attendance" : full ? PRICE_NAME[full.kind] : "";
+  const less = grants > 0 ? `, ${usd(price ?? 0)} ${named} minus ${usd(grants)} in ${offer?.grants != null ? "grants" : "scholarships"}` : ` ${named}`;
+  const listed = price == null ? null : Math.max(0, price - grants);
+  if (listed != null && offer?.costOfAttendance != null) {
+    return { cost: { amount: listed, basis: "offer", label: `${usd(listed)} a year${grants > 0 ? less : ""}, from your aid offer` }, note: "" };
   }
   const facts = studentFacts(ws, app.name, app.slug);
-  // A public's published sticker price is the resident one; a nonresident pays far more.
-  const residency = (ws.profile.residency || "").trim().toUpperCase();
-  if (facts.netPrice?.basis === "sticker" && !facts.international && outOfStatePublic(schoolPlace(app.name, app.slug), residency)) {
-    return { cost: null, note: "Out-of-state public: add your aid offer to compare cost." };
+  const average = facts.netPrice && facts.netPrice.basis !== "sticker" ? facts.netPrice : null;
+  if (average && offer?.grants == null && (listed == null || average.amount <= listed)) {
+    return { cost: { ...average, label: `${average.label} (estimate, not an offer)` }, note: "" };
   }
-  if (facts.netPrice) return { cost: { ...facts.netPrice, label: `${facts.netPrice.label} (estimate, not an offer)` }, note: "" };
-  if (facts.outOfState) return { cost: null, note: "Out-of-state public: add your aid offer to compare cost." };
-  return { cost: null, note: "No cost data yet. Add your aid offer." };
+  if (listed == null) return { cost: null, note: !ws.profile.residency && !international && placeOf(app.name, app.slug)?.isPublic ? "Add your home state to your profile to see this public college’s price." : "No cost data yet. Add your aid offer." };
+  return { cost: { amount: listed, basis: "sticker", label: `${usd(listed)} a year${less} (estimate, not an offer)` }, note: "" };
 }
 
 /** Advantages that only exist next to the other offers: highest rank, lowest and highest cost. */

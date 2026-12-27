@@ -14,7 +14,7 @@ type Num = number | null;
 type Program = [cip: string, ...figures: Num[]];
 type FedSchool = {
   id: number; name: string; city: string; state: string; control: "public" | "private";
-  undergrads: Num; admit: Num; grad: Num; pay: Num[]; tenYears: Num[]; programs: Program[];
+  undergrads: Num; admit: Num; grad: Num; pay: Num[]; cost: [resident: Num, nonresident: Num, residentTuition: Num, nonresidentTuition: Num]; tenYears: Num[]; programs: Program[];
 };
 type Federal = {
   release: Record<string, { url: string; release: string }>;
@@ -31,8 +31,11 @@ const BY_ID = new Map(FED.schools.map((s) => [s.id, s]));
 const DISPLAY = new Map(FORGE.schools.map((s) => [s.id, s.name]));
 const RANKED = FORGE.schools.map((s) => ({ id: s.id, name: s.name, full: s.name.replace("--", "-") }));
 const nameOf = (s: FedSchool) => DISPLAY.get(s.id) ?? s.name;
-/** The pay year the Pay list uses: 4 years after graduating, which the most colleges publish. */
-const YEAR = 1;
+/**
+ * The Pay list by major uses pay 4 years after graduating, which the most colleges publish. Overall it uses year 5:
+ * the school-wide year-4 figure counts some graduate students by mistake (see MIXED_YEAR in scorecard.py).
+ */
+const OVERALL_YEAR = 2;
 const PAY_COLUMN = COL.earn_mdn_4yr;
 const COUNT_COLUMN = COL.earn_count_wne_4yr;
 const MAX_SCHOOLS = 20;
@@ -40,6 +43,8 @@ const MAX_TOP = 100;
 const MAX_PROGRAMS = 40;
 
 export const PAY_NOTE = "Median pay 4 years after graduating (classes of 2018 and 2019, measured in 2022-23, in 2024 dollars), for graduates who had federal grants or loans and aren't in school. As published: not adjusted for major mix, cost of living or anything else.";
+
+export const PAY_OVERALL_NOTE = "Median pay 5 years after graduating, for everyone who finished a degree there as an undergraduate, had federal grants or loans and isn't in school. As published: not adjusted for major mix, cost of living or anything else.";
 
 /** Added when the list is for one major, which can be several federal programs. */
 export const PAY_MAJOR_NOTE = "A major made of several federal programs shows the average of their published medians, weighted by graduates. “Some withheld” means part of the major has no published figure at that college.";
@@ -76,7 +81,7 @@ export function payRanking(major?: string | null): PayRow[] {
   const cips = new Set(group?.cip);
   const rows = FED.schools.flatMap((s): Omit<PayRow, "rank">[] => {
     const base = { id: s.id, name: nameOf(s), city: s.city, state: s.state };
-    if (!group) return s.pay[YEAR] ? [{ ...base, pay: s.pay[YEAR]!, graduates: null }] : [];
+    if (!group) return s.pay[OVERALL_YEAR] ? [{ ...base, pay: s.pay[OVERALL_YEAR]!, graduates: null }] : [];
     // Several federal programs make up a major: their published medians, averaged by graduates measured.
     const got = s.programs.filter((p) => cips.has(p[0]) && p[PAY_COLUMN] && p[COUNT_COLUMN]);
     const n = got.reduce((t, p) => t + (p[COUNT_COLUMN] as number), 0);
@@ -135,7 +140,7 @@ export function federalResult(a: { schools?: unknown; majors?: unknown; top?: un
         const programs = s.programs.filter((p) => !majors.length || cips.has(p[0])).sort((x, y) => Number(y[COL.grads] ?? 0) - Number(x[COL.grads] ?? 0));
         return {
           school: nameOf(s), found: true, scorecard_id: s.id, city: s.city, state: s.state, control: s.control, undergraduates: s.undergrads,
-          admit_rate: s.admit, graduation_rate: s.grad, school_wide_median_pay: byYear(s.pay),
+          full_price_a_year_before_aid: { in_state: s.cost[0] ?? null, out_of_state: s.cost[1] ?? null }, admit_rate: s.admit, graduation_rate: s.grad, school_wide_median_pay: { ...byYear(s.pay), note: "The government says year_4 counts some graduate students by mistake (its erratum of October 15, 2026); compare undergraduates on the other years. Program figures are unaffected." },
           pay_10_years_after_starting: { lower_quarter: s.tenYears[0], median: s.tenYears[1], top_quarter: s.tenYears[2], note: "Everyone who enrolled, including people who didn't finish." },
           programs: programs.slice(0, MAX_PROGRAMS).map(programView),
           ...(programs.length > MAX_PROGRAMS && { more_programs: programs.length - MAX_PROGRAMS }),
@@ -143,7 +148,7 @@ export function federalResult(a: { schools?: unknown; majors?: unknown; top?: un
       }),
     };
   }
-  if (!majors.length) return { ...about, ranked_by: PAY_NOTE, overall: payRanking().slice(0, top) };
+  if (!majors.length) return { ...about, ranked_by: PAY_OVERALL_NOTE, overall: payRanking().slice(0, top) };
   return {
     ...about, ...note, ranked_by: PAY_NOTE,
     majors: majors.filter((m) => !unknown.includes(m)).map((m) => {

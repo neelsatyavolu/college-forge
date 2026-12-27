@@ -7,7 +7,7 @@ import rankListModule from "../public/hub/rank-list.js";
 import { majorKeysOf } from "./career-ranking";
 import { mergeSettings, readCareerSettings, type CareerSettings } from "./career-settings";
 import type { ToolSpec } from "./chat-types";
-import { FEDERAL_DESCRIPTION, federalResult, federalSchool, PAY_MAJOR_NOTE, PAY_NOTE, payRanking } from "./federal-data";
+import { FEDERAL_DESCRIPTION, federalResult, federalSchool, PAY_MAJOR_NOTE, PAY_NOTE, PAY_OVERALL_NOTE, payRanking } from "./federal-data";
 import { FORGE, forgeList, forgeSchoolId, LISTED_COUNT, MAJOR_KEYS, majorLabel, picksFor, rankFor, type ForgePicks, type ForgeRowView } from "./forge-list";
 import { CAREER_WEIGHTS, WEIGHTS } from "./forge-ranking";
 import type { Workspace } from "./store";
@@ -29,7 +29,7 @@ const LISTS: Record<string, string> = {
   wsj: "WSJ/College Pulse Best Colleges",
   prPublic: "Princeton Review Best Value (public)",
   prPrivate: "Princeton Review Best Value (private)",
-  pay: "Pay: federal median pay 4 years after graduating, overall or in one major",
+  pay: "Pay: federal median pay after graduating, overall (year 5) or in one major (year 4)",
 };
 export const RANKING_LISTS = Object.keys(LISTS);
 
@@ -114,6 +114,7 @@ function rowFor(r: ForgeRowView) {
   return {
     rank: r.rank, school: r.name, ...(r.listed ? {} : { outside_the_ranking: "the place it would take" }), likely_range: r.range, score: r.score,
     scored_on: r.major ? majorLabel(r.major) : "all its majors, each against the same major elsewhere",
+    ...(r.also.length && { career_place_on_other_picked_majors: Object.fromEntries(r.also.map((o) => [o.major, o.career])) }), majors_offered: r.offers,
     ...(r.offersNone && { note: "Offers none of the majors that count, so it is listed after the schools that do." }),
     ...(r.ownMajors && { majors_set_for_this_school: r.ownMajors }),
     place_in_each_part: { career: r.parts.career, campus_life: r.parts.campus, us_news_and_forbes: r.parts.published, pay: r.pillars.pay, getting_a_job: r.pillars.job, getting_rich: r.pillars.rich, pay_growth: r.pillars.growth },
@@ -183,7 +184,7 @@ export function officialRankingsResult(a: { schools?: unknown; list?: unknown; t
   if (schools.length) {
     const pay = new Map(payRanking(major).map((r) => [r.id, r]));
     return {
-      lists: LISTS, editions: OFFICIAL.editions, pay_list: { note: major ? `${PAY_NOTE} ${PAY_MAJOR_NOTE}` : PAY_NOTE, major },
+      lists: LISTS, editions: OFFICIAL.editions, pay_list: { note: major ? `${PAY_NOTE} ${PAY_MAJOR_NOTE}` : PAY_OVERALL_NOTE, major },
       schools: schools.map((s) => {
         const hit = officialRanksOf(s);
         const id = federalSchool(s)?.id;
@@ -195,7 +196,7 @@ export function officialRankingsResult(a: { schools?: unknown; list?: unknown; t
   }
   const list = major ? "pay" : typeof a.list === "string" && LISTS[a.list] ? a.list : "usn";
   const top = Math.min(100, Math.max(1, Number.isInteger(a.top) ? (a.top as number) : 25));
-  if (list === "pay") return { list: LISTS.pay, major: major && majorLabel(major), note: major ? `${PAY_NOTE} ${PAY_MAJOR_NOTE}` : PAY_NOTE, top: payRanking(major).slice(0, top).map(({ rank, name, state, pay, graduates, partial }) => ({ rank, name, state, median_pay: pay, graduates_measured: graduates, ...(partial && { some_programs_withheld: true }) })) };
+  if (list === "pay") return { list: LISTS.pay, major: major && majorLabel(major), note: major ? `${PAY_NOTE} ${PAY_MAJOR_NOTE}` : PAY_OVERALL_NOTE, top: payRanking(major).slice(0, top).map(({ rank, name, state, pay, graduates, partial }) => ({ rank, name, state, median_pay: pay, graduates_measured: graduates, ...(partial && { some_programs_withheld: true }) })) };
   return { list: LISTS[list], top: (OFFICIAL.lists[list] ?? []).slice(0, top).map((e) => ({ rank: e.rank, name: e.name, state: e.state })) };
 }
 

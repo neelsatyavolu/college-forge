@@ -26,7 +26,7 @@ No reputation, selectivity or published rank enters the career part. Cost, aid a
 
 ### Majors
 
-The student picks the majors that count. Each school is scored on the one where its graduates do best on the career part, in real dollars and real rates. So a major that pays more everywhere is worth more, which is what someone open to several majors would face. With no major picked, a school's graduates are compared with graduates of the same majors nationally, so offering engineering is no advantage by itself.
+The student picks the majors that count. Each school is scored on the one where its graduates do best on the career part, in real dollars and real rates. So a major that pays more everywhere is worth more, which is what someone open to several majors would face. With no major picked, each of a school's majors is scored against the same major at the other ranked schools, on that major's own scale, and the scores are averaged by graduates, a program that counts toward several majors being split between them. It answers how a typical graduate stands among graduates of the same major elsewhere, so offering engineering is no advantage by itself. Majors fewer than 20 ranked schools offer are left out. A college that teaches one field can still land further from the middle than a broad one, because averaging unlike strengths evens them out. The likely range carries each major's own error and how those errors move together at that school.
 
 Picks can differ per school, because switching majors is open at some colleges and closed at others. Known switching rules are shown but never applied automatically: they have been researched for only some schools, and applying them would penalize exactly those.
 
@@ -85,3 +85,5 @@ All are defects found by review or by checking inputs, not by where a school pla
 - Programs with no national figure are estimated; they had been dropped.
 - Job measures moved from years 1 and 4 to 1 and 5, because the year-4 counts mix two classes.
 - Joint programs count toward each major they name.
+- With no major picked, schools were compared on their average pay lead, scaled afterwards. Majors where pay varies a lot between schools, such as business, then counted for more than the rest. Each major is now put on its own scale first.
+- School-wide pay in year 4 is no longer used to estimate withheld majors, or for the overall Pay list, which uses year 5. The Department of Education says a code error put some graduate students into it; program figures and the other years are unaffected ([erratum, October 15, 2026](https://collegescorecard.ed.gov/files/GraduateStudentsEarningsErrata.pdf)).

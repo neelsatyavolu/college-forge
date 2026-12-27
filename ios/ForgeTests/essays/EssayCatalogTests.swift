@@ -25,7 +25,7 @@ struct EssayCatalogTests {
         ]
         let groups = EssayCatalog.groups(colleges: colleges, essays: set)
         #expect(groups.map(\.key) == ["common", "uc-application", "rice", "pomona", "old-school"])
-        #expect(groups[1].subtitle == "UCLA · UC Davis")
+        #expect(groups[1].subtitle == "Los Angeles, UC Davis")
         #expect(groups[2].title == "Rice")
         #expect(groups[2].subtitle == nil, "a full name that only extends the short one isn't repeated (schoolTitle)")
         #expect(groups[3].isPlaceholder)

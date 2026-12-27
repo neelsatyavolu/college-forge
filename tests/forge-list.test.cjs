@@ -85,7 +85,7 @@ test('the Pay list is raw published pay, overall and by major, ties sharing a ra
   assert.ok(cs.length > 100 && cs.every((r) => r.graduates > 0));
   assert.deepEqual(payRanking('nope'), []);
   const fed = require('../public/data/federal-outcomes.json');
-  assert.equal(all[0].pay, fed.schools.find((s) => s.id === all[0].id).pay[1]);
+  assert.equal(all[0].pay, fed.schools.find((s) => s.id === all[0].id).pay[2], 'year 5: school-wide year 4 counts some graduate students by mistake');
   assert.match(JSON.stringify(officialRankingsResult({ list: 'pay', major: 'cs', top: 2 })), /Computer science/i);
 });
 
@@ -99,4 +99,22 @@ test('federal data answers by school, major or both, and says what it does not k
   assert.equal(top.length, 5);
   assert.ok(top[0].pay_year_4 >= top[4].pay_year_4);
   assert.equal(federalResult({ top: 4 }).overall.length, 4);
+});
+
+test('a school scored on one picked major says where the others would put its career', () => {
+  const { rankFor } = require('../lib/forge-list.ts');
+  const rows = rankFor({ majors: ['econ', 'business', 'cs'], schoolMajors: {} });
+  const bentley = rows.find((r) => r.name === 'Bentley University');
+  assert.deepEqual([bentley.major, ...bentley.also.map((o) => o.major)].sort(), ['business', 'cs', 'econ']);
+  assert.ok(bentley.also.every((o) => o.career >= bentley.parts.career));
+});
+
+test('the majors prompt names the picked majors and the tools an agent needs, and asks first when none are picked', () => {
+  const { majorsPrompt } = require('../lib/majors-prompt.ts');
+  const { RANKING_TOOL_SPECS } = require('../lib/ranking-tools.ts');
+  const text = majorsPrompt(['Economics', 'Computer science']);
+  assert.match(text, /Economics, Computer science/);
+  for (const t of ['get_shortlist', 'get_ranked_list', 'get_profile', 'set_ranking_majors']) assert.ok(text.includes(t), t);
+  assert.ok(RANKING_TOOL_SPECS.some((t) => t.name === 'set_ranking_majors'));
+  assert.match(majorsPrompt([]), /ask me to confirm/);
 });

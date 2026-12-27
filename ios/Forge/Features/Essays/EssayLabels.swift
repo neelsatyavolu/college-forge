@@ -25,6 +25,8 @@ enum EssayLabels {
 
     /// A school's title and subtitle: the full name when the stored short name is cut mid-word, and no subtitle
     /// when it only repeats the title. "--" in catalog names reads as an en dash.
+    private static let shortNameMax = 28
+
     static func schoolTitle(name rawName: String, short rawShort: String) -> (title: String, subtitle: String?) {
         let name = rawName.replacingOccurrences(of: #"\s*--\s*"#, with: "–", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -32,9 +34,17 @@ enum EssayLabels {
         if short.isEmpty { return (name, nil) }
         if rawName.hasPrefix(short) && rawName.count > short.count {
             let next = rawName[rawName.index(rawName.startIndex, offsetBy: short.count)]
-            let cutMidWord = next.isASCII && (next.isLetter || next.isNumber)
-            return (cutMidWord ? name : short, nil)
+            // Stored short names stop at 28 characters, sometimes mid-word and sometimes between words.
+            let cut = next.isASCII && (next.isLetter || next.isNumber) || short.count >= shortNameMax - 1
+            return (cut ? name : short, nil)
         }
         return (short, !name.isEmpty && name != short ? name : nil)
+    }
+
+    /// A UC campus by its place: "University of California, Los Angeles" is "Los Angeles".
+    static func campusName(_ full: String) -> String {
+        let place = full.replacingOccurrences(of: #"^University of California[\s,–-]*"#, with: "", options: [.regularExpression, .caseInsensitive])
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return place.isEmpty ? full : place
     }
 }

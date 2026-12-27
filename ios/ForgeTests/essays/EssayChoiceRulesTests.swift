@@ -123,6 +123,8 @@ struct EssayChoiceRulesTests {
         #expect(title("University of Southern Calif", "University of Southern California") == ("University of Southern California", nil))
         #expect(title("University of Illinois Urban", "University of Illinois Urbana-Champaign") == ("University of Illinois Urbana-Champaign", nil))
         #expect(title("University of Michigan", "University of Michigan--Ann Arbor") == ("University of Michigan", nil))
+        #expect(title("Washington University in St.", "Washington University in St. Louis") == ("Washington University in St. Louis", nil))
+        #expect(EssayLabels.campusName("University of California San Diego") == "San Diego")
         #expect(title("UCLA", "University of California, Los Angeles") == ("UCLA", "University of California, Los Angeles"))
         #expect(title("", "Binghamton University--SUNY") == ("Binghamton University–SUNY", nil))
     }

@@ -5,7 +5,8 @@
  */
 import type { IncomeBracket, OnboardingListPrefs, Workspace } from "./store";
 import { loadSchoolResearch, type SchoolResearch } from "./school-research";
-import { averageNetPrice, schoolPlace } from "./college-recommendations";
+import { averageNetPrice } from "./college-recommendations";
+import { fullPrice, placeOf, type FullPrice } from "./school-price";
 import { internationalAid, internationalAidLabel } from "./international-aid";
 import { stateCode } from "./profile-fields";
 
@@ -43,17 +44,14 @@ export function outOfStatePublic(place: { state: string; isPublic: boolean } | n
  * What a year would likely cost this family: the average net price for their income bracket, or the
  * full cost of attendance when they won't apply for need-based aid. Null when Forge has no data.
  */
-export function netPriceFor(research: SchoolResearch | null, prefs: OnboardingListPrefs | undefined): NetPrice | null {
-  if (!research) return null;
-  const fact = (key: string) => research.facts.find((f) => f.key === key);
+export function netPriceFor(research: SchoolResearch | null, prefs: OnboardingListPrefs | undefined, full: FullPrice | null): NetPrice | null {
   if (prefs?.needAid === false) {
-    const sticker = fact("sticker_cost");
-    const amount = sticker ? dollars(sticker.value) : null;
-    return amount !== null ? { amount, basis: "sticker", label: `$${amount.toLocaleString("en-US")} full cost (no need-based aid)` } : null;
+    return full ? { amount: full.amount, basis: "sticker", label: `$${full.amount.toLocaleString("en-US")} full ${full.kind === "nonresident" ? "out-of-state " : ""}cost (no need-based aid)` } : null;
   }
+  if (!research) return null;
   const bracket = prefs?.incomeBracket;
   if (!bracket || bracket === "unsure") return null;
-  const f = fact(BRACKET_KEY[bracket]);
+  const f = research.facts.find((x) => x.key === BRACKET_KEY[bracket]);
   const amount = f ? dollars(f.value) : null;
   return amount !== null ? { amount, basis: "income", label: `$${amount.toLocaleString("en-US")} average for your income` } : null;
 }
@@ -74,8 +72,7 @@ export function studentFacts(ws: Workspace, nameOrSlug: string, slug?: string): 
   const residency = (ws.profile.residency || "").trim().toUpperCase();
   // Federal net-price data covers US students only; international aid works differently at every college.
   if (prefs?.citizenship === "international") {
-    const sticker = research?.facts.find((f) => f.key === "sticker_cost");
-    const amount = sticker ? dollars(sticker.value) : null;
+    const amount = fullPrice(nameOrSlug, slug, research, residency, true)?.amount ?? null;
     const noCap = !prefs.budget || BUDGET_CAP[prefs.budget] === null;
     const aidNote = internationalAidLabel(internationalAid(research?.slug ?? slug ?? nameOrSlug));
     return {
@@ -84,14 +81,21 @@ export function studentFacts(ws: Workspace, nameOrSlug: string, slug?: string): 
       supplements: supplementsFor(research), international: true,
     };
   }
-  if (outOfStatePublic(schoolPlace(nameOrSlug, slug), residency) && prefs?.needAid !== false) {
+  const full = fullPrice(nameOrSlug, slug, research, residency);
+  if (outOfStatePublic(placeOf(nameOrSlug, slug), residency) && prefs?.needAid !== false) {
     // The income-bracket average is for residents; a nonresident usually pays much more at a public.
-    const noCap = !!prefs?.budget && BUDGET_CAP[prefs.budget] === null;
-    return { netPrice: null, fitsBudget: noCap ? "yes" : null, supplements: supplementsFor(research), outOfState: true };
+    const cap = prefs?.budget ? BUDGET_CAP[prefs.budget] : undefined;
+    const netPrice: NetPrice | null = full ? { amount: full.amount, basis: "sticker", label: `$${full.amount.toLocaleString("en-US")} full out-of-state cost, before any aid` } : null;
+    // Over budget at full price isn't a "no": a scholarship could still bring it down.
+    return { netPrice, fitsBudget: cap === null || (cap !== undefined && full && full.amount <= cap) ? "yes" : null, supplements: supplementsFor(research), outOfState: true };
+  }
+  // A public college's averages are for residents, so without a home state none of its prices is known to fit.
+  if (!residency && placeOf(nameOrSlug, slug)?.isPublic) {
+    return { netPrice: null, fitsBudget: prefs?.budget && BUDGET_CAP[prefs.budget] === null ? "yes" : null, supplements: supplementsFor(research) };
   }
   // Without a research file, the federal all-incomes average is the best guide; it says so.
   const avg = !research && prefs?.needAid !== false ? averageNetPrice(nameOrSlug, slug) : null;
-  const netPrice = netPriceFor(research, prefs) ?? (avg !== null ? { amount: avg, basis: "average" as const, label: `$${avg.toLocaleString("en-US")} average net price, all incomes` } : null);
+  const netPrice = netPriceFor(research, prefs, full) ?? (avg !== null ? { amount: avg, basis: "average" as const, label: `$${avg.toLocaleString("en-US")} average net price, all incomes` } : null);
   const cap = prefs?.budget ? BUDGET_CAP[prefs.budget] ?? null : null;
   const fitsBudget = netPrice && cap !== null ? (netPrice.amount <= cap ? "yes" : "no") : cap === null && prefs?.budget ? "yes" : null;
   return { netPrice, fitsBudget, supplements: supplementsFor(research) };

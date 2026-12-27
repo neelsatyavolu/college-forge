@@ -137,7 +137,7 @@ function buildGroups(data) {
     {
       key: "common",
       title: "Common App",
-      subtitle: "Personal statement — pick one",
+      subtitle: "Personal statement",
       kind: "common",
       items: (data.essays && data.essays.commonApp) || [],
       colleges: colleges.filter((c) => !isUcCampus(c)),
@@ -153,7 +153,7 @@ function buildGroups(data) {
     groups.push({
       key: UC_APPLICATION_SLUG,
       title: "UC Application",
-      subtitle: ucs.map((c) => c.short || c.name).join(" · "),
+      subtitle: ucs.map(ESSAY_PLAN.campusName).join(", "),
       kind: "uc",
       items,
       colleges: ucs,
@@ -310,29 +310,24 @@ function SidebarItem({ it, active, count, onClick, label, final }) {
   );
 }
 
-/** A school's row in the Essays sidebar: its name, how many prompts are started, campuses, and the deadline. */
+/** A school's row in the Essays sidebar: mark, name over one quiet line (deadline or campuses), and progress in a fixed column. */
 function GroupHeader({ group, logo, open, onToggle, startedCount, totalCount, unfinished, today, done }) {
   const days = group.due ? daysUntil(group.due.date, today) : null;
+  const sub = group.due ? dueLabel(group) : group.subtitle;
   return (
     <button type="button" onClick={onToggle} aria-expanded={open} className={"cf-press cf-essay-group" + (group.kind === "orphan" ? " is-orphan" : "")}>
+      <window.cfApp.SchoolMark name={group.title} logo={logo} />
+      <span className="cf-essay-group__body">
+        <span className="cf-essay-group__title">{group.title}</span>
+        {sub ? <span className="cf-essay-group__sub" title={group.subtitle || sub}>{sub}{unfinished && days != null && days < SOON_DAYS ? <DueChip days={days} /> : null}</span> : null}
+      </span>
+      <span className="cf-essay-group__state">
+        {done ? <><svg className="cf-essay-check" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 8.4 6.6 11.4 12.5 4.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg><span className="cf-sr-only">All essays final</span></>
+          : totalCount > 0 ? <span className="cf-nums" title={`${startedCount} of ${totalCount} started`}><span aria-hidden="true">{startedCount}/{totalCount}</span><span className="cf-sr-only">{startedCount} of {totalCount} started</span></span> : null}
+      </span>
       <svg className="cf-essay-group__chevron" aria-hidden="true" viewBox="0 0 16 16" width="12" height="12">
         <path d={open ? "M4 6l4 4 4-4" : "M6 4l4 4-4 4"} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      {group.college && <window.cfApp.SchoolMark name={group.title} logo={logo} />}
-      <span className="cf-essay-group__body">
-        <span className="cf-essay-group__top">
-          <span className="cf-essay-group__title">{group.title}</span>
-          {done ? <span className="cf-essay-group__done" title="Every essay for this school is marked final"><svg className="cf-essay-check" aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 8.4 6.6 11.4 12.5 4.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg><span className="cf-sr-only">All essays final</span></span> : null}
-        </span>
-        {group.subtitle ? <span className="cf-essay-group__sub" title={group.subtitle}>{group.subtitle}</span> : null}
-        <span className="quad-school-meta">
-          {group.due && <span className="cf-essay-group__due cf-nums">
-            {dueLabel(group)}
-            {unfinished && days < SOON_DAYS ? <DueChip days={days} /> : null}
-          </span>}
-          {totalCount > 0 ? <span className="cf-essay-group__count cf-nums">{startedCount} of {totalCount}</span> : null}
-        </span>
-      </span>
     </button>
   );
 }

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { Workspace } from "./store";
 import { ADJUSTABLE, currentLetter, decisionOf, type TrackedApp } from "./tracker";
 import { classifyOutcome } from "./decision-letter";
+import { schoolScholarships } from "./school-scholarships";
 import { readDecisionWeights } from "./decision-weights";
 
 /**
@@ -59,7 +60,7 @@ export function boardFingerprint(ws: Workspace): string {
   // The offer's updatedAt is left out: saving the same amounts again changes nothing the picks read.
   const offer = (a: TrackedApp) => (a.aidOffer ? { ...a.aidOffer, updatedAt: 0 } : null);
   const input = {
-    apps: boardApps(ws).map((a) => [a.id, standingOf(a), offer(a), a.notes || "", a.decisionNote || "", schoolAwards(ws, a), major(a)]),
+    apps: boardApps(ws).map((a) => [a.id, standingOf(a), offer(a), a.notes || "", a.decisionNote || "", schoolAwards(ws, a), schoolScholarships(ws, a), major(a)]),
     intent: [p.intended || "", p.switchTo || "", p.pathNote || "", p.residency || ""],
     prefs: prefs ? [prefs.budget ?? "", prefs.needAid ?? "", prefs.incomeBracket ?? "", prefs.citizenship ?? "", prefs.notes || "", prefs.settings || [], prefs.size || "", prefs.regions || []] : null,
     interview: iv ? [iv.notes || {}, iv.deep || []] : null,

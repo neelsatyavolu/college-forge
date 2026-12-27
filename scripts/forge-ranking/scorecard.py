@@ -101,6 +101,11 @@ def expit(x):
     return 1 / (1 + np.exp(-x))
 
 
+# The school-wide figure for this year counts some graduate students by mistake; the other years and every program's
+# figures don't: https://collegescorecard.ed.gov/files/GraduateStudentsEarningsErrata.pdf (October 15, 2026).
+MIXED_YEAR = "4YR"
+
+
 def pay_school(d: pd.DataFrame, nat: pd.DataFrame, inst=None, years=PAY_YEARS) -> School:
     n = nat.loc[d["CIPCODE"]]
     y = np.column_stack([np.log(d[f"EARN_MDN_{h}"]) - n[f"mdn_{h}"].to_numpy() for h in years]).astype(float)
@@ -112,6 +117,7 @@ def pay_school(d: pd.DataFrame, nat: pd.DataFrame, inst=None, years=PAY_YEARS) -
     w = w / w.sum()
     wide = None
     if inst is not None:
+        inst = {**inst.to_dict(), f"MD_EARN_WNE_{MIXED_YEAR}": np.nan}
         mix = np.array([np.nansum(w * n[f"mdn_{h}"].to_numpy()) / w[np.isfinite(n[f"mdn_{h}"].to_numpy())].sum() if np.isfinite(n[f"mdn_{h}"].to_numpy()).any() else np.nan for h in years])
         wide = np.log(np.array([inst.get(f"MD_EARN_WNE_{h}", np.nan) for h in years], float)) - mix
     return School(d["field"].to_numpy(), y, noise, w, wide)

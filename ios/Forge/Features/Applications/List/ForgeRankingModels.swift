@@ -13,6 +13,8 @@ struct ForgeRankingResponse: Decodable, Sendable {
     let rows: [ForgeRankingRow]
     /// The student's applications in ranking order.
     let mine: [ForgeRankingMine]
+    /// What to paste into an AI agent to set majors school by school; nil without applications or from an older server.
+    var majorsPrompt: String?
 
     func row(_ id: Int) -> ForgeRankingRow? { rows.first { $0.id == id } }
 
@@ -56,6 +58,12 @@ struct ForgeRankingMine: Decodable, Hashable, Sendable {
 }
 
 struct ForgeRankingRow: Decodable, Hashable, Sendable, Identifiable {
+    /// Another picked major it offers, and the career place that major would give it.
+    struct Also: Decodable, Hashable, Sendable {
+        let major: String
+        let career: Int
+    }
+
     /// Places among the ranked schools, 1 is best.
     struct Parts: Decodable, Hashable, Sendable {
         let career: Int
@@ -90,6 +98,8 @@ struct ForgeRankingRow: Decodable, Hashable, Sendable, Identifiable {
     let score: Double
     /// The major it is scored on; nil for all its majors together.
     let major: String?
+    /// Best first; nil from an older server.
+    var also: [Also]?
     let offersNone: Bool
     let parts: Parts
     let pillars: Pillars

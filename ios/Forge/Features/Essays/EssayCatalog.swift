@@ -78,9 +78,9 @@ enum EssayCatalog {
             if key != ucKey && !seen.insert(key).inserted { continue }
             if key == ucKey {
                 if campuses.isEmpty { rows.append(EssaySchool(key: ucKey, title: "UC Application", subtitle: "", writing: true)) }
-                campuses.append(displayName(college))
+                campuses.append(campusName(college))
             } else {
-                rows.append(EssaySchool(key: key, title: displayName(college), subtitle: "", writing: true))
+                rows.append(EssaySchool(key: key, title: EssayLabels.schoolTitle(name: college.name, short: college.short).title, subtitle: "", writing: true))
             }
         }
         return rows.map { row in
@@ -110,7 +110,7 @@ enum EssayCatalog {
     }
 
     private static func allGroups(colleges: [College], essays: EssaySet, today: String) -> [EssayGroup] {
-        var groups = [EssayGroup(key: commonKey, title: "Common App", subtitle: "Personal statement — pick one",
+        var groups = [EssayGroup(key: commonKey, title: "Common App", subtitle: "Personal statement",
                                  kind: .common, essays: essays.commonApp)]
         let supplements = essays.supplements
         let ucs = colleges.filter(isUCCampus)
@@ -120,7 +120,7 @@ enum EssayCatalog {
 
         if !ucs.isEmpty {
             groups.append(EssayGroup(key: ucKey, title: "UC Application",
-                                     subtitle: ucs.map(displayName).joined(separator: " · "),
+                                     subtitle: ucs.map(campusName).joined(separator: ", "),
                                      kind: .uc, essays: supplements[ucKey] ?? [],
                                      due: EssayDeadline.next(for: ucs, today: today)))
         }
@@ -179,8 +179,8 @@ enum EssayCatalog {
         return name.trimmingCharacters(in: .whitespaces) == "ucla"
     }
 
-    private static func displayName(_ college: College) -> String {
-        college.short.isEmpty ? (college.name.isEmpty ? college.slug : college.name) : college.short
+    private static func campusName(_ college: College) -> String {
+        EssayLabels.campusName([college.name, college.short, college.slug].first { !$0.isEmpty } ?? "")
     }
 }
 

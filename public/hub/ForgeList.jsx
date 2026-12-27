@@ -67,23 +67,26 @@ function MajorChoices({ majors, chosen, onChange, disabled, label }) {
   );
 }
 
-function MajorsBar({ view, busy, onSave }) {
+function MajorsBar({ view, busy, onSave, prompt }) {
   const [open, setOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState("");
+  const copyPrompt = async () => {
+    try { await navigator.clipboard.writeText(prompt); setCopied("Copied. Paste it into your AI agent."); } catch (e) { setCopied("Couldn’t copy"); }
+    setTimeout(() => setCopied(""), 3000);
+  };
   const labelOf = (k) => (view.majors.find((m) => m.key === k) || {}).label || k;
-  const { majors, source } = view.picks;
+  const { majors } = view.picks;
   return (
-    <section className="fl-majors" aria-label="Majors that count">
+    <section className={"fl-majors" + (open ? " is-open" : "")} aria-label="Majors that count">
       <div className="fl-majors__line">
         <span className="fl-majors__label">Scored on</span>
         {majors.length ? majors.map((k) => (
           <button key={k} type="button" className="fl-chip" disabled={busy} aria-label={`Remove ${labelOf(k)}`} onClick={() => onSave({ targets: majors.filter((x) => x !== k) })}>{labelOf(k)}<span aria-hidden="true">×</span></button>
         )) : <span className="fl-majors__none">all majors</span>}
         <button type="button" className="cf-link-btn" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Done" : majors.length ? "Change majors" : "Pick your majors"}</button>
+        {prompt ? <button type="button" className="cf-link-btn" title="For an AI agent connected to Forge: it checks which majors you could switch into at each school and sets them" onClick={copyPrompt}>{copied || "Copy prompt to select majors"}</button> : null}
       </div>
       {open ? <MajorChoices majors={view.majors} chosen={majors} disabled={busy} label="Majors that count" onChange={(targets) => onSave({ targets })} /> : null}
-      <p className="fl-note">{majors.length
-        ? `Each college is scored on its best one of these${source === "intended" ? ", taken from your profile" : ""}.`
-        : "Each college’s majors are compared with the same majors elsewhere."}</p>
     </section>
   );
 }
@@ -119,7 +122,7 @@ function RowDetail({ row, view, busy, onSave }) {
   ].filter(([, v]) => v);
   return (
     <div className="fl-detail">
-      <p className="fl-detail__lead">{row.listed ? `#${row.rank}` : `Outside the ranking; it would be about #${row.rank}`}, likely between {row.range[0]} and {row.range[1]} once estimate error counts. {row.offersNone ? "It offers none of your majors, so it is scored on all of its own and listed after the colleges that do." : row.major ? `Scored on ${labelOf(row.major)}.` : "Scored on all of its majors."}</p>
+      <p className="fl-detail__lead">{row.listed ? `#${row.rank}` : `Outside the ranking; it would be about #${row.rank}`}, likely between {row.range[0]} and {row.range[1]} once estimate error counts. {row.offersNone ? "It offers none of your majors, so it is scored on all of its own and listed after the colleges that do." : row.major ? `Scored on ${labelOf(row.major)}${row.also.length ? `, its strongest of your majors for career (#${row.parts.career}). ${row.also.map((o) => `${labelOf(o.major)} would be #${o.career}`).join(", ")}.` : "."}` : "Scored on all of its majors."}</p>
       <div className="fl-detail__cols">
         <dl className="fl-places" aria-label={`Place among ${view.count} colleges`}>
           {places.map(([k, n]) => (
@@ -214,21 +217,19 @@ function ForgeList({ apps, chanceOf, extraFor, refreshKey, title }) {
 
   return (
     <div className="cf-page fl">
-      <header className="cf-page-header">
-        <div>
-          <h1 className="cf-page-title">{title || "Ranked list"}</h1>
-          <p className="cf-page-lede">{view ? view.count : 171} colleges ranked on where they lead: 66% career, 15% campus life, 19% U.S. News and Forbes. <a href="/rankings/methodology">How it works</a></p>
-        </div>
+      <header className="fl-top">
+        <h1 className="cf-page-title">{title || "Ranked list"}</h1>
+        {view && apps ? <div className="cf-list-switch" role="group" aria-label="Which colleges">
+          <button type="button" aria-pressed={showMine} onClick={() => { setTab("mine"); setOpen(null); }}>My schools</button>
+          <button type="button" aria-pressed={!showMine} onClick={() => { setTab("all"); setOpen(null); }}>All colleges</button>
+        </div> : null}
+        <p className="cf-page-lede">66% career, 15% campus life, 19% U.S. News and Forbes. {!view ? null : view.picks.majors.length ? `Each college is scored on its best major here${view.picks.source === "intended" ? ", from your profile" : ""}. ` : "Each major is compared with the same major elsewhere. "}<a href="/rankings/methodology">How it works</a></p>
       </header>
       {error ? <p role="alert" className="cf-notice">{error}</p> : null}
       {!view && !error ? <p className="cf-help" role="status">Loading the ranking…</p> : null}
       {view ? <>
-        <MajorsBar view={view} busy={busy} onSave={save} />
         <div className="fl-bar-row">
-          {apps ? <div className="cf-list-switch" role="group" aria-label="Which colleges">
-            <button type="button" aria-pressed={showMine} onClick={() => { setTab("mine"); setOpen(null); }}>My schools</button>
-            <button type="button" aria-pressed={!showMine} onClick={() => { setTab("all"); setOpen(null); }}>All colleges</button>
-          </div> : null}
+          <MajorsBar view={view} busy={busy} onSave={save} prompt={showMine ? view.majorsPrompt : null} />
           {showMine ? (has ? <div className="fl-tools">
             {[["rank", "By rank"], ["chances", "Rank + chances"]].map(([id, label]) => <button key={id} type="button" className={"cf-filter-pill cf-press" + (mode === id ? " is-active" : "")} aria-pressed={mode === id} onClick={() => { setMode(id); flStore(FL_MODE_KEY, id); }}>{label}</button>)}
             <button type="button" className="cf-link-btn" onClick={copy}>{copied || "Copy colleges"}</button>

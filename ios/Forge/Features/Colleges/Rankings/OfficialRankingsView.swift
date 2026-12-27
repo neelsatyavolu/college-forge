@@ -95,8 +95,8 @@ struct OfficialRankingsView: View {
 
     private func sourceLine(_ data: OfficialRankings, rows: Int) -> String {
         var line = data.edition(for: list).map { "\($0) · " } ?? ""
-        line += "top \(list.top)"
-        if rows > list.top { line += " (\(rows) with ties)" }
+        line += list == .forge ? "\(rows) colleges" : "top \(list.top)"
+        if list != .forge, rows > list.top { line += " (\(rows) with ties)" }
         return line
     }
 }

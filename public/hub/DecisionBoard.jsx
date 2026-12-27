@@ -54,7 +54,9 @@ function AidOfferEditor({ school, onSaved, onCancel }) {
 
 const BOARD_SAVE_MS = 500;
 
-/** Saves priorities a moment after the last change. Only the newest save's reply reaches the board. */
+const BOARD_STEP = 5;
+
+/** Priorities as the student types them. They save once they add up to 100; only the newest save's reply reaches the board. */
 function usePriorities(board, onBoard) {
   const [draft, setDraft] = React.useState(null);
   const [error, setError] = React.useState("");
@@ -62,11 +64,13 @@ function usePriorities(board, onBoard) {
   const seq = React.useRef(0);
   const chain = React.useRef(Promise.resolve());
   React.useEffect(() => () => clearTimeout(timer.current), []);
+  const total = (w) => Object.values(w).reduce((t, n) => t + n, 0);
   const change = (weights) => {
     setDraft(weights);
     setError("");
     const mine = ++seq.current;
     clearTimeout(timer.current);
+    if (total(weights) !== 100) return;
     timer.current = setTimeout(() => {
       chain.current = chain.current.then(async () => {
         if (mine !== seq.current) return;
@@ -79,33 +83,35 @@ function usePriorities(board, onBoard) {
       });
     }, BOARD_SAVE_MS);
   };
-  return { weights: draft || board.weights, saving: !!draft, error, change };
+  const weights = draft || board.weights;
+  return { weights, total: total(weights), error, change };
 }
 
 function BoardPriorities({ board, onBoard }) {
-  const { weights, saving, error, change } = usePriorities(board, onBoard);
-  const keys = board.priorities.map((p) => p.key);
-  const total = keys.reduce((t, k) => t + weights[k], 0);
-  const set = (k, v) => { const next = { ...weights, [k]: v }; if (keys.some((x) => next[x] > 0)) change(next); };
-  const changed = keys.some((k) => weights[k] !== board.defaults[k]);
+  const { weights, total, error, change } = usePriorities(board, onBoard);
+  // Changing one leaves the others alone; the total says what's left to give out.
+  const set = (k, v) => change({ ...weights, [k]: Math.max(0, Math.min(100, Math.round(v) || 0)) });
+  const changed = board.priorities.some((p) => weights[p.key] !== board.defaults[p.key]);
+  const left = 100 - total;
   return (
     <section className="db-priorities" aria-labelledby="db-priorities-title">
       <div className="db-head">
         <h2 id="db-priorities-title">What matters to you</h2>
-        {changed ? <button type="button" className="cf-link-btn" onClick={() => change({ ...board.defaults })}>Reset to career first</button> : null}
-        <span className="db-head__note" role="status">{saving ? "Reordering…" : ""}</span>
+        {changed ? <button type="button" className="cf-link-btn" onClick={() => change({ ...board.defaults })}>Reset</button> : null}
+        <span className={"db-head__note" + (left ? " is-off" : "")} role="status">{left ? `${total}% used. ${left > 0 ? `Give out ${left}% more` : `Take ${-left}% away`} to reorder your offers.` : "Adds up to 100%"}</span>
       </div>
-      <div className="db-sliders">
-        {board.priorities.map((p) => {
-          const share = `${Math.round((100 * weights[p.key]) / total)}%`;
-          return (
-            <label key={p.key} className={weights[p.key] ? "" : "is-off"}>
-              <span>{p.label}</span><output>{share}</output>
-              <input type="range" min={0} max={100} step={5} value={weights[p.key]} aria-valuetext={share} onChange={(e) => set(p.key, Number(e.target.value))} />
-              <small>{p.about}</small>
-            </label>
-          );
-        })}
+      <div className="db-weights">
+        {board.priorities.map((p) => (
+          <div key={p.key} className={"db-weight" + (weights[p.key] ? "" : " is-off")}>
+            <label htmlFor={`db-w-${p.key}`}>{p.label}</label>
+            <div className="db-weight__field">
+              <button type="button" aria-label={`${p.label}: ${BOARD_STEP}% less`} disabled={weights[p.key] <= 0} onClick={() => set(p.key, weights[p.key] - BOARD_STEP)}>−</button>
+              <span><input id={`db-w-${p.key}`} inputMode="numeric" maxLength={3} value={weights[p.key]} aria-describedby={`db-a-${p.key}`} onFocus={(e) => e.target.select()} onChange={(e) => set(p.key, Number(e.target.value.replace(/\D/g, "")))} />%</span>
+              <button type="button" aria-label={`${p.label}: ${BOARD_STEP}% more`} disabled={weights[p.key] >= 100} onClick={() => set(p.key, weights[p.key] + BOARD_STEP)}>+</button>
+            </div>
+            <small id={`db-a-${p.key}`}>{p.about}</small>
+          </div>
+        ))}
       </div>
       {error ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>{error}</p> : null}
     </section>
@@ -148,7 +154,7 @@ function OfferRow({ school, place, pick, board, open, onToggle, ...detail }) {
           const n = school.fit.parts[p.key];
           return <span key={p.key} title={n == null ? `${p.label}: no data` : `${p.label}: ${n} out of 100`}><small>{p.label}</small><span className="fl-bar"><i style={{ width: `${n || 0}%` }} /></span><span className="cf-sr-only">{n == null ? "no data" : `${n} out of 100`}</span></span>;
         })}</span> : <span className="db-parts" />}
-        <span className="fl-row__num"><b>{cost}</b><small>{school.cost && school.cost.basis !== "offer" ? "a year, est." : "a year"}</small></span>
+        <span className="fl-row__num"><b>{cost}</b><small>{!school.cost ? "no cost yet" : school.cost.basis !== "offer" ? "a year, est." : "a year"}</small></span>
         <span className="fl-row__num db-fit">{school.fit ? <><b>{school.fit.score.toFixed(0)}</b><small>fit</small></> : null}</span>
         <svg className="fl-row__chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
@@ -193,7 +199,6 @@ function DecisionBoard({ tracker, onTrackerChange, needAid }) {
   const [editing, setEditing] = React.useState(null);
   const [open, setOpen] = React.useState(null);
   const [running, setRunning] = React.useState(false);
-  const [progress, setProgress] = React.useState("");
   const revision = tracker.revision;
 
   React.useEffect(() => {
@@ -205,17 +210,16 @@ function DecisionBoard({ tracker, onTrackerChange, needAid }) {
   const getPicks = async () => {
     setRunning(true);
     setError("");
-    setProgress("Gathering your offers…");
     const before = board && board.picks ? board.picks.madeAt : "";
     try {
       const res = await fetch("/api/ai/decision-plan", { credentials: "same-origin", cache: "no-store" });
       const plan = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(plan.error || "Couldn’t start the comparison.");
-      await window.cfStreamBuildChat(plan.step.prompt, (m) => setProgress(m), { mode: "decision" });
+      await window.cfStreamBuildChat(plan.step.prompt, () => {}, { mode: "decision" });
       const next = await loadBoard();
       setBoard(next);
       if (!next.picks || next.picks.madeAt === before) throw new Error("The AI didn’t save picks. Picks need ChatGPT or Grok connected in Settings.");
-    } catch (e) { setError(e.message); } finally { setRunning(false); setProgress(""); }
+    } catch (e) { setError(e.message); } finally { setRunning(false); }
   };
 
   const schools = board ? board.schools : [];
@@ -233,10 +237,9 @@ function DecisionBoard({ tracker, onTrackerChange, needAid }) {
           <h1 className="cf-page-title">Decision board</h1>
           <p className="cf-page-lede">Your offers, ordered by what matters to you.{board && board.targets.length ? ` Career is judged for ${board.targets.join(", ")}.` : ""} Only you see this page.</p>
         </div>
-        {offers.length ? <div className="cf-row-actions"><Button size="sm" disabled={running} onClick={getPicks}>{running ? "Comparing…" : picks ? "Refresh AI picks" : offers.length > 1 ? "Ask AI for two picks" : "Ask AI about it"}</Button></div> : null}
+        {offers.length ? <div className="cf-row-actions"><Button size="sm" disabled={running} onClick={getPicks}>{running ? "Comparing your offers…" : picks ? "Refresh AI picks" : offers.length > 1 ? "Ask AI for two picks" : "Ask AI about it"}</Button></div> : null}
       </header>
       {error ? <div role="alert" className="cf-notice">{error}</div> : null}
-      {running && progress ? <p className="cf-help" role="status" style={{ marginBottom: 16 }}>{progress}</p> : null}
       {!board && !error ? <p className="cf-help" role="status">Loading your offers…</p> : null}
       {board && !schools.length ? <div className="cf-empty">No offers yet. When you record an admission on <a href="#decisions">Decisions</a>, the school shows up here.</div> : null}
 
