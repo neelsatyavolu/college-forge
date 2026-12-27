@@ -384,6 +384,8 @@ export type Workspace = {
   calendarPrefs?: CalendarPrefsEdit;
   /** The AI's two picks among admitted schools (lib/decision-board.ts). The student's alone: never in share links. */
   decisionBoard?: unknown;
+  /** What counts on the Decision board (lib/decision-weights.ts); career first when unset. */
+  decisionWeights?: unknown;
 };
 
 export function emptyWorkspace(): Workspace {

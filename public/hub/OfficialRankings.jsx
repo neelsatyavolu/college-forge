@@ -1,9 +1,8 @@
-// The Official rankings tab: the Forge ranking (a weighted average of the others),
-// then U.S. News, liberal arts, Forbes, Niche, WSJ and Princeton Review lists as
-// published, each school expandable to its facts and its ranks on the other lists.
+// The Official rankings tab: U.S. News, liberal arts, Forbes, Niche, WSJ and Princeton Review lists as published,
+// each school expandable to its facts and its ranks on the other lists, and Pay: every four-year college ordered
+// by the federal median pay of its graduates and nothing else.
 
 const OFFICIAL_LISTS = [
-  { id: "forge", label: "Forge", title: "Forge ranking", top: 100 },
   { id: "usn", label: "U.S. News", title: "U.S. News National Universities", top: 100 },
   { id: "lac", label: "Liberal arts", title: "U.S. News National Liberal Arts Colleges", top: 50 },
   { id: "forbes", label: "Forbes", title: "Forbes America’s Top Colleges", top: 100 },
@@ -11,6 +10,7 @@ const OFFICIAL_LISTS = [
   { id: "wsj", label: "WSJ", title: "WSJ/College Pulse Best Colleges in the U.S.", top: 100 },
   { id: "prPublic", label: "Best value public", title: "Princeton Review Top 50 Best Value Colleges (Public)", top: 50 },
   { id: "prPrivate", label: "Best value private", title: "Princeton Review Top 50 Best Value Colleges (Private)", top: 50 },
+  { id: "pay", label: "Pay", title: "Median pay 4 years after graduating" },
 ];
 const OTHER_LABEL = {
   usn: "U.S. News", lac: "U.S. News liberal arts", forbes: "Forbes", niche: "Niche", wsj: "WSJ",
@@ -72,7 +72,6 @@ function OfficialFacts({ row, listId }) {
     ["Setting", f.setting],
   ];
   if (listId === "niche" && row.reviews) facts.push(["Niche reviews", row.stars ? `${row.stars} ★ from ${fmtCount(row.reviews)}` : fmtCount(row.reviews)]);
-  if (listId === "forge" && row.avg != null) facts.unshift(["Weighted average rank", row.avg.toFixed(1)]);
   const shown = facts.filter(([, v]) => v);
   const others = Object.entries(row.elsewhere || {});
   return (
@@ -104,6 +103,56 @@ function OfficialActions({ school, onList, busy, onAdd }) {
   );
 }
 
+const PAY_STEP = 100;
+
+/** Colleges by published federal pay, overall or in one major. Nothing is estimated: a withheld figure isn't listed. */
+function PayRanking({ actionsFor, addError }) {
+  const { SchoolMark } = window.cfApp;
+  const [major, setMajor] = React.useState("");
+  const [state, setState] = React.useState({ data: null, error: "" });
+  const [query, setQuery] = React.useState("");
+  const [shown, setShown] = React.useState(PAY_STEP);
+  React.useEffect(() => {
+    let live = true;
+    setShown(PAY_STEP);
+    fetch("/api/rankings/pay" + (major ? "?major=" + encodeURIComponent(major) : ""), { credentials: "same-origin" })
+      .then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error); return j; })
+      .then((data) => { if (live) setState({ data, error: "" }); })
+      .catch(() => { if (live) setState((s) => ({ ...s, error: "Couldn’t load the pay list. Reload the page to try again." })); });
+    return () => { live = false; };
+  }, [major]);
+  const { data, error } = state;
+  const q = nameKey(query);
+  const rows = data ? data.rows.filter((r) => !q || nameKey([r.name, r.city, r.state].join(" ")).includes(q)) : [];
+  return (
+    <section aria-label="Colleges by pay">
+      <div className="cf-orank__bar">
+        <label className="fl-select">Major <select value={major} onChange={(e) => setMajor(e.target.value)}>
+          <option value="">All majors</option>
+          {(data ? data.majors : []).map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
+        </select></label>
+        <label className="cf-orank__search"><span className="cf-sr-only">Search this list</span><input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAY_STEP); }} placeholder="Search this list" /></label>
+      </div>
+      {[error, addError].filter(Boolean).map((m) => <p key={m} role="alert" className="cf-help" style={{ color: "var(--error)" }}>{m}</p>)}
+      {data ? <p className="cf-help cf-orank__about">{data.rows.length.toLocaleString("en-US")} colleges with a published figure. {data.note}</p> : error ? null : <p className="cf-help" role="status">Loading pay…</p>}
+      {rows.length ? <ol className="cf-apps-list cf-orank">
+        {rows.slice(0, shown).map((r) => (
+          <li key={r.id} className="cf-orank__item"><div className="cf-orank__line">
+            <div className="cf-orank__row fl-payrow">
+              <span className="cf-orank__pos">{r.rank}</span>
+              <SchoolMark name={r.name} logo={r.logo} />
+              <span className="cf-orank__name">{r.name.replace("--", ", ")}</span>
+              <span className="fl-row__num"><b>{fmtMoney(r.pay)}</b><small>{r.graduates ? `${fmtCount(r.graduates)} graduates` : r.state}</small></span>
+            </div>
+            {actionsFor(r)}
+          </div></li>
+        ))}
+      </ol> : data ? <div className="cf-empty">No college here matches “{query.trim()}”.</div> : null}
+      {rows.length > shown ? <button type="button" className="cf-filter-pill cf-press fl-more" onClick={() => setShown(rows.length)}>Show all {rows.length.toLocaleString("en-US")}</button> : null}
+    </section>
+  );
+}
+
 function OfficialRankings({ data: workspace, onWorkspaceChange }) {
   const { SchoolMark } = window.cfApp;
   const { data, error } = useOfficialRankings();
@@ -121,7 +170,7 @@ function OfficialRankings({ data: workspace, onWorkspaceChange }) {
     setBusySlug(null);
   };
   const [listId, setListId] = React.useState(() => {
-    try { const v = localStorage.getItem(OFFICIAL_TAB_KEY); return OFFICIAL_LISTS.some((l) => l.id === v) ? v : "forge"; } catch (e) { return "forge"; }
+    try { const v = localStorage.getItem(OFFICIAL_TAB_KEY); return OFFICIAL_LISTS.some((l) => l.id === v) ? v : "usn"; } catch (e) { return "usn"; }
   });
   const [open, setOpen] = React.useState(null);
   const pick = (id) => { setListId(id); setOpen(null); try { localStorage.setItem(OFFICIAL_TAB_KEY, id); } catch (e) {} };
@@ -129,6 +178,7 @@ function OfficialRankings({ data: workspace, onWorkspaceChange }) {
   const rows = data ? data.lists[listId] || [] : [];
   const edition = data && data.editions ? data.editions[EDITION_KEY[listId] || listId] : "";
   const q = nameKey(query);
+  const actionsFor = (r) => { const school = catalogFor(catalog, r); return <OfficialActions school={school} onList={!!school && listed.has(school.slug)} busy={!!school && busySlug === school.slug} onAdd={add} />; };
   const shownRows = q ? rows.filter((r) => nameKey([r.name, r.city, r.state].join(" ")).includes(q)) : rows;
 
   return (
@@ -136,7 +186,7 @@ function OfficialRankings({ data: workspace, onWorkspaceChange }) {
       <header className="cf-page-header">
         <div>
           <h1 className="cf-page-title">Official rankings</h1>
-          <p className="cf-page-lede">The published lists, in the publishers’ own order, and the Forge ranking: a weighted average of them (<a href="/rankings/methodology">how it works</a>). Open a school for its admit rate, test scores, cost and where it lands on the other lists.</p>
+          <p className="cf-page-lede">The published lists in the publishers’ own order, and colleges by federal pay data alone. Forge’s own ranking is on the <a href="#list">List</a> tab.</p>
         </div>
       </header>
       {error ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>Couldn’t load the rankings. Reload the page to try again.</p> : null}
@@ -144,27 +194,26 @@ function OfficialRankings({ data: workspace, onWorkspaceChange }) {
       <div className="cf-orank__lists" role="group" aria-label="Ranking list">
         {OFFICIAL_LISTS.map((l) => (
           <button key={l.id} type="button" aria-pressed={listId === l.id} className={"cf-filter-pill cf-press" + (listId === l.id ? " is-active" : "")} onClick={() => pick(l.id)}>
-            {l.label} <span className="cf-nums" style={{ opacity: 0.7 }}>{l.top}</span>
+            {l.label}{l.top ? <> <span className="cf-nums" style={{ opacity: 0.7 }}>{l.top}</span></> : null}
           </button>
         ))}
       </div>
-      {data ? (
+      {listId === "pay" ? <PayRanking actionsFor={actionsFor} addError={addError} /> : null}
+      {data && listId !== "pay" ? (
         <section aria-label={list.title}>
           <div className="cf-orank__bar">
-            <p className="cf-orank__source">{list.title}{edition && listId !== "forge" ? `, ${edition}` : ""} · top {list.top}{rows.length > list.top ? ` (${rows.length} with ties)` : ""}</p>
+            <p className="cf-orank__source">{list.title}{edition ? `, ${edition}` : ""} · top {list.top}{rows.length > list.top ? ` (${rows.length} with ties)` : ""}</p>
             <label className="cf-orank__search">
               <span className="cf-sr-only">Search this list</span>
               <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search this list" />
             </label>
           </div>
-          {listId === "forge" ? <p className="cf-help cf-orank__about">Each school’s ranks averaged with fixed weights: U.S. News and Forbes count fully, Niche ¾, WSJ ½ and the Princeton Review ¼. Liberal arts and Princeton Review ranks count at the national rank of the same standing. A school needs U.S. News plus Niche’s worth of weight or more to be ranked, so one list alone can’t place it.</p> : null}
           {addError ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>{addError}</p> : null}
           {shownRows.length ? (
           <ol className="cf-apps-list cf-orank">
             {shownRows.map((r) => {
               const key = `${listId}-${r.rank}-${r.name}`;
               const isOpen = open === key;
-              const school = catalogFor(catalog, r);
               return (
                 <li key={key} className={"cf-orank__item" + (isOpen ? " is-open" : "")}>
                   <div className="cf-orank__line">
@@ -175,7 +224,7 @@ function OfficialRankings({ data: workspace, onWorkspaceChange }) {
                       <span className="cf-orank__place">{[r.city, r.state].filter(Boolean).join(", ")}</span>
                       <svg className="cf-orank__chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </button>
-                    <OfficialActions school={school} onList={!!school && listed.has(school.slug)} busy={!!school && busySlug === school.slug} onAdd={add} />
+                    {actionsFor(r)}
                   </div>
                   {isOpen ? <OfficialFacts row={r} listId={listId} /> : null}
                 </li>

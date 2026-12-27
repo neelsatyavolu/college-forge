@@ -285,7 +285,10 @@ export interface NextDate {
 /** The round a decision comes in: a deferred application is read again with Regular Decision. */
 export const decisionRound = (app: TrackedApp): string => (app.status === "deferred" ? "RD" : effectiveRound(app));
 
+/** Null once the decision is in, opened or not, whatever date was expected. A deferral waits for its next one. */
 export function decisionDateOf(app: TrackedApp, today: string, cycleShift = 0): NextDate | null {
+  const { state } = decisionOf(app);
+  if (state === "hidden" || (state !== "none" && app.status !== "deferred")) return null;
   const saved = app.decisionDate || app.portal?.decisionDate || "";
   // After a deferral the early round's date has passed; the Regular Decision date (saved later, or estimated) is next.
   const exact = app.status === "deferred" && saved <= today ? "" : saved;

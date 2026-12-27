@@ -10,7 +10,7 @@ const RANK_LISTS = [
   ["wsj", "WSJ", "Best Colleges"],
   ["prPrivate", "Princeton Review", "Best value, private"],
   ["prPublic", "Princeton Review", "Best value, public"],
-  ["forge", "Forge", "Career outcomes"],
+  ["forge", "Forge", "Our ranking"],
 ];
 
 const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "source"; } };

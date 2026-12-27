@@ -150,10 +150,10 @@ export function logoFinder(catalog = []) {
   return (name, website) => byDomain.get(domainOf(website)) || byName.get(schoolKey(name)) || null;
 }
 
-/** Every list's id, in tab order. "forge" is the weighted average of the others (public/hub/rank-list.js). */
+/** Every list's id, in tab order. "forge" is added by scripts/forge-ranking/write-list.mjs. */
 export const LIST_IDS = ["forge", "usn", "lac", "forbes", "niche", "wsj", "prPublic", "prPrivate"];
 
-export function buildOfficial({ usn, lac, forbesAll, niche, editions, generated, catalog = [], extra, forge }) {
+export function buildOfficial({ usn, lac, forbesAll, niche, editions, generated, catalog = [], extra }) {
   const logoOf = logoFinder(catalog);
   const forbesTop = forbesAll.filter((s) => s.rank <= 100);
   const lists = {
@@ -167,7 +167,6 @@ export function buildOfficial({ usn, lac, forbesAll, niche, editions, generated,
     lists.prPublic = extra.prPublic.map(withPlace);
     lists.prPrivate = extra.prPrivate.map(withPlace);
   }
-  if (forge) lists.forge = forge.filter((s) => s.rank <= 100);
   const rankIn = {};
   const deep = { usn, lac, forbes: forbesAll, niche, ...(extra ? { wsj: extra.wsj, prPublic: extra.prPublic, prPrivate: extra.prPrivate } : {}) };
   for (const [id, list] of Object.entries(deep)) {
@@ -175,7 +174,7 @@ export function buildOfficial({ usn, lac, forbesAll, niche, editions, generated,
     for (const s of list) if (!rankIn[id].has(schoolKey(s.name))) rankIn[id].set(schoolKey(s.name), s.rank);
   }
   const forbesFacts = new Map(forbesAll.map((s) => [schoolKey(s.name), s.facts]));
-  // City and state for lists that don't give them (WSJ, the Forge ranking).
+  // City and state for lists that don't give them (WSJ).
   const placeOf = new Map();
   for (const s of [...forbesAll, ...usn, ...lac, ...niche]) {
     const k = schoolKey(s.name);
@@ -208,7 +207,6 @@ export function buildOfficial({ usn, lac, forbesAll, niche, editions, generated,
       }
       const at = placeOf.get(key) || {};
       const row = { rank: s.rank, name: s.name, city: (s.city && String(s.city).trim()) || at.city || null, state: s.state || at.state || null, logo: logoOf(s.name, facts.website), facts, elsewhere };
-      if (id === "forge") row.avg = s.avg;
       if (id === "niche") { row.stars = s.stars ?? null; row.reviews = s.reviews ?? null; }
       return row;
     });

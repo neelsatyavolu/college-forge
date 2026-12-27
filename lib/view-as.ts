@@ -15,7 +15,7 @@ export const VIEW_HEADER = "x-forge-viewing";
 export const VIEW_MAX_AGE_S = 60 * 60;
 
 /** Reads a student's pages need. Uploads, share and calendar links, portals, letters, chats and AI stay closed. */
-const READABLE = new Set(["/api/workspace", "/api/workspace/school", "/api/me", "/api/applications", "/api/applications/catalog", "/api/aid", "/api/colleges/detail", "/api/colleges/search", "/api/colleges/recommendations", "/api/rankings/me", "/api/rankings/path", "/api/workspace/scattergrams", "/api/decisions/board"]);
+const READABLE = new Set(["/api/workspace", "/api/workspace/school", "/api/me", "/api/applications", "/api/applications/catalog", "/api/aid", "/api/colleges/detail", "/api/colleges/search", "/api/colleges/recommendations", "/api/rankings/me", "/api/rankings/path", "/api/rankings/forge", "/api/rankings/pay", "/api/workspace/scattergrams", "/api/decisions/board"]);
 /** Answered as the viewer: leaving view mode and signing out. */
 const OWN = new Set(["/api/view-as", "/api/xanom/logout"]);
 

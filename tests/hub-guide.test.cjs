@@ -12,8 +12,8 @@ Module._resolveFilename = function (request, ...args) {
   const file = path.join(__dirname, '..', request.slice(2));
   return resolve.call(this, /\.(js|json)$/.test(file) ? file : file + '.ts', ...args);
 };
-const { NAV, PAGE_LINKS } = require('../public/hub/nav.js');
-const { HUB_TABS, HUB_PAGES, hubGuide } = require('../lib/hub-guide.ts');
+const { NAV } = require('../public/hub/nav.js');
+const { HUB_TABS, hubGuide } = require('../lib/hub-guide.ts');
 const { emptyWorkspace, getWorkspace, updateWorkspace } = require('../lib/store.ts');
 const { makeHubTools } = require('../lib/hub-tools.ts');
 const { buildHubSystemPrompt } = require('../lib/hub-context.ts');
@@ -29,19 +29,18 @@ async function withStore(run) {
   }
 }
 
-test('every hub tab and page has a copilot guide entry with its sidebar label', () => {
+test('every hub tab has a copilot guide entry with its sidebar label', () => {
   for (const n of NAV) {
     assert.ok(HUB_TABS[n.id], `nav tab "${n.id}" (${n.label}) has no entry in lib/hub-guide.ts`);
     assert.equal(HUB_TABS[n.id].label, n.label, `guide label for "${n.id}" should match the sidebar`);
   }
-  for (const p of PAGE_LINKS) assert.ok(HUB_PAGES[p.href], `page ${p.href} has no entry in lib/hub-guide.ts`);
   for (const id of Object.keys(HUB_TABS)) assert.ok(NAV.some((n) => n.id === id), `guide entry "${id}" is not a tab any more`);
 });
 
 test('every tool the guide names is one the copilot has', () => {
   const { tools } = makeHubTools('guide-names');
   const names = new Set(tools.map((t) => t.name));
-  for (const t of [...Object.values(HUB_TABS), ...Object.values(HUB_PAGES)]) {
+  for (const t of Object.values(HUB_TABS)) {
     for (const tool of t.tools) assert.ok(names.has(tool.split(' ')[0]), `${t.label} names unknown tool ${tool}`);
   }
 });
@@ -56,12 +55,12 @@ test('get_ranked_list and get_official_rankings answer from the same data as the
   const ws = emptyWorkspace();
   await updateWorkspace(id, () => ws);
   const { executeTool } = makeHubTools(id);
-  assert.match(await executeTool('get_ranked_list', '{}'), /empty/);
+  assert.deepEqual(JSON.parse(await executeTool('get_ranked_list', '{}')).applications, []);
   await executeTool('add_application', JSON.stringify({ school: 'Northwestern University' }));
   await executeTool('add_application', JSON.stringify({ school: 'Northeastern University' }));
   const list = JSON.parse(await executeTool('get_ranked_list', '{}'));
-  assert.deepEqual(list.rows.map((r) => r.name), ['Northwestern University', 'Northeastern University']);
-  assert.match(list.how, /not an admission-chance order/);
+  assert.deepEqual(list.applications.map((r) => r.application), ['Northwestern University', 'Northeastern University']);
+  assert.match(list.how, /Not an admission-chance order/);
   const off = JSON.parse(await executeTool('get_official_rankings', JSON.stringify({ schools: ['Northwestern University', 'Nowhere College'] })));
   assert.ok(off.schools[0].ranks.usn > 0);
   assert.equal(Object.keys(off.schools[1].ranks).length, 0);

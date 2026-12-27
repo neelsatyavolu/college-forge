@@ -13,7 +13,7 @@ function NavIcon({ name }: { name: string }) {
 
 type Props = { theme: string; onToggleTheme: () => void; topline: string; section?: string; children: ReactNode };
 
-export default function WorkspaceShell({ theme, onToggleTheme, topline, section = "CAREER RANKINGS", children }: Props) {
+export default function WorkspaceShell({ theme, onToggleTheme, topline, section = "RANKINGS", children }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const [width, setWidth] = useState(1200);
@@ -45,10 +45,9 @@ export default function WorkspaceShell({ theme, onToggleTheme, topline, section 
         <div className="quad-header-inner">
           {brand}
           <nav aria-label="Quick access" className="quad-links">
-            {/* Career rankings is half of the List page, so the List tab is the current one here. */}
-            {links.tabs.map(item => item && <a key={item.id} href={"/hub/index.html#" + item.id} aria-current={item.id === "list" && section === "CAREER RANKINGS" ? "page" : undefined}>{item.tab || item.label}</a>)}
+            {links.tabs.map(item => item && <a key={item.id} href={"/hub/index.html#" + item.id} aria-current={item.id === "list" ? "page" : undefined}>{item.tab || item.label}</a>)}
             <div className="quad-more">
-              <button ref={menuButton} type="button" className={links.tabs.some(item => item?.id === "list") && section === "CAREER RANKINGS" ? "" : "quad-current"} aria-expanded={menuOpen}
+              <button ref={menuButton} type="button" className={links.tabs.some(item => item?.id === "list") ? "" : "quad-current"} aria-expanded={menuOpen}
                 aria-controls="quad-menu" onClick={() => setMenuOpen(v => !v)}>More
                 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
               </button>
@@ -81,7 +80,7 @@ export default function WorkspaceShell({ theme, onToggleTheme, topline, section 
         <main id="rankings-main" className="cf-hub-main" tabIndex={-1}>{children}</main>
         <footer className="cf-workspace-footer">
           <span>College Forge</span>
-          <a href="/rankings/methodology#methodology">Data sources</a>
+          <a href="/rankings/methodology">Data sources</a>
         </footer>
       </div>
     </div>

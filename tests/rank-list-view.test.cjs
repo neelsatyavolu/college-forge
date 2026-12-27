@@ -14,29 +14,23 @@ Module._resolveFilename = function (request, ...args) {
   return resolve.call(this, request, ...args);
 };
 const { buildRankListView } = require('../lib/rank-list-view.ts');
-const { rankList, officialSchools, rankSummary } = require('../public/hub/rank-list.js');
-const careerData = require('../public/data/career-ranking.json');
-const official = require('../public/data/official-rankings.json');
+const { emptyWorkspace } = require('../lib/store.ts');
 const app = (id, name, status = 'planning', round = 'RD') => ({ id, name, status, round });
+const ws = (apps, extra = {}) => { const w = emptyWorkspace(); return { ...w, ...extra, tracker: { ...w.tracker, apps } }; };
 
-test('the app List matches the web List order and ranks', () => {
-  const apps = [app('g', 'Gotham University'), app('a', 'Arizona State University', 'admitted'), app('c', 'Cornell University', 'committed', 'ED'), app('m', 'University of Michigan', 'in_progress', 'EA')];
-  const view = buildRankListView(apps, careerData, official, null);
-  const web = rankList(apps, careerData.schools, officialSchools(official), official.extra, null);
-  assert.ok(web.every((r) => r.ranks.kickstart == null));
-  assert.deepEqual(view.rows.map((r) => r.id), web.map((r) => r.app.id));
-  assert.equal(view.rows.at(-1).id, 'g');
-  assert.equal(view.rows.at(-1).position, null);
-  assert.equal(view.rows.at(-1).summary, 'Not ranked');
+test('released iPhone apps get the Forge ranking in the shape they know', () => {
+  const view = buildRankListView(ws([app('g', 'Gotham University'), app('a', 'Arizona State University', 'admitted'), app('c', 'Cornell University', 'committed', 'ED'), app('m', 'University of Michigan', 'in_progress', 'EA')]));
+  assert.deepEqual(view.rows.at(-1), { id: 'g', name: 'Gotham University', position: null, average: null, summary: 'Not ranked', detail: 'Not ranked', outcome: null });
   assert.deepEqual(view.rows.slice(0, 3).map((r) => r.position), [1, 2, 3]);
-  assert.equal(view.rows[0].summary, rankSummary(web[0].ranks).text);
-  assert.equal(view.rows[0].average, Math.round(web[0].avg * 10) / 10);
+  const ranks = view.rows.slice(0, 3).map((r) => r.average);
+  assert.deepEqual(ranks, [...ranks].sort((x, y) => x - y));
+  assert.match(view.rows[0].summary, /^Forge #\d+ · U\.S\. News #\d+/);
   assert.equal(view.rows.find((r) => r.id === 'c').outcome, 'committed');
   assert.equal(view.rows.find((r) => r.id === 'a').outcome, 'admitted');
-  assert.equal(view.rows.find((r) => r.id === 'm').outcome, null);
   assert.match(view.copyText, /Cornell University - ED1/);
 });
 
-test('no applications gives an empty list', () => {
-  assert.deepEqual(buildRankListView([], careerData, official, null), { rows: [], copyText: '' });
+test('no applications or no workspace gives an empty list', () => {
+  assert.deepEqual(buildRankListView(ws([])), { rows: [], copyText: '' });
+  assert.deepEqual(buildRankListView(null), { rows: [], copyText: '' });
 });

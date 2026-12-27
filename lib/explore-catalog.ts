@@ -11,6 +11,7 @@ import type { College } from "./store";
 import { isHttpUrl, slugify } from "./colleges";
 import { aidsNoInternationals, internationalAid, internationalAidLabel } from "./international-aid";
 import { nursingAdmission } from "./nursing-admission";
+import { federalRange } from "./federal-data";
 import { exploreNotes, researchFlagsFor, type ResearchFlags } from "./explore-notes";
 import { SWITCH_LABELS } from "./career-ranking";
 
@@ -46,7 +47,7 @@ export const LIST_LABELS = {
   wsj: "WSJ/College Pulse",
   prPublic: "Princeton Review, public",
   prPrivate: "Princeton Review, private",
-  forge: "Forge career ranking",
+  forge: "Forge",
 } as const;
 export type ListKey = keyof typeof LIST_LABELS;
 
@@ -77,7 +78,6 @@ export function ranksFor(c: Pick<CatalogRow, "name" | "slug" | "url">): Partial<
 type CareerRow = {
   id: number;
   niche?: { overall?: string; campus?: string; dorms?: string; food?: string } | null;
-  p25_10?: number; p75_10?: number;
   switch?: { lv: Record<string, number> };
   checked?: boolean;
 };
@@ -86,14 +86,14 @@ const CAREER_BY_ID = new Map(CAREER.schools.map((s) => [s.id, s]));
 const MAJOR_LABEL = new Map(CAREER.meta.majors.map((m) => [m.key, m.label]));
 
 function campusAndSwitching(id: number) {
+  const earningsRange = federalRange(id);
   const s = CAREER_BY_ID.get(id);
-  if (!s) return {};
+  if (!s) return { earningsRange };
   const niche = s.niche && Object.values(s.niche).some(Boolean) ? s.niche : null;
   const switching = s.checked === false ? [] : Object.entries(s.switch?.lv || {})
     .filter(([, lv]) => lv > 0 && SWITCH_LABELS[String(lv)])
     .map(([key, lv]) => ({ major: MAJOR_LABEL.get(key) || key, level: lv, label: SWITCH_LABELS[String(lv)] }));
-  const earnings = typeof s.p25_10 === "number" && typeof s.p75_10 === "number" ? { p25: s.p25_10, p75: s.p75_10 } : null;
-  return { niche, switching, earningsRange: earnings };
+  return { niche, switching, earningsRange };
 }
 
 // ── Rows for the Explore grid ───────────────────────────────────────────────

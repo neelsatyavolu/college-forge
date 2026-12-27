@@ -1,4 +1,5 @@
-// The Decision board: the schools that admitted the student side by side, with the AI's two picks on request.
+// The Decision board: the schools that admitted the student, ordered by what they say matters to them,
+// with the AI's two picks on request (it follows the same priorities).
 // Waitlisted and deferred schools show marked; a decision still covered on the Decisions tab never shows here.
 
 const BOARD_STANDING = { committed: "Committed", admitted: "Admitted", waitlisted: "Waitlisted", deferred: "Deferred" };
@@ -51,60 +52,136 @@ function AidOfferEditor({ school, onSaved, onCancel }) {
   );
 }
 
-function BoardNotes({ items, tone }) {
-  if (!items.length) return null;
-  return <ul className={"cf-board-notes is-" + tone}>{items.map((t) => <li key={t}>{t}</li>)}</ul>;
+const BOARD_SAVE_MS = 500;
+
+/** Saves priorities a moment after the last change. Only the newest save's reply reaches the board. */
+function usePriorities(board, onBoard) {
+  const [draft, setDraft] = React.useState(null);
+  const [error, setError] = React.useState("");
+  const timer = React.useRef(null);
+  const seq = React.useRef(0);
+  const chain = React.useRef(Promise.resolve());
+  React.useEffect(() => () => clearTimeout(timer.current), []);
+  const change = (weights) => {
+    setDraft(weights);
+    setError("");
+    const mine = ++seq.current;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      chain.current = chain.current.then(async () => {
+        if (mine !== seq.current) return;
+        try {
+          const res = await fetch("/api/decisions/board", { method: "PUT", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ weights }) });
+          const j = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(j.error || "Couldn’t save your priorities. Try again.");
+          if (mine === seq.current) { onBoard(j); setDraft(null); }
+        } catch (e) { if (mine === seq.current) { setError(e.message); setDraft(null); } }
+      });
+    }, BOARD_SAVE_MS);
+  };
+  return { weights: draft || board.weights, saving: !!draft, error, change };
 }
 
-function BoardSchoolRow({ school, editing, onEdit, onSaved, hideAidOffer }) {
-  const { SchoolMark } = window.cfApp;
+function BoardPriorities({ board, onBoard }) {
+  const { weights, saving, error, change } = usePriorities(board, onBoard);
+  const keys = board.priorities.map((p) => p.key);
+  const total = keys.reduce((t, k) => t + weights[k], 0);
+  const set = (k, v) => { const next = { ...weights, [k]: v }; if (keys.some((x) => next[x] > 0)) change(next); };
+  const changed = keys.some((k) => weights[k] !== board.defaults[k]);
   return (
-    <li className={"cf-board-row" + (school.pickable ? "" : " is-pending")}>
-      <SchoolMark name={school.name} logo={school.logo} />
-      <div className="cf-board-row__body">
-        <div className="cf-board-row__head">
-          <h3>{school.name}</h3>
-          <span className="cf-board-tag">{BOARD_STANDING[school.standing]}</span>
-          <span className="cf-board-rank" title="Weighted average rank (the List tab)">{school.average == null ? "Not ranked" : `#${school.average.toFixed(1)} avg`}</span>
-        </div>
-        <p className="cf-help">{school.rankSummary}</p>
-        <p className="cf-board-cost">{school.cost ? school.cost.label : school.costNote}</p>
-        {school.awards.length ? <p className="cf-help">Awards: {school.awards.map((a) => a.name + (a.amount ? ` (${a.amount})` : "")).join(", ")}</p> : null}
-        {school.careerCovered ? null : <p className="cf-help">Not in the career data, so no pay or switching facts. That says nothing about the school.</p>}
-        <BoardNotes items={school.pros} tone="pro" />
-        <BoardNotes items={school.cons} tone="con" />
-        {school.switch.length ? <p className="cf-help">Switching: {school.switch.map((s) => `${s.major} ${s.label}`).join(" · ")}</p> : null}
-        {school.notes ? <p className="cf-board-said">Your notes: {school.notes}</p> : null}
-        {school.decisionNote ? <p className="cf-board-said">{school.decisionNote}</p> : null}
-        {editing ? <AidOfferEditor school={school} onSaved={onSaved} onCancel={() => onEdit(null)} /> : school.pickable && !(hideAidOffer && !school.aidOffer) ? (
-          <button type="button" className="cf-link-btn" onClick={() => onEdit(school.id)}>{school.aidOffer ? "Edit aid offer" : "Add aid offer"}</button>
-        ) : null}
+    <section className="db-priorities" aria-labelledby="db-priorities-title">
+      <div className="db-head">
+        <h2 id="db-priorities-title">What matters to you</h2>
+        {changed ? <button type="button" className="cf-link-btn" onClick={() => change({ ...board.defaults })}>Reset to career first</button> : null}
+        <span className="db-head__note" role="status">{saving ? "Reordering…" : ""}</span>
       </div>
+      <div className="db-sliders">
+        {board.priorities.map((p) => {
+          const share = `${Math.round((100 * weights[p.key]) / total)}%`;
+          return (
+            <label key={p.key} className={weights[p.key] ? "" : "is-off"}>
+              <span>{p.label}</span><output>{share}</output>
+              <input type="range" min={0} max={100} step={5} value={weights[p.key]} aria-valuetext={share} onChange={(e) => set(p.key, Number(e.target.value))} />
+              <small>{p.about}</small>
+            </label>
+          );
+        })}
+      </div>
+      {error ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>{error}</p> : null}
+    </section>
+  );
+}
+
+function OfferDetail({ school, editing, onEdit, onSaved, hideAidOffer }) {
+  const list = (title, items, tone) => (items.length ? <div className={"db-notes is-" + tone}><h4>{title}</h4><ul>{items.map((t) => <li key={t}>{t}</li>)}</ul></div> : null);
+  return (
+    <div className="db-detail">
+      <p>{school.rankSummary}{school.fit && school.fit.missing.length ? ". Where there’s no data, it counts as average among your offers." : ""}</p>
+      <div className="db-detail__cols">
+        {list("For it", school.pros, "pro")}
+        {list("Against it", school.cons, "con")}
+        {list("Switching majors", school.switch.map((s) => `${s.major}: ${s.label}`), "plain")}
+      </div>
+      <p>{school.cost ? school.cost.label : school.costNote}</p>
+      {school.awards.length ? <p>Awards: {school.awards.map((a) => a.name + (a.amount ? ` (${a.amount})` : "")).join(", ")}</p> : null}
+      {school.careerCovered ? null : <p>Forge has no career data for this school. That says nothing about the school.</p>}
+      {school.notes ? <p>Your notes: {school.notes}</p> : null}
+      {school.decisionNote ? <p>{school.decisionNote}</p> : null}
+      {editing ? <AidOfferEditor school={school} onSaved={onSaved} onCancel={() => onEdit(null)} /> : school.pickable && !(hideAidOffer && !school.aidOffer) ? (
+        <button type="button" className="cf-link-btn" onClick={() => onEdit(school.id)}>{school.aidOffer ? "Edit aid offer" : "Add aid offer"}</button>
+      ) : null}
+    </div>
+  );
+}
+
+function OfferRow({ school, place, pick, board, open, onToggle, ...detail }) {
+  const { SchoolMark } = window.cfApp;
+  const sub = [BOARD_STANDING[school.standing], school.average == null ? "not ranked" : `Forge #${school.average}`, pick ? `AI pick ${pick}` : null].filter(Boolean).join(" · ");
+  const cost = school.cost ? `$${Math.round(school.cost.amount / 1000)}k` : "—";
+  return (
+    <li className={"db-offer" + (school.pickable ? "" : " is-pending")}>
+      <button type="button" className="db-offer__line" aria-expanded={open} onClick={onToggle}>
+        <span className="fl-row__rank">{place || ""}</span>
+        <SchoolMark name={school.name} logo={school.logo} />
+        <span className="fl-row__name"><b>{school.name}</b><small>{sub}</small></span>
+        {school.fit ? <span className="db-parts">{board.priorities.filter((p) => board.weights[p.key] > 0).map((p) => {
+          const n = school.fit.parts[p.key];
+          return <span key={p.key} title={n == null ? `${p.label}: no data` : `${p.label}: ${n} out of 100`}><small>{p.label}</small><span className="fl-bar"><i style={{ width: `${n || 0}%` }} /></span><span className="cf-sr-only">{n == null ? "no data" : `${n} out of 100`}</span></span>;
+        })}</span> : <span className="db-parts" />}
+        <span className="fl-row__num"><b>{cost}</b><small>{school.cost && school.cost.basis !== "offer" ? "a year, est." : "a year"}</small></span>
+        <span className="fl-row__num db-fit">{school.fit ? <><b>{school.fit.score.toFixed(0)}</b><small>fit</small></> : null}</span>
+        <svg className="fl-row__chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      {open ? <OfferDetail school={school} {...detail} /> : null}
     </li>
   );
 }
 
-function PickCompare({ picks, schools }) {
-  const [a, b] = picks.picks.map((p) => schools.find((s) => s.id === p.appId));
-  if (!a || !b) return null;
-  const cost = (s) => (s.cost ? s.cost.label : "Not known yet");
-  const fixed = [
-    { label: "Average rank", a: a.average == null ? "Not ranked" : a.average.toFixed(1), b: b.average == null ? "Not ranked" : b.average.toFixed(1) },
-    { label: "Yearly cost", a: cost(a), b: cost(b) },
-    { label: "Switching", a: a.switch.map((s) => `${s.major}: ${s.label}`).join("; ") || "—", b: b.switch.map((s) => `${s.major}: ${s.label}`).join("; ") || "—" },
-  ];
-  const rows = [...picks.rows, ...fixed];
+function BoardPicks({ picks, schools, stale }) {
+  const { SchoolMark } = window.cfApp;
+  const chosen = picks.picks.map((p) => ({ ...p, school: schools.find((s) => s.id === p.appId) })).filter((p) => p.school);
   return (
-    <div className="cf-board-compare" role="table" aria-label="Your two picks side by side">
-      <div role="row" className="cf-board-compare__row is-head"><span role="columnheader">Compared</span><span role="columnheader">{a.name}</span><span role="columnheader">{b.name}</span></div>
-      {rows.map((r, i) => (
-        <div role="row" key={r.label + i} className="cf-board-compare__row">
-          <span role="rowheader">{r.label}</span>
-          <span role="cell" data-school={a.name}>{r.a || "—"}</span>
-          <span role="cell" data-school={b.name}>{r.b || "—"}</span>
-        </div>
-      ))}
-    </div>
+    <section className="db-picks" aria-labelledby="db-picks-title">
+      <div className="db-head"><h2 id="db-picks-title">{chosen.length > 1 ? "The AI’s two picks" : "The AI’s pick"}</h2><span className="db-head__note">{new Date(picks.madeAt).toLocaleDateString()}</span></div>
+      {stale ? <p className="cf-notice" role="note">Your priorities, offers or notes changed since these picks. Refresh them to include that.</p> : null}
+      <ol>
+        {chosen.map((p, i) => (
+          <li key={p.appId}>
+            <h3><SchoolMark name={p.school.name} logo={p.school.logo} />{p.school.name}</h3>
+            <p className="db-picks__headline">{p.headline}</p>
+            <p>{p.why}</p>
+            {p.watchOut ? <p className="db-picks__watch">Watch out: {p.watchOut}</p> : null}
+          </li>
+        ))}
+      </ol>
+      {picks.rows.length && chosen.length > 1 ? (
+        <div className="db-table"><table>
+          <thead><tr><td></td>{chosen.map((p) => <th key={p.appId} scope="col">{p.school.name}</th>)}</tr></thead>
+          <tbody>{picks.rows.map((r, i) => <tr key={r.label + i}><th scope="row">{r.label}</th><td>{r.a || "—"}</td><td>{r.b || "—"}</td></tr>)}</tbody>
+        </table></div>
+      ) : null}
+      {picks.summary ? <p className="db-picks__summary">{picks.summary}</p> : null}
+    </section>
   );
 }
 
@@ -114,6 +191,7 @@ function DecisionBoard({ tracker, onTrackerChange, needAid }) {
   const [board, setBoard] = React.useState(null);
   const [error, setError] = React.useState("");
   const [editing, setEditing] = React.useState(null);
+  const [open, setOpen] = React.useState(null);
   const [running, setRunning] = React.useState(false);
   const [progress, setProgress] = React.useState("");
   const revision = tracker.revision;
@@ -141,54 +219,39 @@ function DecisionBoard({ tracker, onTrackerChange, needAid }) {
   };
 
   const schools = board ? board.schools : [];
-  const pickable = schools.filter((s) => s.pickable);
+  const offers = schools.filter((s) => s.pickable);
+  const waiting = schools.filter((s) => !s.pickable);
   const picks = board && board.picks;
-  const byId = (id) => schools.find((s) => s.id === id);
+  const pickOf = (id) => (picks ? picks.picks.findIndex((p) => p.appId === id) + 1 : 0);
+  const row = (s, i) => <OfferRow key={s.id} school={s} place={s.pickable ? i + 1 : null} pick={pickOf(s.id)} board={board} open={open === s.id} onToggle={() => { setOpen(open === s.id ? null : s.id); setEditing(null); }}
+    hideAidOffer={needAid === false} editing={editing === s.id} onEdit={setEditing} onSaved={(t) => { setEditing(null); onTrackerChange(t); }} />;
 
   return (
-    <div className="cf-page">
+    <div className="cf-page db">
       <header className="cf-page-header">
         <div>
           <h1 className="cf-page-title">Decision board</h1>
-          <p className="cf-page-lede">Your offers side by side: what the rankings say, what a year would cost, and your own notes.{board && board.targets.length ? ` Judged for ${board.targets.join(", ")}.` : ""} Only you see this page.</p>
+          <p className="cf-page-lede">Your offers, ordered by what matters to you.{board && board.targets.length ? ` Career is judged for ${board.targets.join(", ")}.` : ""} Only you see this page.</p>
         </div>
-        {pickable.length ? <div className="cf-row-actions"><Button size="sm" disabled={running} onClick={getPicks}>{running ? "Comparing…" : picks ? "Refresh picks" : pickable.length > 1 ? "Get my two picks" : "Get my pick"}</Button></div> : null}
+        {offers.length ? <div className="cf-row-actions"><Button size="sm" disabled={running} onClick={getPicks}>{running ? "Comparing…" : picks ? "Refresh AI picks" : offers.length > 1 ? "Ask AI for two picks" : "Ask AI about it"}</Button></div> : null}
       </header>
       {error ? <div role="alert" className="cf-notice">{error}</div> : null}
       {running && progress ? <p className="cf-help" role="status" style={{ marginBottom: 16 }}>{progress}</p> : null}
       {!board && !error ? <p className="cf-help" role="status">Loading your offers…</p> : null}
       {board && !schools.length ? <div className="cf-empty">No offers yet. When you record an admission on <a href="#decisions">Decisions</a>, the school shows up here.</div> : null}
 
-      {picks ? (
-        <section className="cf-apps-group" aria-labelledby="board-picks">
-          <div className="cf-apps-group__head"><h2 id="board-picks">{picks.picks.length > 1 ? "Your two best picks" : "Your best pick"}</h2><span>{new Date(picks.madeAt).toLocaleDateString()}</span></div>
-          {board.stale ? <p className="cf-notice" role="note">Something changed since these picks were made (an offer, a note or your plans). Refresh them to include it.</p> : null}
-          <ol className="cf-board-picks">
-            {picks.picks.map((p, i) => (
-              <li key={p.appId}>
-                <span className="cf-board-picks__n">{i + 1}</span>
-                <div>
-                  <h3>{(byId(p.appId) || {}).name || "A school no longer on the board"}</h3>
-                  <p className="cf-board-picks__headline">{p.headline}</p>
-                  <p>{p.why}</p>
-                  {p.watchOut ? <p className="cf-help">Watch out: {p.watchOut}</p> : null}
-                </div>
-              </li>
-            ))}
-          </ol>
-          {picks.summary ? <p className="cf-board-summary">{picks.summary}</p> : null}
-          {picks.picks.length > 1 ? <PickCompare picks={picks} schools={schools} /> : null}
+      {offers.length ? <BoardPriorities board={board} onBoard={setBoard} /> : null}
+      {offers.length ? (
+        <section aria-labelledby="db-offers-title">
+          <div className="db-head"><h2 id="db-offers-title">Your offers</h2><span className="db-head__note">Fit is out of 100</span></div>
+          <ol className="cf-apps-list">{offers.map(row)}</ol>
         </section>
-      ) : pickable.length ? (
-        <p className="cf-help" style={{ marginBottom: 24 }}>Ask for picks and your connected AI weighs these schools against your majors, budget and notes. It uses only what’s saved here.</p>
       ) : null}
-
-      {schools.length ? (
-        <section className="cf-apps-group" aria-labelledby="board-all">
-          <div className="cf-apps-group__head"><h2 id="board-all">Every offer</h2><span>{schools.length}</span></div>
-          <ul className="cf-apps-list cf-board-list">
-            {schools.map((s) => <BoardSchoolRow key={s.id} school={s} hideAidOffer={needAid === false} editing={editing === s.id} onEdit={setEditing} onSaved={(t) => { setEditing(null); onTrackerChange(t); }} />)}
-          </ul>
+      {picks ? <BoardPicks picks={picks} schools={schools} stale={board.stale} /> : null}
+      {waiting.length ? (
+        <section aria-labelledby="db-waiting-title">
+          <div className="db-head"><h2 id="db-waiting-title">Still waiting</h2></div>
+          <ul className="cf-apps-list">{waiting.map(row)}</ul>
         </section>
       ) : null}
     </div>

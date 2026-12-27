@@ -1,0 +1,65 @@
+name: Refresh Forge Ranking
+
+# College Scorecard releases new pay data each fall, and U.S. News and Forbes publish by October.
+# Once a year: download the release, collect Niche grades, rebuild the ranking and open a PR,
+# so a person reviews the movers before students see them. The method itself never changes here.
+on:
+  schedule:
+    - cron: "0 14 15 11 *" # Nov 15
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: refresh-forge-ranking
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: astral-sh/setup-uv@v6
+
+      - run: npm ci
+
+      - name: Download College Scorecard
+        run: uv run scripts/forge-ranking/fetch_scorecard.py
+
+      - name: Match the ranked schools
+        run: uv run scripts/forge-ranking/universe.py
+
+      # Niche may refuse the runner; the grades already saved are kept.
+      - name: Collect campus grades
+        continue-on-error: true
+        run: uv run scripts/forge-ranking/fetch_niche.py
+
+      - name: Rebuild the ranking
+        run: |
+          uv run scripts/forge-ranking/build.py
+          node scripts/forge-ranking/write-list.mjs
+
+      - name: Check dataset
+        run: npm test
+
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/refresh-forge-ranking
+          delete-branch: true
+          add-paths: |
+            scripts/forge-ranking/*.json
+            public/data/forge-ranking.json
+            public/data/federal-outcomes.json
+            public/data/official-rankings.json
+          commit-message: "chore: refresh Forge ranking"
+          title: "chore: refresh Forge ranking"
+          body: "Yearly rebuild from the newest College Scorecard release. Before merging: check that the cohort years in docs/forge-ranking/METHODOLOGY.md still match the release, that no school lost its data, and rerun scripts/forge-ranking/validate.py."

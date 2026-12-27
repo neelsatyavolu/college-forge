@@ -15,10 +15,10 @@ import { readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { createRequire } from "node:module";
 import { build } from "esbuild";
 import { existsSync } from "node:fs";
 import { createFetcher } from "./supplements/http.mjs";
+import { forgeRows } from "./forge-ranking/write-list.mjs";
 import { FORBES_URL, parseForbes, buildOfficial, mergeSchools } from "./rankings/official.mjs";
 import { PRINCETON_REVIEW_URL, parsePrincetonReview, parseWsjTable, checkList } from "./rankings/extra.mjs";
 import { NATIONAL, LIBERAL_ARTS, searchPageUrl, parseItem } from "./rankings/usnews.mjs";
@@ -136,10 +136,8 @@ async function main() {
     generated: new Date().toISOString().slice(0, 10),
     catalog: await catalogLogos(),
   };
-  // The Forge ranking is the List tab's weighted average over the lists just built.
-  const { forgeRanking } = createRequire(import.meta.url)("../public/hub/rank-list.js");
-  const forge = forgeRanking(buildOfficial(input).data);
-  const { data, unmatched } = buildOfficial({ ...input, forge });
+  const { data, unmatched } = buildOfficial(input);
+  data.lists.forge = await forgeRows(data.lists);
   for (const [id, list] of Object.entries(data.lists)) console.log(`${id}: ${list.length} schools`);
   const noLogo = Object.entries(data.lists).flatMap(([id, list]) => list.filter((s) => !s.logo).map((s) => `${id}: ${s.name}`));
   if (noLogo.length) console.log(`No logo for ${noLogo.length}:\n  ${noLogo.join("\n  ")}`);

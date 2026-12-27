@@ -8,8 +8,7 @@ const nav = require('../public/hub/nav.js');
 
 test('the hub and the rankings page build their navigation from the one list in nav.js', () => {
   assert.ok(nav.NAV.some((n) => n.id === 'list'));
-  assert.ok(nav.PAGE_LINKS.some((n) => n.href === '/rankings'));
-  for (const n of [...nav.NAV, ...nav.PAGE_LINKS]) {
+  for (const n of nav.NAV) {
     assert.ok(nav.GROUPS.includes(n.group), n.label);
     assert.ok(nav.ICONS[n.icon], n.label);
   }
