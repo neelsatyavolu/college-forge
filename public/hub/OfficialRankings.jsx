@@ -3,6 +3,7 @@
 // by the federal median pay of its graduates and nothing else.
 
 const OFFICIAL_LISTS = [
+  { id: "forge", label: "Forge", title: "Forge ranking, all majors", top: 171 },
   { id: "usn", label: "U.S. News", title: "U.S. News National Universities", top: 100 },
   { id: "lac", label: "Liberal arts", title: "U.S. News National Liberal Arts Colleges", top: 50 },
   { id: "forbes", label: "Forbes", title: "Forbes America’s Top Colleges", top: 100 },
@@ -10,7 +11,7 @@ const OFFICIAL_LISTS = [
   { id: "wsj", label: "WSJ", title: "WSJ/College Pulse Best Colleges in the U.S.", top: 100 },
   { id: "prPublic", label: "Best value public", title: "Princeton Review Top 50 Best Value Colleges (Public)", top: 50 },
   { id: "prPrivate", label: "Best value private", title: "Princeton Review Top 50 Best Value Colleges (Private)", top: 50 },
-  { id: "pay", label: "Pay", title: "Median pay 4 years after graduating" },
+  { id: "pay", label: "Pay", title: "Median pay after graduating" },
 ];
 const OTHER_LABEL = {
   usn: "U.S. News", lac: "U.S. News liberal arts", forbes: "Forbes", niche: "Niche", wsj: "WSJ",
@@ -186,7 +187,7 @@ function OfficialRankings({ data: workspace, onWorkspaceChange }) {
       <header className="cf-page-header">
         <div>
           <h1 className="cf-page-title">Official rankings</h1>
-          <p className="cf-page-lede">The published lists in the publishers’ own order, and colleges by federal pay data alone. Forge’s own ranking is on the <a href="#list">List</a> tab.</p>
+          <p className="cf-page-lede">The published lists in the publishers’ own order, and colleges by federal pay data alone. Forge’s list here covers all majors; pick yours on the <a href="#list">List</a> tab.</p>
         </div>
       </header>
       {error ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>Couldn’t load the rankings. Reload the page to try again.</p> : null}
@@ -202,7 +203,7 @@ function OfficialRankings({ data: workspace, onWorkspaceChange }) {
       {data && listId !== "pay" ? (
         <section aria-label={list.title}>
           <div className="cf-orank__bar">
-            <p className="cf-orank__source">{list.title}{edition ? `, ${edition}` : ""} · top {list.top}{rows.length > list.top ? ` (${rows.length} with ties)` : ""}</p>
+            <p className="cf-orank__source">{list.title}{edition ? `, ${edition}` : ""} · {listId === "forge" ? `${rows.length} colleges` : `top ${list.top}`}{listId !== "forge" && rows.length > list.top ? ` (${rows.length} with ties)` : ""}</p>
             <label className="cf-orank__search">
               <span className="cf-sr-only">Search this list</span>
               <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search this list" />

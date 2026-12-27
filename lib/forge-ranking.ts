@@ -111,6 +111,36 @@ function careerScorer(cells: Cell[], schools: ForgeSchool[], corr: ForgeData["me
   };
 }
 
+/** A major needs this many ranked schools for a school's place in it to mean anything. */
+const MIN_FIELD = 20;
+
+/**
+ * Career scores with no major picked: each of a school's majors against the same major at the ranked schools, on that
+ * major's own scale, averaged by graduates. Averaging pay leads first and scaling after would favor schools that teach
+ * one field: a broad school's average is pulled to the middle, while theirs keeps its full spread.
+ */
+function acrossMajors(schools: ForgeSchool[], majors: string[], corr: ForgeData["meta"]["corr"]): Scored[] {
+  const byMajor = new Map(majors.flatMap((major) => {
+    const cells: Cell[] = schools.flatMap((school) => (school.majors[major] ? [{ school, major, cell: school.majors[major] }] : []));
+    if (cells.filter((c) => c.school.listed).length < MIN_FIELD) return [];
+    const score = careerScorer(cells, schools, corr);
+    return [[major, new Map(cells.map((c) => [c.school.id, score(c)]))] as const];
+  }));
+  const whole = schools.map((school): Cell => ({ school, major: "all", cell: school.majors.all }));
+  const general = whole.map(careerScorer(whole, schools, corr));
+  const averaged = general.map((g) => {
+    const own = [...byMajor.values()].flatMap((m) => m.get(g.school.id) ?? []);
+    if (!own.length) return g;
+    const total = own.reduce((n, o) => n + o.cell.grads + 0.5, 0);
+    const avg = (f: (o: Scored) => number) => own.reduce((n, o) => n + (o.cell.grads + 0.5) * f(o), 0) / total;
+    return { ...g, career: avg((o) => o.career), pillars: Object.fromEntries(PILLARS.map((k) => [k, avg((o) => o.pillars[k])])) as Record<Pillar, number> };
+  });
+  // The error of a school's whole mix is known on the general scale; carry it over as the same share of the spread.
+  const spread = (x: Scored[]) => scale(x.filter((s) => s.school.listed).map((s) => s.career)).s;
+  const ratio = spread(averaged) / spread(general);
+  return averaged.map((s) => ({ ...s, sd: s.sd * ratio }));
+}
+
 /** A school's standing on the published lists: closer to 0 is better; a list it isn't on is left out. */
 function publishedOf(s: ForgeSchool, usn: { m: number; s: number }, forbes: { m: number; s: number }): number | null {
   const parts = [s.usnAs == null ? null : z(-Math.log(s.usnAs), usn), s.forbes == null ? null : z(-Math.log(s.forbes), forbes)].filter((v): v is number => v != null);
@@ -190,15 +220,14 @@ export function rankForge(data: ForgeData, options: RankOptions = {}): ForgeRow[
   const union = [...new Set([...everywhere, ...data.schools.flatMap((s) => own(s) ?? [])])];
   const cells: Cell[] = data.schools.flatMap((school) =>
     union.flatMap((major) => (school.majors[major] ? [{ school, major, cell: school.majors[major] }] : [])));
-  const all: Cell[] = data.schools.map((school) => ({ school, major: "all", cell: school.majors.all }));
-  const general = careerScorer(all, data.schools, data.meta.corr);
+  const general = acrossMajors(data.schools, [...known], data.meta.corr);
   const real = cells.length ? careerScorer(cells, data.schools, data.meta.corr) : null;
 
   const picked = data.schools.map((school, i) => {
     const keys = inPlay(school);
-    if (!keys.length) return { ...general(all[i]), offersNone: false };
+    if (!keys.length) return { ...general[i], offersNone: false };
     const options = keys.flatMap((major) => (school.majors[major] && real ? [real({ school, major, cell: school.majors[major] })] : []));
-    if (!options.length) return { ...general(all[i]), offersNone: true };
+    if (!options.length) return { ...general[i], offersNone: true };
     return { ...options.reduce((a, b) => (b.career > a.career ? b : a)), offersNone: false };
   });
 

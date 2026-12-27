@@ -2,14 +2,14 @@
  "made": "2026-12-26",
  "withheld_majors": {
   "figures": 4284,
-  "error_model": 0.158,
+  "error_model": 0.159,
   "error_school_average": 0.167,
   "error_national_figure": 0.226,
-  "mean_miss": -0.001,
-  "correlation": 0.587,
-  "within_90pct_range": 0.868
+  "mean_miss": 0.002,
+  "correlation": 0.583,
+  "within_90pct_range": 0.866
  },
- "growth_slope": 0.72,
+ "growth_slope": 0.721,
  "next_class": {
   "programs": 4030,
   "correlation_model": 0.764,
@@ -30,6 +30,6 @@
   "spread_error_without": 0.078,
   "top_quarter_correlation_without": 0.696,
   "top_quarter_correlation": 0.699,
-  "growth_correlation": 0.534
+  "growth_correlation": 0.535
  }
 }

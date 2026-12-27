@@ -26,7 +26,7 @@ No reputation, selectivity or published rank enters the career part. Cost, aid a
 
 ### Majors
 
-The student picks the majors that count. Each school is scored on the one where its graduates do best on the career part, in real dollars and real rates. So a major that pays more everywhere is worth more, which is what someone open to several majors would face. With no major picked, a school's graduates are compared with graduates of the same majors nationally, so offering engineering is no advantage by itself.
+The student picks the majors that count. Each school is scored on the one where its graduates do best on the career part, in real dollars and real rates. So a major that pays more everywhere is worth more, which is what someone open to several majors would face. With no major picked, each of a school's majors is scored against the same major at the other ranked schools, on that major's own scale, and the scores are averaged by graduates. So offering engineering is no advantage by itself, and neither is teaching only one field.
 
 Picks can differ per school, because switching majors is open at some colleges and closed at others. Known switching rules are shown but never applied automatically: they have been researched for only some schools, and applying them would penalize exactly those.
 
@@ -85,3 +85,5 @@ All are defects found by review or by checking inputs, not by where a school pla
 - Programs with no national figure are estimated; they had been dropped.
 - Job measures moved from years 1 and 4 to 1 and 5, because the year-4 counts mix two classes.
 - Joint programs count toward each major they name.
+- With no major picked, schools were compared on their average pay lead, scaled afterwards. Averaging pulls a broad school toward the middle and leaves a one-field school its full lead, so a business college could be 1st overall and 23rd in business on the same graduates. Each major is now scored on its own scale first.
+- School-wide pay in year 4 is no longer used to estimate withheld majors, or for the overall Pay list. Unlike years 1 and 5 it rises with a school's share of graduate degrees (correlation 0.33, against -0.11 and -0.13), so it counts people who earned them there.

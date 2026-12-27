@@ -42,7 +42,7 @@ export default function MethodologyPage() {
           <p>U.S. News national universities ranked 100 or better, Forbes colleges ranked 150 or better, and Bentley, which we added. If you applied somewhere else, it is scored the same way when we have its data and shown with the place it would take.</p>
 
           <h2>Your majors</h2>
-          <p>Pick the majors you’d be happy in and each college is scored on the one where its graduates do best. With none picked, a college’s graduates are compared with graduates of the same majors elsewhere, so offering engineering is no advantage by itself.</p>
+          <p>Pick the majors you’d be happy in and each college is scored on the one where its graduates do best. With none picked, each of a college’s majors is scored against the same major elsewhere and the scores are averaged by graduates, so neither offering engineering nor teaching a single field is an advantage by itself.</p>
           <p>Switching majors is easy at some colleges and nearly impossible at others. Once you’ve picked majors, you can set different ones for a single college, so it’s only scored on what you could really study there. A college with none of your majors is listed after the ones that have them.</p>
 
           <h2>When a figure is missing</h2>

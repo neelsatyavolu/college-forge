@@ -42,9 +42,9 @@ struct PayRankingTests {
         #expect(PayRanking.request(major: "cs").query == [URLQueryItem(name: "major", value: "cs")])
     }
 
-    @Test func officialListsHaveNoForgeListAndEndWithPay() {
-        #expect(OfficialRankingList(rawValue: "forge") == nil)
-        #expect(OfficialRankingList.allCases.first == .usn)
+    @Test func officialListsStartWithForgeAndEndWithPay() {
+        #expect(OfficialRankingList.forge.title == "Forge ranking, all majors")
+        #expect(OfficialRankingList.allCases.first == .forge)
         #expect(OfficialRankingList.allCases.last == .pay)
     }
 }

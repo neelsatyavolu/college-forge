@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 from model import fit, posterior
-from scorecard import DATA, HERE, JOB_YEARS, PAY_YEARS, STAY_YEARS, expit, load, majors, national, pay_school, rate_school
+from scorecard import DATA, HERE, JOB_YEARS, MIXED_YEAR, PAY_YEARS, STAY_YEARS, expit, load, majors, national, pay_school, rate_school
 
 ROOT = HERE.parents[1]
 SEED = 20261226
@@ -162,6 +162,10 @@ class Builder:
             cells[key] = {"v": [r(value[k]) for k in ("pay", "work", "above", "rich", "growth")],
                           "sd": [r(sd[k]) for k in ("pay", "work", "above", "rich", "growth")],
                           **self.facts(d, rows, w, theta, rates, base, n, spread, s["id"])}
+        # For the whole school the government publishes pay itself: show that, not our average of its majors.
+        wide = [np.nan if y == MIXED_YEAR else inst.get(f"MD_EARN_WNE_{y}", np.nan) for y in PAY_YEARS]
+        whole = cells["all"]
+        cells["all"] = {**whole, "pay": [money(v) or p for v, p in zip(wide, whole["pay"])], "est": [h for h in whole["est"] if money(wide[h]) is None]}
         return cells, share, price
 
     def facts(self, d, rows, w, theta, rates, base, n, spread, unitid):

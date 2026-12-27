@@ -85,7 +85,7 @@ test('the Pay list is raw published pay, overall and by major, ties sharing a ra
   assert.ok(cs.length > 100 && cs.every((r) => r.graduates > 0));
   assert.deepEqual(payRanking('nope'), []);
   const fed = require('../public/data/federal-outcomes.json');
-  assert.equal(all[0].pay, fed.schools.find((s) => s.id === all[0].id).pay[1]);
+  assert.equal(all[0].pay, fed.schools.find((s) => s.id === all[0].id).pay[2], 'year 5: school-wide year 4 also counts graduate degrees');
   assert.match(JSON.stringify(officialRankingsResult({ list: 'pay', major: 'cs', top: 2 })), /Computer science/i);
 });
 

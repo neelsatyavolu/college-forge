@@ -78,6 +78,15 @@ test('with no majors picked, limiting a one-program school to its own program ch
   assert.deepEqual(rankForge(real, { schoolMajors: { [babson.id]: ['business'] } }), rankForge(real));
 });
 
+test('with no majors picked, teaching one field is no advantage over teaching it equally well among others', () => {
+  const at = (x) => cell(x);
+  // Schools 1-40 teach econ and art; art pay barely differs between schools. School 41 teaches only econ.
+  const broad = Array.from({ length: 40 }, (_, i) => school(i + 1, { econ: at(10 + i / 40), art: at(9 + i / 4000) }));
+  const w = world([...broad, school(41, { econ: at(10 + 30.5 / 40) })]);
+  const r = byId(rankForge(w), 41);
+  assert.ok(Math.abs(r.parts.career - 10) <= 1, `career place ${r.parts.career}`);
+});
+
 test('schools without the major never change the order of those that have it', () => {
   const real = require('../public/data/forge-ranking.json');
   const bent = { ...real, schools: real.schools.map((s) => (s.majors.nursing ? s : { ...s, majors: { ...s.majors, all: { ...s.majors.all, v: s.majors.all.v.map((x, i) => x + (s.id % 7) * (i % 2 ? 1 : -1)) } } })) };

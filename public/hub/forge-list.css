@@ -1,10 +1,15 @@
 /* The Forge ranking list (ForgeList.jsx), the Pay list and the Decision board share these rows. */
-.fl .cf-page-header, .db .cf-page-header { margin-bottom: 0; }
+.db .cf-page-header { margin-bottom: 0; }
+.fl-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; margin-bottom: 14px; }
+.fl-top .cf-page-title { margin: 0; font-size: 34px; line-height: 1.15; }
+.fl-top .cf-list-switch { margin: 0; }
+.fl-top .cf-page-lede { flex: 1 0 100%; max-width: none; margin: 0; font-size: 14px; }
 .fl-note { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .fl-note a, .fl .cf-page-lede a { color: var(--workspace-accent); }
 
 /* Majors that count */
-.fl-majors { padding: 16px 0; margin-bottom: 16px; border-bottom: 1px solid var(--hairline); }
+.fl-majors { flex: 1 1 320px; min-width: 0; }
+.fl-majors.is-open { flex-basis: 100%; }
 .fl-majors__line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .fl-majors__label { font-size: 14px; color: var(--muted); }
 .fl-majors__none { font-size: 14px; font-weight: 500; color: var(--ink); }
@@ -17,8 +22,7 @@
 .fl-choices label { display: flex; align-items: center; gap: 9px; min-height: 34px; font-size: 14px; color: var(--body); cursor: pointer; }
 .fl-choices input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--workspace-accent); }
 
-.fl-bar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin-bottom: 12px; }
-.fl-bar-row .cf-list-switch { margin: 0; }
+.fl-bar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin-bottom: 8px; }
 .fl-bar-row .cf-orank__search { margin-left: auto; }
 .fl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .fl-tools .cf-link-btn { margin-left: 8px; }

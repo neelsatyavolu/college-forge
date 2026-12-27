@@ -77,7 +77,7 @@ test("the data file has every list, the Forge ranking and the merged full lists"
   assert.equal(data.lists.wsj.length, 100);
   assert.equal(data.lists.prPublic.length, 50);
   assert.equal(data.lists.prPrivate.length, 50);
-  assert.equal(data.lists.forge.length, 100);
+  assert.equal(data.lists.forge.length, 171);
   assert.ok(data.lists.forge.every((r, i, a) => r.avg != null && (!i || r.avg >= a[i - 1].avg)));
   // Every school on every list has a logo.
   for (const [id, list] of Object.entries(data.lists)) assert.deepEqual(list.filter((r) => !r.logo).map((r) => r.name), [], id);
