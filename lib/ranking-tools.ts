@@ -117,8 +117,9 @@ function rowFor(r: ForgeRowView) {
     ...(r.offersNone && { note: "Offers none of the majors that count, so it is listed after the schools that do." }),
     ...(r.ownMajors && { majors_set_for_this_school: r.ownMajors }),
     place_in_each_part: { career: r.parts.career, campus_life: r.parts.campus, us_news_and_forbes: r.parts.published, pay: r.pillars.pay, getting_a_job: r.pillars.job, getting_rich: r.pillars.rich, pay_growth: r.pillars.growth },
-    median_pay: Object.fromEntries(YEARS.map((y, i) => [y, r.pay[i]])), estimated_years: r.est.map((i) => YEARS[i]), top_quarter_pay_year_7: r.top,
+    median_pay: Object.fromEntries(YEARS.map((y, i) => [y, r.pay[i]])), estimated_years: r.est.map((i) => YEARS[i]), top_quarter_pay_year_7_estimate: r.top,
     working_share: { year_1: r.work[0], year_5: r.work[1] }, out_earning_high_school_graduates: { year_1: r.above[0], year_5: r.above[1] },
+    ...(r.workEst && { working_and_out_earning_shares_are_estimates: true }), ...(r.parts.campus == null && { campus_grades: "none on file; that part is estimated from the others" }),
     reached_top_1_percent: r.top1, us_news: r.usn, us_news_liberal_arts: r.lac, forbes: r.forbes, niche_grades: r.niche,
   };
 }
@@ -136,7 +137,7 @@ export function rankedListResult(ws: Workspace, a: { top?: unknown; schools?: un
   const found = new Map(extra?.rows.map((r) => [r.id, r]));
   const top = Number.isInteger(a.top) ? Math.min(LISTED_COUNT, Math.max(1, a.top as number)) : 0;
   return {
-    how: `Forge's ranking of ${LISTED_COUNT} colleges. A lower rank is better; likely_range is where the school lands in 90% of rankings once the error in its career estimates counts, so schools whose ranges overlap a lot are close to tied. Not an admission-chance order. Method: /rankings/methodology.`,
+    how: `Forge's ranking of ${LISTED_COUNT} colleges. A lower rank is better; likely_range is where the school lands in 90% of rankings once the error in its estimates counts, for the major it is scored on (not the choice of weights or majors, and not tested against real outcomes), so schools whose ranges overlap a lot are close to tied. Not an admission-chance order. Method: /rankings/methodology.`,
     majors_that_count: { majors: picks.majors.map((k) => ({ key: k, name: majorLabel(k) })), from: tried ? "tried for this answer only, not saved" : picks.source === "picked" ? "picked by the student" : picks.source === "intended" ? "the student's intended major" : "none picked" },
     ...(tried?.unknown.length && { unknown_majors: tried.unknown }),
     applications: view.mine.map((m) => {
@@ -182,12 +183,12 @@ export function officialRankingsResult(a: { schools?: unknown; list?: unknown; t
   if (schools.length) {
     const pay = new Map(payRanking(major).map((r) => [r.id, r]));
     return {
-      lists: LISTS, editions: OFFICIAL.editions, pay_list: { note: PAY_NOTE, major },
+      lists: LISTS, editions: OFFICIAL.editions, pay_list: { note: major ? `${PAY_NOTE} ${PAY_MAJOR_NOTE}` : PAY_NOTE, major },
       schools: schools.map((s) => {
         const hit = officialRanksOf(s);
         const id = federalSchool(s)?.id;
         const p = id == null ? undefined : pay.get(id);
-        const payRow = p ? { pay: { rank: p.rank, median_pay: p.pay } } : {};
+        const payRow = p ? { pay: { rank: p.rank, median_pay: p.pay, ...(p.partial && { some_programs_withheld: true }) } } : {};
         return hit ? { ...hit, ...payRow } : { school: s, ranks: {}, ...payRow, note: "not on any published list Forge has" };
       }),
     };

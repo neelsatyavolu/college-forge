@@ -98,11 +98,12 @@ export function decisionPlan(ws: Workspace, board: DecisionBoardView): BuildStep
   }
   // Still too big (many offers): bare facts, admitted schools only, best fit first until it fits.
   const student = intentData(ws, 40, false);
-  const ranked = [...pickable].sort((x, y) => (y.fit?.score ?? -1) - (x.fit?.score ?? -1));
-  for (let n = ranked.length; n >= 1; n--) {
-    const left = ranked.length - n;
-    const prompt = wrap({ schools: leanData(ranked.slice(0, n)), student, ...(left ? { note: `${left} more admitted schools were left out for length.` } : {}) });
-    if (fits(prompt) || n === 1) return { label: "Comparing your offers", prompt };
+  // The board is already in fit order, so the schools the picks must name come first and are never cut.
+  const least = pickOrder(board).length;
+  for (let n = pickable.length; n >= least; n--) {
+    const left = pickable.length - n;
+    const prompt = wrap({ schools: leanData(pickable.slice(0, n)), student, ...(left ? { note: `${left} more admitted schools were left out for length.` } : {}) });
+    if (fits(prompt) || n === least) return { label: "Comparing your offers", prompt };
   }
   return null;
 }

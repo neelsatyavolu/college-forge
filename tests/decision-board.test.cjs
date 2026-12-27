@@ -16,7 +16,7 @@ Module._resolveFilename = function (request, ...args) {
 
 const { emptyWorkspace, publicShareView } = require('../lib/store.ts');
 const { newApp, editApp } = require('../lib/tracker.ts');
-const { decisionBoard } = require('../lib/decision-board.ts');
+const { decisionBoard, pickOrder } = require('../lib/decision-board.ts');
 const { boardFingerprint } = require('../lib/decision-board-inputs.ts');
 const { decisionPlan, DECISION_PROMPT_MAX, DECISION_SYSTEM } = require('../lib/decision-plan.ts');
 const { picksFromArgs, readSavedPicks, runDecisionTool } = require('../lib/decision-picks.ts');
@@ -42,7 +42,8 @@ const sample = () => workspace([
 test('only admitted, committed, waitlisted and deferred schools appear; a hidden portal decision never does', () => {
   const board = decisionBoard(sample(), careerData);
   assert.deepEqual(board.schools.map((s) => s.id).sort(), ['c', 'r', 'w']);
-  assert.equal(board.schools[0].standing, 'committed');
+  assert.deepEqual(board.schools.map((s) => s.id), ['c', 'r', 'w'], 'offers by fit, a committed one included, then the waitlist');
+  assert.deepEqual(pickOrder(board).map((s) => s.id), ['c', 'r']);
   const w = board.schools.find((s) => s.id === 'w');
   assert.equal(w.standing, 'waitlisted');
   assert.equal(w.pickable, false);

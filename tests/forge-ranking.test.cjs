@@ -78,6 +78,15 @@ test('with no majors picked, limiting a one-program school to its own program ch
   assert.deepEqual(rankForge(real, { schoolMajors: { [babson.id]: ['business'] } }), rankForge(real));
 });
 
+test('schools without the major never change the order of those that have it', () => {
+  const real = require('../public/data/forge-ranking.json');
+  const bent = { ...real, schools: real.schools.map((s) => (s.majors.nursing ? s : { ...s, majors: { ...s.majors, all: { ...s.majors.all, v: s.majors.all.v.map((x, i) => x + (s.id % 7) * (i % 2 ? 1 : -1)) } } })) };
+  const has = new Set(real.schools.filter((s) => s.majors.nursing).map((s) => s.id));
+  const own = (d) => rankForge(d, { majors: ['nursing'] }).filter((r) => has.has(r.id));
+  assert.ok(own(real).length > 20);
+  assert.deepEqual(own(bent), own(real));
+});
+
 test('a missing campus grade is estimated, keeps the split and widens the range', () => {
   const real = require('../public/data/forge-ranking.json');
   const base = rankForge(real);

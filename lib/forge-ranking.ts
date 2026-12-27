@@ -145,18 +145,20 @@ function filler(rows: { x: number[]; y: number }[]): (x: number[]) => { value: n
   }
   const b = A.map((r, i) => r[k + 1] / r[i]);
   const at = (x: number[]) => b[0] + x.reduce((n, v, i) => n + v * b[i + 1], 0);
-  const sd = Math.sqrt(rows.reduce((n, r) => n + (r.y - at(r.x)) ** 2, 0) / (rows.length - k - 1));
+  // The spread around the line, plus the line's own uncertainty at a typical point.
+  const sd = Math.sqrt((rows.reduce((n, r) => n + (r.y - at(r.x)) ** 2, 0) / (rows.length - k - 1)) * (1 + (k + 1) / rows.length));
   return (x) => ({ value: at(x), sd });
 }
 
-type Entry = { total: number; sd: number; group: number; listed: boolean };
+/** One simulated total for a school, given a source of standard normal draws. */
+type Entry = { draw: (n: () => number) => number; group: number; listed: boolean };
 
-/** Each school's 5th to 95th percentile place when every career score moves within its own error at once. */
+/** Each school's 5th to 95th percentile place when every estimate moves within its own error at once. */
 function rankRanges(entries: Entry[]): [number, number][] {
-  const draw = normals(20261226);
+  const normal = normals(20261226);
   const places = entries.map(() => new Array<number>(DRAWS));
   for (let d = 0; d < DRAWS; d++) {
-    const sim = entries.map((e) => e.total + e.sd * draw());
+    const sim = entries.map((e) => e.draw(normal));
     const order = entries.map((_, i) => i).sort((a, b) => entries[a].group - entries[b].group || sim[b] - sim[a]);
     let ahead = 0;
     for (const i of order) {
@@ -211,8 +213,10 @@ export function rankForge(data: ForgeData, options: RankOptions = {}): ForgeRow[
 
   const zCareer = (p: typeof picked[number]) => z(p.career, careerScale);
   const zPub = (s: ForgeSchool) => { const v = published.get(s.id); return v == null ? null : z(v, pubScale); };
-  const fillPub = filler(listed.flatMap((p) => { const y = zPub(p.school); return y == null ? [] : [{ x: [zCareer(p)], y }]; }));
-  const fillCampus = filler(listed.flatMap((p) => { const v = zPub(p.school); return v == null || p.school.campus == null ? [] : [{ x: [zCareer(p), v], y: z(p.school.campus, campusScale) }]; }));
+  // Fitted on schools with a major that counts: the others' career scores are on another yardstick.
+  const fitted = inRace.length > 1 ? inRace : listed;
+  const fillPub = filler(fitted.flatMap((p) => { const y = zPub(p.school); return y == null ? [] : [{ x: [zCareer(p)], y }]; }));
+  const fillCampus = filler(fitted.flatMap((p) => { const v = zPub(p.school); return v == null || p.school.campus == null ? [] : [{ x: [zCareer(p), v], y: z(p.school.campus, campusScale) }]; }));
 
   const scored = picked.map((p) => {
     const pub = published.get(p.school.id) ?? null;
@@ -221,12 +225,15 @@ export function rankForge(data: ForgeData, options: RankOptions = {}): ForgeRow[
       campus: p.school.campus == null ? null : z(p.school.campus, campusScale),
       published: pub == null ? null : z(pub, pubScale),
     };
-    const pubUsed = parts.published == null ? fillPub([parts.career]) : { value: parts.published, sd: 0 };
-    const campusUsed = parts.campus == null ? fillCampus([parts.career, pubUsed.value]) : { value: parts.campus, sd: 0 };
-    return {
-      p, parts, total: (WEIGHTS.career * parts.career + WEIGHTS.campus * campusUsed.value + WEIGHTS.published * pubUsed.value) / 100,
-      sd: Math.hypot(WEIGHTS.career * (p.sd / careerScale.s), WEIGHTS.campus * campusUsed.sd, WEIGHTS.published * pubUsed.sd) / 100,
+    // An estimated part moves with the career score it is estimated from, so all three are drawn together.
+    const totalWith = (n: () => number) => {
+      const career = parts.career + (p.sd / careerScale.s) * n();
+      const guess = (f: { value: number; sd: number }) => f.value + f.sd * n();
+      const pub = parts.published ?? guess(fillPub([career]));
+      const campus = parts.campus ?? guess(fillCampus([career, pub]));
+      return (WEIGHTS.career * career + WEIGHTS.campus * campus + WEIGHTS.published * pub) / 100;
     };
+    return { p, parts, total: totalWith(() => 0), draw: totalWith };
   });
 
   const field = scored.filter((s) => s.p.school.listed);
@@ -236,10 +243,14 @@ export function rankForge(data: ForgeData, options: RankOptions = {}): ForgeRow[
     const v = pick(s);
     return v == null ? null : 1 + field.filter((o) => o !== s && (pick(o) ?? -Infinity) > v).length;
   };
+  // Career places compare schools on one yardstick; those with none of the majors come after all the others.
+  const eligible = field.filter((s) => !s.p.offersNone).length;
+  const careerPlace = (pick: (s: typeof scored[number]) => number, s: typeof scored[number]) =>
+    1 + (s.p.offersNone ? eligible : 0) + field.filter((o) => o !== s && o.p.offersNone === s.p.offersNone && pick(o) > pick(s)).length;
   const totals = field.filter((s) => !s.p.offersNone).map((s) => s.total);
   const hi = Math.max(...totals), lo = Math.min(...totals);
 
-  const ranges = rankRanges(scored.map((s) => ({ total: s.total, sd: s.sd, group: s.p.offersNone ? 1 : 0, listed: s.p.school.listed })));
+  const ranges = rankRanges(scored.map((s) => ({ draw: s.draw, group: s.p.offersNone ? 1 : 0, listed: s.p.school.listed })));
 
   return scored.map((s, i) => {
     const others = field.filter((o) => o !== s);
@@ -250,8 +261,8 @@ export function rankForge(data: ForgeData, options: RankOptions = {}): ForgeRow[
       id: school.id, name: school.name, city: school.city, state: school.state, rank, listed: school.listed, range,
       score: Math.round(Math.min(100, Math.max(0, ((s.total - lo) / (hi - lo || 1)) * 100)) * 10) / 10,
       major: s.p.major === "all" ? null : s.p.major, offersNone: s.p.offersNone,
-      parts: { career: placeIn((x) => x.parts.career, s)!, campus: placeIn((x) => x.parts.campus, s), published: placeIn((x) => x.parts.published, s) },
-      pillars: Object.fromEntries(PILLARS.map((k) => [k, placeIn((x) => x.p.pillars[k], s)!])) as Record<Pillar, number>,
+      parts: { career: careerPlace((x) => x.parts.career, s), campus: placeIn((x) => x.parts.campus, s), published: placeIn((x) => x.parts.published, s) },
+      pillars: Object.fromEntries(PILLARS.map((k) => [k, careerPlace((x) => x.p.pillars[k], s)])) as Record<Pillar, number>,
       ownMajors: own(school),
     };
   }).sort((a, b) => a.rank - b.rank || Number(b.listed) - Number(a.listed) || b.score - a.score);

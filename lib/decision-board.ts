@@ -114,10 +114,13 @@ function fitSwitch(s: CareerSchool | undefined, major: string | null | undefined
   return v == null ? null : String(v);
 }
 
+/** Offers by fit, a committed one included, then waitlisted, then deferred: the board and the picks share this order. */
+const byFit = (x: BoardSchool, y: BoardSchool) =>
+  Math.max(1, ORDER[x.standing]) - Math.max(1, ORDER[y.standing]) || (y.fit?.score ?? -1) - (x.fit?.score ?? -1) || (x.average ?? 1e9) - (y.average ?? 1e9);
+
 /** The admitted schools the student's weights put first: what the AI's picks have to be, in order. */
 export function pickOrder(board: Pick<DecisionBoardView, "schools">): BoardSchool[] {
-  return board.schools.filter((s) => s.pickable)
-    .sort((x, y) => (y.fit?.score ?? -1) - (x.fit?.score ?? -1) || (x.average ?? 1e9) - (y.average ?? 1e9)).slice(0, 2);
+  return board.schools.filter((s) => s.pickable).sort(byFit).slice(0, 2);
 }
 
 /** A year's cost after the offer's grants (loans and work-study are still paid); null without a cost of attendance. */
@@ -219,8 +222,7 @@ export function decisionBoard(ws: Workspace, careerData: CareerData): DecisionBo
     return priorityScores(row, s.cost?.amount ?? null, fitSwitch(careerById.get(ids.get(s.id) ?? -1), row?.major, direct));
   }), weights);
   const fitOf = new Map(offers.map((s, i) => [s.id, fits[i]]));
-  const ordered = schools.map((s) => ({ ...s, fit: fitOf.get(s.id) ?? null }))
-    .sort((x, y) => ORDER[x.standing] - ORDER[y.standing] || (y.fit?.score ?? -1) - (x.fit?.score ?? -1) || (x.average ?? 1e9) - (y.average ?? 1e9));
+  const ordered = schools.map((s) => ({ ...s, fit: fitOf.get(s.id) ?? null })).sort(byFit);
 
   return { ...base, schools: relativeNotes(ordered), targets: targets.slice(0, MAX_TARGETS_SHOWN).map(majorLabel) };
 }
