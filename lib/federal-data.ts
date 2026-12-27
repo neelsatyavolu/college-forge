@@ -59,17 +59,32 @@ export function federalSchool(name: string): FedSchool | null {
   return null;
 }
 
-/** CIP codes for a major given as a ranking key ("cs"), a CIP code ("11.07", "1107") or words ("finance"). */
-export function cipsFor(major: string): string[] {
+const INFO_COLLEGES = new Set(FORGE.meta.infoColleges);
+const GENERAL_COMPUTING = "1101";
+
+/**
+ * CIP codes for a major given as a ranking key ("cs"), a CIP code ("11.07", "1107") or words ("finance"). With a
+ * college's id, its general computing degree counts where it belongs there: information science or computer science.
+ * A CIP code or a program title always means just that program.
+ */
+export function cipsFor(major: string, id?: number): string[] {
   const t = major.trim().toLowerCase();
+  const inGroups = (keys: string[]) => {
+    const cips = FORGE.meta.majors.filter((m) => keys.includes(m.key)).flatMap((m) => m.cip);
+    if (id == null || !INFO_COLLEGES.has(id)) return cips;
+    return [...cips.filter((c) => c !== GENERAL_COMPUTING), ...(keys.includes("it") ? [GENERAL_COMPUTING] : [])];
+  };
   const group = FORGE.meta.majors.find((m) => m.key === t || m.label.toLowerCase() === t || m.short.toLowerCase() === t);
-  if (group) return group.cip;
+  if (group) return inGroups([group.key]);
   const code = t.replace(".", "");
   if (/^\d{4}$/.test(code)) return FED.majors[code] ? [code] : [];
-  const titled = t.length < 3 ? [] : Object.entries(FED.majors).filter(([, m]) => m.name.toLowerCase().includes(t)).map(([c]) => c);
-  if (titled.length) return titled;
+  const exact = Object.keys(FED.majors).filter((c) => FED.majors[c].name.toLowerCase() === t);
+  if (exact.length) return exact;
   const keys = majorKeysOf(t);
-  return FORGE.meta.majors.filter((m) => keys.includes(m.key)).flatMap((m) => m.cip);
+  // Before parts of titles: "informatics" alone would only find medical informatics and bioinformatics.
+  if (keys.join() === "it") return inGroups(keys);
+  const titled = t.length < 3 ? [] : Object.entries(FED.majors).filter(([, m]) => m.name.toLowerCase().includes(t)).map(([c]) => c);
+  return titled.length ? titled : inGroups(keys);
 }
 
 export type PayRow = { rank: number; id: number; name: string; city: string; state: string; pay: number; graduates: number | null; partial?: true };
@@ -78,10 +93,10 @@ export type PayRow = { rank: number; id: number; name: string; city: string; sta
 export function payRanking(major?: string | null): PayRow[] {
   const group = major ? FORGE.meta.majors.find((m) => m.key === major) : null;
   if (major && !group) return [];
-  const cips = new Set(group?.cip);
   const rows = FED.schools.flatMap((s): Omit<PayRow, "rank">[] => {
     const base = { id: s.id, name: nameOf(s), city: s.city, state: s.state };
     if (!group) return s.pay[OVERALL_YEAR] ? [{ ...base, pay: s.pay[OVERALL_YEAR]!, graduates: null }] : [];
+    const cips = new Set(cipsFor(group.key, s.id));
     // Several federal programs make up a major: their published medians, averaged by graduates measured.
     const got = s.programs.filter((p) => cips.has(p[0]) && p[PAY_COLUMN] && p[COUNT_COLUMN]);
     const n = got.reduce((t, p) => t + (p[COUNT_COLUMN] as number), 0);
@@ -131,12 +146,12 @@ export function federalResult(a: { schools?: unknown; majors?: unknown; top?: un
   const unknown = majors.filter((m) => !cipsFor(m).length);
   const note = unknown.length ? { unknown_majors: unknown } : {};
   if (names.length) {
-    const cips = new Set(majors.flatMap(cipsFor));
     return {
       ...about, ...note,
       schools: names.map((n) => {
         const s = federalSchool(n);
         if (!s) return { school: n, found: false };
+        const cips = new Set(majors.flatMap((m) => cipsFor(m, s.id)));
         const programs = s.programs.filter((p) => !majors.length || cips.has(p[0])).sort((x, y) => Number(y[COL.grads] ?? 0) - Number(x[COL.grads] ?? 0));
         return {
           school: nameOf(s), found: true, scorecard_id: s.id, city: s.city, state: s.state, control: s.control, undergraduates: s.undergrads,
@@ -156,7 +171,7 @@ export function federalResult(a: { schools?: unknown; majors?: unknown; top?: un
       return {
         major: m,
         programs: cips.filter((c) => FED.majors[c]).slice(0, MAX_PROGRAMS).map((c) => ({ cip: `${c.slice(0, 2)}.${c.slice(2)}`, name: FED.majors[c].name, national_median_pay: byYear(FED.majors[c].mdn) })),
-        top: FED.schools.flatMap((s) => s.programs.filter((p) => cips.includes(p[0]) && p[PAY_COLUMN]).map((p) => ({ school: nameOf(s), program: FED.majors[p[0]]?.name ?? p[0], pay_year_4: p[PAY_COLUMN] as number, graduates_measured: p[COUNT_COLUMN] })))
+        top: FED.schools.flatMap((s) => s.programs.filter((p) => cipsFor(m, s.id).includes(p[0]) && p[PAY_COLUMN]).map((p) => ({ school: nameOf(s), program: FED.majors[p[0]]?.name ?? p[0], pay_year_4: p[PAY_COLUMN] as number, graduates_measured: p[COUNT_COLUMN] })))
           .sort((x, y) => y.pay_year_4 - x.pay_year_4).slice(0, top),
       };
     }),

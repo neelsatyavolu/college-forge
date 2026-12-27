@@ -51,6 +51,8 @@ export type ForgeData = {
   meta: {
     version: string; generated: string; slope: number;
     corr: { payRich: number; payGrowth: number; richGrowth: number };
+    /** Colleges (all, not just ranked) whose general computing degree, CIP 11.01, is information science or IT. */
+    infoColleges: number[];
     majors: ForgeMajor[]; editions: Record<string, string>;
     release: Record<string, { url: string; release: string }>;
     sources: Record<string, string>;

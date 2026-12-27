@@ -27,6 +27,7 @@ FIT_SCHOOLS = 700
 PAY_W = np.array([0.20, 0.25, 0.25, 0.30])
 JOB_W = np.array([0.6, 0.4])
 PRICE_SHARE = 0.5
+GENERAL_COMPUTING, INFORMATION = "1101", "1104"  # see fetch_computing.py
 MIN_GRADS = 5
 # A shown figure is labeled an estimate when programs holding more than this share of its graduates are withheld.
 EST_SHARE = 0.1
@@ -66,9 +67,12 @@ def price_level(d, state, prices):
     return share, (share * prices["states"].get(state, out) + (1 - share) * out) / 100
 
 
-def unit_rows(d, keys):
-    """The programs behind each major the school offers, plus every program ("all"): {key: (row numbers, weights)}."""
-    cips = d["CIPCODE"].to_numpy()
+def unit_rows(d, keys, info=False):
+    """The programs behind each major the school offers, plus every program ("all"): {key: (row numbers, weights)}.
+
+    info: this school's general computing degree is information science, so it counts there and not as computer science.
+    """
+    cips = d["CIPCODE"].replace({GENERAL_COMPUTING: INFORMATION} if info else {}).to_numpy()
     grads = d["grads"].to_numpy(float)
     seen = d[[f"EARN_MDN_{y}" for y in PAY_YEARS]].notna().any(axis=1).to_numpy()
     out = {}
@@ -100,6 +104,7 @@ class Builder:
         self.universe = json.loads((HERE / "universe.json").read_text())
         self.prices = json.loads((HERE / "price-levels.json").read_text())
         self.niche = json.loads((HERE / "niche.json").read_text())
+        self.info = json.loads((HERE / "computing.json").read_text())
         self.top1 = json.loads((HERE / "top1.json").read_text())
         self.tail = json.loads((HERE / "calibration.json").read_text())["tail_share"]
         self.groups = dict(list(self.p.groupby("UNITID")))
@@ -142,7 +147,7 @@ class Builder:
         # The three pay measures as weights over the horizons, and what the price level takes from each.
         W = {"pay": PAY_W, "rich": np.array([0, 0, 0, 1.0]), "growth": np.array([-self.slope, 0, 0, 1.0])}
         cells, lines = {}, {k: {} for k in ("pay", "work", "above")}
-        units = unit_rows(d, self.keys)
+        units = unit_rows(d, self.keys, str(s["id"]) in self.info)
         # A program that counts toward several majors is split between them when the majors are averaged.
         counted = np.zeros(len(d))
         for key, (rows, _) in units.items():
@@ -239,8 +244,9 @@ class Builder:
         release = json.loads((DATA / "release.json").read_text())
         return {"meta": {"version": "2.0", "generated": date.today().isoformat(), "release": release, "editions": official.get("editions", {}),
                          "slope": r(self.slope, 3), "corr": c, "majors": [{k: m[k] for k in ("key", "label", "short", "cip")} for m in self.keys],
+                         "infoColleges": sorted(map(int, self.info)),
                          "sources": {"scorecard": "https://collegescorecard.ed.gov/data/", "top1": "https://opportunityinsights.org/data/",
-                                     "prices": "https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area", "niche": "https://www.niche.com/colleges/"}},
+                                     "prices": "https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area", "computing": "https://nces.ed.gov/ipeds/datacenter/", "niche": "https://www.niche.com/colleges/"}},
                 "schools": schools}
 
     def pay_corr(self):

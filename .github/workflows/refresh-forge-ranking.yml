@@ -38,6 +38,9 @@ jobs:
       - name: Match the ranked schools
         run: uv run scripts/forge-ranking/universe.py
 
+      - name: Tell information science from computer science
+        run: uv run scripts/forge-ranking/fetch_computing.py
+
       # Niche may refuse the runner; the grades already saved are kept.
       - name: Collect campus grades
         continue-on-error: true

@@ -158,3 +158,43 @@ test('every ranked school gets a distinct row and places 1 to 171', () => {
     assert.ok(rows.every((r) => r.rank >= 1 && r.rank <= 171 && r.range[0] <= r.rank && r.range[1] >= r.rank));
   }
 });
+
+test('a general computing degree that is really information science counts there, not as computer science', () => {
+  const { payRanking, federalResult } = require('../lib/federal-data.ts');
+  const of = (id) => data.schools.find((s) => s.id === id).majors;
+  const [cornell, washington, austin, berkeley] = [190415, 236948, 228778, 110635];
+  for (const id of [cornell, washington]) {
+    assert.ok(of(id).it.pay[1] < of(id).cs.pay[1] * 0.8, `${id}`);
+    const pay = (major) => payRanking(major).find((r) => r.id === id).pay;
+    assert.equal(pay('cs'), of(id).cs.pay[1]);
+    assert.ok(pay('it') < pay('cs'));
+  }
+  // At these the same federal code is the computer science degree.
+  for (const id of [austin, berkeley]) assert.ok(!data.meta.infoColleges.includes(id) && of(id).cs.grads > 400);
+  const codes = (major) => federalResult({ schools: ['University of Washington'], majors: [major] }).schools[0].programs.map((p) => p.cip);
+  assert.ok(!codes('cs').includes('11.01') && codes('it').includes('11.01'));
+  assert.deepEqual(codes('11.01'), ['11.01']);
+});
+
+test('information science and informatics by name mean that major, not computer science', () => {
+  const { picksOf } = require('../lib/forge-list.ts');
+  const { cipsFor } = require('../lib/federal-data.ts');
+  for (const name of ['Information Science', 'Informatics', 'Information Technology']) assert.deepEqual(picksOf(null, name).majors, ['it'], name);
+  assert.deepEqual(picksOf(null, 'Computer and Information Science').majors, ['cs']);
+  assert.deepEqual(picksOf(null, 'Computer Science and Information Science').majors.includes('cs'), true);
+  const washington = 236948;
+  for (const name of ['Informatics', 'information science', 'it']) assert.ok(cipsFor(name, washington).includes('1101'), name);
+  for (const name of ['cs', 'Computer science', 'software engineering']) assert.ok(!cipsFor(name, washington).includes('1101'), name);
+  assert.ok(cipsFor('software engineering').includes('1101'));
+  assert.deepEqual(cipsFor('Information Science/Studies', washington), ['1104']);
+});
+
+test('a college whose only computing degree is mixed still offers computer science', () => {
+  const oklahomaState = data.schools.find((s) => s.id === 207388);
+  assert.ok(oklahomaState.majors.cs && !data.meta.infoColleges.includes(207388));
+});
+
+test('Cornell offers information science on its page and in recommendations', () => {
+  assert.equal(require('../lib/school-detail.ts').majorFitFor(190415, 'Information Science').offered, true);
+  assert.equal(require('../lib/college-recommendations.ts').majorAccess(190415, 'Information Science').offered, true);
+});

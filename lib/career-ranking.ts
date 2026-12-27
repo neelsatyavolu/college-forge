@@ -144,7 +144,7 @@ export function majorKeysOf(text: string | undefined | null): string[] {
   const add = (re: RegExp, k: string) => { if (re.test(t)) out.push(k); };
   if (/\becon/.test(t)) out.push("econ");
   if (/business|financ|accounting|management|marketing|commerce/.test(t)) out.push("business");
-  if (/computer|\bcs\b|software|computing|artificial intelligence|\bai\b|machine learning|informatics|information science/.test(t)) out.push("cs");
+  if (/computer|\bcs\b|software|computing|artificial intelligence|\bai\b|machine learning|bioinformatics/.test(t)) out.push("cs");
   if (/statistic|data science|data analytics/.test(t)) out.push("stats");
   if (/math/.test(t)) out.push("appmath");
   add(/\bmath/, "math");
@@ -171,7 +171,8 @@ export function majorKeysOf(text: string | undefined | null): string[] {
   add(/educat|teaching/, "educ");
   add(/architect|urban planning/, "arch");
   add(/criminal|criminolog|homeland|cyber ?security/, "crim");
-  add(/information tech|cyber|informatics|information system/, "it");
+  // "Computer and Information Science" is a computer science degree.
+  add(/information tech|cyber|\binformatics|information system|^(?!.*computer).*information scien/, "it");
   add(/legal studies|paralegal/, "legal");
   add(/hospitality|real estate|entrepreneur|human resources|international business|sales|construction management/, "busother");
   return [...new Set(out)];

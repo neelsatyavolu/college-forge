@@ -13,6 +13,7 @@ import { aidsNoInternationals, internationalAid } from "./international-aid";
 import careerData from "../public/data/career-ranking.json";
 import exploreCatalog from "../public/data/explore-colleges.json";
 import { majorKeysOf, SWITCH_LABELS, type CareerData } from "./career-ranking";
+import { offersMajor } from "./forge-list";
 
 const CAREER = careerData as unknown as CareerData;
 const CAREER_BY_ID = new Map(CAREER.schools.map((s) => [s.id, s]));
@@ -27,7 +28,7 @@ export function majorAccess(unitid: number, intended: string): { offered: boolea
   const school = CAREER_BY_ID.get(unitid);
   const keys = majorKeysOf(intended);
   if (!school || !keys.length || /^(undecided|exploring|not sure)$/i.test(intended.trim())) return null;
-  const offered = keys.filter((k) => school.tracks[k]);
+  const offered = keys.filter((k) => school.tracks[k] || offersMajor(unitid, k));
   if (!offered.length) return { offered: false, hardSwitch: null };
   const hard = offered.find((k) => (school.switch?.lv?.[k] ?? 0) >= 3);
   return { offered: true, hardSwitch: hard ? `${MAJOR_LABEL.get(hard) ?? hard}: ${SWITCH_LABELS[String(school.switch.lv[hard])]}` : null };
