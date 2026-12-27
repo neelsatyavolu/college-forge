@@ -189,8 +189,11 @@ export function decisionBoard(ws: Workspace, careerData: CareerData): DecisionBo
     const career = careerById.get(ids.get(app.id) ?? -1);
     const fid = forgeId.get(app.id) ?? -1;
     const lr = listRow.get(fid);
-    const { pros, cons } = pillarNotes(judged.get(fid));
-    const direct = appliedMajors(ws, app).filter((k) => targets.includes(k));
+    const row = judged.get(fid);
+    const { pros, cons } = pillarNotes(row);
+    // Shows the major this school is scored on too, when it was set just for it.
+    const shown = [...new Set([...(row?.major ? [row.major] : []), ...targets])];
+    const direct = appliedMajors(ws, app).filter((k) => shown.includes(k));
     const { cost, note } = costOf(ws, app);
     return {
       id: app.id,
@@ -204,7 +207,7 @@ export function decisionBoard(ws: Workspace, careerData: CareerData): DecisionBo
       careerCovered: !!lr,
       pros,
       cons,
-      switch: career ? switchRows(career, targets, direct) : [],
+      switch: career ? switchRows(career, shown, direct) : [],
       cost,
       costNote: note,
       aidOffer: app.aidOffer ?? null,
@@ -218,8 +221,7 @@ export function decisionBoard(ws: Workspace, careerData: CareerData): DecisionBo
   const appById = new Map(apps.map((a) => [a.id, a]));
   const fits = fitScores(offers.map((s) => {
     const row = judged.get(forgeId.get(s.id) ?? -1);
-    const direct = appliedMajors(ws, appById.get(s.id)!).filter((k) => targets.includes(k));
-    return priorityScores(row, s.cost?.amount ?? null, fitSwitch(careerById.get(ids.get(s.id) ?? -1), row?.major, direct));
+    return priorityScores(row, s.cost?.amount ?? null, fitSwitch(careerById.get(ids.get(s.id) ?? -1), row?.major, appliedMajors(ws, appById.get(s.id)!)));
   }), weights);
   const fitOf = new Map(offers.map((s, i) => [s.id, fits[i]]));
   const ordered = schools.map((s) => ({ ...s, fit: fitOf.get(s.id) ?? null })).sort(byFit);

@@ -221,3 +221,11 @@ test('a revealed decision.result puts a still-pending school on the board; a hid
   assert.equal(p.pickable, true);
   assert.notEqual(boardFingerprint(revealed), boardFingerprint(ws));
 });
+
+test('a major set for one school counts as applied directly there, even when it is not a shared major', () => {
+  const base = workspace([app('c', 'Cornell University', 'admitted', { slug: 'cornell-university' })]);
+  const ws = { ...base, colleges: [{ slug: 'cornell-university', name: 'Cornell University', major: 'Economics' }], careerSettings: { targets: ['cs'], schoolMajors: { 190415: ['econ'] } } };
+  const [cornell] = decisionBoard(ws, careerData).schools;
+  assert.equal(cornell.fit.parts.switching, 100);
+  assert.deepEqual(cornell.switch[0], { major: 'Economics', level: 'direct', label: 'applied directly' });
+});
