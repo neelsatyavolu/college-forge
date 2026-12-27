@@ -198,3 +198,13 @@ test('Cornell offers information science on its page and in recommendations', ()
   assert.equal(require('../lib/school-detail.ts').majorFitFor(190415, 'Information Science').offered, true);
   assert.equal(require('../lib/college-recommendations.ts').majorAccess(190415, 'Information Science').offered, true);
 });
+
+test('federal searches by title stay fast and find information systems programs', () => {
+  const { cipsFor, federalResult } = require('../lib/federal-data.ts');
+  assert.ok(cipsFor('information systems').includes('5212'));
+  const start = performance.now();
+  assert.ok(federalResult({ majors: ['finance'] }).majors[0].top.length > 0);
+  assert.ok(performance.now() - start < 1000);
+  const washington = federalResult({ majors: ['it'], top: 100 }).majors[0].top.filter((r) => r.school === 'University of Washington');
+  assert.ok(washington.some((r) => /General/.test(r.program)));
+});
