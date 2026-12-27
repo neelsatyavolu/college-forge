@@ -29,7 +29,7 @@ const LISTS: Record<string, string> = {
   wsj: "WSJ/College Pulse Best Colleges",
   prPublic: "Princeton Review Best Value (public)",
   prPrivate: "Princeton Review Best Value (private)",
-  pay: "Pay: federal median pay 4 years after graduating, overall or in one major",
+  pay: "Pay: federal median pay after graduating, overall (year 5) or in one major (year 4)",
 };
 export const RANKING_LISTS = Object.keys(LISTS);
 

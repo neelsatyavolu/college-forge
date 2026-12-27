@@ -82,6 +82,16 @@ def unit_rows(d, keys):
     return out
 
 
+def shared_error(lines, T, weights):
+    """How closely the errors of a school's majors move together: their weighted average correlation, 0 to 1."""
+    if len(lines) < 2:
+        return 1.0
+    a = np.array(weights) / np.sum(weights)
+    C = lines @ T @ lines.T
+    own = float((a ** 2 * np.diag(C)).sum())
+    return float(np.clip((a @ C @ a - own) / ((a @ np.sqrt(np.diag(C))) ** 2 - own), 0, 1))
+
+
 class Builder:
     def __init__(self):
         self.p, self.inst = load()
@@ -131,10 +141,15 @@ class Builder:
         cut = PRICE_SHARE * np.log(price)
         # The three pay measures as weights over the horizons, and what the price level takes from each.
         W = {"pay": PAY_W, "rich": np.array([0, 0, 0, 1.0]), "growth": np.array([-self.slope, 0, 0, 1.0])}
-        cells = {}
+        cells, lines = {}, {k: {} for k in ("pay", "work", "above")}
+        units = unit_rows(d, self.keys)
+        # A program that counts toward several majors is split between them when the majors are averaged.
+        counted = np.zeros(len(d))
+        for key, (rows, _) in units.items():
+            counted[rows] += key != "all"
         national_base, national_spread = base, spread
         guessed = n["base_sd"].to_numpy() > 0
-        for key, (rows, w) in unit_rows(d, self.keys).items():
+        for key, (rows, w) in units.items():
             # Counted as computer science, "Economics and Computer Science" is paid like computer science, not like
             # interdisciplinary studies.
             as_major = self.major_level.get(key)
@@ -159,14 +174,19 @@ class Builder:
                 for i, x in zip(rows, w):
                     J[i * 2:(i + 1) * 2] = JOB_W * x
                 sd[k] = float(np.sqrt(J @ V @ J))
+                lines[k][key] = J
+            lines["pay"][key] = W["pay"] @ A
             cells[key] = {"v": [r(value[k]) for k in ("pay", "work", "above", "rich", "growth")],
                           "sd": [r(sd[k]) for k in ("pay", "work", "above", "rich", "growth")],
+                          "share": r(float(((d["grads"].to_numpy(float)[rows] + 0.5) / (1 if key == "all" else counted[rows])).sum()), 1),
                           **self.facts(d, rows, w, theta, rates, base, n, spread, s["id"])}
         # For the whole school the government publishes pay itself: show that, not our average of its majors.
         wide = [np.nan if y == MIXED_YEAR else inst.get(f"MD_EARN_WNE_{y}", np.nan) for y in PAY_YEARS]
         whole = cells["all"]
         cells["all"] = {**whole, "pay": [money(v) or p for v, p in zip(wide, whole["pay"])], "est": [h for h in whole["est"] if money(wide[h]) is None]}
-        return cells, share, price
+        errors = {"pay": T, **{k: V for k, (_, V) in rates.items()}}
+        together = {k: r(shared_error(np.array([v for m, v in lines[k].items() if m != "all"]), errors[k], [c["share"] for m, c in cells.items() if m != "all"]), 3) for k in lines}
+        return cells, share, price, together
 
     def facts(self, d, rows, w, theta, rates, base, n, spread, unitid):
         """What a reader sees: pay in dollars as published where it is, else the estimate (est lists those years)."""
@@ -191,7 +211,7 @@ class Builder:
         convert = lac_to_national(official)
         schools = []
         for s in self.universe:
-            cells, share, price = self.school(s)
+            cells, share, price, together = self.school(s)
             g = self.niche.get(str(s["id"]))
             campus = None
             if g:
@@ -201,7 +221,7 @@ class Builder:
             schools.append({"id": s["id"], "name": s["name"], "city": s["city"], "state": s["state"], "listed": s["listed"],
                             "usn": s["usn"], "lac": s["lac"], "usnAs": r(usn, 1), "forbes": s["forbes"],
                             "campus": r(campus, 3), "niche": {k: g[k] for k in ("campus", "dorms", "food", "url", "checked") if k in g} if g else None,
-                            "top1": (self.top1.get(str(s["id"])) or {}).get("top1"), "stay": r(share, 3), "price": r(price, 3), "majors": cells})
+                            "top1": (self.top1.get(str(s["id"])) or {}).get("top1"), "stay": r(share, 3), "price": r(price, 3), "together": together, "majors": cells})
         c = self.pay_corr()
         release = json.loads((DATA / "release.json").read_text())
         return {"meta": {"version": "2.0", "generated": date.today().isoformat(), "release": release, "editions": official.get("editions", {}),

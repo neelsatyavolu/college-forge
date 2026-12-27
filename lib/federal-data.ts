@@ -33,7 +33,7 @@ const RANKED = FORGE.schools.map((s) => ({ id: s.id, name: s.name, full: s.name.
 const nameOf = (s: FedSchool) => DISPLAY.get(s.id) ?? s.name;
 /**
  * The Pay list by major uses pay 4 years after graduating, which the most colleges publish. Overall it uses year 5:
- * the school-wide year-4 figure also counts people with graduate degrees (see MIXED_YEAR in scorecard.py).
+ * the school-wide year-4 figure counts some graduate students by mistake (see MIXED_YEAR in scorecard.py).
  */
 const OVERALL_YEAR = 2;
 const PAY_COLUMN = COL.earn_mdn_4yr;
@@ -140,7 +140,7 @@ export function federalResult(a: { schools?: unknown; majors?: unknown; top?: un
         const programs = s.programs.filter((p) => !majors.length || cips.has(p[0])).sort((x, y) => Number(y[COL.grads] ?? 0) - Number(x[COL.grads] ?? 0));
         return {
           school: nameOf(s), found: true, scorecard_id: s.id, city: s.city, state: s.state, control: s.control, undergraduates: s.undergrads,
-          admit_rate: s.admit, graduation_rate: s.grad, school_wide_median_pay: { ...byYear(s.pay), note: "year_4 also counts people who earned graduate degrees there; use the other years to compare undergraduates." },
+          admit_rate: s.admit, graduation_rate: s.grad, school_wide_median_pay: { ...byYear(s.pay), note: "The government says year_4 counts some graduate students by mistake (its erratum of October 15, 2026); compare undergraduates on the other years. Program figures are unaffected." },
           pay_10_years_after_starting: { lower_quarter: s.tenYears[0], median: s.tenYears[1], top_quarter: s.tenYears[2], note: "Everyone who enrolled, including people who didn't finish." },
           programs: programs.slice(0, MAX_PROGRAMS).map(programView),
           ...(programs.length > MAX_PROGRAMS && { more_programs: programs.length - MAX_PROGRAMS }),

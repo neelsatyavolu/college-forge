@@ -31,6 +31,8 @@ export type MajorCell = {
   top: number;
   grads: number;
   n: number;
+  /** Graduates it brings to the all-majors average: a program that counts toward several majors is split between them. */
+  share: number;
 };
 export type ForgeSchool = {
   id: number; name: string; city: string; state: string; listed: boolean;
@@ -38,6 +40,8 @@ export type ForgeSchool = {
   campus: number | null;
   niche: { campus?: string; dorms?: string; food?: string; url?: string; checked?: string } | null;
   top1: number | null; stay: number; price: number;
+  /** How closely the errors of its majors move together, 0 to 1, by measure. */
+  together: { pay: number; work: number; above: number };
   majors: Record<string, MajorCell>;
 };
 export type ForgeMajor = { key: string; label: string; short: string; cip: string[] };
@@ -78,7 +82,13 @@ function scale(x: number[]): { m: number; s: number } {
 const z = (v: number, t: { m: number; s: number }) => (v - t.m) / t.s;
 
 type Cell = { school: ForgeSchool; major: string; cell: MajorCell };
-type Scored = Cell & { pillars: Record<Pillar, number>; career: number; sd: number };
+/** Each measure's error on the career scale. */
+type Errors = { pay: number; rich: number; growth: number; work: number; above: number };
+type Scored = Cell & { pillars: Record<Pillar, number>; career: number; sd: number; e: Errors };
+
+/** How the pay-based errors of two majors (or one with itself) multiply out: they come from the same pay estimates. */
+const payErrors = (a: Errors, b: Errors, corr: ForgeData["meta"]["corr"]) => a.pay * b.pay + a.rich * b.rich + a.growth * b.growth
+  + (a.pay * b.rich + a.rich * b.pay) * corr.payRich + (a.pay * b.growth + a.growth * b.pay) * corr.payGrowth + (a.rich * b.growth + a.growth * b.rich) * corr.richGrowth;
 
 /** Career scores for every school and major in play, on one scale set by the ranked schools. */
 function careerScorer(cells: Cell[], schools: ForgeSchool[], corr: ForgeData["meta"]["corr"]) {
@@ -105,9 +115,8 @@ function careerScorer(cells: Cell[], schools: ForgeSchool[], corr: ForgeData["me
       growth: w("growth") * c.cell.sd[4] / growth.s,
       work: w("job") * c.cell.sd[1] / work.s / 2 / job.s, above: w("job") * c.cell.sd[2] / above.s / 2 / job.s,
     };
-    const v = e.pay ** 2 + e.rich ** 2 + e.growth ** 2 + e.work ** 2 + e.above ** 2
-      + 2 * (e.pay * e.rich * corr.payRich + e.pay * e.growth * corr.payGrowth + e.rich * e.growth * corr.richGrowth);
-    return { ...c, pillars: p, career: PILLARS.reduce((n, k) => n + w(k) * p[k], 0), sd: Math.sqrt(Math.max(v, 0)) };
+    const v = payErrors(e, e, corr) + e.work ** 2 + e.above ** 2;
+    return { ...c, pillars: p, career: PILLARS.reduce((n, k) => n + w(k) * p[k], 0), sd: Math.sqrt(Math.max(v, 0)), e };
   };
 }
 
@@ -116,8 +125,8 @@ const MIN_FIELD = 20;
 
 /**
  * Career scores with no major picked: each of a school's majors against the same major at the ranked schools, on that
- * major's own scale, averaged by graduates. Averaging pay leads first and scaling after would favor schools that teach
- * one field: a broad school's average is pulled to the middle, while theirs keeps its full spread.
+ * major's own scale, averaged by graduates. It answers "how does a typical graduate here stand among graduates of
+ * the same major elsewhere", so majors where pay varies a lot between schools count no more than the rest.
  */
 function acrossMajors(schools: ForgeSchool[], majors: string[], corr: ForgeData["meta"]["corr"]): Scored[] {
   const byMajor = new Map(majors.flatMap((major) => {
@@ -128,17 +137,18 @@ function acrossMajors(schools: ForgeSchool[], majors: string[], corr: ForgeData[
   }));
   const whole = schools.map((school): Cell => ({ school, major: "all", cell: school.majors.all }));
   const general = whole.map(careerScorer(whole, schools, corr));
-  const averaged = general.map((g) => {
+  return general.map((g) => {
     const own = [...byMajor.values()].flatMap((m) => m.get(g.school.id) ?? []);
     if (!own.length) return g;
-    const total = own.reduce((n, o) => n + o.cell.grads + 0.5, 0);
-    const avg = (f: (o: Scored) => number) => own.reduce((n, o) => n + (o.cell.grads + 0.5) * f(o), 0) / total;
-    return { ...g, career: avg((o) => o.career), pillars: Object.fromEntries(PILLARS.map((k) => [k, avg((o) => o.pillars[k])])) as Record<Pillar, number> };
+    const total = own.reduce((n, o) => n + o.cell.share, 0);
+    const avg = (f: (o: Scored) => number) => own.reduce((n, o) => n + o.cell.share * f(o), 0) / total;
+    const { together } = g.school;
+    const v = avg((a) => avg((b) => {
+      const k = a === b ? { pay: 1, work: 1, above: 1 } : together;
+      return k.pay * payErrors(a.e, b.e, corr) + k.work * a.e.work * b.e.work + k.above * a.e.above * b.e.above;
+    }));
+    return { ...g, sd: Math.sqrt(Math.max(v, 0)), career: avg((o) => o.career), pillars: Object.fromEntries(PILLARS.map((k) => [k, avg((o) => o.pillars[k])])) as Record<Pillar, number> };
   });
-  // The error of a school's whole mix is known on the general scale; carry it over as the same share of the spread.
-  const spread = (x: Scored[]) => scale(x.filter((s) => s.school.listed).map((s) => s.career)).s;
-  const ratio = spread(averaged) / spread(general);
-  return averaged.map((s) => ({ ...s, sd: s.sd * ratio }));
 }
 
 /** A school's standing on the published lists: closer to 0 is better; a list it isn't on is left out. */

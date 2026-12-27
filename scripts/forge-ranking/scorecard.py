@@ -101,8 +101,8 @@ def expit(x):
     return 1 / (1 + np.exp(-x))
 
 
-# The school-wide figure for this year also counts people who earned graduate degrees: unlike the other years it rises
-# with a school's share of them (correlation 0.33 with the gap to its bachelor's programs' pay, against -0.11 and -0.13).
+# The school-wide figure for this year counts some graduate students by mistake; the other years and every program's
+# figures don't: https://collegescorecard.ed.gov/files/GraduateStudentsEarningsErrata.pdf (October 15, 2026).
 MIXED_YEAR = "4YR"
 
 

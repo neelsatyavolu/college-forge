@@ -63,7 +63,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   official: {
     label: "Official rankings",
-    what: "The published lists in the publishers' own order (U.S. News national and liberal arts, Forbes, Niche, WSJ, Princeton Review best value), plus Pay: every four-year college ordered by the federal median pay of its graduates 4 years out and nothing else, overall or in one major. Pay is raw, so a college full of engineers or in an expensive city sits high overall; Forge's own ranking (the List tab) allows for that.",
+    what: "The published lists in the publishers' own order (U.S. News national and liberal arts, Forbes, Niche, WSJ, Princeton Review best value), plus Forge's own list for all majors, and Pay: every four-year college ordered by the federal median pay of its graduates and nothing else, overall (5 years out) or in one major (4 years out). Pay is raw, so a college full of engineers or in an expensive city sits high overall; Forge's own ranking (the List tab) allows for that.",
     tools: ["get_official_rankings", "get_federal_data"],
   },
   list: {

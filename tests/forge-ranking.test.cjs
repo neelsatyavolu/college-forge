@@ -6,8 +6,8 @@ require.extensions['.ts'] = (mod, file) => mod._compile(ts.transpileModule(fs.re
 const { rankForge, WEIGHTS, CAREER_WEIGHTS } = require('../lib/forge-ranking.ts');
 const data = require('../public/data/forge-ranking.json');
 
-const cell = (level, sd = 0.01) => ({ v: Array(5).fill(level), sd: Array(5).fill(sd), pay: [1, 1, 1, 1], est: [], work: [1, 1], above: [1, 1], workEst: false, top: 1, grads: 50, n: 100 });
-const school = (id, majors, extra = {}) => ({ id, name: `School ${id}`, city: 'X', state: 'CA', listed: true, usn: id, lac: null, usnAs: id, forbes: id, campus: 3, niche: null, top1: 0.05, stay: 0.5, price: 1, majors: { all: cell(0), ...majors }, ...extra });
+const cell = (level, sd = 0.01) => ({ v: Array(5).fill(level), sd: Array(5).fill(sd), pay: [1, 1, 1, 1], est: [], work: [1, 1], above: [1, 1], workEst: false, top: 1, grads: 50, n: 100, share: 50 });
+const school = (id, majors, extra = {}) => ({ id, name: `School ${id}`, city: 'X', state: 'CA', listed: true, usn: id, lac: null, usnAs: id, forbes: id, campus: 3, niche: null, top1: 0.05, stay: 0.5, price: 1, together: { pay: 0.5, work: 0.5, above: 0.5 }, majors: { all: cell(0), ...majors }, ...extra });
 const world = (schools) => ({ meta: { corr: { payRich: 0.8, payGrowth: 0.3, richGrowth: 0.5 }, majors: [{ key: 'econ' }, { key: 'cs' }, { key: 'art' }] }, schools });
 const byId = (rows, id) => rows.find((r) => r.id === id);
 
@@ -78,13 +78,24 @@ test('with no majors picked, limiting a one-program school to its own program ch
   assert.deepEqual(rankForge(real, { schoolMajors: { [babson.id]: ['business'] } }), rankForge(real));
 });
 
-test('with no majors picked, teaching one field is no advantage over teaching it equally well among others', () => {
+test('with no majors picked, majors where pay varies a lot count no more than the rest', () => {
   const at = (x) => cell(x);
   // Schools 1-40 teach econ and art; art pay barely differs between schools. School 41 teaches only econ.
   const broad = Array.from({ length: 40 }, (_, i) => school(i + 1, { econ: at(10 + i / 40), art: at(9 + i / 4000) }));
   const w = world([...broad, school(41, { econ: at(10 + 30.5 / 40) })]);
   const r = byId(rankForge(w), 41);
   assert.ok(Math.abs(r.parts.career - 10) <= 1, `career place ${r.parts.career}`);
+});
+
+test('with no majors picked, the range follows the majors’ own errors and joint programs count once', () => {
+  const real = require('../public/data/forge-ranking.json');
+  const width = (d) => rankForge(d).reduce((n, r) => n + r.range[1] - r.range[0], 0);
+  const noisy = { ...real, schools: real.schools.map((s) => ({ ...s, majors: Object.fromEntries(Object.entries(s.majors).map(([k, c]) => [k, k === 'all' ? c : { ...c, sd: c.sd.map((x) => x * 10) }])) })) };
+  assert.ok(width(noisy) > 2 * width(real));
+  for (const s of real.schools.filter((x) => x.listed)) {
+    const split = Object.entries(s.majors).reduce((n, [k, c]) => n + (k === 'all' ? 0 : c.share), 0);
+    assert.ok(split <= s.majors.all.share + 1, `${s.name}: ${split} of ${s.majors.all.share}`);
+  }
 });
 
 test('schools without the major never change the order of those that have it', () => {
