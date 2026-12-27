@@ -24,3 +24,10 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-san
   .rk-weights div { grid-template-columns: 3em minmax(0, 1fr); }
   .rk-weights .rk-weights__about { grid-column: 2; grid-row: 2; }
 }
+@media (min-width: 960px) {
+  .rk-method { display: grid; grid-template-columns: 250px minmax(0, 760px); gap: 0 56px; max-width: none; }
+  .rk-method > * { grid-column: 2; }
+  .rk-method > h2 { grid-column: 1; margin-top: 0; }
+  .rk-method > h2 + * { padding-top: 5px; }
+  .rk-method > :not(h2):has(+ h2) { margin-bottom: 40px; }
+}
