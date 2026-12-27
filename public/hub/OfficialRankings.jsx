@@ -142,7 +142,7 @@ function PayRanking({ actionsFor, addError }) {
               <span className="cf-orank__pos">{r.rank}</span>
               <SchoolMark name={r.name} logo={r.logo} />
               <span className="cf-orank__name">{r.name.replace("--", ", ")}</span>
-              <span className="fl-row__num"><b>{fmtMoney(r.pay)}</b><small>{r.graduates ? `${fmtCount(r.graduates)} graduates` : r.state}</small></span>
+              <span className="fl-row__num"><b>{fmtMoney(r.pay)}</b><small>{r.graduates ? `${fmtCount(r.graduates)} graduates${r.partial ? ", some withheld" : ""}` : r.state}</small></span>
             </div>
             {actionsFor(r)}
           </div></li>

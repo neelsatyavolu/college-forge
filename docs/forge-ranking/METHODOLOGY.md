@@ -49,7 +49,7 @@ A program counts toward every major its federal title names, so Economics and Co
 
 ### Campus life
 
-Niche's campus, dorm and food grades (campus 1, dorms 0.3, food 0.3). A school without grades is scored on the other two parts, re-weighted.
+Niche's campus, dorm and food grades (campus 1, dorms 0.3, food 0.3). A school without grades gets an estimate from how campus grades track the career and published parts (least squares over the ranked schools with grades), and that estimate's error widens its range. A school on neither published list is estimated from its career part the same way. The 66/15/19 split therefore holds for every school.
 
 ### U.S. News and Forbes
 
@@ -57,7 +57,7 @@ Each published rank counts on a log scale, so 5 to 10 matters as much as 50 to 1
 
 ### Rank range
 
-Every school's career score is redrawn 400 times within its own estimation error, all schools at once, and the range is where the school lands in the middle 90% of those rankings. It covers the error in the career estimates only: not the choice of weights, the top 1% share, prices, or which major came out best.
+Every school's career score is redrawn 400 times within its own estimation error, all schools at once, and the range is where the school lands in the middle 90% of those rankings. It covers the error in the career estimates, and in a campus or published part that had to be estimated, for the major the school is scored on: not the choice of weights, the top 1% share, prices, or which major came out best.
 
 ## Checks
 

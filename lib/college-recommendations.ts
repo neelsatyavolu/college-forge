@@ -1,3 +1,4 @@
+import { picksFor, rankFor } from "./forge-list";
 import rankings from "../public/data/rankings/top250.json";
 import schoolMajors from "../public/data/rankings/majors/bachelors_by_school.json";
 import type { College, Workspace } from "./store";
@@ -375,6 +376,7 @@ function listQuotas(prefs: Workspace["onboarding"]["listPrefs"]) {
 const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 
 export function recommendColleges(ws: Workspace, options: { excludeOnList?: boolean; morePerTier?: number } = {}) {
+  const forgeRanks = new Map(rankFor(picksFor(ws)).filter((r) => r.listed).map((r) => [r.id, r.rank]));
   const prefs = ws.onboarding.listPrefs as PrefsWithBudget | undefined;
   const codes = majorCodes(ws.profile.intended);
   const regions = (prefs?.regions || []).filter(r => r !== "any");
@@ -452,6 +454,8 @@ export function recommendColleges(ws: Workspace, options: { excludeOnList?: bool
       onList: ws.colleges.some(c => c.scorecardId === row.unitid || c.slug === college.slug), evidence: {
       fairRank: row.rank_partial, rankLow: row.rank_partial_low, rankHigh: row.rank_partial_high,
       careerScore: row.score_partial, adjustedEarnings,
+      /** Its place in the Forge ranking (the List tab), the one the cards show; null outside it. */
+      forgeRank: forgeRanks.get(row.unitid) ?? null,
       netPrice: row.net_price, costOfAttendance: row.cost_of_attendance,
       major,
       scorecardUrl: `https://collegescorecard.ed.gov/school/?${row.unitid}`,

@@ -108,9 +108,8 @@ function RowDetail({ row, view, busy, onSave }) {
   const labelOf = (k) => (view.majors.find((m) => m.key === k) || {}).label || k;
   const places = [["Pay", row.pillars.pay], ["Getting a job", row.pillars.job], ["Getting rich", row.pillars.rich], ["Pay growth", row.pillars.growth], ["Campus life", row.parts.campus], ["U.S. News + Forbes", row.parts.published]];
   const niche = row.niche ? [["Campus", row.niche.campus], ["Dorms", row.niche.dorms], ["Food", row.niche.food]].filter(([, g]) => g).map(([k, g]) => `${k} ${g}`).join(" · ") : "";
-  const estimated = row.est.length > 0 || row.workEst;
   const facts = [
-    ["Top quarter earns, 7 years out", flMoney(row.top) + "+"],
+    ["Top quarter earns, 7 years out", `${flMoney(row.top)}+*`],
     ["Working, 1 and 5 years out", `${flPct(row.work[0])}, ${flPct(row.work[1])}${row.workEst ? "*" : ""}`],
     ["Out-earning high school graduates", `${flPct(row.above[0])}, ${flPct(row.above[1])}${row.workEst ? "*" : ""}`],
     ["Reached the top 1%", row.top1 == null ? null : `${(row.top1 * 100).toFixed(1)}%`],
@@ -120,11 +119,11 @@ function RowDetail({ row, view, busy, onSave }) {
   ].filter(([, v]) => v);
   return (
     <div className="fl-detail">
-      <p className="fl-detail__lead">{row.listed ? `#${row.rank}` : `Outside the ranking; it would be about #${row.rank}`}, likely between {row.range[0]} and {row.range[1]}. {row.offersNone ? "It offers none of your majors, so it is scored on all of its own and listed after the colleges that do." : row.major ? `Scored on ${labelOf(row.major)}.` : "Scored on all of its majors."}</p>
+      <p className="fl-detail__lead">{row.listed ? `#${row.rank}` : `Outside the ranking; it would be about #${row.rank}`}, likely between {row.range[0]} and {row.range[1]} once estimate error counts. {row.offersNone ? "It offers none of your majors, so it is scored on all of its own and listed after the colleges that do." : row.major ? `Scored on ${labelOf(row.major)}.` : "Scored on all of its majors."}</p>
       <div className="fl-detail__cols">
         <dl className="fl-places" aria-label={`Place among ${view.count} colleges`}>
           {places.map(([k, n]) => (
-            <div key={k}><dt>{k}</dt><dd>{n == null ? "no data" : `#${n}`}</dd><span className="fl-bar" aria-hidden="true"><i style={{ width: n == null ? 0 : `${Math.max(2, 100 * (1 - (Math.min(n, view.count) - 1) / view.count))}%` }} /></span></div>
+            <div key={k}><dt>{k}</dt><dd>{n == null ? (k === "Campus life" ? "no grades" : "not listed") : `#${n}`}</dd><span className="fl-bar" aria-hidden="true"><i style={{ width: n == null ? 0 : `${Math.max(2, 100 * (1 - (Math.min(n, view.count) - 1) / view.count))}%` }} /></span></div>
           ))}
         </dl>
         <div>
@@ -134,8 +133,8 @@ function RowDetail({ row, view, busy, onSave }) {
           <dl className="fl-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       </div>
-      <SchoolMajors row={row} view={view} busy={busy} onSave={onSave} />
-      <p className="fl-note">{estimated ? "* Estimated: the government withholds this figure because too few graduates are behind it. " : ""}Median pay and jobs: College Scorecard, 2024 dollars. <a href="/rankings/methodology">Sources and method</a></p>
+      {view.picks.majors.length ? <SchoolMajors row={row} view={view} busy={busy} onSave={onSave} /> : null}
+      <p className="fl-note">* Estimated: the government doesn’t publish top-quarter pay by college, and withholds other figures when too few graduates are behind them. Median pay and jobs: College Scorecard, 2024 dollars. <a href="/rankings/methodology">Sources and method</a></p>
     </div>
   );
 }

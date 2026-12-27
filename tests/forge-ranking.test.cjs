@@ -67,10 +67,28 @@ test('noisier estimates give a wider range that always holds the rank', () => {
 test('a school limited to one major is compared on the same scale as the rest', () => {
   const w = world([school(1, { econ: cell(10), cs: cell(12) }), school(2, { econ: cell(10), cs: cell(12) }, { usnAs: 1, usn: 1, forbes: 1 }), school(3, { econ: cell(9), cs: cell(9) })]);
   const schoolMajors = { 1: ['econ'], 2: ['cs'], 3: ['econ'] };
-  const local = rankForge(w, { schoolMajors });
+  const local = rankForge(w, { majors: ['econ', 'cs'], schoolMajors });
   assert.equal(byId(local, 2).parts.career, 1);
   assert.equal(byId(local, 1).parts.career, 2);
-  assert.deepEqual(local, rankForge(w, { majors: ['econ', 'cs'], schoolMajors }));
+});
+
+test('with no majors picked, limiting a one-program school to its own program changes nothing', () => {
+  const real = require('../public/data/forge-ranking.json');
+  const babson = real.schools.find((s) => s.name === 'Babson College');
+  assert.deepEqual(rankForge(real, { schoolMajors: { [babson.id]: ['business'] } }), rankForge(real));
+});
+
+test('a missing campus grade is estimated, keeps the split and widens the range', () => {
+  const real = require('../public/data/forge-ranking.json');
+  const base = rankForge(real);
+  const id = base[40].id;
+  const cut = rankForge({ ...real, schools: real.schools.map((s) => (s.id === id ? { ...s, campus: null } : s)) });
+  const [a, b] = [base, cut].map((rows) => rows.find((r) => r.id === id));
+  assert.equal(b.parts.campus, null);
+  assert.ok(b.range[1] - b.range[0] > a.range[1] - a.range[0]);
+  // With every grade gone the estimate is the average, so campus life can't move anyone.
+  const none = rankForge({ ...real, schools: real.schools.map((s) => ({ ...s, campus: null })) });
+  assert.equal(none.length, base.length);
 });
 
 test("a precise school's range still reflects its rivals' uncertainty", () => {

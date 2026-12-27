@@ -136,15 +136,15 @@ test('set_decision_picks refuses unknown or unadmitted ids, wrong counts and ove
 
 test('set_decision_picks saves a valid payload that the board reads back, then marks stale', async () => {
   let ws = sample();
-  const reply = await runDecisionTool('set_decision_picks', { picks: [pick('r'), pick('c', { watchOut: 'Cost' })], rows: [{ label: 'Cost', a: '$20k', b: '$30k' }], summary: 'Rice if cost decides.' }, async (fn) => { ws = fn(ws); return ws; });
+  const reply = await runDecisionTool('set_decision_picks', { picks: [pick('c', { watchOut: 'Cost' }), pick('r')], rows: [{ label: 'Cost', a: '$20k', b: '$30k' }], summary: 'Rice if cost decides.' }, async (fn) => { ws = fn(ws); return ws; });
   assert.match(reply, /Saved 2 picks/);
   const saved = readSavedPicks(ws.decisionBoard);
   assert.equal(saved.fingerprint, boardFingerprint(ws));
   assert.equal(saved.rows[0].b, '$30k');
   let board = decisionBoard(ws, careerData);
   assert.equal(board.stale, false);
-  assert.deepEqual(board.picks.picks.map((p) => p.appId), ['r', 'c']);
-  assert.match(snapshot(ws), /Decision board picks \([^)]*\): Rice University, Cornell University/);
+  assert.deepEqual(board.picks.picks.map((p) => p.appId), ['c', 'r']);
+  assert.match(snapshot(ws), /Decision board picks \([^)]*\): Cornell University, Rice University/);
   assert.doesNotMatch(snapshot(ws), /Strong fit/, 'the picks\' own words stay out of the hub system prompt');
   ws = { ...ws, profile: { ...ws.profile, switchTo: 'Business' } };
   board = decisionBoard(ws, careerData);

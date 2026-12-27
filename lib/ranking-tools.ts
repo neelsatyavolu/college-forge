@@ -7,7 +7,7 @@ import rankListModule from "../public/hub/rank-list.js";
 import { majorKeysOf } from "./career-ranking";
 import { mergeSettings, readCareerSettings, type CareerSettings } from "./career-settings";
 import type { ToolSpec } from "./chat-types";
-import { FEDERAL_DESCRIPTION, federalResult, federalSchool, PAY_NOTE, payRanking } from "./federal-data";
+import { FEDERAL_DESCRIPTION, federalResult, federalSchool, PAY_MAJOR_NOTE, PAY_NOTE, payRanking } from "./federal-data";
 import { FORGE, forgeList, forgeSchoolId, LISTED_COUNT, MAJOR_KEYS, majorLabel, picksFor, rankFor, type ForgePicks, type ForgeRowView } from "./forge-list";
 import { CAREER_WEIGHTS, WEIGHTS } from "./forge-ranking";
 import type { Workspace } from "./store";
@@ -170,6 +170,7 @@ export async function setRankingMajors(a: Record<string, unknown>, mutate: (fn: 
   return {
     saved: true, majors_that_count: now?.majors ?? [],
     schools: ok.map((s) => { const r = row.get(s.id!); return { school: FORGE.schools.find((x) => x.id === s.id)!.name, majors: s.keys.length ? s.keys : "the shared majors", rank: r?.rank ?? null, scored_on: r?.major ?? null, ...(r?.offersNone && { note: "Offers none of these." }) }; }),
+    ...(ok.length && !now?.majors.length && { note: "Saved, but majors for single schools only count once majors are picked for the whole list." }),
     ...(missing.length && { not_found: missing }),
   };
 }
@@ -193,7 +194,7 @@ export function officialRankingsResult(a: { schools?: unknown; list?: unknown; t
   }
   const list = major ? "pay" : typeof a.list === "string" && LISTS[a.list] ? a.list : "usn";
   const top = Math.min(100, Math.max(1, Number.isInteger(a.top) ? (a.top as number) : 25));
-  if (list === "pay") return { list: LISTS.pay, major: major && majorLabel(major), note: PAY_NOTE, top: payRanking(major).slice(0, top).map(({ rank, name, state, pay, graduates }) => ({ rank, name, state, median_pay: pay, graduates_measured: graduates })) };
+  if (list === "pay") return { list: LISTS.pay, major: major && majorLabel(major), note: major ? `${PAY_NOTE} ${PAY_MAJOR_NOTE}` : PAY_NOTE, top: payRanking(major).slice(0, top).map(({ rank, name, state, pay, graduates, partial }) => ({ rank, name, state, median_pay: pay, graduates_measured: graduates, ...(partial && { some_programs_withheld: true }) })) };
   return { list: LISTS[list], top: (OFFICIAL.lists[list] ?? []).slice(0, top).map((e) => ({ rank: e.rank, name: e.name, state: e.state })) };
 }
 

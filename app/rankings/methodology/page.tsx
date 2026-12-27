@@ -43,15 +43,15 @@ export default function MethodologyPage() {
 
           <h2>Your majors</h2>
           <p>Pick the majors you’d be happy in and each college is scored on the one where its graduates do best. With none picked, a college’s graduates are compared with graduates of the same majors elsewhere, so offering engineering is no advantage by itself.</p>
-          <p>Switching majors is easy at some colleges and nearly impossible at others. You can set different majors for a single college, so it’s only scored on what you could really study there. A college with none of your majors is listed after the ones that have them.</p>
+          <p>Switching majors is easy at some colleges and nearly impossible at others. Once you’ve picked majors, you can set different ones for a single college, so it’s only scored on what you could really study there. A college with none of your majors is listed after the ones that have them.</p>
 
           <h2>When a figure is missing</h2>
           <p>The government withholds a figure when too few graduates are behind it, which mostly hits small colleges. We estimate it from everything else the college publishes: the same major in other years, related majors and its overall pay. We never score a gap as low. Estimates are marked with an asterisk and widen the college’s likely range.</p>
           <p>To test this, we hid {hidden.figures.toLocaleString("en-US")} published figures and estimated them. The typical error was about {pct(hidden.error_model)}, against {pct(hidden.error_school_average)} using the college’s average and {pct(hidden.error_national_figure)} using the major’s national figure. The true figure fell inside our 90% range {pct(hidden.within_90pct_range)} of the time.</p>
-          <p>{noGrades} of the {LISTED_COUNT} colleges have no Niche grades in our data yet. They’re scored on the other two parts.</p>
+          <p>{noGrades} of the {LISTED_COUNT} colleges have no Niche grades in our data yet. We estimate their campus score from how campus grades track the other two parts, so the 66/15/19 split holds for every college, and widen their range.</p>
 
           <h2>Likely range</h2>
-          <p>Open a college to see the places it could land in once the error in its career estimates counts. When two colleges’ ranges overlap a lot, treat them as tied. The range doesn’t cover the choice of weights.</p>
+          <p>Open a college to see the places it could land in once the error in its career estimates counts. When two colleges’ ranges overlap a lot, treat them as tied. The range covers that error only, for the major the college is scored on. It doesn’t cover the choice of weights or of major, and it hasn’t been tested against real outcomes.</p>
 
           <h2>Where the numbers come from</h2>
           <ul>
@@ -60,7 +60,7 @@ export default function MethodologyPage() {
             <li><a href={sources.prices}>Bureau of Economic Analysis</a>: local prices. We take out half the difference, for graduates who stay in the state.</li>
             <li><a href={sources.niche}>Niche</a>: campus, dorm and food grades.</li>
             <li>U.S. News ({editions.usn}) and Forbes ({editions.forbes}): published ranks.</li>
-            <li><a href="https://lehd.ces.census.gov/data/pseo_experimental.html">Census PSEO</a>: used to check the estimates, never to score a college.</li>
+            <li><a href="https://lehd.ces.census.gov/data/pseo_experimental.html">Census PSEO</a>: used to check the estimates and to set how far a college’s top earners pull ahead. It covers too few colleges to score one directly.</li>
           </ul>
 
           <h2>What it can’t tell you</h2>

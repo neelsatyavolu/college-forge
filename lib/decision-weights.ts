@@ -16,8 +16,8 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
 };
 export const PRIORITY_ABOUT: Record<Priority, string> = {
   career: "Jobs, pay, growth and getting rich in your majors",
-  cost: "What a year costs after grants",
-  switching: "How easy it is to move into your majors",
+  cost: "What a year costs after grants: free is 100, $100,000 is 0",
+  switching: "How easy it is to move into the major career is scored on",
   campus: "Niche grades for campus, dorms and food",
   reputation: "U.S. News and Forbes ranks",
 };
@@ -50,13 +50,13 @@ const fromPlace = (place: number | null | undefined) =>
 export type Fit = { score: number; parts: Record<Priority, number | null>; missing: Priority[] };
 
 /** One offer's score on each priority; null where Forge has nothing to go on. */
-export function priorityScores(row: ForgeRow | undefined, cost: number | null, switchLevels: string[]): Record<Priority, number | null> {
-  const known = switchLevels.map((l) => SWITCH_SCORE[l]).filter((n) => n != null);
+export function priorityScores(row: ForgeRow | undefined, cost: number | null, switchLevel: string | null): Record<Priority, number | null> {
+  // Scored on none of the student's majors: what its other graduates do says nothing about theirs.
+  const none = !!row?.offersNone;
   return {
-    career: fromPlace(row?.parts.career),
+    career: none ? 0 : fromPlace(row?.parts.career),
     cost: cost == null ? null : Math.max(0, 100 * (1 - cost / COST_CEILING)),
-    // The student needs only one of their majors open to them.
-    switching: known.length ? Math.max(...known) : null,
+    switching: none ? 0 : switchLevel == null ? null : SWITCH_SCORE[switchLevel] ?? null,
     campus: fromPlace(row?.parts.campus),
     reputation: fromPlace(row?.parts.published),
   };

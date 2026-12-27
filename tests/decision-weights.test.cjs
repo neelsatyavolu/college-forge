@@ -49,6 +49,22 @@ test('a gap counts as the average of the other offers, and a priority nobody has
   assert.deepEqual(c.missing, ['cost', 'switching']);
 });
 
+test('a school with none of the student’s majors gets no career or switching credit', () => {
+  const { priorityScores } = require('../lib/decision-weights.ts');
+  const row = { offersNone: true, parts: { career: 1, campus: 1, published: 1 } };
+  const p = priorityScores(row, 0, 'direct');
+  assert.deepEqual([p.career, p.switching, p.campus, p.cost], [0, 0, 100, 100]);
+  assert.equal(priorityScores({ ...row, offersNone: false }, null, '4').switching, 10);
+});
+
+test('the AI can only save the picks the weights chose, in order', () => {
+  const { picksFromArgs } = require('../lib/decision-picks.ts');
+  const pick = (appId) => ({ appId, headline: 'h', why: 'w' });
+  const ws = { ...offers(), decisionWeights: only('cost') };
+  assert.match(picksFromArgs({ picks: [pick('c'), pick('t')] }, ws, 'x').error, /Arizona State University \(t\), then Cornell/);
+  assert.equal(picksFromArgs({ picks: [pick('t'), pick('c')] }, ws, 'x').ok, true);
+});
+
 test('the board follows the priorities', () => {
   const order = (w) => decisionBoard({ ...offers(), decisionWeights: w }, careerData).schools.map((s) => s.id);
   assert.deepEqual(order(undefined), ['c', 't']);

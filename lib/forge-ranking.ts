@@ -129,6 +129,26 @@ function normals(seed: number): () => number {
   return () => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u());
 }
 
+/**
+ * A part some schools have no data for, estimated from how it tracks the parts they do have (least squares over the
+ * ranked schools with data), so the weights hold for everyone and a gap is neither a penalty nor a bonus.
+ */
+function filler(rows: { x: number[]; y: number }[]): (x: number[]) => { value: number; sd: number } {
+  const k = rows[0]?.x.length ?? 0;
+  if (rows.length < k + 3) return () => ({ value: 0, sd: 1 });
+  const X = rows.map((r) => [1, ...r.x]);
+  const A = Array.from({ length: k + 1 }, (_, i) => [...Array.from({ length: k + 1 }, (_, j) => X.reduce((n, r) => n + r[i] * r[j], 0) + (i === j ? 1e-6 : 0)), X.reduce((n, r, m) => n + r[i] * rows[m].y, 0)]);
+  for (let i = 0; i <= k; i++) for (let j = 0; j <= k; j++) {
+    if (j === i) continue;
+    const f = A[j][i] / A[i][i];
+    for (let c = i; c <= k + 1; c++) A[j][c] -= f * A[i][c];
+  }
+  const b = A.map((r, i) => r[k + 1] / r[i]);
+  const at = (x: number[]) => b[0] + x.reduce((n, v, i) => n + v * b[i + 1], 0);
+  const sd = Math.sqrt(rows.reduce((n, r) => n + (r.y - at(r.x)) ** 2, 0) / (rows.length - k - 1));
+  return (x) => ({ value: at(x), sd });
+}
+
 type Entry = { total: number; sd: number; group: number; listed: boolean };
 
 /** Each school's 5th to 95th percentile place when every career score moves within its own error at once. */
@@ -151,7 +171,7 @@ function rankRanges(entries: Entry[]): [number, number][] {
 export type RankOptions = {
   /** Majors that count everywhere. None: all of a school's majors, each against the same major elsewhere. */
   majors?: string[];
-  /** Majors that count at one school instead (Scorecard id → keys), for schools where switching is limited. */
+  /** Majors that count at one school instead (Scorecard id → keys), where switching is limited. Needs majors. */
   schoolMajors?: Record<string, string[]>;
 };
 
@@ -159,7 +179,9 @@ export function rankForge(data: ForgeData, options: RankOptions = {}): ForgeRow[
   const known = new Set(data.meta.majors.map((m) => m.key));
   const clean = (k: string[] | undefined) => [...new Set((k ?? []).filter((x) => known.has(x)))];
   const everywhere = clean(options.majors);
-  const own = (s: ForgeSchool) => { const k = clean(options.schoolMajors?.[String(s.id)]); return k.length ? k : null; };
+  // With no majors picked every school is measured against the same majors elsewhere; one school's picks would put it
+  // on the other yardstick, so they wait until majors are picked.
+  const own = (s: ForgeSchool) => { if (!everywhere.length) return null; const k = clean(options.schoolMajors?.[String(s.id)]); return k.length ? k : null; };
   const inPlay = (s: ForgeSchool) => own(s) ?? everywhere;
 
   // One scale for every major in play anywhere, so a school limited to some majors is compared fairly with the rest.
@@ -187,18 +209,23 @@ export function rankForge(data: ForgeData, options: RankOptions = {}): ForgeRow[
   const pubScale = scale(listed.map((p) => published.get(p.school.id)).filter((v): v is number => v != null));
   const campusScale = scale(listed.map((p) => p.school.campus).filter((v): v is number => v != null));
 
+  const zCareer = (p: typeof picked[number]) => z(p.career, careerScale);
+  const zPub = (s: ForgeSchool) => { const v = published.get(s.id); return v == null ? null : z(v, pubScale); };
+  const fillPub = filler(listed.flatMap((p) => { const y = zPub(p.school); return y == null ? [] : [{ x: [zCareer(p)], y }]; }));
+  const fillCampus = filler(listed.flatMap((p) => { const v = zPub(p.school); return v == null || p.school.campus == null ? [] : [{ x: [zCareer(p), v], y: z(p.school.campus, campusScale) }]; }));
+
   const scored = picked.map((p) => {
     const pub = published.get(p.school.id) ?? null;
     const parts = {
-      career: z(p.career, careerScale),
+      career: zCareer(p),
       campus: p.school.campus == null ? null : z(p.school.campus, campusScale),
       published: pub == null ? null : z(pub, pubScale),
     };
-    const have = (Object.keys(WEIGHTS) as (keyof typeof WEIGHTS)[]).filter((k) => parts[k] != null);
-    const w = have.reduce((n, k) => n + WEIGHTS[k], 0);
+    const pubUsed = parts.published == null ? fillPub([parts.career]) : { value: parts.published, sd: 0 };
+    const campusUsed = parts.campus == null ? fillCampus([parts.career, pubUsed.value]) : { value: parts.campus, sd: 0 };
     return {
-      p, parts, total: have.reduce((n, k) => n + WEIGHTS[k] * parts[k]!, 0) / w,
-      sd: (WEIGHTS.career / w) * (p.sd / careerScale.s),
+      p, parts, total: (WEIGHTS.career * parts.career + WEIGHTS.campus * campusUsed.value + WEIGHTS.published * pubUsed.value) / 100,
+      sd: Math.hypot(WEIGHTS.career * (p.sd / careerScale.s), WEIGHTS.campus * campusUsed.sd, WEIGHTS.published * pubUsed.sd) / 100,
     };
   });
 

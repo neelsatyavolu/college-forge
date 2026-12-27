@@ -99,10 +99,25 @@ function switchRows(s: CareerSchool, targets: string[], direct: string[]): Board
 
 function pillarNotes(row: ForgeRow | undefined): { pros: string[]; cons: string[] } {
   if (!row) return { pros: [], cons: [] };
-  const places: [string, number | null][] = [...(Object.keys(PILLAR_NAMES) as Pillar[]).map((k): [string, number] => [PILLAR_NAMES[k], row.pillars[k]]), ["Campus life", row.parts.campus]];
+  // Scored on none of the student's majors, its career places say nothing about theirs.
+  const places: [string, number | null][] = [...(row.offersNone ? [] : Object.keys(PILLAR_NAMES) as Pillar[]).map((k): [string, number] => [PILLAR_NAMES[k], row.pillars[k]]), ["Campus life", row.parts.campus]];
   const say = (keep: (n: number) => boolean) => places.flatMap(([name, n]) => (n != null && keep(n) ? [`${name}: #${n} of ${LISTED_COUNT}`] : []));
   const cons = say((n) => n > LISTED_COUNT * (1 - EDGE_SHARE));
   return { pros: say((n) => n <= LISTED_COUNT * EDGE_SHARE), cons: row.offersNone ? [...cons, "Doesn't offer the majors you want"] : cons };
+}
+
+/** The switching level of the major the career score is for, so both describe the same path. */
+function fitSwitch(s: CareerSchool | undefined, major: string | null | undefined, direct: string[]): string | null {
+  if (!s || !major) return null;
+  if (direct.includes(major)) return "direct";
+  const v = s.switch.lv[major];
+  return v == null ? null : String(v);
+}
+
+/** The admitted schools the student's weights put first: what the AI's picks have to be, in order. */
+export function pickOrder(board: Pick<DecisionBoardView, "schools">): BoardSchool[] {
+  return board.schools.filter((s) => s.pickable)
+    .sort((x, y) => (y.fit?.score ?? -1) - (x.fit?.score ?? -1) || (x.average ?? 1e9) - (y.average ?? 1e9)).slice(0, 2);
 }
 
 /** A year's cost after the offer's grants (loans and work-study are still paid); null without a cost of attendance. */
@@ -197,7 +212,12 @@ export function decisionBoard(ws: Workspace, careerData: CareerData): DecisionBo
     };
   });
   const offers = schools.filter((s) => s.pickable);
-  const fits = fitScores(offers.map((s) => priorityScores(judged.get(forgeId.get(s.id) ?? -1), s.cost?.amount ?? null, s.switch.map((x) => x.level))), weights);
+  const appById = new Map(apps.map((a) => [a.id, a]));
+  const fits = fitScores(offers.map((s) => {
+    const row = judged.get(forgeId.get(s.id) ?? -1);
+    const direct = appliedMajors(ws, appById.get(s.id)!).filter((k) => targets.includes(k));
+    return priorityScores(row, s.cost?.amount ?? null, fitSwitch(careerById.get(ids.get(s.id) ?? -1), row?.major, direct));
+  }), weights);
   const fitOf = new Map(offers.map((s, i) => [s.id, fits[i]]));
   const ordered = schools.map((s) => ({ ...s, fit: fitOf.get(s.id) ?? null }))
     .sort((x, y) => ORDER[x.standing] - ORDER[y.standing] || (y.fit?.score ?? -1) - (x.fit?.score ?? -1) || (x.average ?? 1e9) - (y.average ?? 1e9));

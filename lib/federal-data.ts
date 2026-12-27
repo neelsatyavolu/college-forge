@@ -41,6 +41,9 @@ const MAX_PROGRAMS = 40;
 
 export const PAY_NOTE = "Median pay 4 years after graduating (classes of 2018 and 2019, measured in 2022-23, in 2024 dollars), for graduates who had federal grants or loans and aren't in school. As published: not adjusted for major mix, cost of living or anything else.";
 
+/** Added when the list is for one major, which can be several federal programs. */
+export const PAY_MAJOR_NOTE = "A major made of several federal programs shows the average of their published medians, weighted by graduates. “Some withheld” means part of the major has no published figure at that college.";
+
 export function federalSchool(name: string): FedSchool | null {
   const alias = expandAlias(name);
   for (const n of [name, alias]) {
@@ -64,7 +67,7 @@ export function cipsFor(major: string): string[] {
   return FORGE.meta.majors.filter((m) => keys.includes(m.key)).flatMap((m) => m.cip);
 }
 
-export type PayRow = { rank: number; id: number; name: string; city: string; state: string; pay: number; graduates: number | null };
+export type PayRow = { rank: number; id: number; name: string; city: string; state: string; pay: number; graduates: number | null; partial?: true };
 
 /** Colleges by published pay alone, overall or in one major group. Equal pay shares a rank. */
 export function payRanking(major?: string | null): PayRow[] {
@@ -77,7 +80,8 @@ export function payRanking(major?: string | null): PayRow[] {
     // Several federal programs make up a major: their published medians, averaged by graduates measured.
     const got = s.programs.filter((p) => cips.has(p[0]) && p[PAY_COLUMN] && p[COUNT_COLUMN]);
     const n = got.reduce((t, p) => t + (p[COUNT_COLUMN] as number), 0);
-    return n ? [{ ...base, pay: Math.round(got.reduce((t, p) => t + (p[PAY_COLUMN] as number) * (p[COUNT_COLUMN] as number), 0) / n), graduates: n }] : [];
+    const partial = s.programs.some((p) => cips.has(p[0]) && !p[PAY_COLUMN] && (p[COL.grads] ?? 0)) ? { partial: true as const } : {};
+    return n ? [{ ...base, ...partial, pay: Math.round(got.reduce((t, p) => t + (p[PAY_COLUMN] as number) * (p[COUNT_COLUMN] as number), 0) / n), graduates: n }] : [];
   }).sort((a, b) => b.pay - a.pay || a.name.localeCompare(b.name));
   let rank = 0;
   return rows.map((r, i) => { if (!i || rows[i - 1].pay !== r.pay) rank = i + 1; return { rank, ...r }; });

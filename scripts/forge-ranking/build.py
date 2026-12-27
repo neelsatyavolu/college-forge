@@ -178,9 +178,9 @@ class Builder:
         lvl = {k: expit(w @ (rates[k][0][rows] + np.column_stack([n[f"{k}_{y}"] for y in JOB_YEARS])[rows])) for k in ("work", "above")}
         top = np.exp(w @ (theta[rows, 3] + base[rows, 3] + spread[rows]) + self.tail * self.gap.get(unitid, 0.0))
         grads = x["grads"].sum()
-        job_seen = x["EARN_COUNT_NWNE_1YR"].notna().any() or x["EARN_COUNT_NWNE_5YR"].notna().any()
+        rate_gap = max(w[x[f"{c}_{y}"].isna().to_numpy()].sum() for c in ("EARN_COUNT_NWNE", "EARN_GT_THRESHOLD") for y in JOB_YEARS)
         return {"pay": pay, "est": est, "work": [r(v, 3) for v in lvl["work"]], "above": [r(v, 3) for v in lvl["above"]],
-                "workEst": not job_seen, "top": money(top), "grads": int(round(grads)), "n": int(np.nansum([x[f"EARN_COUNT_WNE_{y}"].sum() for y in PAY_YEARS]))}
+                "workEst": bool(rate_gap > EST_SHARE), "top": money(top), "grads": int(round(grads)), "n": int(np.nansum([x[f"EARN_COUNT_WNE_{y}"].sum() for y in PAY_YEARS]))}
 
     def ranking(self):
         official = json.loads((ROOT / "public/data/official-rankings.json").read_text())
