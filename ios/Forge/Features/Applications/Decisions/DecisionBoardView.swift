@@ -1,16 +1,17 @@
 import SwiftUI
 
-/// The Decision board, pushed from Decisions: the AI's picks, the two side by side, then every offer with
-/// its advantages and disadvantages. The student can ask for new picks and enter each school's aid offer.
+/// The Decision board, pushed from Decisions: the student's priorities, the AI's picks side by side, then every
+/// offer in order of fit. The student can ask for new picks and enter each school's aid offer.
 struct DecisionBoardView: View {
     @Environment(WorkspaceStore.self) private var store
     @Environment(SessionModel.self) private var session
-    @State private var board: DecisionBoardResponse?
-    @State private var error: APIError?
+    @State private var model = DecisionBoardModel()
     @State private var running = false
     @State private var progress = ""
     @State private var pickError: String?
     @State private var editingAid: DecisionBoardResponse.School?
+
+    private var board: DecisionBoardResponse? { model.board }
 
     var body: some View {
         List { content }
@@ -48,23 +49,15 @@ struct DecisionBoardView: View {
                 ContentUnavailableView("No offers yet", systemImage: "envelope.open", description: Text("When you record an admission, the school shows up here."))
                     .listRowBackground(Color.clear)
             }
-            if let picks = board.picks { picksSection(picks, board: board) }
-            if !board.schools.isEmpty {
-                Section {
-                    ForEach(board.schools) { school in
-                        DecisionBoardSchoolRow(school: school, config: store.config)
-                        if school.pickable {
-                            Button(school.aidOffer == nil ? "Add aid offer" : "Edit aid offer") { editingAid = school }
-                                .font(.forgeSans(.subheadline).weight(.medium))
-                        }
-                    }
-                } header: {
-                    ApplicationsSectionHeader(title: "Every offer", count: board.schools.count, tone: nil)
-                } footer: {
-                    Text(footer(board))
+            if let weights = model.weights, let priorities = board.priorities, board.schools.contains(where: \.pickable) {
+                DecisionWeightsSection(priorities: priorities, weights: weights, defaults: board.defaults, failed: model.saveFailed) {
+                    model.change($0, api: store.api)
                 }
             }
-        } else if error != nil {
+            if let picks = board.picks { picksSection(picks, board: board) }
+            schools(board.schools.filter(\.pickable), title: "Your offers", footer: judged(board), board: board)
+            schools(board.schools.filter { !$0.pickable }, title: "Waitlisted and deferred", footer: "Shown here but never scored or picked.", board: board)
+        } else if model.error != nil {
             ContentUnavailableView {
                 Label("Couldn’t load the board", systemImage: "exclamationmark.triangle")
             } description: {
@@ -78,10 +71,24 @@ struct DecisionBoardView: View {
         }
     }
 
+    @ViewBuilder private func schools(_ schools: [DecisionBoardResponse.School], title: String, footer: String, board: DecisionBoardResponse) -> some View {
+        if !schools.isEmpty {
+            Section {
+                ForEach(schools) { school in
+                    DecisionBoardSchoolRow(school: school, priorities: board.priorities ?? [], config: store.config) { editingAid = school }
+                }
+            } header: {
+                ApplicationsSectionHeader(title: title, count: schools.count, tone: nil)
+            } footer: {
+                Text(footer)
+            }
+        }
+    }
+
     @ViewBuilder private func picksSection(_ picks: DecisionBoardResponse.Picks, board: DecisionBoardResponse) -> some View {
         Section {
             if board.stale {
-                Label("Something changed since these picks were made. Refresh to include it.", systemImage: "clock.arrow.circlepath")
+                Label("Your priorities, offers or notes changed since these picks. Refresh them to include that.", systemImage: "clock.arrow.circlepath")
                     .font(.forgeSans(.footnote))
                     .foregroundStyle(Theme.coral)
             }
@@ -136,18 +143,16 @@ struct DecisionBoardView: View {
     private func compareRows(_ picks: DecisionBoardResponse.Picks, board: DecisionBoardResponse) -> [DecisionBoardResponse.Row] {
         let schools = picks.picks.map { p in board.schools.first { $0.id == p.appId } }
         guard let first = schools[0], let second = schools[1] else { return picks.rows }
-        let rank: (DecisionBoardResponse.School) -> String = { $0.average.map { String(format: "%.1f", $0) } ?? "Not ranked" }
         let switching: (DecisionBoardResponse.School) -> String = { $0.switch.map { "\($0.major): \($0.label)" }.joined(separator: "; ") }
         return picks.rows + [
-            .init(label: "Average rank", a: rank(first), b: rank(second)),
+            .init(label: "Forge rank", a: first.rankText, b: second.rankText),
             .init(label: "Yearly cost", a: first.costText, b: second.costText),
             .init(label: "Switching", a: switching(first), b: switching(second)),
         ]
     }
 
-    private func footer(_ board: DecisionBoardResponse) -> String {
-        let judged = board.targets.isEmpty ? "" : "Judged for \(board.targets.joined(separator: ", ")). "
-        return judged + "Waitlisted and deferred schools are shown but never picked. Only you see this."
+    private func judged(_ board: DecisionBoardResponse) -> String {
+        (board.targets.isEmpty ? "" : "Judged for \(board.targets.joined(separator: ", ")). ") + "Only you see this."
     }
 
     private func name(_ id: String, in board: DecisionBoardResponse) -> String {
@@ -158,16 +163,7 @@ struct DecisionBoardView: View {
         store.applications.map { "\($0.id)|\($0.status.rawValue)|\($0.notes)|\($0.aidOffer?.updatedAt ?? 0)" }
     }
 
-    private func load() async {
-        do {
-            board = try await store.api.decisionBoard()
-            error = nil
-        } catch {
-            let apiError = APIError.wrap(error)
-            guard apiError != .cancelled, !Task.isCancelled else { return }
-            if board == nil { self.error = apiError }
-        }
-    }
+    private func load() async { await model.load(api: store.api) }
 
     private func getPicks() async {
         running = true
@@ -183,9 +179,8 @@ struct DecisionBoardView: View {
             try await ai.decisionRunPicks(plan.step.prompt, provider: MoreAIPreferences.load().preferred) { message in
                 await MainActor.run { progress = message }
             }
-            let next = try await store.api.decisionBoard()
-            board = next
-            if next.picks == nil || next.picks?.madeAt == before {
+            try await model.reload(api: store.api)
+            if board?.picks == nil || board?.picks?.madeAt == before {
                 pickError = "The AI didn’t save picks. Picks need ChatGPT or Grok connected in More › AI."
             } else {
                 Haptics.success()
@@ -195,54 +190,5 @@ struct DecisionBoardView: View {
             guard apiError != .cancelled else { return }
             pickError = apiError.localizedDescription
         }
-    }
-}
-
-/// One offer: standing, rank, cost, then advantages and disadvantages as plain lines.
-private struct DecisionBoardSchoolRow: View {
-    let school: DecisionBoardResponse.School
-    let config: AppConfig
-
-    var body: some View {
-        NavigationLink(value: ApplicationRoute(id: school.id)) {
-            HStack(alignment: .top, spacing: Theme.Spacing.sm) {
-                SchoolLogo(name: school.name, path: school.logo, config: config, size: 36, bleedsFilledTiles: true)
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(school.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-                        Spacer(minLength: Theme.Spacing.xs)
-                        Text(school.average.map { String(format: "#%.1f", $0) } ?? "Unranked")
-                            .font(.forgeSans(.footnote).monospacedDigit())
-                            .foregroundStyle(Theme.ink)
-                    }
-                    Text(school.standingLabel).font(.forgeSans(.caption).weight(.semibold)).foregroundStyle(school.pickable ? Theme.accent : Theme.coral)
-                    Text(school.costText).font(.forgeSans(.footnote).monospacedDigit()).foregroundStyle(Theme.body)
-                    if let details = school.aidOffer?.boardDetails {
-                        Text(details).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
-                    }
-                    if !school.awards.isEmpty {
-                        Text("Awards: " + school.awards.map { $0.amount.isEmpty ? $0.name : "\($0.name) (\($0.amount))" }.joined(separator: ", "))
-                            .font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
-                    }
-                    if !school.careerCovered {
-                        Text("Not in the career data, so no pay or switching facts.").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
-                    }
-                    ForEach(school.pros, id: \.self) { Text("+ \($0)").font(.forgeSans(.footnote)).foregroundStyle(Theme.body) }
-                    ForEach(school.cons, id: \.self) { Text("− \($0)").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted) }
-                    if !school.switch.isEmpty {
-                        Text("Switching: " + school.switch.map { "\($0.major) \($0.label)" }.joined(separator: " · "))
-                            .font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
-                    }
-                    if !school.notes.isEmpty {
-                        Text("Your notes: \(school.notes)").font(.forgeSans(.footnote)).foregroundStyle(Theme.body).lineLimit(3)
-                    }
-                    if !school.decisionNote.isEmpty {
-                        Text(school.decisionNote).font(.forgeSans(.footnote)).foregroundStyle(Theme.body).lineLimit(3)
-                    }
-                }
-            }
-            .padding(.vertical, Theme.Spacing.xxs)
-        }
-        .accessibilityHint("Opens \(school.name)")
     }
 }

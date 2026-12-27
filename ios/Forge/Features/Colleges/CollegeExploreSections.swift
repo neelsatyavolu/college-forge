@@ -53,7 +53,7 @@ struct CollegeRankingsSection: View {
         ("wsj", "WSJ", "Best Colleges"),
         ("prPrivate", "Princeton Review", "Best value, private"),
         ("prPublic", "Princeton Review", "Best value, public"),
-        ("forge", "Forge", "Career outcomes"),
+        ("forge", "Forge", "Forge ranking"),
     ]
 
     private var rows: [(key: String, publisher: String, list: String, rank: Int)] {

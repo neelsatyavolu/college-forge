@@ -268,7 +268,7 @@ enum TimelinePlan {
     }
 
     private static func decisionEvent(_ app: TrackedApplication, college: College?) -> TimelineEvent? {
-        guard let d = app.decisionDate, TimelineDates.isDate(d.date), app.stage == .working || app.stage == .waiting else { return nil }
+        guard let d = app.expectedDecision, TimelineDates.isDate(d.date), app.stage == .working || app.stage == .waiting else { return nil }
         let slug = [college?.slug, app.slug].compactMap { $0 }.first { !$0.isEmpty }
         let named = [college?.short, college?.name].compactMap { $0 }.first { !$0.isEmpty }
         return TimelineEvent(date: d.date, kind: .decision, title: named ?? app.name,

@@ -1,0 +1,40 @@
+{
+  "generated": "2026-12-26",
+  "count": 171,
+  "workspace": true,
+  "majors": [
+    { "key": "econ", "label": "Economics", "short": "Econ" },
+    { "key": "cs", "label": "Computer science", "short": "CS" }
+  ],
+  "picks": { "majors": ["econ", "cs"], "schoolMajors": { "101": ["econ"] }, "source": "picked" },
+  "rows": [
+    {
+      "id": 101, "name": "University of Alder--North Bend", "logo": "/logos/alder.png", "city": "North Bend", "state": "OR",
+      "rank": 12, "listed": true, "range": [9, 15], "score": 81.2, "major": "econ", "offersNone": false,
+      "parts": { "career": 10, "campus": 20, "published": 14 }, "pillars": { "pay": 8, "job": 22, "rich": 11, "growth": 30 },
+      "ownMajors": ["econ"], "pay": [70100, 91200, 95300, 118400], "est": [1], "work": [0.96, 0.954], "above": [0.9, 0.94], "workEst": false,
+      "top": 165000, "grads": 240, "usn": 15, "lac": null, "forbes": 9,
+      "niche": { "campus": "A", "dorms": "B+", "food": "A-", "url": "https://www.niche.com/colleges/alder/", "checked": "2026-12-26" },
+      "top1": 0.0432, "offers": ["econ", "cs"]
+    },
+    {
+      "id": 102, "name": "Birch College", "logo": null, "city": "Birch", "state": "ME",
+      "rank": 40, "listed": true, "range": [40, 40], "score": 60, "major": null, "offersNone": true,
+      "parts": { "career": 50, "campus": null, "published": null }, "pillars": { "pay": 51, "job": 52, "rich": 53, "growth": 54 },
+      "ownMajors": null, "pay": [50000, 60000, 62000, 70000], "est": [], "work": [0.9, 0.91], "above": [0.8, 0.85], "workEst": true,
+      "top": 90000, "grads": 30, "usn": null, "lac": 7, "forbes": null, "niche": null, "top1": null, "offers": []
+    },
+    {
+      "id": 103, "name": "Cedar State University", "logo": null, "city": "Cedar", "state": "WA",
+      "rank": 168, "listed": false, "range": [150, 171], "score": 11.5, "major": "cs", "offersNone": false,
+      "parts": { "career": 160, "campus": 120, "published": null }, "pillars": { "pay": 150, "job": 151, "rich": 152, "growth": 153 },
+      "ownMajors": null, "pay": [40000, 50000, 52000, 60000], "est": [0, 1, 2, 3], "work": [0.88, 0.9], "above": [0.7, 0.75], "workEst": true,
+      "top": 80000, "grads": 12, "usn": null, "lac": null, "forbes": null, "niche": { "campus": "B" }, "top1": 0.004, "offers": ["cs"]
+    }
+  ],
+  "mine": [
+    { "appId": "a1", "name": "University of Alder", "round": "ED", "school": 101, "outcome": "admitted" },
+    { "appId": "a3", "name": "Cedar State", "round": "RD", "school": 103, "outcome": null },
+    { "appId": "a4", "name": "Unknown College", "round": "RD", "school": null, "outcome": null }
+  ]
+}

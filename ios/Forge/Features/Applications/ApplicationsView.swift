@@ -4,6 +4,7 @@ import SwiftUI
 struct ApplicationsView: View {
     @Environment(Router.self) private var router
     @State private var checks = PortalCheckModel()
+    @State private var ranking = ForgeRankingModel()
 
     var body: some View {
         @Bindable var router = router
@@ -14,6 +15,9 @@ struct ApplicationsView: View {
                 .navigationDestination(for: ApplicationRoute.self) { route in
                     ApplicationDetailView(id: route.id)
                 }
+                .navigationDestination(for: ForgeSchoolRoute.self) { route in
+                    ForgeSchoolRankingView(id: route.id)
+                }
                 .navigationDestination(for: ApplicationsDestination.self) { destination in
                     switch destination {
                     case .lettersAid: LettersAidView()
@@ -22,6 +26,7 @@ struct ApplicationsView: View {
                 }
         }
         .environment(checks)
+        .environment(ranking)
         .applicationsToast($checks.notice)
         .errorAlert($checks.error, title: "Couldn't check portals")
     }
@@ -62,8 +67,8 @@ private struct ApplicationsHome: View {
 
     var body: some View {
         Group {
-            // Today is the home and has its own empty state; the other views need a school first.
-            if store.applications.isEmpty && mode != .today {
+            // Today has its own empty state and List still ranks every college; the other views need a school first.
+            if store.applications.isEmpty && mode != .today && mode != .list {
                 ApplicationsEmptyView(sheet: $sheet, picker: picker)
             } else {
                 content

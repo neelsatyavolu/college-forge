@@ -82,7 +82,7 @@ struct EditApplicationSheet: View {
     }
 
     private var estimateHint: String? {
-        guard let date = app.decisionDate, date.estimated else { return nil }
+        guard let date = app.expectedDecision, date.estimated else { return nil }
         return "Last year: \(ForgeDates.short(date.date))"
     }
 

@@ -1,17 +1,14 @@
 import SwiftUI
 
-/// One school on the ranked list. With chances, the trailing figure is the chance estimate and the
-/// line under the name starts with the average rank, like the website.
+/// One of the student's schools on the ranked list. With chances, the trailing figure is the chance estimate.
 struct ListRankRow: View {
-    let row: RankListResponse.Row
-    /// The place to show; nil leaves the column blank.
+    let row: ListRankItem
+    /// The place on the student's own list; nil leaves the column blank.
     let position: Int?
     /// Set in "Rank + chances": the chance estimate, or nil for "—".
     let chance: Int??
     let logo: String?
     let config: AppConfig
-
-    private var withChances: Bool { chance != nil }
 
     var body: some View {
         HStack(spacing: Theme.Spacing.sm) {
@@ -21,50 +18,43 @@ struct ListRankRow: View {
                 .frame(width: 24, alignment: .trailing)
             SchoolLogo(name: row.name, path: logo, config: config, size: 36)
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: Theme.Spacing.xxs) {
-                    Text(row.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-                    if let outcome = row.outcome {
-                        Text(outcome == "committed" ? "Committed" : "Admitted")
-                            .font(.forgeSans(.caption2).weight(.semibold))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .foregroundStyle(Theme.success)
-                            .background(Theme.success.opacity(0.14), in: Capsule())
-                    }
-                }
-                Text(summary).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                Text(row.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                secondLine.font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
             }
             Spacer(minLength: Theme.Spacing.xs)
-            Text(trailing)
-                .font(.forgeNumber(.headline, weight: .semibold))
-                .foregroundStyle(Theme.ink)
+            VStack(alignment: .trailing, spacing: 0) {
+                if chance == nil, row.isOutside { Text("about").font(.forgeSans(.caption2)).foregroundStyle(Theme.muted) }
+                Text(trailing)
+                    .font(.forgeNumber(.headline, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+            }
+            .fixedSize()
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText)
     }
 
-    private var averageText: String? {
-        row.average.map { $0.formatted(.number.precision(.fractionLength(1))) }
-    }
+    /// The Forge rank is only spelled out here when the trailing figure is the chance.
+    private var detail: String { row.rank == nil || chance != nil ? row.summary : row.published }
 
-    private var summary: String {
-        guard withChances, let averageText else { return row.summary }
-        return "Avg \(averageText) · \(row.summary)"
+    /// "Admitted · U.S. News #15 · Forbes #9".
+    private var secondLine: Text {
+        guard let outcome = row.outcome else { return Text(detail) }
+        let label = Text(outcome == "committed" ? "Committed" : "Admitted").foregroundStyle(Theme.success).fontWeight(.semibold)
+        return detail.isEmpty ? label : Text("\(label) · \(detail)")
     }
 
     private var trailing: String {
         if let chance { return chance.map { "\($0)%" } ?? "—" }
-        return averageText ?? "—"
+        return row.rank.map { "#\($0)" } ?? "—"
     }
 
     private var accessibilityText: String {
-        guard let averageText else { return "\(row.name), not ranked" }
+        guard row.rank != nil else { return "\(row.name), not ranked" }
         let place = position.map { "\($0). " } ?? ""
         let outcome = row.outcome.map { $0 == "committed" ? ", committed" : ", admitted" } ?? ""
-        var text = "\(place)\(row.name)\(outcome). Average rank \(averageText)."
-        if let chance {
-            text += chance.map { " Estimated chance \($0) percent." } ?? " No chance estimate."
-        }
-        return "\(text) \(row.detail)"
+        let text = "\(place)\(row.name)\(outcome). \(row.summary)."
+        guard let chance else { return text }
+        return text + (chance.map { " Estimated chance \($0) percent." } ?? " No chance estimate.")
     }
 }

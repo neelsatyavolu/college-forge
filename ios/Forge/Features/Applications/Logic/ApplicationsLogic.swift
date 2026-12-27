@@ -33,8 +33,20 @@ extension TrackedApplication {
 
     /// The decision date the student set themselves; estimated dates don't count.
     var ownDecisionDate: String {
-        guard let decisionDate, !decisionDate.estimated else { return "" }
-        return decisionDate.date
+        guard let date = expectedDecision, !date.estimated else { return "" }
+        return date.date
+    }
+
+    /// When the decision should come: nothing once it is in, opened or not, whatever date was saved. A deferral
+    /// keeps its Regular Decision date (decisionDateOf in lib/tracker.ts). Show and schedule this, not `decisionDate`.
+    var expectedDecision: KeyDate? {
+        let isIn = decision.state == .hidden || ((decision.state != .none || hasRecordedOutcome) && status != .deferred)
+        return isIn ? nil : decisionDate
+    }
+
+    /// `nextDate`, without a decision date once the decision is in.
+    var upcomingDate: KeyDate? {
+        nextDate?.kind == "Decision" && expectedDecision == nil ? nil : nextDate
     }
 }
 
@@ -48,7 +60,7 @@ struct ApplicationGroup: Identifiable, Hashable, Sendable {
 enum ApplicationsOrdering {
     /// Soonest next date first; schools without one last, then by name.
     static func bySoonest(_ a: TrackedApplication, _ b: TrackedApplication) -> Bool {
-        let da = a.nextDate?.date ?? "9999", db = b.nextDate?.date ?? "9999"
+        let da = a.upcomingDate?.date ?? "9999", db = b.upcomingDate?.date ?? "9999"
         if da != db { return da < db }
         return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
     }

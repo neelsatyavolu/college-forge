@@ -27,6 +27,7 @@ struct DecisionBoardResponse: Decodable, Sendable {
         /// "committed", "admitted", "waitlisted" or "deferred".
         let standing: String
         let pickable: Bool
+        /// Its place in the Forge ranking.
         let average: Double?
         let rankSummary: String
         let careerCovered: Bool
@@ -39,6 +40,8 @@ struct DecisionBoardResponse: Decodable, Sendable {
         let awards: [Award]
         let notes: String
         let decisionNote: String
+        /// nil for waitlisted and deferred schools, and from a server without priorities.
+        let fit: DecisionFit?
 
         var standingLabel: String {
             switch standing {
@@ -51,6 +54,11 @@ struct DecisionBoardResponse: Decodable, Sendable {
         }
 
         var costText: String { cost?.label ?? costNote }
+
+        /// "#12", "about #168" for a school outside the ranking (only the summary says so), or "Not ranked".
+        var rankText: String {
+            average.map { ForgeRankingFormat.place(Int($0.rounded()), listed: !rankSummary.hasPrefix("Forge about ")) } ?? "Not ranked"
+        }
     }
 
     struct Pick: Decodable, Sendable, Hashable {
@@ -79,6 +87,10 @@ struct DecisionBoardResponse: Decodable, Sendable {
     let stale: Bool
     /// The majors the board judges by, switch-to majors first.
     let targets: [String]
+    /// The student's priorities; all nil from a server without them.
+    let weights: DecisionWeights?
+    let defaults: DecisionWeights?
+    let priorities: [DecisionPriority]?
 }
 
 /// GET /api/ai/decision-plan: the one chat request behind "Get my picks".

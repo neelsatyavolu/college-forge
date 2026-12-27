@@ -12,7 +12,7 @@ extension DecisionsRelease {
     static func releases(for apps: [TrackedApplication]) -> [String: DecisionsRelease] {
         var out: [String: DecisionsRelease] = [:]
         for app in apps {
-            guard let when = app.decisionDate else { continue }
+            guard let when = app.expectedDecision else { continue }
             out[app.id] = DecisionsRelease(at: when.at.flatMap(instant), projected: when.projected)
         }
         return out

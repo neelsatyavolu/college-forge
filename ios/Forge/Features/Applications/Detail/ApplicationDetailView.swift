@@ -89,14 +89,14 @@ private struct ApplicationDetailContent: View {
         } header: {
             Text("Dates")
         } footer: {
-            if app.decisionDate?.estimated == true {
+            if app.expectedDecision?.estimated == true {
                 Text("Decision date estimated from last year's release.")
             }
         }
     }
 
     private var decisionDateText: String {
-        guard let date = app.decisionDate, !date.date.isEmpty else { return "" }
+        guard let date = app.expectedDecision, !date.date.isEmpty else { return "" }
         return date.estimated ? "~\(ForgeDates.short(date.date))" : dateText(date.date)
     }
 

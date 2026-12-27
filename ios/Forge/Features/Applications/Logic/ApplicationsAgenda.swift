@@ -34,7 +34,7 @@ enum ApplicationsAgenda {
                     detail: app.round == .none ? "Deadline" : app.round.label, estimated: false, applicationID: app.id
                 ))
             }
-            if app.stage == .working || app.stage == .waiting, let decision = app.decisionDate, !decision.date.isEmpty {
+            if app.stage == .working || app.stage == .waiting, let decision = app.expectedDecision, !decision.date.isEmpty {
                 rows.append(AgendaItem(
                     id: "r-\(app.id)", date: decision.date, title: "\(app.name) decision",
                     detail: decision.estimated ? "Estimated from last year's release" : "Date from the portal or you",

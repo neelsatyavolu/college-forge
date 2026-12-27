@@ -39,7 +39,7 @@ struct ParentPlan: Sendable {
                     dates.append(.init(date: app.deadline, title: title, detail: app.name))
                 }
             }
-            if ParentTabsLogic.isAwaitingDecision(app), let when = app.decisionDate, !when.date.isEmpty {
+            if ParentTabsLogic.isAwaitingDecision(app), let when = app.expectedDecision, !when.date.isEmpty {
                 dates.append(Self.releaseRow(app, when: when, extra: d.extras[app.id]))
             }
             if ParentTabsLogic.isActive(app), !app.missing.isEmpty {
@@ -79,7 +79,7 @@ struct ParentPlan: Sendable {
         posted = apps.filter { $0.decision.state == .hidden }
         opened = apps.filter { ParentTabsLogic.outcome($0) != nil }
         waiting = Self.stableSorted(apps.filter(ParentTabsLogic.isAwaitingDecision)) {
-            ($0.decisionDate?.date).parentNonEmpty("9999") < ($1.decisionDate?.date).parentNonEmpty("9999")
+            ($0.expectedDecision?.date).parentNonEmpty("9999") < ($1.expectedDecision?.date).parentNonEmpty("9999")
         }
         self.attention = Self.stableSorted(attention) { a, b in
             priority(a) != priority(b) ? priority(a) < priority(b) : (a.date ?? "") < (b.date ?? "")

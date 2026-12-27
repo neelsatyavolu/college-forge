@@ -140,14 +140,14 @@ struct ApplicationMetaLine: View {
     }
 
     private var isSoon: Bool {
-        guard let next = app.nextDate, let days = ForgeDates.daysUntil(next.date) else { return false }
+        guard let next = app.upcomingDate, let days = ForgeDates.daysUntil(next.date) else { return false }
         return days <= 7
     }
 
     private var segments: [String] {
         var out: [String] = []
         if app.round != .none { out.append(app.round.short + (app.roundFromPortal ? " (portal)" : "")) }
-        if let next = app.nextDate {
+        if let next = app.upcomingDate {
             // "~" marks an estimate, as on the detail screen; it can't wrap onto its own line.
             if next.estimated {
                 out.append("\(next.kind) ~\(ForgeDates.short(next.date))")
