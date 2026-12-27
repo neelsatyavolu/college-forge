@@ -9,7 +9,9 @@ export const WEIGHTS = { career: 66, campus: 15, published: 19 } as const;
 export const CAREER_WEIGHTS = { pay: 20, job: 16, rich: 16, growth: 14 } as const;
 /** How much of "getting rich" is top-quarter pay; the rest is the share of students who reached the top 1%. */
 const RICH_PAY_SHARE = 0.75;
-const RANGE_Z = 1.645;
+/** The rank range: this many simulated rankings, and the share of them it covers. Seeded, so a page never flickers. */
+const DRAWS = 400;
+const RANGE = 0.9;
 
 export type Pillar = keyof typeof CAREER_WEIGHTS;
 const PILLARS = Object.keys(CAREER_WEIGHTS) as Pillar[];
@@ -115,12 +117,36 @@ function publishedOf(s: ForgeSchool, usn: { m: number; s: number }, forbes: { m:
   return parts.length ? mean(parts) : null;
 }
 
-const normalCdf = (x: number) => {
-  const t = 1 / (1 + 0.2316419 * Math.abs(x));
-  const d = 0.3989423 * Math.exp((-x * x) / 2);
-  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
-  return x > 0 ? 1 - p : p;
-};
+/** Standard normal draws from a fixed seed (mulberry32, Box-Muller). */
+function normals(seed: number): () => number {
+  let a = seed;
+  const u = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return () => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u());
+}
+
+type Entry = { total: number; sd: number; group: number; listed: boolean };
+
+/** Each school's 5th to 95th percentile place when every career score moves within its own error at once. */
+function rankRanges(entries: Entry[]): [number, number][] {
+  const draw = normals(20261226);
+  const places = entries.map(() => new Array<number>(DRAWS));
+  for (let d = 0; d < DRAWS; d++) {
+    const sim = entries.map((e) => e.total + e.sd * draw());
+    const order = entries.map((_, i) => i).sort((a, b) => entries[a].group - entries[b].group || sim[b] - sim[a]);
+    let ahead = 0;
+    for (const i of order) {
+      places[i][d] = ahead + 1;
+      if (entries[i].listed) ahead++;
+    }
+  }
+  const at = (sorted: number[], q: number) => sorted[Math.min(DRAWS - 1, Math.floor(q * DRAWS))];
+  return places.map((p) => { const x = [...p].sort((a, b) => a - b); return [at(x, (1 - RANGE) / 2), at(x, (1 + RANGE) / 2)]; });
+}
 
 export type RankOptions = {
   /** Majors that count everywhere. None: all of a school's majors, each against the same major elsewhere. */
@@ -136,20 +162,18 @@ export function rankForge(data: ForgeData, options: RankOptions = {}): ForgeRow[
   const own = (s: ForgeSchool) => { const k = clean(options.schoolMajors?.[String(s.id)]); return k.length ? k : null; };
   const inPlay = (s: ForgeSchool) => own(s) ?? everywhere;
 
+  // One scale for every major in play anywhere, so a school limited to some majors is compared fairly with the rest.
+  const union = [...new Set([...everywhere, ...data.schools.flatMap((s) => own(s) ?? [])])];
   const cells: Cell[] = data.schools.flatMap((school) =>
-    everywhere.flatMap((major) => (school.majors[major] ? [{ school, major, cell: school.majors[major] }] : [])));
+    union.flatMap((major) => (school.majors[major] ? [{ school, major, cell: school.majors[major] }] : [])));
   const all: Cell[] = data.schools.map((school) => ({ school, major: "all", cell: school.majors.all }));
   const general = careerScorer(all, data.schools, data.meta.corr);
   const real = cells.length ? careerScorer(cells, data.schools, data.meta.corr) : null;
-  // Majors set for one school when none count everywhere: scale them against the same majors at every ranked school.
-  const localScorer = (keys: string[]) => real ?? careerScorer(
-    data.schools.flatMap((school) => keys.flatMap((major) => (school.majors[major] ? [{ school, major, cell: school.majors[major] }] : []))), data.schools, data.meta.corr);
 
   const picked = data.schools.map((school, i) => {
     const keys = inPlay(school);
     if (!keys.length) return { ...general(all[i]), offersNone: false };
-    const score = localScorer(keys);
-    const options = keys.flatMap((major) => (school.majors[major] ? [score({ school, major, cell: school.majors[major] })] : []));
+    const options = keys.flatMap((major) => (school.majors[major] && real ? [real({ school, major, cell: school.majors[major] })] : []));
     if (!options.length) return { ...general(all[i]), offersNone: true };
     return { ...options.reduce((a, b) => (b.career > a.career ? b : a)), offersNone: false };
   });
@@ -188,16 +212,12 @@ export function rankForge(data: ForgeData, options: RankOptions = {}): ForgeRow[
   const totals = field.filter((s) => !s.p.offersNone).map((s) => s.total);
   const hi = Math.max(...totals), lo = Math.min(...totals);
 
-  return scored.map((s) => {
+  const ranges = rankRanges(scored.map((s) => ({ total: s.total, sd: s.sd, group: s.p.offersNone ? 1 : 0, listed: s.p.school.listed })));
+
+  return scored.map((s, i) => {
     const others = field.filter((o) => o !== s);
     const rank = 1 + others.filter((o) => ahead(o, s)).length;
-    // Where it would place with its own career estimate at either end of its 90% range, others keeping their own error.
-    const rivals = others.filter((o) => o.p.offersNone === s.p.offersNone);
-    const first = 1 + (s.p.offersNone ? others.length - rivals.length : 0);
-    const placeAt = (total: number) => first + rivals.reduce((n, o) => n + normalCdf((o.total - total) / Math.max(o.sd, 1e-9)), 0);
-    const range: [number, number] = [
-      Math.min(rank, Math.round(placeAt(s.total + RANGE_Z * s.sd))), Math.max(rank, Math.round(placeAt(s.total - RANGE_Z * s.sd))),
-    ];
+    const range: [number, number] = [Math.min(rank, ranges[i][0]), Math.max(rank, ranges[i][1])];
     const { school } = s.p;
     return {
       id: school.id, name: school.name, city: school.city, state: school.state, rank, listed: school.listed, range,

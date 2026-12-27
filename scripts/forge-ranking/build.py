@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 from model import fit, posterior
-from scorecard import DATA, HERE, JOB_YEARS, PAY_YEARS, expit, load, majors, national, pay_school, rate_school
+from scorecard import DATA, HERE, JOB_YEARS, PAY_YEARS, STAY_YEARS, expit, load, majors, national, pay_school, rate_school
 
 ROOT = HERE.parents[1]
 SEED = 20261226
@@ -28,6 +28,8 @@ PAY_W = np.array([0.20, 0.25, 0.25, 0.30])
 JOB_W = np.array([0.6, 0.4])
 PRICE_SHARE = 0.5
 MIN_GRADS = 5
+# A shown figure is labeled an estimate when programs holding more than this share of its graduates are withheld.
+EST_SHARE = 0.1
 GPA = {"A+": 4.33, "A": 4.0, "A-": 3.67, "B+": 3.33, "B": 3.0, "B-": 2.67, "C+": 2.33, "C": 2.0, "C-": 1.67, "D+": 1.33, "D": 1.0, "D-": 0.67, "F": 0.0}
 CAMPUS_W = {"campus": 1.0, "dorms": 0.3, "food": 0.3}
 
@@ -56,8 +58,8 @@ def lac_to_national(official):
 
 def price_level(d, state, prices):
     """Prices where graduates live: the share who stay times the state's level, the rest at the U.S. city level."""
-    stay = d[[f"EARN_IN_STATE_{y}" for y in PAY_YEARS]].to_numpy(float)
-    total = d[[f"EARN_COUNT_WNE_{y}" for y in PAY_YEARS]].to_numpy(float)
+    stay = d[[f"EARN_IN_STATE_{y}" for y in STAY_YEARS]].to_numpy(float)
+    total = d[[f"EARN_COUNT_WNE_{y}" for y in STAY_YEARS]].to_numpy(float)
     ok = np.isfinite(stay) & (total > 0)
     share = float(np.clip(stay[ok].sum() / total[ok].sum(), 0, 1)) if ok.any() else 0.5
     out = prices["out_of_state"]
@@ -90,13 +92,23 @@ class Builder:
         self.niche = json.loads((HERE / "niche.json").read_text())
         self.top1 = json.loads((HERE / "top1.json").read_text())
         self.tail = json.loads((HERE / "calibration.json").read_text())["tail_share"]
-        p = self.p[self.p["CIPCODE"].isin(self.nat.index[self.nat["mdn_4YR"].notna() & self.nat["mdn_7YR"].notna() & self.nat["mdn_1YR"].notna() & self.nat["mdn_5YR"].notna()])]
-        self.groups = dict(list(p.groupby("UNITID")))
+        self.groups = dict(list(self.p.groupby("UNITID")))
         gap = np.log(self.inst["PCT75_EARN_WNE_P10"] / self.inst["MD_EARN_WNE_P10"])
         self.gap = (gap - gap.mean()).fillna(0)
         rate = self.nat[[f"{k}_{y}" for k in ("work", "above") for y in JOB_YEARS]]
         self.nat[rate.columns] = rate.fillna(rate.median())
         self.fit_models()
+        self.major_level = {m["key"]: self.level_of(m["cip"]) for m in self.keys}
+
+    def level_of(self, cips):
+        """A major's national pay (four years, then the top quarter's lead), for its programs with no figure of their own."""
+        n = self.nat.reindex([c for c in cips if c in self.nat.index])
+        n = n[n["base_sd"] == 0]
+        if not len(n):
+            return None
+        g = self.p[self.p["CIPCODE"].isin(n.index)].groupby("CIPCODE")["grads"].sum().reindex(n.index).fillna(0) + 1
+        x = np.column_stack([n[f"mdn_{y}"] for y in PAY_YEARS] + [n["p75_7YR"] - n["mdn_7YR"]])
+        return (g.to_numpy() / g.sum()) @ x
 
     def fit_models(self):
         rng = np.random.default_rng(SEED)
@@ -120,14 +132,22 @@ class Builder:
         # The three pay measures as weights over the horizons, and what the price level takes from each.
         W = {"pay": PAY_W, "rich": np.array([0, 0, 0, 1.0]), "growth": np.array([-self.slope, 0, 0, 1.0])}
         cells = {}
+        national_base, national_spread = base, spread
+        guessed = n["base_sd"].to_numpy() > 0
         for key, (rows, w) in unit_rows(d, self.keys).items():
+            # Counted as computer science, "Economics and Computer Science" is paid like computer science, not like
+            # interdisciplinary studies.
+            as_major = self.major_level.get(key)
+            base = national_base if as_major is None else np.where(guessed[:, None], as_major[:4], national_base)
+            spread = national_spread if as_major is None else np.where(guessed, as_major[4], national_spread)
             level = theta[rows] + (0 if key == "all" else base[rows])
             mean = w @ level
             h = 4
             A = np.zeros((h, len(d) * h))
             for i, x in zip(rows, w):
                 A[:, i * h:(i + 1) * h] = np.eye(h) * x
-            C = A @ T @ A.T
+            # A major with no national figure is uncertain in its level too, by the same amount in every year.
+            C = A @ T @ A.T + (0 if key == "all" else float(((w * n["base_sd"].to_numpy()[rows]) ** 2).sum()))
             tail = self.tail * self.gap.get(s["id"], 0.0) + (0 if key == "all" else float(w @ spread[rows]))
             value = {k: float(v @ mean - cut * v.sum()) for k, v in W.items()}
             value["rich"] += tail
@@ -150,17 +170,15 @@ class Builder:
         pay, est = [], []
         for h, y in enumerate(PAY_YEARS):
             got = x[f"EARN_MDN_{y}"].gt(0) & x[f"EARN_COUNT_WNE_{y}"].gt(0)
-            c = x.loc[got, f"EARN_COUNT_WNE_{y}"]
-            # Published when the programs with a figure hold most of the major's graduates.
-            if got.any() and (w[got.to_numpy()].sum() >= 0.5):
-                pay.append(money(np.exp((np.log(x.loc[got, f"EARN_MDN_{y}"]) * c).sum() / c.sum())))
-            else:
-                pay.append(money(np.exp(w @ (theta[rows, h] + base[rows, h]))))
+            # Every program counts: its published median, or its estimate where that is withheld.
+            level = np.where(got, np.log(x[f"EARN_MDN_{y}"].where(got, 1)), theta[rows, h] + base[rows, h])
+            pay.append(money(np.exp(w @ level)))
+            if w[~got.to_numpy()].sum() > EST_SHARE:
                 est.append(h)
         lvl = {k: expit(w @ (rates[k][0][rows] + np.column_stack([n[f"{k}_{y}"] for y in JOB_YEARS])[rows])) for k in ("work", "above")}
         top = np.exp(w @ (theta[rows, 3] + base[rows, 3] + spread[rows]) + self.tail * self.gap.get(unitid, 0.0))
         grads = x["grads"].sum()
-        job_seen = x["EARN_COUNT_NWNE_1YR"].notna().any() or x["EARN_COUNT_NWNE_4YR"].notna().any()
+        job_seen = x["EARN_COUNT_NWNE_1YR"].notna().any() or x["EARN_COUNT_NWNE_5YR"].notna().any()
         return {"pay": pay, "est": est, "work": [r(v, 3) for v in lvl["work"]], "above": [r(v, 3) for v in lvl["above"]],
                 "workEst": not job_seen, "top": money(top), "grads": int(round(grads)), "n": int(np.nansum([x[f"EARN_COUNT_WNE_{y}"].sum() for y in PAY_YEARS]))}
 
@@ -205,7 +223,7 @@ class Builder:
     def federal(self):
         """Every college's published figures. A null is a figure the government withholds; nothing here is estimated."""
         cols = ["grads"] + [f"EARN_MDN_{y}" for y in PAY_YEARS] + [f"EARN_COUNT_WNE_{y}" for y in PAY_YEARS] + \
-               [f"{k}_{y}" for k in ("EARN_COUNT_NWNE", "EARN_GT_THRESHOLD", "EARN_IN_STATE") for y in ("1YR", "4YR")]
+               [f"{k}_{y}" for k in ("EARN_COUNT_NWNE", "EARN_GT_THRESHOLD", "EARN_IN_STATE") for y in JOB_YEARS]
         p = self.p[self.p["MAIN"] == 1]
         has = p[[c for c in cols if c != "grads"]].notna().any(axis=1) | (p["grads"] >= MIN_GRADS)
         p = p[has & p["UNITID"].isin(self.inst.index)]

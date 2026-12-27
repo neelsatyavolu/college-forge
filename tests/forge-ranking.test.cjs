@@ -64,6 +64,21 @@ test('noisier estimates give a wider range that always holds the rank', () => {
   assert.ok(width(1) > width(0.01));
 });
 
+test('a school limited to one major is compared on the same scale as the rest', () => {
+  const w = world([school(1, { econ: cell(10), cs: cell(12) }), school(2, { econ: cell(10), cs: cell(12) }, { usnAs: 1, usn: 1, forbes: 1 }), school(3, { econ: cell(9), cs: cell(9) })]);
+  const schoolMajors = { 1: ['econ'], 2: ['cs'], 3: ['econ'] };
+  const local = rankForge(w, { schoolMajors });
+  assert.equal(byId(local, 2).parts.career, 1);
+  assert.equal(byId(local, 1).parts.career, 2);
+  assert.deepEqual(local, rankForge(w, { majors: ['econ', 'cs'], schoolMajors }));
+});
+
+test("a precise school's range still reflects its rivals' uncertainty", () => {
+  const w = world(Array.from({ length: 101 }, (_, i) => school(i + 1, { econ: cell((50 - i) / 10, i === 50 ? 1e-8 : 100) }, { usnAs: null, forbes: null, campus: null })));
+  const r = byId(rankForge(w, { majors: ['econ'] }), 51);
+  assert.ok(r.range[0] < 49 && r.range[1] > 53, String(r.range));
+});
+
 test('unknown majors are ignored', () => {
   const w = world([school(1, { econ: cell(1) }), school(2, { econ: cell(0) })]);
   assert.deepEqual(rankForge(w, { majors: ['nope', '__proto__'] }), rankForge(w));
@@ -78,6 +93,9 @@ test('the data covers all 171 schools, Bentley included, with no reputation in t
     assert.ok(c.v.length === 5 && c.v.every(Number.isFinite) && c.sd.every((x) => x > 0), `${s.name} ${k}`);
     assert.ok(c.pay.every((p) => p > 5000 && p < 600000), `${s.name} ${k} ${c.pay}`);
   }
+  const mit = data.schools.find((s) => s.id === 166683);
+  assert.ok(data.meta.majors.find((m) => m.key === 'cs').cip.includes('3039'));
+  assert.ok(mit.majors.cs.grads > 300);
   // Published ranks never reach the career part.
   const swapped = { ...data, schools: data.schools.map((s) => ({ ...s, usnAs: s.usnAs == null ? null : 200 - s.usnAs / 2, forbes: s.forbes == null ? null : 600 - s.forbes })) };
   const career = (d) => Object.fromEntries(rankForge(d, { majors: ['econ', 'cs'] }).map((r) => [r.id, r.parts.career]));

@@ -78,7 +78,7 @@ def posterior(s: School, p: Params, cov: bool = True):
     return theta, (L @ C @ L.T if cov else None), m, C, (L, g)
 
 
-def fit(schools: list[School], h: int, spread: float, rounds: int = 25, tol: float = 5e-4) -> Params:
+def fit(schools: list[School], h: int, spread: float, rounds: int = 80, tol: float = 5e-4) -> Params:
     p = start(h, spread)
     for _ in range(rounds):
         S, F, U = np.zeros((h, h)), np.zeros((h, h)), np.zeros((h, h))
@@ -109,8 +109,10 @@ def fit(schools: list[School], h: int, spread: float, rounds: int = 25, tol: flo
                 wd += d; wv += np.where(ok, (d - p.wide_mean) ** 2 + v, 0); wn += ok
         q = Params(p.mean + res / np.maximum(nres, 1e-9), S / ns, F / nf, U / nu, max(sq / cnt, 0.05),
                    wd / np.maximum(wn, 1), np.maximum(wv / np.maximum(wn, 1), 1e-4) if wn.any() else p.wide_var)
-        step = max(np.abs(q.school - p.school).max(), np.abs(q.program - p.program).max(), np.abs(q.field - p.field).max(), np.abs(q.mean - p.mean).max())
+        step = max(np.abs(q.school - p.school).max(), np.abs(q.program - p.program).max(), np.abs(q.field - p.field).max(), np.abs(q.mean - p.mean).max(),
+                   np.abs(q.wide_mean - p.wide_mean).max(), np.abs(q.wide_var - p.wide_var).max(), abs(q.scale - p.scale) * spread ** 2)
         p = q
         if step < tol * spread:
-            break
+            return p
+    print(f"fit: stopped after {rounds} rounds with a last change of {step:.5f}")
     return p

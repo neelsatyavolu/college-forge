@@ -6,11 +6,14 @@
 
     uv run scripts/forge-ranking/validate.py --old <FieldOfStudyData1920_2021_PP.csv> --pseo <dir with pseoe_all.csv.gz, pseo_all_institutions.csv>
 
+The model is fitted on colleges outside the ranking only, so nothing it is tested on shaped it.
+
 1. Withheld majors: hide a fifth of the published programs at the ranked schools, estimate them from everything
    else, and compare with what was hidden.
 2. The next classes: estimate from 2014-16 graduates only (5-year pay in the 2020-21 release), then compare with the
    4-year pay of 2017-19 graduates in the current one. No graduate is in both.
-3. Census PSEO (state records, a different source): top-quarter pay and pay growth by major.
+3. Census PSEO (state records, a different source): top-quarter pay and pay growth by major. The share of a school's
+   own middle-to-top gap that counts is fitted on half of the colleges and has to help on the other half.
 """
 import argparse
 import json
@@ -45,8 +48,8 @@ def groups(p, nat):
     return dict(list(main.groupby("UNITID")))
 
 
-def fit_pay(g, nat, inst, rng):
-    ids = [i for i in g if i in inst.index]
+def fit_pay(g, nat, inst, rng, leave_out):
+    ids = [i for i in g if i in inst.index and i not in leave_out]
     pick = rng.choice(ids, min(FIT_SCHOOLS, len(ids)), replace=False)
     return fit([pay_school(g[i], nat, inst.loc[i]) for i in pick], len(PAY_YEARS), 0.2)
 
@@ -90,23 +93,20 @@ def next_class(old_csv, g, nat, inst, ranked, rng):
         if c != "CIPCODE":
             o[c] = pd.to_numeric(o[c], errors="coerce")
     o["CIPCODE"] = o["CIPCODE"].str.zfill(4)
-    for y in ("1YR", "4YR", "7YR"):
-        o[f"EARN_MDN_{y}"] = np.nan
-        o[f"EARN_COUNT_WNE_{y}"] = np.nan
     from scorecard import FIELD_OF, OTHER_FIELD
     o["grads"] = o[["IPEDSCOUNT1", "IPEDSCOUNT2"]].mean(axis=1).fillna(0)
     o["field"] = o["CIPCODE"].str[:2].map(FIELD_OF).fillna(OTHER_FIELD).astype(int)
     # The old release has no national 5-year figure: use the middle of the programs' own medians.
     nat0 = nat.assign(mdn_5YR=np.log(o[o["MAIN"] == 1].groupby("CIPCODE")["EARN_MDN_5YR"].median()).reindex(nat.index))
     og = groups(o, nat)
-    ids = [i for i in og if i in inst.index]
-    params = fit([pay_school(og[i], nat0) for i in rng.choice(ids, min(FIT_SCHOOLS, len(ids)), replace=False)], 4, 0.2)
+    ids = [i for i in og if i in inst.index and i not in set(ranked)]
+    params = fit([pay_school(og[i], nat0, years=["5YR"]) for i in rng.choice(ids, min(FIT_SCHOOLS, len(ids)), replace=False)], 1, 0.2)
     rows = []
     for i in ranked:
         if i not in og or i not in g:
             continue
-        theta, *_ = posterior(pay_school(og[i], nat0), params, cov=False)
-        est = dict(zip(og[i]["CIPCODE"], theta[:, 1]))
+        theta, *_ = posterior(pay_school(og[i], nat0, years=["5YR"]), params, cov=False)
+        est = dict(zip(og[i]["CIPCODE"], theta[:, 0]))
         raw = dict(zip(og[i]["CIPCODE"], np.log(og[i]["EARN_MDN_5YR"]) - nat0.loc[og[i]["CIPCODE"], "mdn_5YR"].to_numpy()))
         for c, v in zip(g[i]["CIPCODE"], np.log(g[i]["EARN_MDN_4YR"]) - nat.loc[g[i]["CIPCODE"], "mdn_4YR"].to_numpy()):
             rows.append((c, v, est.get(c, np.nan), raw.get(c, np.nan)))
@@ -143,12 +143,18 @@ def pseo(path, g, nat, inst, params):
     d = pd.DataFrame(rows, columns=["UNITID", "CIPCODE", "t7", "t1", "gap", "p75", "p50", "s1", "s10", "p75_10"])
     a = within(d.assign(spread=d["p75_10"] - d["s10"]), ["spread", "gap"])
     # How much of a school's own middle-to-top-quarter gap shows up inside a major.
-    tail = float((a["spread"] * a["gap"]).sum() / (a["gap"] ** 2).sum())
-    b = within(d.assign(est=d["t7"] + tail * d["gap"]), ["p75_10", "est"])
+    slope = lambda x: float((x["spread"] * x["gap"]).sum() / (x["gap"] ** 2).sum())
+    tail = slope(a)
+    half = a["UNITID"].isin(np.random.default_rng(SEED).permutation(a["UNITID"].unique())[::2])
+    t = slope(a[half])
+    b = within(d[d["UNITID"].isin(a.loc[~half, "UNITID"])].assign(est=lambda x: x["t7"] + t * x["gap"]), ["p75_10", "est", "t7"])
+    ok = a[~half]
+    held = {"tail_share_first_half": t, "spread_error_with": float(np.sqrt(((ok["spread"] - t * ok["gap"]) ** 2).mean())), "spread_error_without": float(np.sqrt((ok["spread"] ** 2).mean())),
+            "top_quarter_correlation_without": corr(b["p75_10"], b["t7"])[0]}
     beta = growth_slope(g, nat, inst, params)
     c = within(d.assign(est=d["t7"] - beta * d["t1"]), ["s10", "s1", "est"])
     k = (c["s10"] * c["s1"]).sum() / (c["s1"] ** 2).sum()
-    return tail, {"schools": int(d["UNITID"].nunique()), "programs": len(d), "tail_share": tail, "top_quarter_correlation": corr(b["p75_10"], b["est"])[0],
+    return tail, {"schools": int(d["UNITID"].nunique()), "programs": len(d), "tail_share": tail, **held, "top_quarter_correlation": corr(b["p75_10"], b["est"])[0],
                   "growth_correlation": corr(c["s10"] - k * c["s1"], c["est"])[0]}
 
 
@@ -168,7 +174,7 @@ def main():
     nat = national(p)
     g = groups(p, nat)
     ranked = [s["id"] for s in json.loads((HERE / "universe.json").read_text()) if s["listed"]]
-    params = fit_pay(g, nat, inst, rng)
+    params = fit_pay(g, nat, inst, rng, set(ranked))
     out = {"made": date.today().isoformat(), "withheld_majors": withheld(g, nat, inst, params, ranked, rng), "growth_slope": growth_slope(g, nat, inst, params)}
     if a.old:
         out["next_class"] = next_class(a.old, g, nat, inst, ranked, rng)

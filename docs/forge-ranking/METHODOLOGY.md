@@ -2,7 +2,7 @@
 
 One list. It replaces the career ranking, the Kickstart ranking and the old Forge ranking (an average of published lists). The page version is `app/rankings/methodology`; the code is `scripts/forge-ranking/` (data) and `lib/forge-ranking.ts` (scoring).
 
-**These weights and rules were written down before any school was scored (2026-12-26).** They are the owner's choices about what matters, not results of a fit. A change needs a written reason here. Never adjust them because a school's place looks wrong; fix the data instead.
+**These weights were written down before any school was scored (2026-12-26), and have not changed since.** They are the owner's choices about what matters, not results of a fit. A change needs a written reason here. Never adjust them because a school's place looks wrong; fix the data instead.
 
 ## Schools
 
@@ -37,13 +37,15 @@ A school that offers none of the picked majors is listed after the others.
 All pay is from College Scorecard, measured in 2022-23 and in 2024 dollars, for graduates who had federal aid. Half of the local price difference is taken out (BEA regional price parities, weighted by the share who stay in the state).
 
 - **Pay.** Median pay 1, 4, 5 and 7 years after graduating, weighted 20/25/25/30.
-- **Getting a job.** Half: the share working, of those not in school. Half: the share of those working who earn more than a typical high school graduate, so any job at all isn't enough. Years 1 and 4, weighted 60/40. Colleges' own placement reports aren't used: a third publish nothing usable and nearly all the rest claim 93-99%.
-- **Getting rich.** Three quarters: top-quarter pay 7 years out in that major, from the major's pay at the school, the national gap between the middle and the top quarter in the major, and how far the school's own top quarter pulls away. One quarter: the share of students from middle- and upper-income families who reached the top 1% (Opportunity Insights). That share describes people born in 1980-82, which is why it counts less. Where it only exists for a whole state system it isn't used, and top-quarter pay counts fully.
+- **Getting a job.** Half: the share working, of those not in school. Half: the share of those working who earn more than a typical high school graduate, so any job at all isn't enough. Years 1 and 5, weighted 60/40. Colleges' own placement reports aren't used: a third publish nothing usable and nearly all the rest claim 93-99%.
+- **Getting rich.** Three quarters: top-quarter pay 7 years out in that major, from the major's pay at the school, the national gap between the middle and the top quarter in the major, and how far the school's own top quarter pulls away (a small correction: that figure covers everyone who enrolled, 10 years on, so only two fifths of it counts, the share that shows up inside majors in Census records). One quarter: the share of students from middle- and upper-income families who reached the top 1% (Opportunity Insights). That share describes people born in 1980-82, which is why it counts less. Where it only exists for a whole state system it isn't used, and top-quarter pay counts fully.
 - **Pay growth.** Pay 7 years out compared with what graduates nationally earn from the same starting pay. It is not the raw raise, which would reward low starting pay.
 
 ### Missing figures
 
-The government withholds a figure when too few graduates are behind it. A withheld figure is estimated, never set low and never dropped. One model (`scripts/forge-ranking/model.py`) uses everything the school does publish: the same major in other years, related majors, its other majors and its school-wide pay, each trusted as far as it proves reliable across all U.S. colleges. Small programs' published figures are pulled toward the same estimate in proportion to their noise. Estimates are labeled and carry a wider rank range.
+The government withholds a figure when too few graduates are behind it. A withheld figure is estimated, never set low and never dropped. One model (`scripts/forge-ranking/model.py`) uses everything the school does publish: the same major in other years, related majors, its other majors and its school-wide pay, each trusted as far as it proves reliable across all U.S. colleges. Small programs' published figures are pulled toward the same estimate in proportion to their noise. Estimates are labeled and carry a wider rank range. A program no college in the country publishes pay for starts from the pay of the major it counts toward.
+
+A program counts toward every major its federal title names, so Economics and Computer Science counts for both. A major that is several programs is their average, weighted by graduates; a shown figure is labeled an estimate when programs holding more than a tenth of the graduates are withheld.
 
 ### Campus life
 
@@ -55,4 +57,31 @@ Each published rank counts on a log scale, so 5 to 10 matters as much as 50 to 1
 
 ### Rank range
 
-The range under a rank is where the school could sit given the error in its career estimates (90%, against each other school). It doesn't cover the choice of weights.
+Every school's career score is redrawn 400 times within its own estimation error, all schools at once, and the range is where the school lands in the middle 90% of those rankings. It covers the error in the career estimates only: not the choice of weights, the top 1% share, prices, or which major came out best.
+
+## Checks
+
+`scripts/forge-ranking/validate.py` writes `validation.json`. The model it tests is fitted only on colleges outside the ranking.
+
+- **Hidden majors.** A fifth of the published programs at ranked schools are hidden and estimated from the rest.
+- **Later classes.** Pay of 2017-19 graduates predicted from 2014-16 graduates.
+- **Another source.** Top-quarter pay and pay growth within majors against Census state records.
+
+These check the pay estimates one figure at a time. They don't prove the rank ranges or the weights right, and nothing here shows a college causes the pay.
+
+## Known limits
+
+- Federal pay covers graduates who had federal grants or loans: at some rich colleges, a minority. International students aren't in it.
+- Pay is measured up to 7 years out. Medicine and law pay off later than that.
+- The classes measured graduated between 2014 and 2022.
+- Year 4 counts for working, above a high school graduate and in state aren't used: the government still publishes an older class for them than for year-4 pay.
+
+## Changes after the first run
+
+All are defects found by review or by checking inputs, not by where a school placed.
+
+- One scale for every major in play, so a school with its own majors is compared fairly with the rest.
+- The rank range simulates every school at once; it had left out rivals' error.
+- Programs with no national figure are estimated; they had been dropped.
+- Job measures moved from years 1 and 4 to 1 and 5, because the year-4 counts mix two classes.
+- Joint programs count toward each major they name.

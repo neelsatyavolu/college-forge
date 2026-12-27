@@ -12,7 +12,10 @@ from model import MEDIAN_VAR, School
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
 PAY_YEARS = ["1YR", "4YR", "5YR", "7YR"]
-JOB_YEARS = ["1YR", "4YR"]
+# Not year 4: its counts of people not working, above a high school graduate and in state are still the 2014-16
+# classes', while its headcount is the 2017-19 classes', so their ratio is about nobody (it passes 100% at 508 programs).
+JOB_YEARS = ["1YR", "5YR"]
+STAY_YEARS = ["1YR", "5YR", "7YR"]
 P75_Z = 0.6745
 # Broad fields, so a withheld major leans first on related ones (2-digit CIP -> field).
 FIELDS = {"tech": ["11", "14", "15", "27", "40", "41", "30"], "business": ["52"], "health": ["51", "26", "31", "34"],
@@ -56,7 +59,7 @@ def national(p: pd.DataFrame) -> pd.DataFrame:
         g = ok.groupby("CIPCODE")
         t, w = g[f"EARN_GT_THRESHOLD_{y}"].sum(), g[f"EARN_COUNT_WNE_{y}"].sum()
         out[f"above_{y}"] = logit((t + 1) / (w + 2))
-    return fill_national(p, pd.DataFrame(out))
+    return fill_national(p, pd.DataFrame(out).reindex(sorted(p["CIPCODE"].unique())))
 
 
 def fill_national(p: pd.DataFrame, nat: pd.DataFrame) -> pd.DataFrame:
@@ -78,6 +81,14 @@ def fill_national(p: pd.DataFrame, nat: pd.DataFrame) -> pd.DataFrame:
     level = (med - med.median()).mean(axis=1)
     for y in PAY_YEARS:
         out[f"mdn_{y}"] = out[f"mdn_{y}"].fillna(level + med[f"mdn_{y}"].median())
+    # No college publishes a figure at all: the middle of the majors in the same 2-digit family, else of all majors.
+    # base_sd is how far majors really sit from that middle, so these estimates carry a wide range.
+    family = out.index.str[:2]
+    med = out[[f"mdn_{y}" for y in PAY_YEARS]]
+    center = med.groupby(family).transform("median").fillna(med.median())
+    out["base_sd"] = np.where(med["mdn_4YR"].isna(), float((med["mdn_4YR"] - center["mdn_4YR"]).std()), 0.0)
+    for y in PAY_YEARS:
+        out[f"mdn_{y}"] = out[f"mdn_{y}"].fillna(center[f"mdn_{y}"])
         out[f"p75_{y}"] = out[f"p75_{y}"].fillna(out[f"mdn_{y}"] + P75_Z * out[f"sd_{y}"])
     return out
 
@@ -90,19 +101,19 @@ def expit(x):
     return 1 / (1 + np.exp(-x))
 
 
-def pay_school(d: pd.DataFrame, nat: pd.DataFrame, inst=None) -> School:
+def pay_school(d: pd.DataFrame, nat: pd.DataFrame, inst=None, years=PAY_YEARS) -> School:
     n = nat.loc[d["CIPCODE"]]
-    y = np.column_stack([np.log(d[f"EARN_MDN_{h}"]) - n[f"mdn_{h}"].to_numpy() for h in PAY_YEARS]).astype(float)
-    size = np.column_stack([d[f"EARN_COUNT_WNE_{h}"] for h in PAY_YEARS]).astype(float)
-    sd = np.column_stack([n[f"sd_{h}"] for h in PAY_YEARS]).astype(float)
+    y = np.column_stack([np.log(d[f"EARN_MDN_{h}"]) - n[f"mdn_{h}"].to_numpy() for h in years]).astype(float)
+    size = np.column_stack([d[f"EARN_COUNT_WNE_{h}"] for h in years]).astype(float)
+    sd = np.column_stack([n[f"sd_{h}"] for h in years]).astype(float)
     y[~(size > 0)] = np.nan
     noise = MEDIAN_VAR * np.where(np.isfinite(sd), sd, np.nanmedian(sd) if np.isfinite(sd).any() else 0.5) ** 2 / np.where(size > 0, size, 1)
     w = d["grads"].to_numpy(float) + 0.5
     w = w / w.sum()
     wide = None
     if inst is not None:
-        mix = np.array([np.nansum(w * n[f"mdn_{h}"].to_numpy()) / w[np.isfinite(n[f"mdn_{h}"].to_numpy())].sum() if np.isfinite(n[f"mdn_{h}"].to_numpy()).any() else np.nan for h in PAY_YEARS])
-        wide = np.log(np.array([inst.get(f"MD_EARN_WNE_{h}", np.nan) for h in PAY_YEARS], float)) - mix
+        mix = np.array([np.nansum(w * n[f"mdn_{h}"].to_numpy()) / w[np.isfinite(n[f"mdn_{h}"].to_numpy())].sum() if np.isfinite(n[f"mdn_{h}"].to_numpy()).any() else np.nan for h in years])
+        wide = np.log(np.array([inst.get(f"MD_EARN_WNE_{h}", np.nan) for h in years], float)) - mix
     return School(d["field"].to_numpy(), y, noise, w, wide)
 
 
