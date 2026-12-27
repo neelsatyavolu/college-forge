@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { Workspace } from "./store";
 import { ADJUSTABLE, currentLetter, decisionOf, type TrackedApp } from "./tracker";
 import { classifyOutcome } from "./decision-letter";
+import { readDecisionWeights } from "./decision-weights";
 
 /**
  * Which applications the Decision board covers, and a fingerprint of everything its AI picks read,
@@ -63,6 +64,7 @@ export function boardFingerprint(ws: Workspace): string {
     prefs: prefs ? [prefs.budget ?? "", prefs.needAid ?? "", prefs.incomeBracket ?? "", prefs.citizenship ?? "", prefs.notes || "", prefs.settings || [], prefs.size || "", prefs.regions || []] : null,
     interview: iv ? [iv.notes || {}, iv.deep || []] : null,
     career: ws.careerSettings ?? null,
+    weights: readDecisionWeights(ws.decisionWeights),
   };
   return createHash("sha256").update(JSON.stringify(input)).digest("hex").slice(0, 16);
 }

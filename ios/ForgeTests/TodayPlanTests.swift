@@ -44,8 +44,11 @@ struct TodayPlanTests {
         ])
         let plan = try Self.plan(Self.ws, [tracked])
         #expect(plan.tasks.map(\.followUpID) == ["open"])
-        #expect(plan.events.map(\.date) == [Self.today, "2026-12-16", "2026-12-20"])
-        #expect(plan.events[1].destination == .decisions)
+        // The decision is in, so its expected date is gone; a school still waiting keeps it.
+        #expect(plan.events.map(\.date) == [Self.today, "2026-12-20"])
+        let waiting = try Self.plan(Self.ws, [Self.merged(tracked, ["decision": ["state": "none"]])])
+        #expect(waiting.events.map(\.date) == [Self.today, "2026-12-16", "2026-12-20"])
+        #expect(waiting.events[1].destination == .decisions)
         #expect(plan.applications.preview.first?.statusLabel == "Decision posted")
         #expect(!plan.events.contains { $0.title.contains("Admitted") })
         #expect(try Self.plan([:], []).tasks.isEmpty)

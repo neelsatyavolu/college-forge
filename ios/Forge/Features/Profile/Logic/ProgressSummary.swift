@@ -106,7 +106,7 @@ enum ProgressWhen {
             return ("\(day) · \(n == 0 ? "today" : "in \(n)d")", n <= 7, false)
         case .waiting:
             if !app.submittedAt.isEmpty { return ("Submitted \(ForgeDates.short(app.submittedAt, now: now))", false, false) }
-            if let d = app.decisionDate {
+            if let d = app.expectedDecision {
                 return ("Decision \(ForgeDates.short(d.date, now: now))\(d.estimated ? " (est.)" : "")", false, false)
             }
             return ("", false, false)

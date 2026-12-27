@@ -2,6 +2,12 @@ import Foundation
 
 /// The Decision board and its AI picks. Nothing here lives in the store; the board screen calls these directly.
 extension APIClient {
+    /// Saves how much each priority counts. Replies with the reordered board.
+    func saveDecisionWeights(_ weights: DecisionWeights) async throws -> DecisionBoardResponse {
+        struct Body: Encodable { let weights: DecisionWeights }
+        return try await decode(DecisionBoardResponse.self, from: .json("PUT", "/api/decisions/board", Body(weights: weights)))
+    }
+
     func decisionBoard() async throws -> DecisionBoardResponse {
         try await get("/api/decisions/board")
     }

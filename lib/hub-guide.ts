@@ -33,8 +33,8 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   board: {
     label: "Decision board",
-    what: "Shown once a school admits the student: their offers side by side with ranks, a year's cost and their notes, plus the AI's two picks on request.",
-    tools: ["list_applications"],
+    what: "Shown once a school admits the student: their offers ordered by fit, a 0-100 score on what matters to them. Sliders set how much career, cost, switching majors, campus life and reputation count (career first by default). Each offer opens to its rank, what's for and against it, switching rules, cost, aid offer and notes, and the board's AI names two picks on request, going by the same priorities.",
+    tools: ["get_decision_board", "set_decision_priorities", "list_applications"],
   },
   essays: {
     label: "Essays",
@@ -59,17 +59,17 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   explore: {
     label: "Explore colleges",
     what: "Every four-year public and nonprofit college with 1,000+ undergraduates plus every ranked school, filterable by cost, aid, testing and rounds; each opens to its facts and rankings.",
-    tools: ["web_search", "get_official_rankings", "upsert_college"],
+    tools: ["web_search", "get_official_rankings", "get_federal_data", "upsert_college"],
   },
   official: {
     label: "Official rankings",
-    what: "The published lists in the publishers' own order (U.S. News national and liberal arts, Forbes, Niche, WSJ, Princeton Review best value) and the Forge ranking, a weighted average of them.",
-    tools: ["get_official_rankings"],
+    what: "The published lists in the publishers' own order (U.S. News national and liberal arts, Forbes, Niche, WSJ, Princeton Review best value), plus Pay: every four-year college ordered by the federal median pay of its graduates 4 years out and nothing else, overall or in one major. Pay is raw, so a college full of engineers or in an expensive city sits high overall; Forge's own ranking (the List tab) allows for that.",
+    tools: ["get_official_rankings", "get_federal_data"],
   },
   list: {
     label: "Ranked list",
-    what: "The List tab (\"Ranked list\" in More): a switch at the top moves between Your schools (this view) and Career rankings (/rankings). Your schools shows the student's applications (not the shortlist) ordered by the average of their U.S. News and Forbes ranks and the student's own career ranking (My path); WSJ, Kickstart, Niche and Princeton Review are not counted. The three count equally until the student moves the sliders under Weights (0 leaves a ranking out), which also changes the average rank on Decisions. Reputation and outcomes, not admission chances: a school first here can still be a reach. A \"Rank + chances\" toggle instead orders by average rank divided by the student's estimated chance from Progress (admitted = 100%), so strong schools they can likely get into rise; schools with no estimate, denials and unranked schools follow.",
-    tools: ["get_ranked_list", "set_ranked_list_weights"],
+    what: "The List tab (\"Ranked list\" in More): Forge's own ranking, the only one it makes. It covers 171 colleges (U.S. News national top 100, Forbes top 150 and Bentley): 66% career (pay 20, getting a job 16, getting rich 16, pay growth 14, from federal records by major), 15% campus life (Niche grades) and 19% U.S. News and Forbes. The student picks the majors that count and each college is scored on its best one; opening a college shows the numbers behind it, what is estimated because the government withholds it, its likely range, and lets the student count different majors just there (for schools where switching is limited). My schools shows the student's applications (not the shortlist) in this order, All colleges shows the whole ranking. A college outside the 171 gets the place it would take. Outcomes, not admission chances: a school first here can still be a reach. On My schools, \"Rank + chances\" orders by rank divided by the student's estimated chance from Progress (admitted = 100%); schools with no estimate, denials and unranked schools follow. The same ranking is public at /rankings, with the method at /rankings/methodology.",
+    tools: ["get_ranked_list", "set_ranking_majors", "get_federal_data"],
   },
   scattergrams: {
     label: "Scattergrams",
@@ -93,23 +93,13 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
 };
 
-/** Full pages outside the hub's tabs (nav.js PAGE_LINKS), keyed by href. */
-export const HUB_PAGES: Record<string, { label: string; what: string; tools: string[] }> = {
-  "/rankings": {
-    label: "Career rankings",
-    what: "The second half of the List tab, reached from the switch at the top of the List page (it is no longer in More). Colleges ranked by graduate outcomes (federal pay records) in the majors the student picks, with their own weights (My path). Their My path rank is one of the inputs to the Ranked list. A Kickstart tab ranks the U.S. News top 100 national universities and top 50 liberal arts colleges on how well they launch careers (job quality: federal early earnings against graduates of the same major nationally, which counts most; career outcome rate; internship rate; federal share working or in school; co-ops and funded internships are shown on each college but not scored), with schools inside a college where reported. The full methodology for all three rankings (inputs, weights, sources, limits) is at /rankings/methodology.",
-    tools: ["get_college_recommendations", "get_ranked_list", "get_kickstart_ranking"],
-  },
-};
-
-/** The prompt section: one line per tab and page. */
+/** The prompt section: one line per tab. */
 export function hubGuide(): string {
   const line = (t: { label: string; what: string; tools: string[] }) => `- **${t.label}**: ${t.what}${t.tools.length ? ` Tools: ${t.tools.join(", ")}.` : ""}`;
   return [
     "## Forge's tabs (what the student sees)",
     "When the student names a tab or something on it, answer about that tab using its tools, not a different measure. If two tabs disagree (the Ranked list vs. a scattergram), say what each one measures.",
     ...Object.values(HUB_TABS).map(line),
-    ...Object.values(HUB_PAGES).map(line),
     "- **Copilot** (this chat): each conversation is saved after you reply. History in the chat's header lists past chats (newest first, up to 50) to reopen and carry on, or delete; New chat starts a fresh one. While a reply is running the student can type more: those messages queue and send one by one when it ends, Stop ends the reply after its current step (saved hub changes stay), and Send now on a queued message stops the reply and sends that message next. When the student refers to an earlier conversation, read it with get_past_chats (list, search, or one chat by id).",
   ].join("\n");
 }

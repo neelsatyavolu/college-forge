@@ -1,11 +1,14 @@
 import { z } from "zod";
 import type { ToolSpec } from "./chat-types";
 import type { Workspace } from "./store";
+import careerJson from "../public/data/career-ranking.json";
+import type { CareerData } from "./career-ranking";
+import { decisionBoard, pickOrder } from "./decision-board";
 import { boardFingerprint, pickableApps } from "./decision-board-inputs";
 
 /**
  * The AI's two best picks among the schools that admitted the student, saved by set_decision_picks.
- * The server checks every id against the workspace, so a pick can only name a real admit.
+ * The student's weights choose the picks and the AI explains them: the server refuses any other school or order.
  * Never recomputed on its own: the student asks for new picks, and the board marks old ones stale.
  */
 
@@ -63,19 +66,21 @@ export function picksFromArgs(a: unknown, ws: Workspace, madeAt: string): { ok: 
   const unknown = picks.find((p) => !ids.has(p.appId));
   if (unknown) return { ok: false, error: `"${unknown.appId.slice(0, 80)}" is not a school that admitted the student. Use the ids in the request.` };
   if (new Set(picks.map((p) => p.appId)).size !== picks.length) return { ok: false, error: "The two picks must be different schools." };
+  const order = pickOrder(decisionBoard(ws, careerJson as unknown as CareerData));
+  if (order.some((s, i) => s.id !== picks[i].appId)) return { ok: false, error: `The student's weights put ${order.map((s) => `${s.name} (${s.id})`).join(", then ")} first. Give the picks in that order.` };
   return { ok: true, value: { picks, rows, summary, fingerprint: boardFingerprint(ws), madeAt } };
 }
 
 export const DECISION_TOOL_SPECS: ToolSpec[] = [
   {
     name: "set_decision_picks",
-    description: "Save the two best schools for the student among those that admitted them (one when only one did), for the Decision board. Use the ids from the request.",
+    description: "Save why the two offers the student's weights put first (one when only one school admitted them) fit this student, for the Decision board. Use the ids from the request, in its order.",
     parameters: {
       type: "object",
       properties: {
         picks: {
           type: "array",
-          description: "Best first. Two picks, or one when only one school admitted the student.",
+          description: "The picks named in the request, in that order.",
           items: {
             type: "object",
             properties: {

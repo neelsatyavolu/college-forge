@@ -58,11 +58,11 @@ enum DecisionLogic {
     /// Soonest expected decision first, by release time within a day (a day with no time goes after the timed
     /// ones); schools with no date yet go last, then by name (public/hub/Decisions.jsx).
     static func byExpectedDecision(_ a: TrackedApplication, _ b: TrackedApplication) -> Bool {
-        let da = a.decisionDate.map(\.date).flatMap { $0.isEmpty ? nil : $0 } ?? "9999"
-        let db = b.decisionDate.map(\.date).flatMap { $0.isEmpty ? nil : $0 } ?? "9999"
+        let da = a.expectedDecision.map(\.date).flatMap { $0.isEmpty ? nil : $0 } ?? "9999"
+        let db = b.expectedDecision.map(\.date).flatMap { $0.isEmpty ? nil : $0 } ?? "9999"
         if da != db { return da < db }
-        let ta = a.decisionDate?.at.flatMap(DecisionsRelease.instant) ?? .distantFuture
-        let tb = b.decisionDate?.at.flatMap(DecisionsRelease.instant) ?? .distantFuture
+        let ta = a.expectedDecision?.at.flatMap(DecisionsRelease.instant) ?? .distantFuture
+        let tb = b.expectedDecision?.at.flatMap(DecisionsRelease.instant) ?? .distantFuture
         if ta != tb { return ta < tb }
         return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
     }
@@ -70,7 +70,7 @@ enum DecisionLogic {
     /// "Expected Mar 26, 4:00 PM PDT" in the student's own zone when the release time is known,
     /// "Expected Mar 28, going by last year", or "No decision date yet" (expectedText in Decisions.jsx).
     static func expectation(_ app: TrackedApplication, release: DecisionsRelease? = nil) -> String {
-        guard let date = app.decisionDate, !date.date.isEmpty else { return "No decision date yet" }
+        guard let date = app.expectedDecision, !date.date.isEmpty else { return "No decision date yet" }
         let when = release?.at.map { $0.formatted(.dateTime.month(.abbreviated).day().hour().minute().timeZone(.specificName(.short))) }
             ?? ForgeDates.short(date.date)
         let basis = date.estimated ? ", going by last year" : release?.projected == true ? ", projected from past years" : ""

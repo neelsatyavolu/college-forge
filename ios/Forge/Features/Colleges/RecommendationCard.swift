@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One recommended school: provisional category, career rank, earnings and price, reasons and cautions.
+/// One recommended school: provisional category, Forge rank, earnings and price, reasons and cautions.
 struct RecommendationCard: View {
     let recommendation: CollegesRecommendation
 
@@ -48,8 +48,8 @@ struct RecommendationCard: View {
         HStack {
             Badge(text: fit.label + (fit.tier != nil ? " · provisional" : " · needs info"), tone: fit.tier?.tone ?? Theme.mutedSoft)
             Spacer()
-            if let rank = evidence.fairRank {
-                Text("Career rank #\(rank)").font(.forgeNumber(.caption)).foregroundStyle(Theme.muted)
+            if let rank = evidence.forgeRank {
+                Text("Forge #\(rank)").font(.forgeNumber(.caption)).foregroundStyle(Theme.muted)
             }
         }
     }
@@ -85,9 +85,6 @@ struct RecommendationCard: View {
         DisclosureGroup(isExpanded: $showsCautions) {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(fit.cautions, id: \.self) { CollegesBullet(text: $0, tone: Theme.amber) }
-                if let low = evidence.rankLow, let high = evidence.rankHigh {
-                    CollegesBullet(text: "Rank interval: \(low)–\(high). Overlapping intervals don’t support a precise ordering.", tone: Theme.amber)
-                }
                 CollegesBullet(text: "Net price is not your financial-aid offer. Check the school’s net price calculator.", tone: Theme.amber)
             }
             .padding(.top, Theme.Spacing.xs)

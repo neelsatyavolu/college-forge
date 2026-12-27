@@ -1,6 +1,8 @@
 import { z } from "zod";
 import daily from "../public/hub/today-plan.js";
-import { RANKING_LISTS, kickstartResult, officialRankingsResult, rankedListResult, setRankedListWeights, SET_LIST_WEIGHTS_DESCRIPTION } from "./ranking-tools";
+import { BOARD_DESCRIPTION, decisionBoardResult, PRIORITIES_DESCRIPTION, setDecisionPriorities } from "./decision-tools";
+import { FEDERAL_DESCRIPTION, federalResult } from "./federal-data";
+import { OFFICIAL_DESCRIPTION, RANKED_LIST_DESCRIPTION, RANKING_LISTS, RANKING_MAJORS_DESCRIPTION, officialRankingsResult, rankedListResult, setRankingMajors } from "./ranking-tools";
 import { cycleShift } from "./cycle-dates";
 import { runChecks } from "./portal-check";
 import { allow } from "./rate-limit";
@@ -107,6 +109,7 @@ function brief(a: AppView) {
   };
 }
 
+const priority = z.number().int().min(0).max(100).optional();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use yyyy-mm-dd").or(z.literal(""));
 const fields = {
   status: z.enum(STATUS_IDS).optional(),
@@ -499,46 +502,75 @@ export const TOOLS: Tool[] = [
   }),
   tool({
     name: "get_ranked_list",
-    title: "Get the Ranked list",
-    description: "The Ranked list tab: the student's applications (not the shortlist) ordered best first by the average of their U.S. News and Forbes ranks and the student's own career ranking (My path), using the weights the student set (equal unless changed; returned as weights); WSJ, Kickstart, Niche and Princeton Review are not counted. It measures reputation and outcomes, not admission chances. Use it whenever the student mentions their ranked list or asks how their schools rank.",
-    input: z.object({}),
+    title: "Get the ranked list",
+    description: RANKED_LIST_DESCRIPTION,
+    input: z.object({
+      top: z.number().int().min(1).max(200).optional(),
+      schools: z.array(z.string().max(200)).max(20).optional(),
+      majors: z.array(z.string().max(60)).max(40).optional(),
+    }),
     readOnly: true,
-    run: async (ws) => rankedListResult(await getWorkspace(ws)),
+    run: async (ws, args) => rankedListResult(await getWorkspace(ws), args),
   }),
   tool({
-    name: "set_ranked_list_weights",
-    title: "Set the Ranked list weights",
-    description: SET_LIST_WEIGHTS_DESCRIPTION,
-    input: z.object({ usn: z.number().min(0).max(100).optional(), forbes: z.number().min(0).max(100).optional(), career: z.number().min(0).max(100).optional() }),
+    name: "set_ranking_majors",
+    title: "Set the majors the ranking counts",
+    description: RANKING_MAJORS_DESCRIPTION,
+    input: z.object({
+      majors: z.array(z.string().max(60)).max(40).optional(),
+      schools: z.array(z.object({ school: z.string().min(1).max(200), majors: z.array(z.string().max(60)).max(40) })).max(60).optional(),
+    }),
     readOnly: false,
     run: async (ws, f) => {
-      const r = await setRankedListWeights(f, (fn) => updateWorkspace(ws, fn));
-      if ("error" in r) throw new ProfileInputError(r.error);
+      const r = await setRankingMajors(f, (fn) => updateWorkspace(ws, fn));
+      if ("error" in r) throw new ProfileInputError(r.error ?? "Nothing was saved.");
       return r;
     },
   }),
   tool({
     name: "get_official_rankings",
     title: "Get official college rankings",
-    description: "The Official rankings tab. Pass schools (names) for each one's rank on every list, or list (forge, usn, lac, forbes, niche, wsj, prPublic, prPrivate) and top (1-100, default 25) for that list's top schools as published.",
+    description: OFFICIAL_DESCRIPTION,
     input: z.object({
       schools: z.array(z.string().max(200)).max(20).optional(),
       list: z.enum(RANKING_LISTS as [string, ...string[]]).optional(),
+      major: z.string().max(40).optional(),
       top: z.number().int().min(1).max(100).optional(),
     }),
     readOnly: true,
     run: async (_ws, args) => officialRankingsResult(args),
   }),
   tool({
-    name: "get_kickstart_ranking",
-    title: "Get the Kickstart ranking",
-    description: "The Kickstart ranking: how well a college gets students into internships and a good first job or grad school (job quality judged against the same major nationally), across the U.S. News top 100 national universities and top 50 liberal arts colleges, with schools inside a college where reported. Pass schools (names) for each one's rank, likely range, figures and official sources, or top (1-50) for the top colleges.",
+    name: "get_federal_data",
+    title: "Get federal pay and job data",
+    description: FEDERAL_DESCRIPTION,
     input: z.object({
       schools: z.array(z.string().max(200)).max(20).optional(),
-      top: z.number().int().min(1).max(50).optional(),
+      majors: z.array(z.string().max(80)).max(10).optional(),
+      top: z.number().int().min(1).max(100).optional(),
     }),
     readOnly: true,
-    run: async (_ws, args) => kickstartResult(args),
+    run: async (_ws, args) => federalResult(args),
+  }),
+  tool({
+    name: "get_decision_board",
+    title: "Get the Decision board",
+    description: BOARD_DESCRIPTION,
+    input: z.object({}),
+    readOnly: true,
+    run: async (ws) => decisionBoardResult(await getWorkspace(ws)),
+  }),
+  tool({
+    name: "set_decision_priorities",
+    title: "Set what matters on the Decision board",
+    description: PRIORITIES_DESCRIPTION,
+    input: z.object({ career: priority, cost: priority, switching: priority, campus: priority, reputation: priority }),
+    readOnly: false,
+    run: async (ws, f) => {
+      const r = await setDecisionPriorities(f, (fn) => updateWorkspace(ws, fn));
+      if ("error" in r) throw new ProfileInputError(r.error ?? "Nothing was saved.");
+      return r;
+    },
   }),
   tool({
     name: "get_profile",

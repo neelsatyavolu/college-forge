@@ -134,7 +134,7 @@ enum ParentTabsLogic {
 
     /// "Mar 20", "Mar 20, 3:00 PM PST" when the release time is known, plus " (est.)" for an estimate.
     static func decisionWhen(_ app: TrackedApplication, extra: ParentAppExtra?) -> String {
-        guard let d = app.decisionDate, !d.date.isEmpty else { return "" }
+        guard let d = app.expectedDecision, !d.date.isEmpty else { return "" }
         let when: String
         if let instant = ParentPlan.instant(extra?.decisionAt) {
             when = instant.formatted(.dateTime.month(.abbreviated).day().hour().minute().timeZone(.specificName(.short)))

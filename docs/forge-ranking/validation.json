@@ -1,0 +1,35 @@
+{
+ "made": "2026-12-26",
+ "withheld_majors": {
+  "figures": 4284,
+  "error_model": 0.158,
+  "error_school_average": 0.167,
+  "error_national_figure": 0.226,
+  "mean_miss": -0.001,
+  "correlation": 0.587,
+  "within_90pct_range": 0.868
+ },
+ "growth_slope": 0.72,
+ "next_class": {
+  "programs": 4030,
+  "correlation_model": 0.764,
+  "correlation_old_figure": 0.737,
+  "error_model": 0.107,
+  "error_old_figure": 0.123,
+  "withheld_then_published": {
+   "programs": 627,
+   "correlation": 0.528
+  }
+ },
+ "census_pseo": {
+  "schools": 517,
+  "programs": 22035,
+  "tail_share": 0.403,
+  "tail_share_first_half": 0.413,
+  "spread_error_with": 0.077,
+  "spread_error_without": 0.078,
+  "top_quarter_correlation_without": 0.696,
+  "top_quarter_correlation": 0.699,
+  "growth_correlation": 0.534
+ }
+}

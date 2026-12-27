@@ -179,16 +179,22 @@ struct CollegesDecodingTests {
         {"success":true,"data":{"generatedAt":"2026-05-01","methodology":"m","sources":[{"label":"S","url":"/data/x.md"}],
         "limitations":["l1"],"profileGaps":["g1"],"recommendations":[{"college":{"slug":"sample-u","name":"Sample University",
         "short":"Sample","scorecardId":"123","tier":"target"},"fit":{"tier":null,"label":"Research","reasons":["r"],"cautions":["c"]},
-        "onList":false,"evidence":{"fairRank":12,"rankLow":8,"rankHigh":20,"adjustedEarnings":81234.5,"netPrice":null,
+        "onList":false,"evidence":{"fairRank":12,"rankLow":8,"rankHigh":20,"forgeRank":9,"adjustedEarnings":81234.5,"netPrice":null,
         "scorecardUrl":"https://collegescorecard.ed.gov/school/?123"}}]}}
         """
         let set = try JSONDecoder().decode(DataEnvelope<CollegesRecommendationSet>.self, from: Data(json.utf8)).data
         let row = try #require(set.recommendations.first)
         #expect(row.college.scorecardId == 123)
         #expect(row.fit.tier == nil)
-        #expect(row.evidence.fairRank == 12)
+        #expect(row.evidence.forgeRank == 9)
         #expect(row.evidence.netPrice == nil)
         #expect(set.sources.first?.url == "/data/x.md")
+    }
+
+    @Test func evidenceWithoutAForgeRankShowsNone() throws {
+        for json in [#"{"fairRank":12,"forgeRank":null}"#, #"{"fairRank":12}"#] {
+            #expect(try JSONDecoder().decode(CollegesEvidence.self, from: Data(json.utf8)).forgeRank == nil)
+        }
     }
 
     @Test func decodesDetailWithPrograms() throws {

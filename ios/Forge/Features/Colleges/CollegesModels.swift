@@ -174,9 +174,8 @@ struct CollegesFit: Decodable, Hashable, Sendable {
 }
 
 struct CollegesEvidence: Decodable, Hashable, Sendable {
-    var fairRank: Int?
-    var rankLow: Int?
-    var rankHigh: Int?
+    /// Place in the Forge ranking; nil outside it, and from servers that don't send it yet.
+    var forgeRank: Int?
     /// Earnings adjusted for where graduates live, in 2024 dollars.
     var adjustedEarnings: Double?
     var netPrice: Double?
@@ -184,13 +183,11 @@ struct CollegesEvidence: Decodable, Hashable, Sendable {
 
     init() {}
 
-    private enum CodingKeys: String, CodingKey { case fairRank, rankLow, rankHigh, adjustedEarnings, netPrice, scorecardUrl }
+    private enum CodingKeys: String, CodingKey { case forgeRank, adjustedEarnings, netPrice, scorecardUrl }
 
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        fairRank = c.optionalInt(.fairRank)
-        rankLow = c.optionalInt(.rankLow)
-        rankHigh = c.optionalInt(.rankHigh)
+        forgeRank = c.optionalInt(.forgeRank)
         adjustedEarnings = c.optionalDouble(.adjustedEarnings)
         netPrice = c.optionalDouble(.netPrice)
         scorecardUrl = c.string(.scorecardUrl)

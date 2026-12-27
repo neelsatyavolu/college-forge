@@ -4,8 +4,8 @@ import { majorKeysOf, matchSchoolId, type CareerData } from "@/lib/career-rankin
 import { expandAlias } from "@/lib/college-aliases";
 import { isClaimed } from "@/lib/workspace-tombstone";
 import { parseCareerAi, type CareerAi } from "@/lib/career-ai";
-import { readCareerSettings, type CareerSettings } from "@/lib/career-settings";
-import { peekWorkspace, readCareerAiText, updateWorkspace } from "@/lib/store";
+import { mergeSettings, readCareerSettings, type CareerSettings } from "@/lib/career-settings";
+import { peekWorkspace, readCareerAiText, updateWorkspace, type Workspace } from "@/lib/store";
 import { statusInfo, type TrackedApp } from "@/lib/tracker";
 import { anonymousWorkspaceId, getSession } from "@/lib/workspace-cookie";
 
@@ -32,8 +32,14 @@ async function ownWorkspaceId(req: NextRequest): Promise<{ id: string | null; ac
 export async function saveRankingsSettings(req: NextRequest, settings: CareerSettings): Promise<boolean> {
   const { id } = await ownWorkspaceId(req);
   if (!id || !(await peekWorkspace(id))) return false;
-  await updateWorkspace(id, (ws) => ({ ...ws, careerSettings: { ...(readCareerSettings(ws.careerSettings) ?? {}), ...settings } }));
+  await updateWorkspace(id, (ws) => ({ ...ws, careerSettings: mergeSettings(readCareerSettings(ws.careerSettings), settings) }));
   return true;
+}
+
+/** The visitor's own workspace, or null without a stored one. Read only. */
+export async function readOwnWorkspace(req: NextRequest): Promise<Workspace | null> {
+  const { id } = await ownWorkspaceId(req);
+  return id ? await peekWorkspace(id) : null;
 }
 
 /**

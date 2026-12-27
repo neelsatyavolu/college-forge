@@ -103,5 +103,6 @@ test('Explore rows carry facets and other rankings; extras keep only http(s) lin
   assert.ok(extras.research.notes.length > 5);
   for (const n of extras.research.notes) assert.match(n.sourceUrl, /^https?:\/\//);
   assert.ok(extras.niche, 'Niche grades');
+  assert.ok(extras.earningsRange.p25 < extras.earningsRange.p75);
   assert.equal(C.exploreExtras('no-such-school').research, null);
 });

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import rankings from "@/public/data/rankings/top250.json";
-import careerData from "@/public/data/career-ranking.json";
-import { DEFAULT_WEIGHTS, createRanker, type CareerData } from "@/lib/career-ranking";
+import { FORGE, LISTED_COUNT, rankFor } from "@/lib/forge-list";
 import { THEME_BOOTSTRAP } from "@/lib/theme-bootstrap";
 import "./landing.css";
 
@@ -79,11 +78,9 @@ const TRUST = [
 ];
 
 const money = (n: number) => `$${Math.round(n / 100) / 10}k`;
-const CAREER = careerData as unknown as CareerData;
-// The career ranking's top five on all majors, at default settings.
-const TOP = createRanker(CAREER)
-  .rank({ track: "overall", col: true, va: false, stretch: false, w: { ...DEFAULT_WEIGHTS } }, { targets: [], direct: {} })
-  .slice(0, 5);
+// The ranking's top five with no majors picked, and each one's median pay 4 years out.
+const TOP = rankFor({ majors: [], schoolMajors: {} }).slice(0, 5)
+  .map((r) => ({ ...r, pay4: FORGE.schools.find((s) => s.id === r.id)!.majors.all.pay[1] }));
 
 export default function LandingPage() {
   return (
@@ -177,13 +174,13 @@ export default function LandingPage() {
 
           <section className="lp-rank" aria-labelledby="lp-rank-title">
             <div className="lp-rank__copy">
-              <h2 id="lp-rank-title">A ranking built on the majors you can reach</h2>
+              <h2 id="lp-rank-title">One ranking, built on where colleges lead</h2>
               <p>
-                Colleges are ranked on what graduates of the majors you could study there go on to earn, how far the name
-                carries with employers, how many land work, and campus life. Cost, aid and debt never count.
+                Pick your majors and each college is scored on its best one: jobs, pay, growth and getting rich make up 66%,
+                campus life 15%, U.S. News and Forbes 19%. Cost, aid and debt never count.
               </p>
               <p className="lp-rank__links">
-                <a href="/rankings?view=overall">See all {CAREER.schools.length} colleges</a>
+                <a href="/rankings">See all {LISTED_COUNT} colleges</a>
                 <a href="/rankings/methodology">How the ranking works</a>
               </p>
             </div>
@@ -199,18 +196,18 @@ export default function LandingPage() {
                 </thead>
                 <tbody>
                   {TOP.map((r) => (
-                    <tr key={r.s.id}>
-                      <td className="lp-rank__n">{r.rk}</td>
-                      <th scope="row">{r.s.name}<span>{r.s.city}, {r.s.state}</span></th>
-                      <td className="lp-num">{r.pay4 == null ? "—" : money(r.pay4)}</td>
-                      <td className="lp-num">{r.score}</td>
+                    <tr key={r.id}>
+                      <td className="lp-rank__n">{r.rank}</td>
+                      <th scope="row">{r.name}<span>{r.city}, {r.state}</span></th>
+                      <td className="lp-num">{money(r.pay4)}</td>
+                      <td className="lp-num">{r.score.toFixed(1)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               <figcaption>
-                All majors, default weights. Pay is the median four years after graduating, adjusted for cost of living,
-                from the U.S. Department of Education’s College Scorecard.
+                No majors picked. Pay is the median four years after graduating, from the U.S. Department of Education’s
+                College Scorecard.
               </figcaption>
             </figure>
           </section>

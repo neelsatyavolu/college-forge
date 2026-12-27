@@ -1,21 +1,20 @@
 import SwiftUI
 
-/// The published U.S. News, liberal arts, Forbes and Niche lists, in the publishers' own order.
+/// The publishers' own lists in their own order, and colleges by published federal pay.
 struct OfficialRankingsView: View {
     enum LoadState {
         case loading, loaded(OfficialRankings), failed(APIError)
     }
 
     @Environment(WorkspaceStore.self) private var store
-    @AppStorage("forge.officialRankings.list") private var list: OfficialRankingList = .forge
+    @AppStorage("forge.officialRankings.list") private var list: OfficialRankingList = .usn
     @State private var state = LoadState.loading
     @State private var query = ""
+    @State private var pay = PayRankingModel()
+    @Environment(Router.self) private var router
 
     var body: some View {
         content
-            .navigationTitle("Official rankings")
-            .navigationBarTitleDisplayMode(.inline)
-            .forgeScreenBackground()
             .task { if case .loading = state { await load() } }
     }
 
@@ -40,9 +39,7 @@ struct OfficialRankingsView: View {
     }
 
     private func rows(_ data: OfficialRankings) -> some View {
-        let rows = data.lists[list.rawValue] ?? []
-        let shown = OfficialRankingMatch.filter(rows, query: query)
-        return List {
+        List {
             Section {
                 OfficialListStrip(selected: $list)
                     .listRowInsets(EdgeInsets())
@@ -51,31 +48,49 @@ struct OfficialRankingsView: View {
             .listSectionSpacing(Theme.Spacing.xs)
 
             Section {
-                if shown.isEmpty {
-                    Text("No school on this list matches “\(query.trimmingCharacters(in: .whitespaces))”.")
-                        .foregroundStyle(Theme.muted)
+                Button { router.openApplications(mode: "list") } label: {
+                    Label("See the Forge ranking", systemImage: "list.number").font(.forgeSans(.body)).foregroundStyle(Theme.accent)
                 }
-                ForEach(shown, id: \.self) { row in
-                    NavigationLink(value: OfficialRankingRoute(row: row, list: list.rawValue)) {
-                        OfficialRankingRowView(row: row, config: store.config)
-                    }
-                }
-            } header: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(list.title).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
-                    Text(sourceLine(data, rows: rows.count)).foregroundStyle(Theme.muted)
-                }
-                .font(.forgeSans(.footnote))
-                .textCase(nil)
-                .padding(.bottom, Theme.Spacing.xxs)
-            } footer: {
-                Text(list == .forge ? OfficialRankingList.forgeAbout : "Ranks are copied from each publisher. Admit rate and SAT come from U.S. News and the College Scorecard where we have them, otherwise Forbes; setting from U.S. News; cost, salary and size from Forbes.")
-                    .padding(.top, Theme.Spacing.xs)
+                .accessibilityHint("Opens the List view on the Applications tab")
+            }
+
+            if list == .pay {
+                PayRankingSection(model: pay, query: query)
+            } else {
+                published(data)
             }
         }
         .listStyle(.insetGrouped)
+        .listSectionSpacing(.compact)
         .contentMargins(.top, Theme.Spacing.xxs, for: .scrollContent)
         .searchable(text: $query, prompt: "Search this list")
+    }
+
+    private func published(_ data: OfficialRankings) -> some View {
+        let rows = data.lists[list.rawValue] ?? []
+        let shown = OfficialRankingMatch.filter(rows, query: query)
+        return Section {
+            if shown.isEmpty {
+                Text("No school on this list matches “\(query.trimmingCharacters(in: .whitespaces))”.")
+                    .foregroundStyle(Theme.muted)
+            }
+            ForEach(shown, id: \.self) { row in
+                NavigationLink(value: OfficialRankingRoute(row: row, list: list.rawValue)) {
+                    OfficialRankingRowView(row: row, config: store.config)
+                }
+            }
+        } header: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(list.title).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
+                Text(sourceLine(data, rows: rows.count)).foregroundStyle(Theme.muted)
+            }
+            .font(.forgeSans(.footnote))
+            .textCase(nil)
+            .padding(.bottom, Theme.Spacing.xxs)
+        } footer: {
+            Text("Ranks are copied from each publisher. Admit rate and SAT come from U.S. News and the College Scorecard where we have them, otherwise Forbes; setting from U.S. News; cost, salary and size from Forbes.")
+                .padding(.top, Theme.Spacing.xs)
+        }
     }
 
     private func sourceLine(_ data: OfficialRankings, rows: Int) -> String {
@@ -86,7 +101,7 @@ struct OfficialRankingsView: View {
     }
 }
 
-/// The eight lists as scrolling chips; a segmented control can't fit them.
+/// The lists as scrolling chips; a segmented control can't fit them.
 private struct OfficialListStrip: View {
     @Binding var selected: OfficialRankingList
 
@@ -234,7 +249,6 @@ struct OfficialRankingDetailView: View {
     private var facts: [(String, String)] {
         let f = row.facts
         var out: [(String, String?)] = [
-            ("Weighted average rank", row.avg.map { $0.formatted(.number.precision(.fractionLength(1))) }),
             ("Admit rate", f?.admitRate.map { "\($0.formatted(.number.precision(.fractionLength(0...1))))%" }),
             ("SAT middle 50%", f?.sat),
             ("Sticker cost / yr", f?.cost.map(Self.money)),

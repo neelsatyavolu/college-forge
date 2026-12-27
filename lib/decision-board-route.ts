@@ -1,6 +1,5 @@
 import type { NextRequest } from "next/server";
 import careerData from "@/public/data/career-ranking.json";
-import officialData from "@/public/data/official-rankings.json";
 import type { CareerData } from "@/lib/career-ranking";
 import { decisionBoard, type DecisionBoardView } from "@/lib/decision-board";
 import { peekWorkspace, type Workspace } from "@/lib/store";
@@ -14,5 +13,5 @@ export async function readOwnBoard(req: NextRequest): Promise<{ ws: Workspace; b
   if (setCookie) return null;
   const ws = await peekWorkspace(id);
   if (!ws) return null;
-  return { ws, board: decisionBoard(ws, careerData as unknown as CareerData, officialData) };
+  return { ws, board: decisionBoard(ws, careerData as unknown as CareerData) };
 }

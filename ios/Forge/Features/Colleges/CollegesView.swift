@@ -21,14 +21,13 @@ struct CollegesDetailRoute: Hashable {
     var fromShortlist = false
 }
 
-/// The Colleges tab: recommendations, the U.S. News list and search, career rankings, and the student's shortlist.
+/// The Colleges tab: recommendations, the U.S. News list and search, official rankings, and the student's shortlist.
 struct CollegesView: View {
     @Environment(Router.self) private var router
     @AppStorage("forge.colleges.segment") private var segment: CollegesSegment = .forYou
     @State private var explore = CollegesExploreModel()
     @State private var picks = CollegesPicksModel()
     @State private var chances = CollegesChancesModel()
-    @State private var rankings = RankingsModel()
 
     var body: some View {
         @Bindable var router = router
@@ -47,15 +46,6 @@ struct CollegesView: View {
             .navigationDestination(for: ShortlistSchoolRoute.self) { route in
                 ShortlistSchoolView(slug: route.slug)
             }
-            .navigationDestination(for: RankingsDetailRoute.self) { route in
-                RankingsDetailView(row: route.row, path: route.path)
-            }
-            .navigationDestination(for: KickstartDetailRoute.self) { route in
-                KickstartDetailView(route: route)
-            }
-            .navigationDestination(for: OfficialRankingsRoute.self) { _ in
-                OfficialRankingsView()
-            }
             .navigationDestination(for: OfficialRankingRoute.self) { route in
                 OfficialRankingDetailView(row: route.row, list: route.list)
             }
@@ -66,14 +56,13 @@ struct CollegesView: View {
         .environment(explore)
         .environment(picks)
         .environment(chances)
-        .environment(rankings)
     }
 
     @ViewBuilder private var content: some View {
         switch segment {
         case .forYou: RecommendationsView(segment: $segment)
         case .explore: ExploreView()
-        case .rankings: RankingsView()
+        case .rankings: OfficialRankingsView()
         case .shortlist: ShortlistView(segment: $segment)
         }
     }

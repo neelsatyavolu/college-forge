@@ -1,66 +1,33 @@
 import rankListModule from "../public/hub/rank-list.js";
-import { LIST_DEFAULT_WEIGHTS, type ListWeights } from "./career-settings";
-import { statusInfo, type TrackedApp } from "./tracker";
+import { forgeList, summaryOf } from "./forge-list";
+import type { Workspace } from "./store";
 
-// The web List tab's ranking code (public/hub/rank-list.js), shared so the app and the site order schools the same way.
-const rankListJs = rankListModule as unknown as RankListJs;
-
-type Ranks = Record<string, unknown>;
-type RankRow = { app: { id: string; name: string; round: string; majors?: string[] }; ranks: Ranks; avg: number | null };
-type School = Record<string, unknown>;
-type RankListJs = {
-  rankList: (apps: RankRow["app"][], schools: School[], fallback: School[], extra: unknown, career: { id: number; rank: number }[] | null, kickstart: unknown[] | null, weights: ListWeights) => RankRow[];
-  officialSchools: (data: unknown) => School[];
-  rankSummary: (ranks: Ranks) => { text: string; title: string };
-  copyText: (rows: RankRow[]) => string;
-};
+const { copyText } = rankListModule as unknown as { copyText: (rows: { app: { name: string; round: string } }[]) => string };
 
 export type RankListRow = {
   id: string;
   name: string;
-  /** 1-based place on the list; null for a school none of the rankings cover. */
+  /** Place in the Forge ranking; null for a school it has no data for. */
   position: number | null;
-  /** The weighted average rank, to one decimal; null when unranked. */
+  /** The same place, under the name released iPhone apps read. */
   average: number | null;
-  /** "USN #12 · Forbes #9 · …", or "Not ranked". */
+  /** "Forge #12 · U.S. News #15 · …", or "Not ranked". */
   summary: string;
-  /** The same ranks spelled out, for VoiceOver. */
   detail: string;
-  /** "admitted", "committed", or null. */
   outcome: "admitted" | "committed" | null;
 };
-
 export type RankListView = { rows: RankListRow[]; copyText: string };
 
-/**
- * The List tab for a set of applications: best weighted average rank first, unranked schools last.
- * `career` is the student's My path rank for each career-list school, or null to leave it out.
- * `weights` are the student's own (readListWeights); equal when not given.
- */
-export function buildRankListView(
-  apps: TrackedApp[],
-  careerData: { schools: School[] },
-  officialData: unknown,
-  career: { id: number; rank: number }[] | null,
-  weights: ListWeights = LIST_DEFAULT_WEIGHTS,
-): RankListView {
-  const extra = (officialData as { extra?: unknown } | null)?.extra ?? null;
-  const input = apps.map((a) => ({ id: a.id, name: a.name, round: a.round }));
-  const ranked = rankListJs.rankList(input, careerData.schools, rankListJs.officialSchools(officialData), extra, career, null, weights);
-  const byId = new Map(apps.map((a) => [a.id, a]));
-  const rows = ranked.map((r, i): RankListRow => {
-    const app = byId.get(r.app.id);
-    const summary = rankListJs.rankSummary(r.ranks);
-    const admitted = app ? statusInfo(app.status).stage === "admitted" : false;
-    return {
-      id: r.app.id,
-      name: r.app.name,
-      position: r.avg == null ? null : i + 1,
-      average: r.avg == null ? null : Math.round(r.avg * 10) / 10,
-      summary: r.avg == null ? "Not ranked" : summary.text,
-      detail: summary.title,
-      outcome: admitted ? (app?.status === "committed" ? "committed" : "admitted") : null,
-    };
-  });
-  return { rows, copyText: rankListJs.copyText(ranked) };
+/** The student's applications in Forge ranking order, in the shape /api/rankings/list has always had. */
+export function buildRankListView(ws: Workspace | null): RankListView {
+  const { mine, rows } = forgeList(ws);
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return {
+    rows: mine.map((m, i) => {
+      const r = m.school == null ? undefined : byId.get(m.school);
+      const text = r ? summaryOf(r) : { summary: "Not ranked", detail: "Not ranked" };
+      return { id: m.appId, name: m.name, position: r ? i + 1 : null, average: r?.rank ?? null, ...text, outcome: m.outcome };
+    }),
+    copyText: copyText(mine.map((m) => ({ app: { name: m.name, round: m.round } }))),
+  };
 }

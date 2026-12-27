@@ -66,8 +66,8 @@ final class WidgetSync {
             statusLabel: hidden ? "Decision posted" : app.statusLabel,
             round: app.round.short,
             deadline: app.deadline,
-            decisionDate: app.decisionDate?.date ?? "",
-            decisionEstimated: app.decisionDate?.estimated ?? false,
+            decisionDate: app.expectedDecision?.date ?? "",
+            decisionEstimated: app.expectedDecision?.estimated ?? false,
             decisionPosted: hidden,
             missing: app.missing,
             followUps: app.followUps.filter { !$0.done }.map { WidgetFollowUp(text: $0.text, due: $0.due) }

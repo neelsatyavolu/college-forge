@@ -305,7 +305,7 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 .cf-countdown { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 18px; align-items: center; padding: 20px 22px; border: 1px solid color-mix(in srgb, var(--workspace-accent) 40%, var(--hairline)); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--workspace-accent-soft) 55%, var(--canvas)); }
 .cf-countdown__marks { display: flex; gap: 6px; }
 /* A logo that is already a filled tile (see fillsSquare) shows edge to edge in decision views, with no white frame. */
-:is(.cf-countdown, .cf-decision, .cf-reveal, .cf-board-row, .cf-lv) .cf-school-mark.is-bleed img { padding: 0; background: none; }
+:is(.cf-countdown, .cf-decision, .cf-reveal, .db-offer, .db-picks, .cf-lv) .cf-school-mark.is-bleed img { padding: 0; background: none; }
 .cf-countdown__school { margin: 0; font: 500 19px/1.3 var(--font-display); color: var(--ink); }
 .cf-countdown__note { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 .cf-countdown__links { display: flex; flex-wrap: wrap; gap: 0 16px; }
@@ -373,31 +373,6 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
   .cf-apps-summary strong { font-size: 19px; }
 }
 
-/* List tab: one compact line per school, best average rank first. */
-.cf-rank-row { display: grid; grid-template-columns: 2.2em 22px minmax(0, 1fr) auto 3.5em auto; align-items: center; gap: 10px; padding: 6px 14px; }
-.cf-rank-row .cf-school-mark { width: 22px; height: 22px; font-size: 8px; letter-spacing: 0; }
-.cf-rank-row__pos, .cf-rank-row__src, .cf-rank-row__avg { font: 400 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); }
-.cf-rank-row__pos { text-align: right; }
-.cf-rank-row__name { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 15px; color: var(--ink); }
-.cf-rank-row__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cf-rank-row__avg { text-align: right; font-size: 13px; color: var(--ink); }
-.cf-rank-row.is-admitted { background: color-mix(in srgb, var(--success) 12%, transparent); }
-.cf-rank-row__tag { flex: none; font: 500 11px/1 var(--font-sans); padding: 4px 8px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--success) 22%, transparent); color: var(--ink); }
-/* When the list is narrow, the rank line moves under the name so long names aren't cut off. */
-.cf-rank-list { container-type: inline-size; }
-@container (max-width: 860px) {
-  .cf-rank-row { grid-template-columns: 2.2em 22px minmax(0, 1fr) 3.5em auto; row-gap: 4px; }
-  .cf-rank-row__src { grid-column: 3; grid-row: 2; }
-  .cf-rank-row__avg { grid-column: 4; grid-row: 1 / span 2; }
-  .cf-rank-row__essay { grid-column: 5; grid-row: 1 / span 2; }
-}
-@media (max-width: 600px) {
-  /* Sources and the Admitted badge wrap under the name rather than hiding. */
-  .cf-rank-row { grid-template-columns: 2em 22px minmax(0, 1fr) 3.2em auto; padding: 6px 12px; }
-  .cf-rank-row__name { flex-wrap: wrap; row-gap: 4px; }
-  .cf-rank-row__label { white-space: normal; }
-  .cf-rank-row__src { line-height: 1.35; }
-}
 
 /* Shortlist: balance and chances in one row above the schools; warnings and a preview open under it. */
 .cf-workspace .cf-grid-short-stats.cf-short-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -541,53 +516,18 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 }
 
 /* Decision board */
-.cf-board-picks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0 32px; }
-.cf-board-picks li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 18px 0; border-top: 1px solid var(--hairline); }
-.cf-board-picks h3 { margin: 0 0 4px; font: 500 21px/1.25 var(--font-display); color: var(--ink); }
-.cf-board-picks p { margin: 0 0 8px; font-size: 14px; line-height: 1.6; color: var(--body); max-width: 60ch; }
-.cf-board-picks p.cf-board-picks__headline { font-weight: 500; color: var(--ink); }
-.cf-board-picks__n { font: 500 15px/1.6 var(--font-mono); color: var(--workspace-accent); }
-.cf-board-summary { margin: 4px 0 20px; font-size: 15px; line-height: 1.6; color: var(--ink); max-width: 70ch; }
-.cf-board-compare { display: grid; margin-bottom: 8px; border-top: 1px solid var(--hairline); }
-.cf-board-compare__row { display: grid; grid-template-columns: minmax(120px, 0.7fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hairline-soft, var(--hairline)); font-size: 14px; line-height: 1.5; color: var(--body); }
-.cf-board-compare__row [role="rowheader"] { color: var(--muted); font-size: 13px; }
-.cf-board-compare__row.is-head { font-weight: 500; color: var(--ink); }
-.cf-board-row { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; padding: 18px; }
-.cf-board-row__body { display: grid; gap: 6px; min-width: 0; }
-.cf-board-row__body > .cf-link-btn { justify-self: start; }
-.cf-board-row__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
-.cf-board-row__head h3 { margin: 0; font: 500 19px/1.3 var(--font-display); color: var(--ink); }
-.cf-board-tag { font-size: 12px; color: var(--muted); }
-.cf-board-row.is-pending .cf-board-tag { color: var(--coral); }
-.cf-board-rank { margin-left: auto; font: 400 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
-.cf-board-cost { margin: 0; font: 400 14px/1.5 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
-.cf-board-notes { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; line-height: 1.5; }
-.cf-board-notes li::before { margin-right: 6px; font-family: var(--font-mono); }
-.cf-board-notes.is-pro li { color: var(--body); }
-.cf-board-notes.is-pro li::before { content: "+"; color: var(--workspace-accent); }
-.cf-board-notes.is-con li { color: var(--muted); }
-.cf-board-notes.is-con li::before { content: "−"; color: var(--coral); }
-.cf-board-said { margin: 0; font-size: 13px; line-height: 1.6; color: var(--body); max-width: 66ch; }
 .cf-board-aid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; padding-top: 12px; border-top: 1px solid var(--hairline); }
 .cf-board-aid .cf-row-actions, .cf-board-aid [role="alert"] { grid-column: 1 / -1; }
 .cf-board-field { display: grid; gap: 4px; font-size: 13px; color: var(--body); }
 .cf-board-field input { min-height: 38px; padding: 0 10px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--canvas); color: var(--ink); font: 400 14px var(--font-sans); }
 .cf-board-field input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
 .cf-board-field small { font-size: 12px; color: var(--muted); }
-@media (max-width: 600px) {
-  .cf-board-row { grid-template-columns: 30px minmax(0, 1fr); padding: 14px; }
-  .cf-board-rank { margin-left: 0; }
-  .cf-board-compare__row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  .cf-board-compare__row.is-head { display: none; }
-  .cf-board-compare__row [role="cell"]::before { content: attr(data-school) ": "; color: var(--muted); }
-}
 
 /* Essay schools (EssaySchools.jsx): a per-school checkbox, the "Pick essay schools" sheet and Essays' "Not writing for" row. */
 .cf-essay-toggle { display: inline-flex; align-items: center; gap: 6px; font: 400 12px/1 var(--font-mono); color: var(--muted); cursor: pointer; flex-wrap: wrap; }
 .cf-essay-toggle input { margin: 0; accent-color: var(--workspace-accent); }
 .cf-app-details .cf-essay-toggle { grid-column: 1 / -1; gap: 8px; font: inherit; color: inherit; }
 .cf-essay-toggle__error { color: var(--error); font: 400 12px/1.3 var(--font-sans); }
-.cf-rank-row__essay { display: flex; justify-content: flex-end; }
 .cf-essay-sheet { width: min(480px, calc(100vw - 32px)); max-height: min(640px, calc(100vh - 48px)); padding: 0; border: 1px solid var(--hairline); border-radius: var(--radius-lg); background: var(--canvas); color: var(--ink); }
 .cf-essay-sheet::backdrop { background: color-mix(in srgb, var(--ink) 35%, transparent); }
 .cf-essay-sheet > form { display: flex; flex-direction: column; max-height: inherit; }
@@ -764,19 +704,6 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--focus-ring); outli
 .cf-page-header .cf-row-actions > .cf-link-btn { display: inline-flex; align-items: center; }
 .cf-cal-options__kinds .cf-check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--body); }
 .cf-cal-options__formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 16px; margin-bottom: 12px; }
-
-/* Ranked list: by rank alone, or rank weighed against the student's chances. */
-.cf-rank-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 14px; }
-.cf-rank-modes__note { margin-left: 6px; font-size: 13px; color: var(--muted); }
-.cf-rank-weights { margin-bottom: 14px; font-size: 13px; color: var(--ink); }
-.cf-rank-weights > summary { width: fit-content; padding: 6px 0; cursor: pointer; }
-.cf-rank-weights__sum { margin-left: 6px; color: var(--muted); }
-.cf-rank-weights__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 28px; padding-top: 8px; }
-.cf-rank-weight { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; }
-.cf-rank-weight output { font: 400 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); }
-.cf-rank-weight input { grid-column: 1 / -1; width: 100%; margin: 0; min-height: 28px; accent-color: var(--workspace-accent); }
-.cf-rank-weights__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 36px; margin: 0; color: var(--muted); }
-@media (max-width: 600px) { .cf-rank-weights__grid { grid-template-columns: 1fr; } }
 
 /* Decision reveal: a full-screen moment that waits, builds up, then shows the outcome (DecisionReveal.jsx). */
 .cf-reveal { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); overflow-y: auto; }
