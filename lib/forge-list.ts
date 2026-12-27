@@ -9,6 +9,7 @@ import { majorKeysOf } from "./career-ranking";
 import { readCareerSettings, type CareerSettings } from "./career-settings";
 import { expandAlias } from "./college-aliases";
 import { rankingLogo } from "./forge-logos";
+import { majorsPrompt } from "./majors-prompt";
 import { rankForge, type ForgeData, type ForgeRow, type ForgeSchool, type MajorCell } from "./forge-ranking";
 import type { Workspace } from "./store";
 import { statusInfo, type TrackedApp } from "./tracker";
@@ -74,6 +75,8 @@ export type ForgeListView = {
   rows: ForgeRowView[];
   /** The student's applications in list order; school is a row's id, or null when Forge has no data for it. */
   mine: MyRow[];
+  /** What to paste into an AI agent to set majors school by school; null without applications. */
+  majorsPrompt: string | null;
 };
 
 function viewRow(row: ForgeRow): ForgeRowView {
@@ -104,6 +107,7 @@ export function forgeList(ws: Workspace | null, picks: ForgePicks = picksFor(ws)
     generated: FORGE.meta.generated, count: LISTED_COUNT, picks,
     majors: FORGE.meta.majors.map(({ key, label, short }) => ({ key, label, short })),
     rows: ranked.filter((r) => r.listed || own.has(r.id)).map(viewRow), mine,
+    majorsPrompt: mine.length ? majorsPrompt(picks.majors.map(majorLabel)) : null,
   };
 }
 

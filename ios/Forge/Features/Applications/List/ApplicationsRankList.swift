@@ -70,7 +70,7 @@ struct ApplicationsRankList: View {
             if scope == .all {
                 RankingAllSection(response: response, query: query)
             } else {
-                RankingMineSection(items: ListRankItem.items(response), mode: mode)
+                RankingMineSection(items: ListRankItem.items(response), mode: mode, majorsPrompt: response.majorsPrompt)
             }
         } else if model.error != nil {
             ContentUnavailableView {

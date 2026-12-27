@@ -1,6 +1,6 @@
 import Foundation
 
-/// How much each priority counts on the Decision board, 0 to 100 by key (lib/decision-weights.ts). Only the shares matter.
+/// How much each priority counts on the Decision board, in whole percents that add up to 100 (lib/decision-weights.ts).
 typealias DecisionWeights = [String: Int]
 
 struct DecisionPriority: Decodable, Sendable, Hashable, Identifiable {
@@ -21,15 +21,17 @@ struct DecisionFit: Decodable, Sendable, Hashable {
 }
 
 extension DecisionWeights {
-    /// A priority's share of the total, as a whole percent.
-    func share(_ key: String) -> Int {
-        let total = values.reduce(0, +)
-        return total > 0 ? Int((100 * Double(self[key] ?? 0) / Double(total)).rounded()) : 0
+    var total: Int { values.reduce(0, +) }
+
+    /// These weights with one changed and the others left alone; they save once the total is 100.
+    func setting(_ key: String, to value: Int) -> DecisionWeights {
+        merging([key: Swift.min(100, Swift.max(0, value))]) { _, new in new }
     }
 
-    /// These weights with one changed; nil when that would leave every priority at 0, which the server refuses.
-    func setting(_ key: String, to value: Int) -> DecisionWeights? {
-        let next = merging([key: value]) { _, new in new }
-        return next.values.contains { $0 > 0 } ? next : nil
+    /// What to do about a total that isn't 100, or nil when it is.
+    var toFix: String? {
+        let left = 100 - total
+        if left == 0 { return nil }
+        return left > 0 ? "\(total)% used. Give out \(left)% more to reorder your offers." : "\(total)% used. Take \(-left)% away to reorder your offers."
     }
 }

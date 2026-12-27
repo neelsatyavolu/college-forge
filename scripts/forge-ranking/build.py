@@ -155,38 +155,51 @@ class Builder:
             as_major = self.major_level.get(key)
             base = national_base if as_major is None else np.where(guessed[:, None], as_major[:4], national_base)
             spread = national_spread if as_major is None else np.where(guessed, as_major[4], national_spread)
-            level = theta[rows] + (0 if key == "all" else base[rows])
-            mean = w @ level
-            h = 4
-            A = np.zeros((h, len(d) * h))
-            for i, x in zip(rows, w):
-                A[:, i * h:(i + 1) * h] = np.eye(h) * x
-            # A major with no national figure is uncertain in its level too, by the same amount in every year.
-            C = A @ T @ A.T + (0 if key == "all" else float(((w * n["base_sd"].to_numpy()[rows]) ** 2).sum()))
-            tail = self.tail * self.gap.get(s["id"], 0.0) + (0 if key == "all" else float(w @ spread[rows]))
-            value = {k: float(v @ mean - cut * v.sum()) for k, v in W.items()}
-            value["rich"] += tail
-            sd = {k: float(np.sqrt(v @ C @ v)) for k, v in W.items()}
-            for k, (t, V) in rates.items():
-                base_k = np.column_stack([n[f"{k}_{y}"] for y in JOB_YEARS])[rows]
-                value[k] = float(JOB_W @ (w @ (t[rows] + (0 if key == "all" else base_k))))
-                J = np.zeros(len(d) * 2)
-                for i, x in zip(rows, w):
-                    J[i * 2:(i + 1) * 2] = JOB_W * x
-                sd[k] = float(np.sqrt(J @ V @ J))
-                lines[k][key] = J
-            lines["pay"][key] = W["pay"] @ A
-            cells[key] = {"v": [r(value[k]) for k in ("pay", "work", "above", "rich", "growth")],
-                          "sd": [r(sd[k]) for k in ("pay", "work", "above", "rich", "growth")],
-                          "share": r(float(((d["grads"].to_numpy(float)[rows] + 0.5) / (1 if key == "all" else counted[rows])).sum()), 1),
+            measured = lambda w: self.measure(d, rows, w, theta, T, rates, 0 if key == "all" else 1, base, n, spread, cut, W, self.gap.get(s["id"], 0.0))
+            value, sd, line = measured(w)
+            # The same major with joint programs split between their majors, for the all-majors average.
+            part = (d["grads"].to_numpy(float)[rows] + 0.5) / (1 if key == "all" else counted[rows])
+            split = {}
+            if key != "all":
+                if (counted[rows] > 1).any():
+                    v2, sd2, line = measured(part / part.sum())
+                    split = {"split": {"v": v2, "sd": sd2}}
+                for k in lines:
+                    lines[k][key] = line[k]
+            cells[key] = {"v": value, "sd": sd, "share": r(float(part.sum()), 1), **split,
                           **self.facts(d, rows, w, theta, rates, base, n, spread, s["id"])}
         # For the whole school the government publishes pay itself: show that, not our average of its majors.
         wide = [np.nan if y == MIXED_YEAR else inst.get(f"MD_EARN_WNE_{y}", np.nan) for y in PAY_YEARS]
         whole = cells["all"]
         cells["all"] = {**whole, "pay": [money(v) or p for v, p in zip(wide, whole["pay"])], "est": [h for h in whole["est"] if money(wide[h]) is None]}
         errors = {"pay": T, **{k: V for k, (_, V) in rates.items()}}
-        together = {k: r(shared_error(np.array([v for m, v in lines[k].items() if m != "all"]), errors[k], [c["share"] for m, c in cells.items() if m != "all"]), 3) for k in lines}
+        together = {k: r(shared_error(np.array(list(lines[k].values())), errors[k], [c["share"] for m, c in cells.items() if m != "all"]), 3) for k in lines}
         return cells, share, price, together
+
+    def measure(self, d, rows, w, theta, T, rates, major, base, n, spread, cut, W, gap):
+        """One major's five measures, their errors, and each measure's weights over the school's programs."""
+        level = theta[rows] + major * base[rows]
+        mean = w @ level
+        h = 4
+        A = np.zeros((h, len(d) * h))
+        for i, x in zip(rows, w):
+            A[:, i * h:(i + 1) * h] = np.eye(h) * x
+        # A major with no national figure is uncertain in its level too, by the same amount in every year.
+        C = A @ T @ A.T + major * float(((w * n["base_sd"].to_numpy()[rows]) ** 2).sum())
+        value = {k: float(v @ mean - cut * v.sum()) for k, v in W.items()}
+        value["rich"] += self.tail * gap + major * float(w @ spread[rows])
+        sd = {k: float(np.sqrt(v @ C @ v)) for k, v in W.items()}
+        line = {"pay": W["pay"] @ A}
+        for k, (t, V) in rates.items():
+            base_k = np.column_stack([n[f"{k}_{y}"] for y in JOB_YEARS])[rows]
+            value[k] = float(JOB_W @ (w @ (t[rows] + major * base_k)))
+            J = np.zeros(len(d) * 2)
+            for i, x in zip(rows, w):
+                J[i * 2:(i + 1) * 2] = JOB_W * x
+            sd[k] = float(np.sqrt(J @ V @ J))
+            line[k] = J
+        order = ("pay", "work", "above", "rich", "growth")
+        return [r(value[k]) for k in order], [r(sd[k]) for k in order], line
 
     def facts(self, d, rows, w, theta, rates, base, n, spread, unitid):
         """What a reader sees: pay in dollars as published where it is, else the estimate (est lists those years)."""
@@ -244,6 +257,13 @@ class Builder:
         tot /= tot[0, 0]
         return {"payRich": r(tot[0, 1], 3), "payGrowth": r(tot[0, 2], 3), "richGrowth": r(tot[1, 2], 3)}
 
+    @staticmethod
+    def yearly_cost(x):
+        """A year's published price before any aid, then tuition and fees alone, each [resident, nonresident]: tuition and fees, housing, food, books and other costs."""
+        first = lambda *cols: next((float(x[c]) for c in cols if np.isfinite(x[c])), np.nan)
+        living = first("ROOMBOARD_ON", "ROOMBOARD_OFF") + first("BOOKSUPPLY") + first("OTHEREXPENSE_ON", "OTHEREXPENSE_OFF")
+        return [money(v) for v in (x["TUITIONFEE_IN"] + living, x["TUITIONFEE_OUT"] + living, x["TUITIONFEE_IN"], x["TUITIONFEE_OUT"])]
+
     def federal(self):
         """Every college's published figures. A null is a figure the government withholds; nothing here is estimated."""
         cols = ["grads"] + [f"EARN_MDN_{y}" for y in PAY_YEARS] + [f"EARN_COUNT_WNE_{y}" for y in PAY_YEARS] + \
@@ -259,7 +279,7 @@ class Builder:
         pays = lambda x: [num(x.get(f"MD_EARN_WNE_{y}", np.nan)) for y in PAY_YEARS]
         schools = [{"id": int(i), "name": x["INSTNM"], "city": x["CITY"], "state": x["STABBR"], "control": "public" if x["CONTROL"] == 1 else "private",
                     "undergrads": num(x["UGDS"]), "admit": num(x["ADM_RATE"]) if not np.isfinite(x["ADM_RATE"]) else r(x["ADM_RATE"]), "grad": r(x["C150_4"]), "pay": pays(x),
-                    "tenYears": [num(x[c]) for c in ("PCT25_EARN_WNE_P10", "MD_EARN_WNE_P10", "PCT75_EARN_WNE_P10")], "programs": raw.get(int(i), [])}
+                    "cost": self.yearly_cost(x), "tenYears": [num(x[c]) for c in ("PCT25_EARN_WNE_P10", "MD_EARN_WNE_P10", "PCT75_EARN_WNE_P10")], "programs": raw.get(int(i), [])}
                    for i, x in self.inst.iterrows()]
         g = self.p.groupby("CIPCODE")
         nat = {c: {"name": names[c], **{k.lower(): [num(g.get_group(c)[f"EARN_{k}_{y}_NAT"].max()) for y in PAY_YEARS] for k in ("P25", "MDN", "P75")}} for c in names.index}

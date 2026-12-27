@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "What matters to you": a slider per priority, which reorders the offers.
+/// "What matters to you": a percentage per priority. Changing one leaves the others alone, and they save once they add up to 100.
 struct DecisionWeightsSection: View {
     let priorities: [DecisionPriority]
     let weights: DecisionWeights
@@ -8,15 +8,19 @@ struct DecisionWeightsSection: View {
     let failed: Bool
     let onChange: (DecisionWeights) -> Void
     @State private var expanded = true
+    /// Percentages that don't add up to 100 yet.
+    @State private var draft: DecisionWeights?
+
+    private var shown: DecisionWeights { draft ?? weights }
 
     var body: some View {
         Section {
             DisclosureGroup(isExpanded: $expanded) {
-                ForEach(priorities) { slider($0) }
-                if let defaults, defaults != weights {
-                    Button("Reset to Forge’s defaults") {
+                ForEach(priorities) { row($0) }
+                if let defaults, defaults != shown {
+                    Button("Reset") {
                         Haptics.selection()
-                        onChange(defaults)
+                        edit(defaults)
                     }
                     .font(.forgeSans(.subheadline))
                 }
@@ -24,33 +28,42 @@ struct DecisionWeightsSection: View {
                 Text("What matters to you").font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
             }
         } footer: {
-            if failed {
-                Text("Couldn’t save your priorities. Move one to try again.").foregroundStyle(Theme.danger)
+            if let fix = draft?.toFix {
+                Text(fix).foregroundStyle(Theme.danger)
+            } else if failed {
+                Text("Couldn’t save your priorities. Change one to try again.").foregroundStyle(Theme.danger)
             } else {
                 Text("Your offers are scored out of 100 on these and put in order.")
             }
         }
     }
 
-    private func slider(_ priority: DecisionPriority) -> some View {
-        let value = weights[priority.key] ?? 0
-        return VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline) {
+    private func edit(_ next: DecisionWeights) {
+        guard next.toFix == nil else { return draft = next }
+        draft = nil
+        onChange(next)
+    }
+
+    private func row(_ priority: DecisionPriority) -> some View {
+        let value = Binding(get: { shown[priority.key] ?? 0 }, set: { new in
+            if new != shown[priority.key] { edit(shown.setting(priority.key, to: new)) }
+        })
+        return HStack(spacing: Theme.Spacing.sm) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(priority.label).font(.forgeSans(.subheadline).weight(.medium)).foregroundStyle(Theme.ink)
-                Spacer()
-                Text("\(weights.share(priority.key))%").font(.forgeNumber(.subheadline)).foregroundStyle(Theme.ink)
+                Text(priority.about).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
             }
-            Text(priority.about).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
-            Slider(value: Binding(
-                get: { Double(value) },
-                set: { new in
-                    let new = Int(new.rounded())
-                    if new != value, let next = weights.setting(priority.key, to: new) { onChange(next) }
-                }
-            ), in: 0...100, step: 5)
-            .tint(Theme.accent)
-            .accessibilityLabel(priority.label)
-            .accessibilityValue("\(weights.share(priority.key)) percent")
+            Spacer(minLength: Theme.Spacing.xs)
+            HStack(spacing: 1) {
+                TextField("0", value: value, format: .number)
+                    .keyboardType(.numberPad)
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: 34)
+                    .accessibilityLabel("\(priority.label), percent")
+                Text("%").accessibilityHidden(true)
+            }
+            .font(.forgeNumber(.subheadline)).foregroundStyle(Theme.ink)
+            Stepper(priority.label, value: value, in: 0...100, step: 5).labelsHidden()
         }
     }
 }

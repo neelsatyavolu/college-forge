@@ -5,7 +5,8 @@ import { LISTED_COUNT } from "./forge-list";
 /**
  * What the student cares about on the Decision board. Each offer gets a 0-100 score on five things, and the
  * student's weights combine them into one fit score that orders the board and that the AI picks from. Career
- * counts most until they change it. Only the shares matter: 60/20/10/5/5 and 12/4/2/1/1 are the same.
+ * counts most until they change it. The board shows them as percentages that add up to 100; weights saved any
+ * other way are read as their shares.
  */
 export const PRIORITIES = ["career", "cost", "switching", "campus", "reputation"] as const;
 export type Priority = (typeof PRIORITIES)[number];
@@ -24,19 +25,25 @@ export const PRIORITY_ABOUT: Record<Priority, string> = {
 export const DEFAULT_DECISION_WEIGHTS: DecisionWeights = { career: 60, cost: 20, switching: 10, campus: 5, reputation: 5 };
 
 const weight = z.number().int().min(0).max(100);
-export const decisionWeightsSchema = z.object({ career: weight, cost: weight, switching: weight, campus: weight, reputation: weight }).strict()
+const allWeights = z.object({ career: weight, cost: weight, switching: weight, campus: weight, reputation: weight }).strict();
+/** Some of the weights, as an agent asks for them. */
+export const askedWeights = allWeights.partial();
+export const decisionWeightsSchema = allWeights
   .refine((w) => PRIORITIES.some((k) => w[k] > 0), "Give at least one priority some weight.");
 
 export function readDecisionWeights(raw: unknown): DecisionWeights {
   const parsed = decisionWeightsSchema.safeParse(raw);
-  return parsed.success ? parsed.data : DEFAULT_DECISION_WEIGHTS;
+  return parsed.success ? weightShares(parsed.data) : DEFAULT_DECISION_WEIGHTS;
 }
 export const isDefaultWeights = (w: DecisionWeights) => PRIORITIES.every((k) => w[k] === DEFAULT_DECISION_WEIGHTS[k]);
 
-/** Each priority's share of the total, in percent. */
+/** Each priority's share of the total, in whole percents that add up to exactly 100 (largest remainders round up). */
 export function weightShares(w: DecisionWeights): DecisionWeights {
   const total = PRIORITIES.reduce((t, k) => t + w[k], 0);
-  return Object.fromEntries(PRIORITIES.map((k) => [k, Math.round((100 * w[k]) / total)])) as DecisionWeights;
+  const exact = PRIORITIES.map((k) => ({ k, down: Math.floor((100 * w[k]) / total), rest: (100 * w[k]) % total }));
+  const short = 100 - exact.reduce((t, x) => t + x.down, 0);
+  const up = new Set([...exact].sort((a, b) => b.rest - a.rest).slice(0, short).map((x) => x.k));
+  return Object.fromEntries(exact.map(({ k, down }) => [k, down + (up.has(k) ? 1 : 0)])) as DecisionWeights;
 }
 
 /** A year that costs this much or more scores 0; a free one scores 100. About the highest sticker price today. */

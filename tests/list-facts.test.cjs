@@ -11,11 +11,12 @@ const research = (facts, supplements = []) => ({ slug: 'x', name: 'X', checkedAt
 const r = research([['net_price_75_110k', '$27,982 (2023-24)'], ['net_price_lt30k', '$0 (average grants exceeded the cost) average net price'], ['sticker_cost', '$98,872 estimated 2026-27 COA']]);
 
 test('net price follows the family income bracket, or the full cost without need-based aid', () => {
+  const full = { amount: 98872, tuition: null, kind: 'private' };
   assert.deepEqual(F.netPriceFor(r, { incomeBracket: '75-110', needAid: true }), { amount: 27982, basis: 'income', label: '$27,982 average for your income' });
   assert.equal(F.netPriceFor(r, { incomeBracket: 'lt30' }).amount, 0);
   assert.equal(F.netPriceFor(r, { incomeBracket: 'unsure' }), null);
-  assert.equal(F.netPriceFor(r, { needAid: false, incomeBracket: 'gt110' }).basis, 'sticker');
-  assert.equal(F.netPriceFor(r, { needAid: false }).amount, 98872);
+  assert.equal(F.netPriceFor(r, { needAid: false, incomeBracket: 'gt110' }, full).basis, 'sticker');
+  assert.equal(F.netPriceFor(r, { needAid: false }, full).amount, 98872);
   assert.equal(F.netPriceFor(null, { incomeBracket: 'lt30' }), null);
 });
 
@@ -51,7 +52,9 @@ test('an out-of-state public never shows the in-state income average as the stud
   ws.onboarding = { completed: false, listPrefs: { ambition: 'balanced', settings: [], size: 'any', regions: [], notes: '', budget: '15-30', needAid: true, incomeBracket: '75-110' } };
   const michigan = F.studentFacts(ws, 'University of Michigan--Ann Arbor', 'university-of-michigan-ann-arbor');
   assert.equal(michigan.outOfState, true);
-  assert.equal(michigan.netPrice, null);
+  assert.equal(michigan.netPrice.basis, 'sticker');
+  assert.equal(michigan.netPrice.amount, 88394, 'the out-of-state price in the research file, not the resident one or the income average');
+  assert.match(michigan.netPrice.label, /out-of-state/);
   assert.equal(michigan.fitsBudget, null);
   ws.profile.residency = 'MI';
   const resident = F.studentFacts(ws, 'University of Michigan--Ann Arbor', 'university-of-michigan-ann-arbor');

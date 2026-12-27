@@ -189,6 +189,7 @@ test('schoolTitle uses the full name when the short one is cut mid-word, and dro
   assert.deepEqual(schoolTitle({ short: 'University of Southern Calif', name: 'University of Southern California' }), { title: 'University of Southern California', subtitle: null });
   assert.deepEqual(schoolTitle({ short: 'University of Illinois Urban', name: 'University of Illinois Urbana-Champaign' }), { title: 'University of Illinois Urbana-Champaign', subtitle: null });
   assert.deepEqual(schoolTitle({ short: 'University of Michigan', name: 'University of Michigan--Ann Arbor' }), { title: 'University of Michigan', subtitle: null });
+  assert.deepEqual(schoolTitle({ short: 'Washington University in St.', name: 'Washington University in St. Louis' }), { title: 'Washington University in St. Louis', subtitle: null }, 'cut between words');
   assert.deepEqual(schoolTitle({ short: 'UCLA', name: 'University of California, Los Angeles' }), { title: 'UCLA', subtitle: 'University of California, Los Angeles' });
   assert.deepEqual(schoolTitle({ name: 'Binghamton University--SUNY' }), { title: 'Binghamton University–SUNY', subtitle: null });
 });

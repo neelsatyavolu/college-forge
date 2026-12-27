@@ -227,7 +227,7 @@ export function applyStudentFacts(ws: Workspace, schools: UiSchool[]): UiSchool[
     const f = studentFacts(ws, s.name, s.slug);
     return {
       ...s,
-      ...(f.netPrice ? { netPrice: f.netPrice.label } : f.outOfState ? { netPrice: "Out-of-state: check the nonresident cost", fitsBudget: "unknown" as const } : f.international ? { netPrice: "International: check this college's aid for international students", fitsBudget: "unknown" as const } : {}),
+      ...(f.netPrice ? { netPrice: f.netPrice.label, ...((f.outOfState || f.international) && !f.fitsBudget ? { fitsBudget: "unknown" as const } : {}) } : f.outOfState ? { netPrice: "Out-of-state: check the nonresident cost", fitsBudget: "unknown" as const } : f.international ? { netPrice: "International: check this college's aid for international students", fitsBudget: "unknown" as const } : {}),
       ...(f.fitsBudget ? { fitsBudget: f.fitsBudget } : {}),
       ...(f.supplements && !isUcCampus(s) && !isCsuCampus(s) ? { supplements: f.supplements } : {}),
     };

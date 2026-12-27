@@ -97,42 +97,36 @@ struct EssayGroupHeader: View {
 
     var body: some View {
         Button(action: toggle) {
-            HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
+            HStack(spacing: Theme.Spacing.xs) {
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(group.title)
-                            .font(.forgeSans(.subheadline).weight(.semibold))
-                            .foregroundStyle(group.kind == .orphan ? Theme.mutedSoft : Theme.ink)
-                            .textCase(nil)
-                        if done {
-                            Image(systemName: "checkmark")
-                                .font(.forgeSans(.caption).weight(.bold))
-                                .foregroundStyle(Theme.ink)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                    if let subtitle = group.subtitle {
-                        Text(subtitle)
-                            .font(.forgeSans(.caption))
-                            .foregroundStyle(Theme.muted)
-                            .lineLimit(2)
-                            .textCase(nil)
-                    }
+                    Text(group.title)
+                        .font(.forgeSans(.subheadline).weight(.semibold))
+                        .foregroundStyle(group.kind == .orphan ? Theme.mutedSoft : Theme.ink)
                     if let due = group.due {
                         Text("Due \(due.shortDate) · \(due.round)\(group.kind == .school ? "" : " · " + due.school)")
                             .font(.forgeSans(.caption))
-                            .foregroundStyle(Theme.body)
-                            .textCase(nil)
+                            .foregroundStyle(Theme.muted)
                         if unfinished, let days = ForgeDates.daysUntil(due.date), days < 14 {
                             Badge(text: days == 0 ? "due today" : "\(days)d left", tone: Theme.danger)
-                                .textCase(nil)
                         }
+                    } else if let subtitle = group.subtitle {
+                        Text(subtitle)
+                            .font(.forgeSans(.caption))
+                            .foregroundStyle(Theme.muted)
+                            .lineLimit(1)
                     }
                 }
+                .textCase(nil)
                 Spacer(minLength: Theme.Spacing.xs)
-                Text(group.essays.isEmpty ? "0" : "\(started)/\(group.essays.count)")
-                    .font(.forgeNumber(.caption))
-                    .foregroundStyle(Theme.mutedSoft)
+                if done {
+                    Image(systemName: "checkmark")
+                        .font(.forgeSans(.caption).weight(.bold))
+                        .foregroundStyle(Theme.teal)
+                } else {
+                    Text("\(started)/\(group.essays.count)")
+                        .font(.forgeNumber(.caption))
+                        .foregroundStyle(Theme.muted)
+                }
                 Image(systemName: "chevron.right")
                     .font(.forgeSans(.caption).weight(.semibold))
                     .foregroundStyle(Theme.muted)

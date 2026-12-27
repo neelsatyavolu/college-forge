@@ -114,6 +114,7 @@ function rowFor(r: ForgeRowView) {
   return {
     rank: r.rank, school: r.name, ...(r.listed ? {} : { outside_the_ranking: "the place it would take" }), likely_range: r.range, score: r.score,
     scored_on: r.major ? majorLabel(r.major) : "all its majors, each against the same major elsewhere",
+    ...(r.also.length && { career_place_on_other_picked_majors: Object.fromEntries(r.also.map((o) => [o.major, o.career])) }), majors_offered: r.offers,
     ...(r.offersNone && { note: "Offers none of the majors that count, so it is listed after the schools that do." }),
     ...(r.ownMajors && { majors_set_for_this_school: r.ownMajors }),
     place_in_each_part: { career: r.parts.career, campus_life: r.parts.campus, us_news_and_forbes: r.parts.published, pay: r.pillars.pay, getting_a_job: r.pillars.job, getting_rich: r.pillars.rich, pay_growth: r.pillars.growth },

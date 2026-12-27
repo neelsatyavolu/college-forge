@@ -14,7 +14,7 @@ type Num = number | null;
 type Program = [cip: string, ...figures: Num[]];
 type FedSchool = {
   id: number; name: string; city: string; state: string; control: "public" | "private";
-  undergrads: Num; admit: Num; grad: Num; pay: Num[]; tenYears: Num[]; programs: Program[];
+  undergrads: Num; admit: Num; grad: Num; pay: Num[]; cost: [resident: Num, nonresident: Num, residentTuition: Num, nonresidentTuition: Num]; tenYears: Num[]; programs: Program[];
 };
 type Federal = {
   release: Record<string, { url: string; release: string }>;
@@ -140,7 +140,7 @@ export function federalResult(a: { schools?: unknown; majors?: unknown; top?: un
         const programs = s.programs.filter((p) => !majors.length || cips.has(p[0])).sort((x, y) => Number(y[COL.grads] ?? 0) - Number(x[COL.grads] ?? 0));
         return {
           school: nameOf(s), found: true, scorecard_id: s.id, city: s.city, state: s.state, control: s.control, undergraduates: s.undergrads,
-          admit_rate: s.admit, graduation_rate: s.grad, school_wide_median_pay: { ...byYear(s.pay), note: "The government says year_4 counts some graduate students by mistake (its erratum of October 15, 2026); compare undergraduates on the other years. Program figures are unaffected." },
+          full_price_a_year_before_aid: { in_state: s.cost[0] ?? null, out_of_state: s.cost[1] ?? null }, admit_rate: s.admit, graduation_rate: s.grad, school_wide_median_pay: { ...byYear(s.pay), note: "The government says year_4 counts some graduate students by mistake (its erratum of October 15, 2026); compare undergraduates on the other years. Program figures are unaffected." },
           pay_10_years_after_starting: { lower_quarter: s.tenYears[0], median: s.tenYears[1], top_quarter: s.tenYears[2], note: "Everyone who enrolled, including people who didn't finish." },
           programs: programs.slice(0, MAX_PROGRAMS).map(programView),
           ...(programs.length > MAX_PROGRAMS && { more_programs: programs.length - MAX_PROGRAMS }),

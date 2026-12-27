@@ -81,13 +81,21 @@ test('the AI is told the priorities and each fit', () => {
   assert.doesNotMatch(prompt, /campus life \d+%/);
 });
 
-test('agents change only the priorities they name, never from the picks mode', async () => {
+test('agents set the percentage they name and the others share the rest, never from the picks mode', async () => {
   let w = offers();
-  const r = await setDecisionPriorities({ cost: 100 }, async (fn) => (w = fn(w)));
-  assert.deepEqual(w.decisionWeights, { ...DEFAULT_DECISION_WEIGHTS, cost: 100 });
+  const r = await setDecisionPriorities({ cost: 40 }, async (fn) => (w = fn(w)));
+  assert.deepEqual(w.decisionWeights, { career: 45, cost: 40, switching: 7, campus: 4, reputation: 4 });
   assert.equal(r.saved, true);
   assert.match((await setDecisionPriorities({ cost: 101 }, async (fn) => (w = fn(w)))).error, /Not saved/);
-  assert.equal(w.decisionWeights.cost, 100);
+  assert.equal(w.decisionWeights.cost, 40);
+  await setDecisionPriorities({ career: 100 }, async (fn) => (w = fn(w)));
+  await setDecisionPriorities({ career: 60 }, async (fn) => (w = fn(w)));
+  assert.deepEqual(w.decisionWeights, DEFAULT_DECISION_WEIGHTS, 'all the others were 0, so the defaults say how to share the rest');
+  await setDecisionPriorities({ career: 100 }, async (fn) => (w = fn(w)));
+  await setDecisionPriorities({ career: 0 }, async (fn) => (w = fn(w)));
+  assert.equal(w.decisionWeights.career, 0);
+  assert.equal(Object.values(w.decisionWeights).reduce((x, y) => x + y, 0), 100);
+  assert.match((await setDecisionPriorities({ career: 80, cost: 40 }, async (fn) => (w = fn(w)))).error, /120%/);
   assert.equal(toolAllowed('decision', 'set_decision_priorities'), false);
 });
 
@@ -111,4 +119,11 @@ test('PUT saves priorities for the visitor, answers with the board and refuses b
     if (blob !== undefined) process.env.BLOB_READ_WRITE_TOKEN = blob;
     await fs.promises.rm(dir, { recursive: true, force: true });
   }
+});
+
+test('saved weights read as whole percents that add up to exactly 100', () => {
+  assert.deepEqual(readDecisionWeights({ career: 12, cost: 4, switching: 2, campus: 1, reputation: 1 }), DEFAULT_DECISION_WEIGHTS);
+  const odd = readDecisionWeights({ career: 1, cost: 1, switching: 1, campus: 0, reputation: 0 });
+  assert.equal(Object.values(odd).reduce((a, b) => a + b, 0), 100);
+  assert.deepEqual(readDecisionWeights({ career: 47, cost: 33, switching: 13, campus: 4, reputation: 3 }), { career: 47, cost: 33, switching: 13, campus: 4, reputation: 3 });
 });

@@ -57,14 +57,13 @@ struct DecisionBoardTests {
         #expect(try JSONDecoder().decode(DecisionBoardResponse.School.self, from: .json(json)).rankText == "about #12")
     }
 
-    @Test func sharesAreOfTheTotal() {
-        #expect(Self.defaults.share("career") == 60)
-        let scaled: DecisionWeights = ["career": 12, "cost": 4, "switching": 2, "campus": 1, "reputation": 1]
-        #expect(scaled.share("career") == 60 && scaled.share("campus") == 5)
-        #expect(Self.defaults.setting("career", to: 100)?.share("career") == 71)
-        let one: DecisionWeights = ["career": 5, "cost": 0]
-        #expect(one.setting("career", to: 0) == nil)
-        #expect(one.setting("cost", to: 5)?.share("career") == 50)
+    @Test func changingOnePercentageLeavesTheOthersAlone() {
+        let next = Self.defaults.setting("career", to: 47)
+        #expect(next["career"] == 47 && next["cost"] == 20 && next["switching"] == 10)
+        #expect(next.toFix == "87% used. Give out 13% more to reorder your offers.")
+        #expect(next.setting("cost", to: 33).toFix == nil)
+        #expect(Self.defaults.setting("cost", to: 25).toFix == "105% used. Take 5% away to reorder your offers.")
+        #expect(Self.defaults.setting("career", to: 400)["career"] == 100)
     }
 
     @Test func quickChangesSendOnlyTheNewestWeights() async throws {
@@ -75,8 +74,8 @@ struct DecisionBoardTests {
         let api = APIClient(config: testConfig, transport: transport, tokens: Tokens())
         let model = DecisionBoardModel(delay: .milliseconds(20))
         await model.load(api: api)
-        model.change(try #require(Self.defaults.setting("career", to: 80)), api: api)
-        let newest = try #require(Self.defaults.setting("career", to: 30))
+        model.change(Self.defaults.setting("career", to: 80), api: api)
+        let newest = Self.defaults.setting("career", to: 30)
         model.change(newest, api: api)
         #expect(model.weights == newest)
         await model.settle()
@@ -99,9 +98,9 @@ struct DecisionBoardTests {
         let api = APIClient(config: testConfig, transport: transport, tokens: Tokens())
         let model = DecisionBoardModel(delay: .milliseconds(5))
         await model.load(api: api)
-        model.change(try #require(Self.defaults.setting("career", to: 80)), api: api)
+        model.change(Self.defaults.setting("career", to: 80), api: api)
         while await gate.value == 0 { try await Task.sleep(for: .milliseconds(2)) }
-        model.change(try #require(Self.defaults.setting("career", to: 30)), api: api)
+        model.change(Self.defaults.setting("career", to: 30), api: api)
         await model.settle()
         #expect(await gate.value == 2)
         #expect(model.board?.weights?["career"] == 30)
@@ -112,7 +111,7 @@ struct DecisionBoardTests {
         let api = APIClient(config: testConfig, transport: transport, tokens: Tokens())
         let model = DecisionBoardModel(delay: .milliseconds(1))
         await model.load(api: api)
-        model.change(try #require(Self.defaults.setting("career", to: 30)), api: api)
+        model.change(Self.defaults.setting("career", to: 30), api: api)
         await model.settle()
         #expect(model.saveFailed)
         #expect(model.weights?["career"] == 30)

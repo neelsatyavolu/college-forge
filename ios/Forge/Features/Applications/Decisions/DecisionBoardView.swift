@@ -7,7 +7,6 @@ struct DecisionBoardView: View {
     @Environment(SessionModel.self) private var session
     @State private var model = DecisionBoardModel()
     @State private var running = false
-    @State private var progress = ""
     @State private var pickError: String?
     @State private var editingAid: DecisionBoardResponse.School?
 
@@ -43,7 +42,7 @@ struct DecisionBoardView: View {
     @ViewBuilder private var content: some View {
         if let board {
             if running {
-                Section { Label(progress.isEmpty ? "Comparing your offers…" : progress, systemImage: "sparkles").foregroundStyle(Theme.muted) }
+                Section { Label("Comparing your offers…", systemImage: "sparkles").foregroundStyle(Theme.muted) }
             }
             if board.schools.isEmpty {
                 ContentUnavailableView("No offers yet", systemImage: "envelope.open", description: Text("When you record an admission, the school shows up here."))
@@ -167,7 +166,7 @@ struct DecisionBoardView: View {
 
     private func getPicks() async {
         running = true
-        defer { running = false; progress = "" }
+        defer { running = false }
         let before = board?.picks?.madeAt
         guard let email = session.user?.email, !email.isEmpty else {
             pickError = "Sign in again to use your connected AI."
@@ -176,9 +175,7 @@ struct DecisionBoardView: View {
         do {
             let plan = try await store.api.decisionPlan()
             let ai = MoreAIClient(api: store.api, accountEmail: email)
-            try await ai.decisionRunPicks(plan.step.prompt, provider: MoreAIPreferences.load().preferred) { message in
-                await MainActor.run { progress = message }
-            }
+            try await ai.decisionRunPicks(plan.step.prompt, provider: MoreAIPreferences.load().preferred) { _ in }
             try await model.reload(api: store.api)
             if board?.picks == nil || board?.picks?.madeAt == before {
                 pickError = "The AI didn’t save picks. Picks need ChatGPT or Grok connected in More › AI."

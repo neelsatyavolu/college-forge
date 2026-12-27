@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { decisionWeightsSchema } from "@/lib/decision-weights";
+import { decisionWeightsSchema, weightShares } from "@/lib/decision-weights";
 import { NO_STORE, readOwnBoard } from "@/lib/decision-board-route";
 import { allow } from "@/lib/rate-limit";
 import { sameSite } from "@/lib/same-site";
@@ -37,7 +37,7 @@ export async function PUT(req: NextRequest) {
     const key = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
     if (!(await allow(`decision-weights:${key}`, 300, 60 * 60 * 1000))) return fail(429, "Too many changes. Try again later.");
     const { id } = await getWorkspaceId(req);
-    await updateWorkspace(id, (ws) => ({ ...ws, decisionWeights: weights.data }));
+    await updateWorkspace(id, (ws) => ({ ...ws, decisionWeights: weightShares(weights.data) }));
     return Response.json((await readOwnBoard(req))!.board, { headers: NO_STORE });
   } catch (err) {
     console.error("decision weights save failed", err instanceof Error ? err.name : "unknown");

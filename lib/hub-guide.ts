@@ -33,7 +33,7 @@ export const HUB_TABS: Record<string, { label: string; what: string; tools: stri
   },
   board: {
     label: "Decision board",
-    what: "Shown once a school admits the student: their offers ordered by fit, a 0-100 score on what matters to them. Sliders set how much career, cost, switching majors, campus life and reputation count (career first by default). Each offer opens to its rank, what's for and against it, switching rules, cost, aid offer and notes, and the board's AI names two picks on request, going by the same priorities.",
+    what: "Shown once a school admits the student: their offers ordered by fit, a 0-100 score on what matters to them. Percentages that add up to 100 set how much career, cost, switching majors, campus life and reputation count (career first by default). A year's cost is the aid offer, or else the full price for where the student lives (out-of-state at public colleges elsewhere) less the scholarships saved or noted for that school. Each offer opens to its rank, what's for and against it, switching rules, cost, aid offer and notes, and the board's AI names two picks on request, going by the same priorities.",
     tools: ["get_decision_board", "set_decision_priorities", "list_applications"],
   },
   essays: {

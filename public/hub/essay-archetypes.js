@@ -193,8 +193,17 @@
     return { text: text, tag: tag };
   }
 
+  var SHORT_NAME_MAX = 28;
+
+  /** A UC campus by its place: "University of California, Los Angeles" (or a cut short name) is "Los Angeles". */
+  function campusName(c) {
+    var full = String((c && (c.name || c.short || c.slug)) || "").trim();
+    var place = full.replace(/^University of California[\s,–-]*/i, "").trim();
+    return place || full;
+  }
+
   /**
-   * A school's sidebar title and subtitle: the full name when the stored short name is cut mid-word, and no
+   * A school's sidebar title and subtitle: the full name when the stored short name was cut to fit, and no
    * subtitle when it only repeats the title. "--" in catalog names reads as an en dash.
    */
   function schoolTitle(c) {
@@ -204,8 +213,9 @@
     var raw = String(c.name || "");
     if (raw && raw.indexOf(short) === 0 && raw.length > short.length) {
       var next = raw.charAt(short.length);
-      var cutMidWord = /[A-Za-z0-9]/.test(next);
-      return { title: cutMidWord ? name : short, subtitle: null };
+      // Stored short names stop at 28 characters, sometimes mid-word and sometimes between words ("Washington University in St.").
+      var cut = /[A-Za-z0-9]/.test(next) || short.length >= SHORT_NAME_MAX - 1;
+      return { title: cut ? name : short, subtitle: null };
     }
     return { title: short, subtitle: name && name !== short ? name : null };
   }
@@ -287,10 +297,10 @@
       seen[key] = true;
       if (key === UC_APPLICATION_SLUG) {
         if (!uc) { uc = { key: key, title: "UC Application", campuses: [] }; rows.push(uc); }
-        uc.campuses.push(c.short || c.name || c.slug);
+        uc.campuses.push(campusName(c));
         return;
       }
-      rows.push({ key: key, title: c.short || c.name || key, campuses: [] });
+      rows.push({ key: key, title: schoolTitle(c).title || key, campuses: [] });
     });
     return rows.map(function (r) { return { key: r.key, title: r.title, subtitle: r.campuses.join(" · "), writing: !isSchoolSkipped(r.key, opts) }; });
   }
@@ -387,6 +397,7 @@
     sidebarLabel: sidebarLabel,
     withChosenOption: withChosenOption,
     schoolTitle: schoolTitle,
+    campusName: campusName,
     audienceSet: audienceSet,
     audiencePatch: audiencePatch,
     chosenAudience: chosenAudience,

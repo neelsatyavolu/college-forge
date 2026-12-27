@@ -26,7 +26,8 @@ FOS = ["UNITID", "OPEID6", "INSTNM", "CONTROL", "MAIN", "CIPCODE", "CIPDESC", "C
     f"{c}_{y}" for y in YEARS for c in ("EARN_COUNT_NWNE", "EARN_COUNT_WNE", "EARN_MDN", "EARN_GT_THRESHOLD", "EARN_IN_STATE")
 ] + [f"EARN_{q}_{y}_NAT" for y in YEARS for q in ("MDN", "P25", "P75")]
 INST = ["UNITID", "OPEID6", "INSTNM", "CITY", "STABBR", "CONTROL", "PREDDEG", "UGDS", "ADM_RATE", "C150_4"] + [
-    f"MD_EARN_WNE_{y}" for y in YEARS] + [f"{q}_EARN_WNE_P10" for q in ("PCT25", "MD", "PCT75")]
+    f"MD_EARN_WNE_{y}" for y in YEARS] + [f"{q}_EARN_WNE_P10" for q in ("PCT25", "MD", "PCT75")] + [
+    "TUITIONFEE_IN", "TUITIONFEE_OUT", "ROOMBOARD_ON", "ROOMBOARD_OFF", "BOOKSUPPLY", "OTHEREXPENSE_ON", "OTHEREXPENSE_OFF"]
 
 
 def slim(rows, cols, out, keep):

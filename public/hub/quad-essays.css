@@ -39,8 +39,8 @@
   margin: 4px 0 18px;
 }
 .cf-essay-group .cf-school-mark {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   font-size: 9px;
 }
 .cf-essay-group .cf-school-mark img { padding: 1px; }
@@ -52,16 +52,8 @@
 .quad-essay-sort button[aria-pressed="true"] {
   color: var(--workspace-accent); border-bottom-color: currentColor;
 }
-.quad-school + .quad-school { border-top: 1px solid var(--hairline); }
-.cf-split--essays .cf-essay-group { padding: 15px 4px; gap: 7px; }
-.cf-essay-group__title { overflow-wrap: anywhere; }
-.quad-school-meta {
-  display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between;
-  gap: 4px; color: var(--muted); padding-right: 4px;
-}
-.quad-school-meta .cf-essay-group__due { color: inherit; }
-.quad-school-meta .cf-essay-group__count { font-size: 12px; white-space: nowrap; }
-.quad-prompts { padding-bottom: 10px; }
+.quad-school + .quad-school { border-top: 1px solid var(--hairline-soft); }
+.quad-prompts { padding: 0 0 10px 30px; }
 .cf-split--essays .cf-essay-nav {
   display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center;
   gap: 8px; padding: 8px; min-height: 36px;
