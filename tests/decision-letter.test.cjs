@@ -360,3 +360,17 @@ test('letter awards join the decision note as whole entries, never duplicated or
   const full = { decisionNote: 'x'.repeat(978) };
   assert.equal(withAwardNotes(full, [award('Merit Scholarship', '$37,000', 'annually')]), full, 'an entry that would pass the cap is left out whole');
 });
+
+test('a page built to overload the parser gives no HTML letter, quickly, and keeps the text the Worker read', () => {
+  const pages = [
+    '<div>'.repeat(200_000),
+    '<b>'.repeat(4_000) + 'x' + '</b>'.repeat(4_000),
+    '<p>a</p>'.repeat(150_000),
+  ];
+  const started = performance.now();
+  for (const html of pages) {
+    assert.deepEqual(letter.cleanLetter({ html, text: 'We are pleased to offer you admission.' }), { kind: 'text', text: 'We are pleased to offer you admission.' });
+    assert.equal(letter.cleanLetter({ html }), null);
+  }
+  assert.ok(performance.now() - started < 5_000);
+});
