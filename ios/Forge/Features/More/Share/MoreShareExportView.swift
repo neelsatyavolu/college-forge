@@ -3,6 +3,9 @@ import SwiftUI
 /// Share a read-only view with a counselor or parent, read their notes, and export drafts, deadlines or a backup.
 struct MoreShareExportView: View {
     @Environment(WorkspaceStore.self) private var store
+    // Held here, not on the export rows: a file can be ready after its row scrolled away.
+    @State private var exported: MoreExportedFile?
+    @State private var exportError: APIError?
 
     var body: some View {
         ForgeList {
@@ -10,12 +13,14 @@ struct MoreShareExportView: View {
             MoreParentsSection(role: .counselor)
             MoreShareLinksSection()
             MoreCalendarFeedSection()
-            MoreExportSection()
+            MoreExportSection(exported: $exported, error: $exportError)
             MoreAdvisorNotesSection()
         }
         .forgeBar("Share & export")
         .forgeScreenBackground()
         .refreshable { await store.refresh() }
+        .sheet(item: $exported) { MoreExportReadySheet(file: $0) }
+        .errorAlert($exportError)
     }
 }
 
@@ -24,10 +29,8 @@ private struct MoreExportSection: View {
     @Environment(WorkspaceStore.self) private var store
     @State private var essayId = ""
     @State private var downloading: MoreExportFormat?
-    /// The row last tapped, which its file or error comes back to.
-    @State private var chosen: MoreExportFormat?
-    @State private var exported: MoreExportedFile?
-    @State private var error: APIError?
+    @Binding var exported: MoreExportedFile?
+    @Binding var error: APIError?
 
     var body: some View {
         Section {
@@ -58,8 +61,6 @@ private struct MoreExportSection: View {
                     }
                 }
                 .disabled(downloading != nil)
-                .sheet(item: Binding(get: { chosen == format ? exported : nil }, set: { exported = $0 })) { MoreExportReadySheet(file: $0) }
-                .errorAlert(Binding(get: { chosen == format ? error : nil }, set: { error = $0 }))
             }
         } header: {
             SectionTitle("Export")
@@ -70,7 +71,6 @@ private struct MoreExportSection: View {
 
     private func download(_ format: MoreExportFormat) {
         downloading = format
-        chosen = format
         Task {
             do {
                 // Like the web: save open essay drafts first so the export has the latest text.

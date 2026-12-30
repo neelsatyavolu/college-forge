@@ -80,12 +80,12 @@
       if (kind === aid && stopped) return;
       // Once the application is sent its deadline (and the rounds not taken) leave the timeline; materials and aid forms in that round stay.
       if (done && (kind === "deadline" || kind === "other-round")) return;
-      var ev = { date: d.date, kind: kind, title: name, sub: d.plan, tone: deadlinePlan.deadlineTone(d.plan).label, slug: college.slug, est: !!d.projectedFrom };
+      var ev = { date: d.date, kind: kind, title: name, sub: d.plan, tone: deadlinePlan.deadlineTone(d.plan).label, slug: college.slug, appId: app ? app.id : undefined, est: !!d.projectedFrom };
       if (kind === aid) ev.form = deadlinePlan.aidForm(d.plan);
       events.push(ev);
     });
     if (!done && !picked.length && app && isDate(app.deadline)) {
-      events.push({ date: app.deadline, kind: "deadline", title: name, sub: app.round || "Application deadline", tone: deadlinePlan.deadlineTone(app.round || "RD").label, slug: college.slug });
+      events.push({ date: app.deadline, kind: "deadline", title: name, sub: app.round || "Application deadline", tone: deadlinePlan.deadlineTone(app.round || "RD").label, slug: college.slug, appId: app.id });
     }
     return events;
   }
@@ -119,7 +119,7 @@
     if (!isDate(date) || !(app.stage === "working" || app.stage === "waiting")) return null;
     return {
       date: date, kind: "decision", title: (college && (college.short || college.name)) || app.name,
-      sub: d.estimated ? "Decision (estimated from last year)" : "Decision released", slug: (college && college.slug) || app.slug || null, done: false,
+      sub: d.estimated ? "Decision (estimated from last year)" : "Decision released", slug: (college && college.slug) || app.slug || null, appId: app.id, done: false,
     };
   }
 

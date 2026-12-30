@@ -152,4 +152,17 @@ struct DecisionsTextTests {
         #expect(edit?.keys.contains("aidOffer") == true)
         #expect(edit?["aidOffer"] is NSNull)
     }
+
+    @Test func onlyTheServersOwnReadingAnnouncesAnAdmission() {
+        #expect(DecisionLogic.isConfirmedAdmission(DecisionView(state: .revealed, result: .admitted, hasServerResult: true)))
+        #expect(!DecisionLogic.isConfirmedAdmission(DecisionView(state: .revealed, portalText: "Congratulations", hasServerResult: false)))
+        #expect(!DecisionLogic.isConfirmedAdmission(DecisionView(state: .revealed, result: nil, hasServerResult: true)))
+        #expect(!DecisionLogic.isConfirmedAdmission(DecisionView(state: .hidden, result: .admitted, hasServerResult: true)))
+        #expect(!DecisionLogic.isConfirmedAdmission(DecisionView(state: .revealed, result: .denied, hasServerResult: true)))
+    }
+
+    @Test(arguments: ["We regret that we cannot admit you.", "We are unable to admit you this year", "We can’t offer you a place", "We are not able to accept your application"])
+    func aRejectionIsNeverGuessedAsAnAdmission(_ words: String) {
+        #expect(DecisionLogic.guess(words) == .denied)
+    }
 }

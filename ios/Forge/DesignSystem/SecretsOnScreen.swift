@@ -11,8 +11,12 @@ enum SecretsOnScreen {
 }
 
 private struct SecretModifier: ViewModifier {
+    @Environment(\.scenePhase) private var scenePhase
+
     func body(content: Content) -> some View {
         content
+            // Blank in the app switcher, whose picture is taken while the app is inactive.
+            .opacity(scenePhase == .active ? 1 : 0)
             .transition(.identity)
             .changesAtOnce()
             .onAppear { SecretsOnScreen.change(by: 1) }

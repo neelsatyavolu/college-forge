@@ -146,8 +146,8 @@ struct DecisionPanel: View {
             do {
                 try await store.revealDecision(forApplication: app.id)
                 withMotion { _ = justRevealed.insert(app.id) }
-                let outcome = store.application(id: app.id).flatMap { DecisionLogic.outcome($0.decision) }
-                if outcome == .admitted || outcome == .committed { admitted = app.id } else { Haptics.tap() }
+                let opened = store.application(id: app.id)?.decision
+                if let opened, DecisionLogic.isConfirmedAdmission(opened) { admitted = app.id } else { Haptics.tap() }
             } catch {
                 self.error = APIError.wrap(error)
                 Haptics.error()

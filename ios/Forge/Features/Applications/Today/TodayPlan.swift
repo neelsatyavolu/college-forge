@@ -147,7 +147,7 @@ struct TodayPlan: Hashable, Sendable {
     private static func eventItems(_ dates: TimelineDateList, apps: [TrackedApplication]) -> [TodayItem] {
         let events = dates.months.flatMap(\.events).filter { $0.kind != .otherRound }
         return events.enumerated().map { index, e in
-            let app = apps.first { a in
+            let app = apps.first { $0.id == e.appID } ?? apps.first { a in
                 if let slug = e.slug, !slug.isEmpty, a.slug == slug { return true }
                 return a.name == e.title
             }

@@ -7,7 +7,6 @@ struct MoreShareLinksSection: View {
     @State private var label = ""
     @State private var busy = false
     @State private var newLink: URL?
-    @State private var revoking: ShareMeta?
     @State private var error: APIError?
 
     private var activeShares: [ShareMeta] {
@@ -37,25 +36,12 @@ struct MoreShareLinksSection: View {
             } message: { _ in
                 Text("Who is it for? Only you see this name.")
             }
-            .confirmationDialog("Revoke this link?", isPresented: Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } }), titleVisibility: .visible, presenting: revoking) { share in
-                Button("Revoke", role: .destructive) { revoke(share) }
-            } message: { share in
-                Text("Anyone using “\(share.label.isEmpty ? "this link" : share.label)” loses access right away.")
-            }
             .errorAlert($error)
             if let newLink {
                 MoreNewLinkRow(url: newLink)
             }
             ForEach(activeShares) { share in
-                MoreShareRow(share: share, url: store.config.shareURL(token: share.token, scope: share.scope))
-                    .swipeActions { Button("Revoke", role: .destructive) { revoking = share } }
-                    .contextMenu {
-                        Button("Copy link", systemImage: "doc.on.doc") {
-                            UIPasteboard.general.url = store.config.shareURL(token: share.token, scope: share.scope)
-                            Haptics.success()
-                        }
-                        Button("Revoke", systemImage: "xmark.circle", role: .destructive) { revoking = share }
-                    }
+                MoreShareRow(share: share, url: store.config.shareURL(token: share.token, scope: share.scope)) { try await revoke(share) }
             }
         } header: {
             SectionTitle("Advisor links")
@@ -87,17 +73,9 @@ struct MoreShareLinksSection: View {
         }
     }
 
-    private func revoke(_ share: ShareMeta) {
-        Task {
-            do {
-                _ = try await store.postAction("revoke-share", fields: ["token": .string(share.token)])
-                if newLink?.absoluteString.contains(share.token) == true { newLink = nil }
-                Haptics.success()
-            } catch {
-                self.error = APIError.wrap(error)
-                Haptics.error()
-            }
-        }
+    private func revoke(_ share: ShareMeta) async throws {
+        _ = try await store.postAction("revoke-share", fields: ["token": .string(share.token)])
+        if newLink?.absoluteString.contains(share.token) == true { newLink = nil }
     }
 }
 
@@ -160,9 +138,13 @@ private struct MoreNewLinkRow: View {
     }
 }
 
+/// Asks before revoking on the row itself: in a long list another row may not be loaded to ask from.
 private struct MoreShareRow: View {
     let share: ShareMeta
     let url: URL
+    let revoke: () async throws -> Void
+    @State private var confirming = false
+    @State private var error: APIError?
 
     var body: some View {
         let scope = MoreShareScope(serverValue: share.scope)
@@ -182,6 +164,24 @@ private struct MoreShareRow: View {
             ShareLink(item: url) { Image(systemName: "square.and.arrow.up") }
                 .buttonStyle(.borderless)
                 .accessibilityLabel("Share \(share.label)")
+        }
+        .confirmationDialog("Revoke this link?", isPresented: $confirming, titleVisibility: .visible) {
+            Button("Revoke", role: .destructive) {
+                Task {
+                    do { try await revoke(); Haptics.success() } catch { self.error = APIError.wrap(error); Haptics.error() }
+                }
+            }
+        } message: {
+            Text("Anyone using “\(share.label.isEmpty ? "this link" : share.label)” loses access right away.")
+        }
+        .errorAlert($error)
+        .swipeActions { Button("Revoke", role: .destructive) { confirming = true } }
+        .contextMenu {
+            Button("Copy link", systemImage: "doc.on.doc") {
+                UIPasteboard.general.url = url
+                Haptics.success()
+            }
+            Button("Revoke", systemImage: "xmark.circle", role: .destructive) { confirming = true }
         }
     }
 }

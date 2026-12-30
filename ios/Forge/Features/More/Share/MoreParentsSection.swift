@@ -11,7 +11,6 @@ struct MoreParentsSection: View {
     @State private var showingInvite = false
     @State private var busy = false
     @State private var sent: (url: URL, email: String, emailed: Bool)?
-    @State private var removing: ParentLinkInfo?
     @State private var error: APIError?
 
     var body: some View {
@@ -31,11 +30,6 @@ struct MoreParentsSection: View {
                 MoreParentInviteSheet(role: role) { email, level in invite(email: email, level: level) }
                     .presentationDetents([.medium, .large])
             }
-            .confirmationDialog(removing?.isActive == true ? "Remove this \(role.rawValue)?" : "Cancel this invite?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible, presenting: removing) { parent in
-                Button(parent.isActive ? "Remove" : "Cancel invite", role: .destructive) { remove(parent) }
-            } message: { parent in
-                Text(parent.isActive ? "\(parent.displayName) loses access right away." : "The invite link stops working.")
-            }
             .errorAlert($error)
             if let sent {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
@@ -50,8 +44,7 @@ struct MoreParentsSection: View {
                 .padding(.vertical, 4)
             }
             ForEach(parents) { parent in
-                MoreParentRow(parent: parent, busy: busy, setLevel: { setLevel(parent, $0) }, resend: { invite(email: parent.email, level: ParentLevel(rawValue: parent.level) ?? role.defaultLevel) })
-                    .swipeActions { Button(parent.isActive ? "Remove" : "Cancel", role: .destructive) { removing = parent } }
+                MoreParentRow(parent: parent, busy: busy, setLevel: { setLevel(parent, $0) }, resend: { invite(email: parent.email, level: ParentLevel(rawValue: parent.level) ?? role.defaultLevel) }, remove: { remove(parent) })
             }
         } header: {
             SectionTitle(role == .counselor ? "Counselors" : "Parents")
@@ -103,6 +96,8 @@ private struct MoreParentRow: View {
     let busy: Bool
     let setLevel: (ParentLevel) -> Void
     let resend: () -> Void
+    let remove: () -> Void
+    @State private var confirming = false
 
     var body: some View {
         HStack(spacing: Theme.Spacing.sm) {
@@ -133,6 +128,12 @@ private struct MoreParentRow: View {
             }
             .disabled(busy)
         }
+        .confirmationDialog(parent.isActive ? "Remove \(parent.displayName)?" : "Cancel this invite?", isPresented: $confirming, titleVisibility: .visible) {
+            Button(parent.isActive ? "Remove" : "Cancel invite", role: .destructive, action: remove)
+        } message: {
+            Text(parent.isActive ? "They lose access right away." : "The invite link stops working.")
+        }
+        .swipeActions { Button(parent.isActive ? "Remove" : "Cancel", role: .destructive) { confirming = true } }
     }
 
     private var detail: String {

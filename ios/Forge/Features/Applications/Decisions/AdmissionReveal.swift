@@ -22,10 +22,15 @@ struct AdmissionReveal: View {
     @Environment(\.dismiss) private var dismiss
     @State private var celebrate = 0
 
+    /// Nil as soon as the decision no longer reads as an admission.
+    private var app: TrackedApplication? {
+        store.application(id: appID).flatMap { DecisionLogic.isConfirmedAdmission($0.decision) ? $0 : nil }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
-            if let app = store.application(id: appID) { outcome(app) }
+            if let app, let result = app.decision.result { outcome(app, label: result.label) }
             Spacer(minLength: 0)
             Spacer(minLength: 0)
             Button { dismiss() } label: { Text("Continue").frame(maxWidth: .infinity) }
@@ -38,11 +43,11 @@ struct AdmissionReveal: View {
         .background(Theme.canvas.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
         .preferredColorScheme(.dark)
-        .task { celebrate += 1 }
+        .task { if app != nil { celebrate += 1 } }
+        .onChange(of: app == nil, initial: true) { _, gone in if gone { dismiss() } }
     }
 
-    private func outcome(_ app: TrackedApplication) -> some View {
-        let label = DecisionLogic.outcome(app.decision)?.label ?? AppStatus.admitted.label
+    private func outcome(_ app: TrackedApplication, label: String) -> some View {
         let words = app.decision.portalText
         return VStack(alignment: .leading, spacing: 0) {
             SchoolLogo(name: app.name, path: app.logo, config: store.config, size: 56, bleedsFilledTiles: true)

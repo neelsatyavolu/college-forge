@@ -69,6 +69,7 @@ struct ForgeSegments<Value: Hashable>: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(count > 0 ? "\(option.title), \(count) new" : option.title)
+        .accessibilityValue(count == 0 ? counts[option.value].map(String.init) ?? "" : "")
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
         .motion(value: isOn)
     }
