@@ -25,7 +25,7 @@ function PolicyChip({ text, fact }) {
   if (!/^https?:\/\//.test(fact.sourceUrl || "")) return <span className="cf-interest__chip" title={fact.text}>{text}</span>;
   return (
     <a className="cf-interest__chip" href={fact.sourceUrl} target="_blank" rel="noopener noreferrer" title={fact.text}>
-      {text} <span aria-hidden="true">↗</span><span className="cf-sr-only"> (source: {fact.text})</span>
+      {text}<span className="cf-sr-only"> (source: {fact.text})</span>
     </a>
   );
 }

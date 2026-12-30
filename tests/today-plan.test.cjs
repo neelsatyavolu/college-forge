@@ -38,7 +38,7 @@ test('Today includes open follow-ups and sorts calendar entries without exposing
 });
 
 test('Today renders an empty workspace and covers a hidden outcome even if its status label contains it', () => {
-  const window = { cfTimelinePlan, cfTodayPlan };
+  const window = { cfTimelinePlan, cfTodayPlan, cfMotion: { useGlide: () => null } };
   for (const file of ['ApplicationParts', 'Today']) {
     const jsx = fs.readFileSync(require.resolve('../public/hub/' + file + '.jsx'), 'utf8');
     const js = ts.transpileModule(jsx, { compilerOptions: { target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.React } }).outputText;

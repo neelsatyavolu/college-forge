@@ -41,22 +41,22 @@ function AidBySchool({ revision }) {
   };
 
   if (error && !plan) return <p className="cf-notice" role="alert">{error}</p>;
-  if (!plan) return <p role="status" style={{ fontSize: 13, color: "var(--muted)", margin: 0 }}>Loading the aid checklist…</p>;
-  if (!plan.schools.length) return <p style={{ fontSize: 14, color: "var(--muted)", margin: 0 }}>Add schools to <a href="#shortlist">Your shortlist</a> to see which aid forms each one asks for.</p>;
+  if (!plan) return <p role="status" style={{ fontSize: 13, color: "var(--mute)", margin: 0 }}>Loading the aid checklist…</p>;
+  if (!plan.schools.length) return <p style={{ fontSize: 14, color: "var(--mute)", margin: 0 }}>Add schools to <a href="#shortlist">Your shortlist</a> to see which aid forms each one asks for.</p>;
   const { totals } = plan;
   const today = window.cfApp && window.cfApp.todayIso ? window.cfApp.todayIso() : new Date().toISOString().slice(0, 10);
   return (
     <div>
       {error ? <p className="cf-notice" role="alert">{error}</p> : null}
-      {note ? <p role="status" style={{ fontSize: 13, color: "var(--muted)", margin: "0 0 12px" }}>{note}</p> : null}
-      <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--muted)" }}>
+      {note ? <p role="status" style={{ fontSize: 13, color: "var(--mute)", margin: "0 0 12px" }}>{note}</p> : null}
+      <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--mute)" }}>
         CSS Profile: <span className="cf-nums">{totals.cssSchools}</span> {totals.cssSchools === 1 ? "school" : "schools"}{totals.idocSchools ? <React.Fragment> · IDOC: <span className="cf-nums">{totals.idocSchools}</span></React.Fragment> : null}. Read from each school's aid pages; follow the source link to confirm.
       </p>
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column" }}>
         {plan.schools.map((row) => {
           const dates = row.deadlines.filter((d) => d.date >= today).slice(0, 3);
           return (
-            <li key={row.appId} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, alignItems: "start", padding: "12px 0", borderTop: "1px solid var(--hairline)" }}>
+            <li key={row.appId} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, alignItems: "start", padding: "12px 0", borderTop: "1px solid var(--line)" }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
                   <strong style={{ fontSize: 14, color: "var(--ink)" }}>{row.name}</strong>
@@ -68,16 +68,16 @@ function AidBySchool({ revision }) {
                   )}
                 </div>
                 {!row.ignoreAid && dates.length ? (
-                  <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
+                  <div style={{ fontSize: 13, color: "var(--mute)", marginTop: 4 }}>
                     {dates.map((d) => <span key={d.plan + d.date} style={{ marginRight: 12, display: "inline-block", whiteSpace: "nowrap" }}>{d.plan} <span className="cf-nums">{shortDate(d.date, today)}</span></span>)}
                   </div>
                 ) : null}
                 {row.followUps.length ? (
-                  <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>To do: {row.followUps.map((f) => f.text).join("; ")}</div>
+                  <div style={{ fontSize: 13, color: "var(--mute)", marginTop: 4 }}>To do: {row.followUps.map((f) => f.text).join("; ")}</div>
                 ) : null}
                 {/^https?:\/\//.test(row.cssSource || "") && !row.ignoreAid ? (
-                  <a href={row.cssSource} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: "var(--coral)" }}>
-                    Source{row.cssCheckedAt ? `, checked ${row.cssCheckedAt}` : ""} →
+                  <a href={row.cssSource} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: "var(--ink)" }}>
+                    Source{row.cssCheckedAt ? `, checked ${row.cssCheckedAt}` : ""}
                   </a>
                 ) : null}
               </div>

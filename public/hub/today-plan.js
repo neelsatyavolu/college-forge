@@ -47,7 +47,7 @@
       const title = e.kind === "decision" ? (e.sub.includes("estimated") ? "Estimated decision" : "Decision release")
         : e.kind === "deadline" ? "Application due" : app && e.sub ? e.sub : e.title;
       const href = e.kind === "decision" ? "#decisions" : app ? progressLink(app) : e.href || "#timeline/dates";
-      return { date: e.date, title: (app ? title : e.title) + (e.est ? " (est.)" : ""), href, appId: app?.id, school: app?.name };
+      return { kind: e.kind, date: e.date, title: (app ? title : e.title) + (e.est ? " (est.)" : ""), href, appId: app?.id, school: app?.name };
     });
     const active = apps.filter(a => a.stage !== "denied" && a.stage !== "closed");
     const followUps = active.flatMap(app => (app.followUps || []).filter(f => !f.done).map(f => ({

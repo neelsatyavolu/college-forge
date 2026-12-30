@@ -1,0 +1,65 @@
+/* The essay studio: a list of prompts, the page you write on, and notes in the margin. */
+.cf-page--studio { padding-block: 28px 48px; }
+.cf-split--essays { align-items: flex-start; gap: 36px; }
+.cf-split--essays > .cf-split__list { position: sticky; top: 20px; width: 252px; max-height: max(240px, calc(100dvh - 40px)); margin-left: -8px; padding-bottom: 12px; overflow-y: auto; scrollbar-width: none; }
+.cf-split--essays .cf-split__list h1 { margin: 6px 8px 14px; font: 600 26px/1.2 var(--font); letter-spacing: -.02em; }
+.cf-split--essays .cf-essays-home { background: transparent; border: 0; border-radius: 0; padding-inline: 8px; margin-bottom: 4px; }
+.cf-essay-group .cf-school-mark { width: 24px; height: 24px; font-size: 9px; }
+.fg-essay-sort { display: flex; gap: 2px; margin: 0 0 6px; }
+.fg-essay-sort button { min-height: 30px; padding: 0 8px; color: var(--mute); background: none; border: 0; border-radius: var(--r); font: 500 13px/1 var(--font); }
+.fg-essay-sort button:hover { color: var(--ink); }
+.fg-essay-sort button[aria-pressed="true"] { color: var(--ink); background: var(--raised); }
+.fg-essay-school + .fg-essay-school { margin-top: 2px; }
+.fg-essay-prompts { padding: 0 0 8px 24px; }
+.cf-split--essays .cf-essay-nav { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 36px; padding: 7px 8px; }
+.cf-split--essays .cf-essay-nav > :is(.cf-essay-check, .cf-essay-nav__dot) { margin: 0; justify-self: center; }
+.cf-split--essays .cf-essay-nav__meta { margin: 0; white-space: nowrap; }
+.cf-split--essays .cf-essay-nav.is-active { background: var(--raised); }
+.cf-split--essays .cf-essay-nav.is-active::before { content: none; }
+
+.cf-essay-editor { display: grid; grid-template-columns: minmax(0, 1fr) 236px; grid-template-rows: auto auto 1fr; column-gap: 40px; overflow-wrap: anywhere; }
+.cf-essay-context, .cf-essay-stats, .cf-essay-count, .cf-essay-saving { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--mute); font-size: 13px; line-height: 1.45; }
+.cf-essay-focus { display: grid; place-items: center; width: 34px; height: 34px; margin-left: auto; padding: 0; color: var(--mute); background: none; border: 0; border-radius: var(--r); }
+.cf-essay-focus:is(:hover, [aria-pressed="true"]) { color: var(--ink); background: var(--raised); }
+.cf-essay-heading { scroll-margin-top: 76px; }
+.cf-essay-heading h2.cf-display { margin: 12px 0 10px; font: 600 28px/1.2 var(--font); letter-spacing: -.022em; text-wrap: balance; }
+.cf-essay-heading .cf-essay-prompt__text { margin: 0; padding: 0; background: none; border: 0; }
+.cf-essay-heading .cf-essay-prompt__text p { color: var(--body); font: 400 15px/1.6 var(--font); }
+.cf-essay-stats { justify-content: space-between; padding-block: 20px 12px; border-bottom: 1px solid var(--line); }
+.cf-essay-count { flex: 1 1 220px; }
+.cf-essay-saving { gap: 6px; }
+.cf-essay-writing-area { min-width: 0; padding-block: 22px; }
+.cf-essay-draft { grid-template-columns: minmax(0, 1fr); min-height: 420px; }
+/* The mirror behind the text must match it exactly so highlights sit under the words. */
+.cf-essay-editor .cf-essay-draft > :is(.cf-essay-textarea, .cf-essay-draft__marks) { min-width: 0; font: 400 18px/1.7 var(--font); letter-spacing: 0; overflow-wrap: anywhere; }
+.cf-essay-textarea { min-height: 0; padding: 0; background: none; border: 0; border-radius: 0; }
+/* The page has no box to ring, so the rule above it turns ink while the student writes. */
+.cf-essay-textarea:focus-visible { outline: none; }
+.cf-essay-editor:has(.cf-essay-textarea:focus-visible) .cf-essay-stats { border-bottom-color: var(--ink); }
+.cf-essay-margin { grid-area: 1 / 2 / 4; align-self: start; color: var(--body); font: 400 14px/1.55 var(--font); }
+.cf-essay-margin > section, .cf-essay-margin .cf-ai-strip { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; padding: 18px 0; border-top: 1px solid var(--line); }
+.cf-essay-margin > section:first-child { padding-top: 6px; border-top: 0; }
+.cf-essay-margin h3 { margin: 0; font: 600 15px/1.35 var(--font); }
+.cf-essay-margin p { margin: 0; }
+.cf-essay-margin .cf-link-btn { min-height: 26px; text-align: left; white-space: normal; }
+.cf-essay-margin .cf-ai-strip__action { flex-wrap: wrap; margin: 0; }
+.cf-split--essays:has(.cf-essay-editor.is-focused) { max-width: 680px; margin-inline: auto; }
+.cf-page--studio:has(.cf-essay-editor.is-focused) :is(.cf-split__list, .cf-mobile-essay-picker, .cf-essay-margin) { display: none; }
+.cf-essay-editor.is-focused { display: block; }
+@media (max-width: 1240px) { .cf-essay-editor { display: block; } }
+@media (max-width: 960px) {
+  .cf-page--studio { padding-block: 20px; }
+  .cf-split--essays .cf-essay-writing-area { padding-inline: 0 !important; }
+  .cf-essay-draft { min-height: 300px; }
+  .cf-essay-editor .cf-essay-draft > :is(.cf-essay-textarea, .cf-essay-draft__marks) { font-size: 17px; }
+  .cf-essay-heading h2.cf-display { font-size: 24px; }
+}
+@media (pointer: coarse) {
+  .cf-split--essays .cf-essay-nav, .fg-essay-sort button, .cf-essay-focus, .cf-essay-margin button { min-height: 44px; }
+  .cf-essay-focus { min-width: 44px; }
+}
+
+@media (min-width: 600px) and (max-width: 1099px) {
+  .cf-essay-margin > section { flex-flow: row wrap; gap: 8px 18px; }
+  .cf-essay-margin > section > :is(h3, p) { flex-basis: 100%; }
+}

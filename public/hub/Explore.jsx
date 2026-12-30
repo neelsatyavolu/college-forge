@@ -289,7 +289,7 @@ function Explore({ data, onWorkspaceChange }) {
   if (openSlug) {
     return (
       <div className="cf-page">
-        <a href="#explore" className="cf-explore-back">← All colleges</a>
+        <a href="#explore" className="cf-explore-back">All colleges</a>
         {error ? <div className="cf-notice" role="alert">{error}</div> : null}
         {current ? (
           <ExploreDetail key={current.slug} c={current} detail={detail} loading={detailLoading} edition={edition}
@@ -299,7 +299,7 @@ function Explore({ data, onWorkspaceChange }) {
         ) : browseLoading || detailLoading ? (
           <div className="cf-notice" role="status">Loading this school…</div>
         ) : (
-          <div className="cf-empty">We couldn’t find that school. <a href="#explore">Browse all colleges →</a></div>
+          <div className="cf-empty">We couldn’t find that school. <a href="#explore">Browse all colleges</a></div>
         )}
       </div>
     );
@@ -322,7 +322,6 @@ function Explore({ data, onWorkspaceChange }) {
     <div className="cf-page">
       <header className="cf-page-header">
         <div>
-          <div className="cf-eyebrow" style={{ marginBottom: 10 }}>{total ? `${total.toLocaleString()} COLLEGES · SEARCH ANY U.S. COLLEGE` : "SEARCH ANY U.S. COLLEGE"}</div>
           <h1 className="cf-page-title">Explore colleges</h1>
           <p className="cf-page-lede">Every four-year public and nonprofit college with at least 1,000 undergraduates, plus every ranked school. Filter by cost, aid, testing and admission rounds, then open a school for its costs, outcomes, programs and Forge’s sourced notes.</p>
         </div>

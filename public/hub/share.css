@@ -1,0 +1,35 @@
+/* The pages behind a share link (ShareApp.jsx) and the heads they share with the family pages. */
+.cf-share-page { max-width: calc(880px + 2 * var(--page-gutter)); margin: 0 auto; padding: 28px var(--page-gutter) 64px; }
+.cf-share-head { margin: 0 0 32px; }
+.cf-share-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 40px; }
+.cf-share-head h1 { margin: 0; font: 600 30px/1.15 var(--font); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.cf-share-head p { max-width: 64ch; margin: 8px 0 0; color: var(--mute); text-wrap: pretty; }
+.cf-share-page > * { min-width: 0; }
+.cf-share-page > section { margin-top: 40px; }
+.cf-share-page h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font: 600 18px/1.3 var(--font); }
+.cf-share-page h2 span { color: var(--mute); font-weight: 400; font-size: 14px; }
+.cf-share-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 16px 24px; margin: 0; padding: 18px 20px; background: var(--plane); border-radius: var(--r-card); }
+.cf-share-facts dt { color: var(--mute); font-size: 13px; }
+.cf-share-facts dd { margin: 2px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+.cf-share-facts--text dd { font-size: 15px; font-weight: 500; letter-spacing: 0; overflow-wrap: anywhere; }
+.cf-share-facts + .cf-share-facts { margin-top: 12px; }
+.cf-share-rows { margin: 0; padding: 0; list-style: none; }
+.cf-share-rows > li { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 20px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.cf-share-rows > li:last-child { border-bottom: 0; }
+.cf-share-rows strong { font-weight: 500; }
+.cf-share-rows small { display: block; color: var(--mute); font-size: 13px; }
+.cf-share-rows > li > :last-child:not(:first-child) { flex: none; color: var(--mute); }
+.cf-share-essay { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.cf-share-essay summary span { margin-left: 8px; color: var(--mute); font-size: 13px; }
+.cf-share-essay p { max-width: 68ch; color: var(--mute); }
+.cf-share-essay div { max-width: 68ch; font-size: 16px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cf-share-note { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px; background: var(--plane); border-radius: var(--r-card); --field: var(--canvas); }
+.cf-share-note > * { min-width: 0; }
+.cf-share-note label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-weight: 500; }
+.cf-share-note label > * { width: 100%; min-width: 0; font-weight: 400; }
+.cf-share-note small { color: var(--mute); font-size: 13px; font-weight: 400; }
+.cf-share-note > div { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: var(--mute); }
+.cf-share-note > div small { margin-left: auto; }
+.cf-share-note [role="alert"] { margin: 0; color: var(--bad); }
+.cf-share-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 599px) { .cf-share-brand { margin-bottom: 28px; } .cf-share-head h1 { font-size: 26px; } .cf-share-page > section { margin-top: 32px; } }

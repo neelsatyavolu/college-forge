@@ -10,11 +10,11 @@
 <script defer src="https://analytics.n3el.dev/p.js" data-depth="1"></script>
 <script>
   (function () {
-    var dark = false, accent = "blue";
+    var dark = false, accent = "yellow";
     try {
       dark = localStorage.getItem("cf.theme") === "dark";
       var saved = localStorage.getItem("cf.accent");
-      if (["purple", "teal", "rose", "amber"].includes(saved)) accent = saved;
+      if (["blue", "purple", "teal", "rose", "amber"].includes(saved)) accent = saved;
     } catch (e) {}
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     document.documentElement.setAttribute("data-accent", accent);
@@ -24,13 +24,13 @@
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-icon.png" />
 <link rel="stylesheet" href="../../styles.css" />
+<link rel="stylesheet" href="./shell.css" />
 <link rel="stylesheet" href="./workspace.css" />
 <link rel="stylesheet" href="./applications.css" />
+<link rel="stylesheet" href="./share.css" />
 <style>
-  html, body { margin: 0; padding: 0; min-height: 100%; background: var(--canvas); }
   #root { min-height: 100vh; }
 </style>
-<link rel="stylesheet" href="./quad.css" />
 </head>
 <body>
 <div id="root"></div>
@@ -38,6 +38,6 @@
 <script src="./compiled/react-dom.production.min.js"></script>
 <script src="../../_ds_bundle.js"></script>
 <script src="./deadline-plan.js"></script>
-<script src="./compiled/share.js" data-hub-sources="ApplicationParts.jsx ProgressView.jsx ShareApp.jsx"></script>
+<script src="./compiled/share.js" data-hub-sources="motion.jsx Brand.jsx ApplicationParts.jsx ProgressView.jsx ShareApp.jsx"></script>
 </body>
 </html>

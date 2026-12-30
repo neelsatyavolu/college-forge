@@ -2,7 +2,7 @@
 // student's own choice: send or withhold, self-report or official, when the official report went out, AP self-report.
 
 const TP_POLICY = { required: "Test-required", optional: "Test-optional", blind: "Test-blind", flexible: "Varies by program", unknown: "Policy not on file" };
-const TP_TONE = { send: "var(--success)", your_call: "var(--accent-amber)", consider_withholding: "var(--coral)", dont_send: "var(--muted-soft)", no_score: "var(--muted-soft)", check_site: "var(--muted-soft)" };
+const TP_TONE = { send: "var(--good)", your_call: "var(--warn)", consider_withholding: "var(--ink)", dont_send: "var(--mute)", no_score: "var(--mute)", check_site: "var(--mute)" };
 const TP_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function policyLine(p) {
@@ -27,10 +27,10 @@ function TestingPlan({ app, act, busy }) {
     <div className="cf-testing">
       <p className="cf-help" style={{ marginBottom: 8 }}>
         {policyLine(tp.policy)}
-        {/^https?:\/\//.test(tp.policy.sourceUrl || "") ? <React.Fragment> · <a href={tp.policy.sourceUrl} target="_blank" rel="noopener noreferrer">Source ↗</a></React.Fragment> : null}
+        {/^https?:\/\//.test(tp.policy.sourceUrl || "") ? <React.Fragment> · <a href={tp.policy.sourceUrl} target="_blank" rel="noopener noreferrer">Source</a></React.Fragment> : null}
       </p>
       <p className="cf-testing__advice">
-        <span className="cf-badge" style={{ "--tone": TP_TONE[r.advice] || "var(--muted-soft)" }}>{r.label}</span>
+        <span className="cf-badge" style={{ "--tone": TP_TONE[r.advice] || "var(--mute)" }}>{r.label}</span>
         <span>{r.reason}</span>
       </p>
       {tp.policy.text ? <p className="cf-help" style={{ marginBottom: 12 }}>“{tp.policy.text}”</p> : null}

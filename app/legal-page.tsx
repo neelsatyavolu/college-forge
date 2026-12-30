@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { THEME_BOOTSTRAP } from "@/lib/theme-bootstrap";
+import { ForgeBrand } from "./brand";
 import "./landing.css";
 import "./legal.css";
 
@@ -16,15 +17,14 @@ export function LegalPage({ title, lede, sections }: { title: string; lede: Reac
       {/* eslint-disable-next-line @next/next/no-css-tags */}
       <link rel="stylesheet" href="/styles.css" />
       {/* eslint-disable-next-line @next/next/no-css-tags */}
-      <link rel="stylesheet" href="/hub/workspace.css" />
-      <link rel="stylesheet" href="/hub/quad.css" />
+      <link rel="stylesheet" href="/hub/shell.css" />
 
       <div className="lp">
         <header className="lp-nav">
-          <a href="/" className="cf-brand"><span aria-hidden="true">✱</span>College Forge</a>
+          <ForgeBrand href="/" label="College Forge home" />
           <nav aria-label="Main">
             <a href="/rankings" className="lp-nav__rankings">Rankings</a>
-            <a href={HUB} className="lp-nav__cta">Open <span className="lp-nav__your">your </span>workspace</a>
+            <a href={HUB} className="fg-btn fg-btn--secondary lp-nav__cta"><span>Open <span className="lp-nav__your">your </span>workspace</span></a>
           </nav>
         </header>
 

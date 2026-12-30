@@ -38,7 +38,7 @@ function DecisionReveal({ app, reveal, heading, result, note, actions, onClose, 
   const outcome = opened ? result(opened) : "";
   const words = opened ? heading(opened) : "";
   return (
-    <dialog ref={ref} className={`cf-reveal cf-reveal--${phase}${GOOD.has(outcome) ? " is-good" : ""}`} aria-labelledby="cf-reveal-title"
+    <dialog ref={ref} data-theme="dark" className={`cf-reveal cf-reveal--${phase}${GOOD.has(outcome) ? " is-good" : ""}`} aria-labelledby="cf-reveal-title"
       onCancel={(e) => { if (phase === "opening") e.preventDefault(); else onClose(); }}>
       <div className="cf-reveal__stage">
         <div className="cf-reveal__mark" aria-hidden="true">
@@ -75,12 +75,12 @@ function DecisionReveal({ app, reveal, heading, result, note, actions, onClose, 
 
         {phase === "shown" ? (
           <div className="cf-reveal__result">
-            <h2 id="cf-reveal-title" className="cf-reveal__words">{words || (opened.letter ? "Your letter is below." : "Your decision is in the portal.")}</h2>
+            <h2 id="cf-reveal-title" className="cf-reveal__words"><span>{words || (opened.letter ? "Your letter is below." : "Your decision is in the portal.")}</span></h2>
             {note(opened) ? <p className="cf-reveal__lede">{note(opened)}</p> : null}
             {opened.letter ? <LetterAwards app={opened} letter={opened.letter} onAdded={onWorkspaceChange} /> : null}
             {opened.letter ? <DecisionLetter app={opened} school={opened.name} card /> : null}
             {opened.portalUrl && !opened.portalFromEmail ? (
-              <a href={opened.portalUrl} target="_blank" rel="noopener noreferrer" className="cf-link-btn">{opened.letter ? "Open" : "Read the letter in"} {opened.portalName || "the portal"} ↗</a>
+              <a href={opened.portalUrl} target="_blank" rel="noopener noreferrer" className="cf-link-btn">{opened.letter ? "Open" : "Read the letter in"} {opened.portalName || "the portal"}</a>
             ) : null}
             {actions(opened)}
             <div className="cf-reveal__actions"><RevealButton variant="secondary" onClick={onClose}>Done</RevealButton></div>

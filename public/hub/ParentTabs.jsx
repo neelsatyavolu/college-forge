@@ -5,7 +5,7 @@ function ptOutcome(app) {
   if (decision.state === "hidden" || decision.state === "none") return null;
   if (["admitted", "committed", "denied", "deferred", "waitlisted"].includes(app.status)) return statusMeta(app.status);
   if (decision.result) return statusMeta(decision.result);
-  return { label: "Decision opened", tone: "var(--muted)" };
+  return { label: "Decision opened", tone: "var(--mute)" };
 }
 
 function awaitingDecision(app) {
@@ -87,13 +87,13 @@ function ParentSummary({ plan, total, name, onPick }) {
         <section>
           <div className="family-heading">
             <h2>Needs attention</h2>
-            <button type="button" className="cf-link-btn" onClick={() => onPick("progress")}>View progress →</button>
+            <button type="button" className="cf-link-btn" onClick={() => onPick("progress")}>View progress</button>
           </div>
           {rows.map((row, i) => (
             <button type="button" className="family-task" key={i} onClick={() => onPick(row.tab, row)}>
               {row.app ? <SchoolMark name={row.app.name} logo={row.app.logo} /> : <span className="family-flag" aria-hidden="true">!</span>}
               <span><strong>{row.title}</strong><small>{[row.app?.name, row.detail].filter(Boolean).join(" · ")}</small></span>
-              <span className="family-action">{row.tab === "portals" ? "Checklist" : row.followUp ? "Follow-ups" : "Progress"}<span aria-hidden="true"> →</span></span>
+              <span className="family-action">{row.tab === "portals" ? "Checklist" : row.followUp ? "Follow-ups" : "Progress"}</span>
             </button>
           ))}
           {!rows.length && <p className="family-empty">{total ? "No missing documents, overdue applications or open reminders in this view." : "No applications shared yet. Schools will appear here when " + name + " adds them."}</p>}
@@ -102,14 +102,14 @@ function ParentSummary({ plan, total, name, onPick }) {
         <section>
           <div className="family-heading">
             <h2>Decisions</h2>
-            <button type="button" className="cf-link-btn" onClick={() => onPick("decisions")}>View decisions →</button>
+            <button type="button" className="cf-link-btn" onClick={() => onPick("decisions")}>View decisions</button>
           </div>
           {updates.map(a => {
             const result = ptOutcome(a);
             return <div className="family-result" key={a.id}>
               <SchoolMark name={a.name} logo={a.logo} />
               <span><strong>{a.name}</strong>{!result && <small>{name} opens this first.</small>}</span>
-              <span className="family-outcome" style={{ "--tone": result?.tone || "var(--workspace-accent)" }}>{result?.label || "Posted"}</span>
+              <span className="family-outcome" style={{ "--tone": result?.tone || "var(--ink)" }}>{result?.label || "Posted"}</span>
             </div>;
           })}
           {!updates.length && <p className="family-empty">Decisions appear here after {name} opens or records them.</p>}
@@ -119,7 +119,7 @@ function ParentSummary({ plan, total, name, onPick }) {
       <section>
         <div className="family-heading">
           <h2>Coming up</h2>
-          <button type="button" className="cf-link-btn" onClick={() => onPick("dates")}>All dates →</button>
+          <button type="button" className="cf-link-btn" onClick={() => onPick("dates")}>All dates</button>
         </div>
         <ParentDates rows={plan.dates.slice(0, 5)} />
       </section>

@@ -1,24 +1,24 @@
 /* The public ranking and methodology pages, on the hub's tokens. The list itself is styled in /hub/forge-list.css. */
-body { background: var(--canvas); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+body { background: var(--canvas); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
 
 .rk-static { width: 100%; border-collapse: collapse; font-size: 14px; }
-.rk-static th, .rk-static td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--hairline); text-align: left; }
-.rk-static th { font-weight: 500; color: var(--muted); }
-.rk-static .rk-num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.rk-static th, .rk-static td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; }
+.rk-static th { font-weight: 500; color: var(--mute); }
+.rk-static .rk-num { text-align: right; font-family: var(--font); font-variant-numeric: tabular-nums; }
 
 .rk-method { max-width: 760px; }
-.rk-method h2 { margin: 40px 0 10px; font: 500 25px/1.2 var(--font-display); color: var(--ink); }
-.rk-method h3 { margin: 22px 0 6px; font: 500 15px/1.4 var(--font-sans); color: var(--ink); }
+.rk-method h2 { margin: 40px 0 10px; font: 600 18px/1.2 var(--font); color: var(--ink); }
+.rk-method h3 { margin: 22px 0 6px; font: 500 15px/1.4 var(--font); color: var(--ink); }
 .rk-method p, .rk-method li { font-size: 15px; line-height: 1.65; color: var(--body); }
 .rk-method p { margin: 0 0 12px; }
 .rk-method ul { margin: 0 0 12px; padding-left: 20px; }
 .rk-method li + li { margin-top: 6px; }
-.rk-method a { color: var(--workspace-accent); }
-.rk-weights { margin: 0 0 16px; padding: 0; border-top: 1px solid var(--hairline); }
-.rk-weights div { display: grid; grid-template-columns: 3.4em minmax(0, 11em) minmax(0, 1fr); gap: 4px 14px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+.rk-method a { color: var(--ink); }
+.rk-weights { margin: 0 0 16px; padding: 0; border-top: 1px solid var(--line); }
+.rk-weights div { display: grid; grid-template-columns: 3.4em minmax(0, 11em) minmax(0, 1fr); gap: 4px 14px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .rk-weights dt { grid-column: 2; grid-row: 1; font-size: 15px; font-weight: 500; color: var(--ink); }
-.rk-weights .rk-weights__n { grid-column: 1; grid-row: 1; font: 400 15px/1.4 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--workspace-accent); }
-.rk-weights .rk-weights__about { grid-column: 3; grid-row: 1; margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.rk-weights .rk-weights__n { grid-column: 1; grid-row: 1; font: 400 15px/1.4 var(--font); font-variant-numeric: tabular-nums; color: var(--ink); }
+.rk-weights .rk-weights__about { grid-column: 3; grid-row: 1; margin: 0; font-size: 14px; line-height: 1.55; color: var(--mute); }
 .rk-weights .is-sub dt { font-weight: 400; padding-left: 14px; }
 @media (max-width: 640px) {
   .rk-weights div { grid-template-columns: 3em minmax(0, 1fr); }

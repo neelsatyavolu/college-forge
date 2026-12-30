@@ -206,7 +206,6 @@ function StudentView({ d, onChange }) {
   return (
     <React.Fragment>
       <header className="family-hero">
-        <div className="qt-landscape" aria-hidden="true" />
         <div className="family-width">
           <h1>{name}’s applications</h1>
           <div className="family-meta">
@@ -410,7 +409,7 @@ function ParentDashboard({ account, brand, theme, onToggleTheme }) {
       </main>
       <footer className="cf-parent-foot family-width">
         <span>{email}</span>
-        <button type="button" className="cf-link-btn" onClick={startOwn}>Go to my own applications →</button>
+        <button type="button" className="cf-link-btn" onClick={startOwn}>Go to my own applications</button>
       </footer>
     </div>
   );

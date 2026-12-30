@@ -38,15 +38,14 @@ const FIELDS = [
 const BASIS = { full_need: "Meets full need", school_average: "Average at your income", nonresident: "Out-of-state public", none: "No data yet" };
 const FITS = { yes: ["teal", "Fits budget"], maybe: ["cream", "Close to budget"], no: ["coral", "Over budget"] };
 
-const label = { fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "1.2px", color: "var(--muted)" };
-const field = { padding: "8px 10px", borderRadius: "var(--radius-sm)", border: "1px solid var(--hairline)", background: "var(--canvas)", color: "var(--ink)", fontSize: 13, width: "100%", boxSizing: "border-box" };
+const label = { fontSize: 13, fontWeight: 500, color: "var(--mute)" };
 
 function Stat({ title, value, detail }) {
   return (
     <div style={{ minWidth: 0 }}>
       <div style={label}>{title}</div>
       <div className="cf-nums" style={{ fontSize: 22, color: "var(--ink)", margin: "4px 0 2px" }}>{value}</div>
-      {detail ? <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>{detail}</div> : null}
+      {detail ? <div style={{ fontSize: 13, color: "var(--mute)", lineHeight: 1.5 }}>{detail}</div> : null}
     </div>
   );
 }
@@ -65,15 +64,15 @@ function AidDetailsForm({ details, why, onSave, busy }) {
           <label key={key} style={{ display: "block", minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 13, color: "var(--ink)", marginBottom: 4 }}>{text}</span>
             {kind === "number" ? (
-              <input type="number" inputMode="numeric" min={min} max={max} step={key === "parentAgi" ? 1000 : 1} value={draft[key]} disabled={busy}
-                placeholder={key === "parentAgi" ? "e.g. 85000" : "Skip"} onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))} style={field} />
+              <input type="number" inputMode="numeric" min={min} max={max} step={key === "parentAgi" ? 1000 : 1} value={draft[key]} disabled={busy} style={{ width: "100%" }}
+                placeholder={key === "parentAgi" ? "e.g. 85000" : "Skip"} onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))} />
             ) : (
-              <select value={draft[key]} disabled={busy} onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))} style={field}>
+              <select value={draft[key]} disabled={busy} style={{ width: "100%" }} onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}>
                 <option value="">Skip</option>
                 {CHOICES[key].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             )}
-            <span style={{ display: "block", fontSize: 12, color: "var(--muted)", marginTop: 4, lineHeight: 1.5 }}>{why[key]}</span>
+            <span style={{ display: "block", fontSize: 13, color: "var(--mute)", marginTop: 4, lineHeight: 1.5 }}>{why[key]}</span>
           </label>
         ))}
       </div>
@@ -92,7 +91,7 @@ function SchoolRows({ schools, cap }) {
           <li key={s.slug}>
             <div style={{ minWidth: 0 }}>
               <strong style={{ fontSize: 14, color: "var(--ink)" }}>{s.name}</strong>
-              <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5, marginTop: 2 }}>{BASIS[s.basis]}. {s.note}</div>
+              <div style={{ fontSize: 13, color: "var(--mute)", lineHeight: 1.5, marginTop: 2 }}>{BASIS[s.basis]}. {s.note}</div>
             </div>
             <div className="cf-aid-schools__nums">
               <div><span style={label}>Cost</span><span className="cf-nums">{s.coa === null ? "—" : money(s.coa)}</span></div>
@@ -133,10 +132,10 @@ function AidEstimatePanel({ estimate, details, why, onSave, busy }) {
       {showAssumptions && status === "ok" ? (
         <div style={{ marginTop: 8 }}>
           <ul className="cf-help" style={{ paddingLeft: 18, margin: "0 0 8px" }}>{estimate.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
-          <p className="cf-help">An estimate from the official 2027-28 federal formula, not an offer. Schools' own aid and the CSS Profile can differ. <a href={estimate.source} target="_blank" rel="noopener noreferrer">The formula guide →</a></p>
+          <p className="cf-help">An estimate from the official 2027-28 federal formula, not an offer. Schools' own aid and the CSS Profile can differ. <a href={estimate.source} target="_blank" rel="noopener noreferrer">The formula guide</a></p>
         </div>
       ) : null}
-      {editing ? <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--hairline)" }}><AidDetailsForm details={details} why={why} onSave={onSave} busy={busy} /></div> : null}
+      {editing ? <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--line)" }}><AidDetailsForm details={details} why={why} onSave={onSave} busy={busy} /></div> : null}
     </div>
   );
 }
@@ -156,7 +155,7 @@ function AidSteps({ steps }) {
             <ul className="cf-help" style={{ paddingLeft: 18, margin: 0 }}>{s.items.map((t) => <li key={t}>{t}</li>)}</ul>
             {s.links.length ? (
               <div className="cf-inline-actions" style={{ marginTop: 6 }}>
-                {s.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">{l.label} →</a>)}
+                {s.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>)}
               </div>
             ) : null}
           </div>
@@ -180,7 +179,7 @@ function AidEstimate({ Panel, revision, onSave, busy, onAsk }) {
   }, [revision]);
   if (error && !aid) return <Panel title="Aid estimate"><p className="cf-notice" role="alert">{error}</p></Panel>;
   if (!aid || !aid.estimate) return <Panel title="Aid estimate"><p role="status" className="cf-help">Loading your aid estimate…</p></Panel>;
-  const ask = onAsk ? <Button variant="secondary" size="sm" onClick={() => onAsk("Help me fill out the FAFSA and CSS Profile step by step, using my aid details and my schools.")}>Help me fill it out ✱</Button> : null;
+  const ask = onAsk ? <Button variant="secondary" size="sm" onClick={() => onAsk("Help me fill out the FAFSA and CSS Profile step by step, using my aid details and my schools.")}>Help me fill it out</Button> : null;
   return (
     <React.Fragment>
       <Panel title="Aid estimate">

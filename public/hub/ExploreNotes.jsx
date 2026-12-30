@@ -19,7 +19,7 @@ function SourceLink({ url, date, thirdParty }) {
   if (!url) return null;
   return (
     <a className="cf-explore-source" href={url} target="_blank" rel="noopener noreferrer">
-      {host(url)}{date ? ` · ${date}` : ""}{thirdParty ? " · third-party" : ""} ↗
+      {host(url)}{date ? ` · ${date}` : ""}{thirdParty ? " · third-party" : ""}
     </a>
   );
 }

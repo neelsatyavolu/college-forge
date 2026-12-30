@@ -20,9 +20,9 @@ export default function RankingsLayout({ children }: { children: ReactNode }) {
       {/* eslint-disable-next-line @next/next/no-css-tags */}
       <link rel="stylesheet" href="/styles.css" />
       {/* eslint-disable-next-line @next/next/no-css-tags */}
+      <link rel="stylesheet" href="/hub/shell.css" />
       <link rel="stylesheet" href="/hub/workspace.css" />
       <link rel="stylesheet" href="/hub/applications.css" />
-      <link rel="stylesheet" href="/hub/quad.css" />
       <link rel="stylesheet" href="/hub/forge-list.css" />
       {children}
     </>

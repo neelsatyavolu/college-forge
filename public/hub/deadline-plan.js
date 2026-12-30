@@ -28,19 +28,19 @@
   }
 
   function roundTone(plan) {
-    if (/early decision/i.test(plan) || roundTokens(plan).some(function (t) { return t.indexOf("ED") === 0; })) return { label: "ED", bg: "var(--coral)", fg: "var(--on-primary)" };
-    if (/restrictive/i.test(plan) || roundTokens(plan).some(function (t) { return t === "REA" || t === "SCEA"; })) return { label: "REA", bg: "var(--accent-amber)", fg: "var(--ink)" };
-    if (/early action/i.test(plan) || roundTokens(plan).some(function (t) { return t.indexOf("EA") === 0; })) return { label: "EA", bg: "var(--accent-teal)", fg: "var(--on-primary)" };
-    if (/rolling/i.test(plan)) return { label: "Rolling", bg: "var(--surface-cream-strong)", fg: "var(--muted)" };
-    if (/priority/i.test(plan)) return { label: "Priority", bg: "var(--surface-cream-strong)", fg: "var(--ink)" };
-    return { label: "RD", bg: "var(--surface-cream-strong)", fg: "var(--muted)" };
+    if (/early decision/i.test(plan) || roundTokens(plan).some(function (t) { return t.indexOf("ED") === 0; })) return { label: "ED", bg: "var(--ink)", fg: "var(--on-primary)" };
+    if (/restrictive/i.test(plan) || roundTokens(plan).some(function (t) { return t === "REA" || t === "SCEA"; })) return { label: "REA", bg: "var(--warn)", fg: "var(--ink)" };
+    if (/early action/i.test(plan) || roundTokens(plan).some(function (t) { return t.indexOf("EA") === 0; })) return { label: "EA", bg: "var(--good)", fg: "var(--on-primary)" };
+    if (/rolling/i.test(plan)) return { label: "Rolling", bg: "var(--raised)", fg: "var(--mute)" };
+    if (/priority/i.test(plan)) return { label: "Priority", bg: "var(--raised)", fg: "var(--ink)" };
+    return { label: "RD", bg: "var(--raised)", fg: "var(--mute)" };
   }
 
   var KIND_TONES = {
-    aid: { label: "Aid", bg: "var(--warning)", fg: "var(--ink)" },
-    scholarship: { label: "$", bg: "var(--warning)", fg: "var(--ink)" },
-    program: { label: "Program", bg: "var(--surface-soft)", fg: "var(--ink)" },
-    docs: { label: "Docs", bg: "var(--surface-soft)", fg: "var(--muted)" },
+    aid: { label: "Aid", bg: "var(--warn)", fg: "var(--ink)" },
+    scholarship: { label: "$", bg: "var(--warn)", fg: "var(--ink)" },
+    program: { label: "Program", bg: "var(--plane)", fg: "var(--ink)" },
+    docs: { label: "Docs", bg: "var(--plane)", fg: "var(--mute)" },
   };
 
   function deadlineTone(plan) {

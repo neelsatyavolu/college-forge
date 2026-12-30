@@ -155,7 +155,7 @@ function TimelineCalendar({ schedule, months, today }) {
         <div className="cf-tlv-cal__nav">
           <button type="button" className="cf-link-btn" onClick={() => setStart(addDays(start, -7 * CAL_WEEKS))}>← Earlier</button>
           {start !== home ? <button type="button" className="cf-link-btn" onClick={() => setStart(home)}>This week</button> : null}
-          <button type="button" className="cf-link-btn" onClick={() => setStart(addDays(start, 7 * CAL_WEEKS))}>Later →</button>
+          <button type="button" className="cf-link-btn" onClick={() => setStart(addDays(start, 7 * CAL_WEEKS))}>Later</button>
         </div>
       </header>
       <ol className="cf-tlv-cal__legend" aria-label="Key">
@@ -181,7 +181,7 @@ function TimelineCalendar({ schedule, months, today }) {
           </section>
         )) : <p className="cf-help">Nothing planned in these weeks.</p>}
       </div>
-      {later ? <p className="cf-tlv-cal__more">Next after this: {shortDay(later)}. <button type="button" className="cf-link-btn" onClick={() => setStart(mondayOf(later))}>Jump there →</button></p> : null}
+      {later ? <p className="cf-tlv-cal__more">Next after this: {shortDay(later)}. <button type="button" className="cf-link-btn" onClick={() => setStart(mondayOf(later))}>Jump there</button></p> : null}
     </section>
   );
 }

@@ -35,8 +35,8 @@ function BookmarkButton({ platform }) {
   };
   return (
     <span>
-      <a ref={linkRef} onClick={(e) => e.preventDefault()} style={{ display: "inline-block", padding: "4px 12px", borderRadius: "var(--radius-pill)", background: "var(--coral)", color: "var(--on-primary)", textDecoration: "none", fontWeight: 600, cursor: "grab" }}>{`Connect ${PLATFORMS[platform].name}`}</a>
-      {" "}<button type="button" onClick={copy} style={{ border: "none", background: "transparent", color: "var(--coral)", cursor: "pointer", fontSize: 13 }}>{copied ? "Copied" : "or copy it"}</button>
+      <a ref={linkRef} onClick={(e) => e.preventDefault()} className="fg-btn fg-btn--primary fg-btn--sm" style={{ cursor: "grab" }}>{`Connect ${PLATFORMS[platform].name}`}</a>
+      {" "}<button type="button" onClick={copy} className="cf-link-btn">{copied ? "Copied" : "or copy it"}</button>
     </span>
   );
 }
@@ -44,9 +44,9 @@ function BookmarkButton({ platform }) {
 function ConnectSteps({ platform }) {
   const p = PLATFORMS[platform];
   return (
-    <ol style={{ margin: "0 0 12px", paddingLeft: 20, fontSize: 14, color: "var(--body)", lineHeight: 1.7 }}>
+    <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6, fontSize: 14, color: "var(--body)", lineHeight: 1.6 }}>
       <li>Drag this to your bookmarks bar: <BookmarkButton platform={platform} /></li>
-      <li>Open <a href={"https://" + p.host} target="_blank" rel="noopener noreferrer" style={{ color: "var(--coral)" }}>{p.host}</a> and sign in.</li>
+      <li>Open <a href={"https://" + p.host} target="_blank" rel="noopener noreferrer" style={{ color: "var(--ink)" }}>{p.host}</a> and sign in.</li>
       <li>Click the bookmark. A small College Forge window confirms you’re connected.</li>
     </ol>
   );
@@ -56,19 +56,19 @@ const PRIVACY = "College Forge keeps your sign-in encrypted for up to 30 days so
 
 function ConnectCards() {
   return (
-    <section style={{ marginBottom: 24 }}>
-      <h2 className="cf-display" style={{ margin: "0 0 4px", fontSize: 22, color: "var(--ink)" }}>Connect your school’s platform</h2>
+    <section style={{ marginBottom: 32 }}>
+      <h2 className="cf-display" style={{ margin: "0 0 4px", fontSize: 18, color: "var(--ink)" }}>Connect your school’s platform</h2>
       <p style={{ margin: "0 0 12px", fontSize: 14, color: "var(--body)" }}>Connect once, then look up any college and see where past applicants from your high school landed.</p>
       <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
         {["scoir", "maia"].map((platform) => (
-          <div key={platform} style={{ border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", padding: 16, background: "var(--surface-soft)" }}>
-            <h3 className="cf-display" style={{ margin: "0 0 4px", fontSize: 20, color: "var(--ink)" }}>{PLATFORMS[platform].name}</h3>
-            <p style={{ margin: "0 0 8px", fontSize: 13, color: "var(--muted)" }}>{PLATFORMS[platform].blurb}</p>
+          <div key={platform} className="fg-tile" style={{ padding: "18px 20px" }}>
+            <h3 className="cf-display" style={{ margin: "0 0 4px", fontSize: 16, color: "var(--ink)" }}>{PLATFORMS[platform].name}</h3>
+            <p style={{ margin: "0 0 8px", fontSize: 13, color: "var(--mute)" }}>{PLATFORMS[platform].blurb}</p>
             <ConnectSteps platform={platform} />
           </div>
         ))}
       </div>
-      <p style={{ margin: "12px 0 0", fontSize: 12, color: "var(--muted)" }}>{PRIVACY}</p>
+      <p style={{ margin: "12px 0 0", fontSize: 13, color: "var(--mute)" }}>{PRIVACY}</p>
     </section>
   );
 }
@@ -79,10 +79,10 @@ function ConnectedBar({ connection, onDisconnect, onRefreshList, progress, busy 
   // Within a day, the time says more than the date.
   const until = end - Date.now() < 864e5 ? end.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : end.toLocaleDateString(undefined, { month: "short", day: "numeric" });
   return (
-    <section style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderBottom: "1px solid var(--hairline)", padding: "0 0 12px", marginBottom: 24 }}>
+    <section style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderBottom: "1px solid var(--line)", padding: "0 0 12px", marginBottom: 24 }}>
       <span style={{ fontSize: 14, color: "var(--body)" }}>
         {`Connected to ${p.name} until ${until}`}
-        {progress ? <span style={{ color: "var(--muted)" }}>{` · ${progress}`}</span> : null}
+        {progress ? <span style={{ color: "var(--mute)" }}>{` · ${progress}`}</span> : null}
       </span>
       <span style={{ display: "flex", gap: 8 }}>
         <Button size="sm" variant="secondary" disabled={busy} onClick={onRefreshList}>Refresh my list</Button>
@@ -95,7 +95,7 @@ function ConnectedBar({ connection, onDisconnect, onRefreshList, progress, busy 
 /** Shown when a lookup finds the sign-in expired: the same bookmark reconnects. */
 function ReconnectBanner({ platform, message }) {
   return (
-    <section role="alert" style={{ border: "1px solid var(--warning)", borderRadius: "var(--radius-lg)", padding: 16, marginBottom: 24 }}>
+    <section role="alert" className="cf-panel">
       <p style={{ margin: "0 0 8px", fontSize: 14, color: "var(--ink)" }}>{message}</p>
       <ConnectSteps platform={platform} />
     </section>

@@ -17,13 +17,27 @@ function readView() {
   const h = VIEW_ALIASES[raw] || raw;
   return NAV.some(n => n.id === h) ? h : null;
 }
-function ForgeBrand({ href = "#today" }) {
-  return <a href={href} className="cf-brand quad-brand" aria-label="Forge home">
-    <svg viewBox="0 0 32 32" width="32" height="32" fill="currentColor" aria-hidden="true">
-      <path d="M1 9 16 1l15 8v2H1zm3 4h5v13H4zm9 0h6v13h-6zm10 0h5v13h-5zM1 28h30v3H1z"/>
-      <circle cx="16" cy="7" r="1.8" fill="var(--canvas)"/>
-    </svg>Forge
-  </a>;
+const { ForgeBrand } = window;
+const AskIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 2Q11 12 20 13Q11 14 10 24Q9 14 0 13Q9 12 10 2M19 0Q19 5 24 5Q19 6 19 10Q18 6 14 5Q18 5 19 0"/></svg>;
+const ThemeIcon = ({ dark }) => <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <path d={dark ? "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" : "M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"} /></svg>;
+
+/** Every page in its group, with one highlight that glides to the current one. */
+function SideNav({ view, showBoard, link, extra }) {
+  const ref = React.useRef(null);
+  const glide = window.cfMotion.useGlide(ref, "[aria-current]", [view, showBoard]);
+  return <nav aria-label="Pages" className="fg-side__nav" ref={ref}>{glide}
+    {window.cfNav.GROUPS.map(group => <div key={group}>
+      <div className="fg-side__group">{group}</div>
+      {NAV.filter(n => n.group === group && (!n.needsAdmit || showBoard)).map(link)}
+      {group === "You" && extra}
+    </div>)}
+  </nav>;
+}
+function TopTabs({ deps, children }) {
+  const ref = React.useRef(null);
+  const glide = window.cfMotion.useGlide(ref, "[aria-current], .is-current", deps);
+  return <nav aria-label="Quick access" className="fg-tabs" ref={ref}>{glide}{children}</nav>;
 }
 
 function App() {
@@ -206,12 +220,15 @@ function App() {
   const hiddenDecisions = tracker.apps.filter(a => a.decision && a.decision.state === "hidden").length;
   const admits = tracker.apps.filter(a => a.stage === "admitted").length;
   const links = window.cfNav.navigation(width, admits > 0 || view === "board");
+  const wide = width >= window.cfNav.SIDEBAR;
+  const newDecisions = hiddenDecisions > 0 && <span className="fg-count" aria-label={hiddenDecisions + " new"}>{hiddenDecisions}</span>;
   const menuLink = n => (
-    <a key={n.id} href={"#" + n.id} className="cf-nav-link" aria-current={view === n.id ? "page" : undefined}>
-      <NavIcon name={n.icon} />{n.label}
+    <a key={n.id} href={"#" + n.id} className="fg-nav" aria-current={view === n.id ? "page" : undefined}>
+      <NavIcon name={n.icon} />{n.label}{n.id === "decisions" && newDecisions}
     </a>
   );
-  if (loading) return <div className="cf-loading-screen" role="status"><span className="cf-loading-mark">✱</span>Opening your workspace…</div>;
+  const parentLink = account?.parent?.students > 0 && <a className="fg-nav" href="/hub/index.html?view=parent"><NavIcon name="user" />Parent dashboard</a>;
+  if (loading) return <div className="cf-loading-screen" role="status"><span className="fg-sweep" aria-hidden="true" />Opening your workspace…</div>;
   if (account && !account.signedIn) return <SignIn />;
   if (account && account.deleting) return <window.CfFinishDeleting email={account.user ? account.user.email : ""} />;
   if (parentMode) return <ParentDashboard account={account} brand={<ForgeBrand href="/hub/index.html?view=parent" />} theme={theme} onToggleTheme={toggleTheme} />;
@@ -219,58 +236,66 @@ function App() {
   if (runOnboarding) return <OnboardingChat data={data} revisit={runOnboarding === "revisit"} onComplete={completeOnboarding} onCancel={async () => { await refresh(); setRunOnboarding(false); }} />;
 
   return (
-    <div className="cf-workspace quad-shell" onClickCapture={e => {
+    <div className={"cf-workspace fg-shell" + (wide ? " fg-shell--side" : "")} onClickCapture={e => {
       const a = e.target.closest && e.target.closest("a[href^='#']");
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const id = a.getAttribute("href").slice(1);
       if (NAV.some(n => n.id === id)) { e.preventDefault(); navigate(id); }
     }}>
       <a className="cf-skip-link" href="#workspace-main">Skip to content</a>
-      <header className="quad-header">
-        <div className="quad-header-inner">
-          <ForgeBrand />
-          <nav aria-label="Quick access" className="quad-links">
-            {links.tabs.map(n => <a key={n.id} href={"#" + n.id} aria-current={view === n.id ? "page" : undefined}>
-              {n.tab || n.label}{n.id === "decisions" && hiddenDecisions > 0 && <span className="quad-new" aria-label={hiddenDecisions + " new"}>{hiddenDecisions}</span>}
+      {wide ? <aside className="fg-side">
+        <div className="fg-side__top">
+          <ForgeBrand href="#today" label="Forge home" />
+          <button type="button" className="fg-ask cf-copilot-launch" onClick={openChat}><AskIcon />Ask Forge</button>
+        </div>
+        <SideNav view={view} showBoard={admits > 0 || view === "board"} link={menuLink} extra={parentLink} />
+        <div className="fg-side__foot">
+          <a href="#profile" className="fg-side__me" aria-label="Your profile" title={account?.user?.email || undefined}><span className="fg-avatar" aria-hidden="true">{initials || <NavIcon name="user" />}</span><span>{student || "Your profile"}</span></a>
+          <button type="button" className="cf-icon-btn" aria-label={theme === "dark" ? "Light theme" : "Dark theme"} title={theme === "dark" ? "Light theme" : "Dark theme"} onClick={toggleTheme}><ThemeIcon dark={theme === "dark"} /></button>
+        </div>
+      </aside> : <header className="fg-top">
+        <div className="fg-top__row">
+          <ForgeBrand href="#today" label="Forge home" />
+          <TopTabs deps={[view, width]}>
+            {links.tabs.map(n => <a key={n.id} href={"#" + n.id} className="fg-tab" aria-current={view === n.id ? "page" : undefined}>
+              <NavIcon name={n.icon} />{n.tab || n.label}{n.id === "decisions" && newDecisions}
             </a>)}
-            <div className="quad-more">
-              <button type="button" ref={menuButtonRef} aria-expanded={menuOpen} aria-controls="quad-menu" onClick={() => setMenuOpen(v => !v)}
-                className={links.tabs.some(n => n.id === view) ? "" : "quad-current"}>
-                More <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+            <div className="fg-more">
+              <button type="button" ref={menuButtonRef} aria-expanded={menuOpen} aria-controls="fg-menu" onClick={() => setMenuOpen(v => !v)}
+                className={links.tabs.some(n => n.id === view) ? "" : "is-current"}>
+                <svg className="fg-more__dots" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+                More <svg className="fg-more__caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>
               </button>
-              <div id="quad-menu" hidden={!menuOpen}>
+              <div id="fg-menu" className="fg-menu" hidden={!menuOpen}>
                 <div>
-                  <div className="cf-nav-group-label">Applications</div>
+                  <div className="fg-side__group">Applications</div>
                   {links.work.map(menuLink)}
-                  <div className="cf-nav-group-label">You</div>
+                  <div className="fg-side__group">You</div>
                   {links.account.map(menuLink)}
-                  {account?.parent?.students > 0 && <a className="cf-nav-link" href="/hub/index.html?view=parent"><NavIcon name="user" />Parent dashboard</a>}
+                  {parentLink}
                 </div>
                 <div>
-                  <div className="cf-nav-group-label">Find colleges</div>
+                  <div className="fg-side__group">Find colleges</div>
                   {links.colleges.map(menuLink)}
                 </div>
-                <div className="quad-menu-footer">
+                <div className="fg-menu__foot">
                   <a href="/rankings/methodology">Ranking methodology</a>
                   <button type="button" onClick={toggleTheme}>{theme === "dark" ? "Light theme" : "Dark theme"}</button>
                 </div>
               </div>
             </div>
-          </nav>
-          <nav aria-label="Account" className="quad-account">
-            <button type="button" className="quad-ask cf-copilot-launch" onClick={openChat}>
-              <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M10 2Q11 12 20 13Q11 14 10 24Q9 14 0 13Q9 12 10 2M19 0Q19 5 24 5Q19 6 19 10Q18 6 14 5Q18 5 19 0"/></svg>
-              Ask Forge
-            </button>
-            <a href="#profile" className="quad-avatar" aria-label="Your profile" title={account?.user?.email || student || "Your profile"}>{initials || <NavIcon name="user" />}</a>
+          </TopTabs>
+          <nav aria-label="Account" className="fg-top__me">
+            <button type="button" className="fg-ask cf-copilot-launch" aria-label="Ask Forge" onClick={openChat}><AskIcon /><span className="fg-ask__word">Ask Forge</span></button>
+            <a href="#profile" className="fg-avatar" aria-label="Your profile" title={account?.user?.email || student || "Your profile"}>{initials || <NavIcon name="user" />}</a>
           </nav>
         </div>
-      </header>
-      <div className="cf-workspace-body">
+      </header>}
+      <div className="cf-workspace-body fg-body">
         <main id="workspace-main" className="cf-hub-main" ref={mainRef} tabIndex={-1}>
-          {!data.onboarding?.completed && !setupBannerHidden && <div className="cf-setup-banner" role="note" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", margin: "24px 0 0", padding: "12px 16px", borderRadius: 8, border: "1px solid var(--hairline)", background: "var(--surface-soft)", color: "var(--body)", fontSize: 14 }}>
+          {!data.onboarding?.completed && !setupBannerHidden && <div className="cf-setup-banner" role="note">
             <span>Setup isn't finished. Answer a few questions to get a starting college list.</span>
-            <span style={{ display: "flex", gap: 8 }}>
+            <span>
               <Button size="sm" variant="secondary" onClick={hideSetupBanner}>Dismiss</Button>
               <Button size="sm" onClick={() => setRunOnboarding(true)}>Finish setup</Button>
             </span>
@@ -293,11 +318,11 @@ function App() {
           {view === "share" && <ShareExport data={data} onWorkspaceChange={applyWorkspace} onWorkspaceSwitch={switchWorkspace} />}
           {view === "settings" && <Settings theme={theme} account={account} onToggleTheme={toggleTheme} onStartOnboarding={() => setRunOnboarding(true)} onRevisit={() => setRunOnboarding("revisit")} onWorkspaceChange={switchWorkspace} />}
         </main>
-        <footer className="cf-workspace-footer"><span>College Forge</span><a href="/rankings">Explore the data ↗</a></footer>
+        <footer className="cf-workspace-footer"><a href="/rankings/methodology">Ranking methodology</a><a href="/rankings">Explore the data</a></footer>
       </div>
-      {planTask && <div className="cf-plan-pill" role="status" style={{ position: "fixed", left: 16, bottom: 16, zIndex: 55, maxWidth: "min(420px, calc(100vw - 96px))", display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", borderRadius: 16, border: "1px solid var(--hairline)", background: "var(--canvas)", color: planTask.state === "error" ? "var(--error)" : "var(--body)", fontSize: 13, boxShadow: "0 4px 16px rgba(0,0,0,0.08)" }}>
+      {planTask && <div className={"cf-plan-pill" + (planTask.state === "error" ? " is-error" : "")} role="status">
         {planTask.state === "running" ? <span className="cf-onboard-spinner" aria-hidden="true" /> : <span aria-hidden="true">{planTask.state === "done" ? "✓" : "!"}</span>}
-        <span style={{ minWidth: 0, lineHeight: 1.4 }}>{planTask.message}</span>
+        <span>{planTask.message}</span>
         {planTask.state !== "running" && <button type="button" className="cf-icon-btn" aria-label="Dismiss" onClick={() => setPlanTask(null)}>×</button>}
       </div>}
       <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 60 }}>

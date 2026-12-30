@@ -250,15 +250,7 @@ function useChatPanelSize() {
   return [size, start];
 }
 
-function TypingDots() {
-  return (
-    <span style={{ display: "inline-flex", gap: 4, alignItems: "center", padding: "2px 0" }}>
-      {[0, 1, 2].map((i) => (
-        <span key={i} style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--muted)", animation: "cfbounce 1s infinite", animationDelay: `${-0.3 + i * 0.15}s` }} />
-      ))}
-    </span>
-  );
-}
+const CloseIcon = ({ size = 16 }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9" /></svg>;
 
 // ── Provider connect (Grok / ChatGPT-Codex OAuth) ────────────────────────
 /** The sign-in steps after the provider's tab opens. ChatGPT lands on a localhost page; Grok shows a code. Shared by Settings, the copilot and onboarding. */
@@ -316,9 +308,9 @@ function ConnectPanel({ status, onConnected }) {
   const btn = { width: "100%", justifyContent: "center" };
 
   return (
-    <div style={{ borderRadius: "var(--radius-md)", background: "var(--surface-soft)", border: "1px solid var(--hairline)", padding: 14, fontSize: 13 }}>
-      <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "1.2px", color: "var(--ink)", fontWeight: 600, marginBottom: 8 }}>Connect an AI to power the copilot</div>
-      <p style={{ margin: "0 0 10px", color: "var(--muted)", lineHeight: 1.5 }}>
+    <div style={{ borderRadius: "var(--r-well)", background: "var(--plane)", padding: 14, fontSize: 14 }}>
+      <div style={{ fontSize: 13, color: "var(--ink)", fontWeight: 600, marginBottom: 8 }}>Connect an AI to power the copilot</div>
+      <p style={{ margin: "0 0 10px", color: "var(--mute)", lineHeight: 1.5 }}>
         The copilot runs on <strong style={{ color: "var(--ink)" }}>your own</strong> Grok (xAI) or ChatGPT account. Connect to chat; the rest of your hub works without AI.
       </p>
       {!flow ? (
@@ -328,20 +320,19 @@ function ConnectPanel({ status, onConnected }) {
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.55 }}>
+          <div style={{ fontSize: 13, color: "var(--mute)", lineHeight: 1.55 }}>
             Authorizing <strong style={{ color: "var(--ink)" }}>{flow === "grok" ? "Grok" : "ChatGPT"}</strong> in a new tab
             {authUrl ? <> (<a href={authUrl} target="_blank" rel="noopener noreferrer">reopen</a>)</> : null}:
             <CfConnectSteps provider={flow} />
           </div>
-          <input aria-label="AI sign-in response" autoComplete="off" spellCheck={false} value={callback} onChange={(e) => setCallback(e.target.value)} placeholder={cfConnectPlaceholder(flow)}
-            style={{ width: "100%", boxSizing: "border-box", borderRadius: "var(--radius-sm)", border: "1px solid var(--hairline)", background: "var(--canvas)", padding: "8px 10px", fontSize: 12.5, color: "var(--ink)", fontFamily: "var(--font-body)" }} />
+          <input aria-label="AI sign-in response" autoComplete="off" spellCheck={false} value={callback} onChange={(e) => setCallback(e.target.value)} placeholder={cfConnectPlaceholder(flow)} style={{ width: "100%" }} />
           <div style={{ display: "flex", gap: 8 }}>
             <Button size="sm" onClick={complete} disabled={busy || !callback.trim()}>Finish sign-in</Button>
             <Button size="sm" variant="secondary" onClick={() => { setFlow(null); setErr(""); }} disabled={busy}>Cancel</Button>
           </div>
         </div>
       )}
-      {err ? <p role="alert" style={{ margin: "10px 0 0", color: "var(--error)", fontSize: 12 }}>{err}</p> : null}
+      {err ? <p role="alert" style={{ margin: "10px 0 0", color: "var(--bad)", fontSize: 13 }}>{err}</p> : null}
     </div>
   );
 }
@@ -643,21 +634,14 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
     : choice ? `${choice === "codex" ? "ChatGPT" : choice === "grok" ? "Grok" : "OpenCode"} unavailable` : "not connected";
 
   return (
-    <div role="dialog" aria-label="College advisor" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }} className="cf-chat-panel" style={{ ...size, position: "absolute", pointerEvents: "auto", bottom: 16, right: 16, zIndex: 50, display: "flex", flexDirection: "column", borderRadius: "var(--radius-xl)", border: "1px solid var(--hairline)", background: "var(--canvas)", boxShadow: "var(--shadow-lg)", overflow: "hidden" }}>
+    <div role="dialog" aria-label="College advisor" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }} className="cf-chat-panel" style={size || undefined}>
       <div className="cf-chat-resize" onPointerDown={startResize} aria-hidden title="Drag to resize" />
       {/* Header */}
-      <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "10px 14px", borderBottom: "1px solid var(--hairline)", background: "var(--surface-card)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-          <span aria-hidden style={{ color: "var(--coral)", fontSize: 18, lineHeight: 1 }}>✱</span>
-          <span style={{ fontSize: 14, fontWeight: 500, color: "var(--ink)" }}>Copilot</span>
-          <span style={{ fontSize: 10.5, fontWeight: 500, color: connected ? "var(--ink)" : "var(--muted)", background: "var(--canvas)", border: "1px solid var(--hairline)", borderRadius: "var(--radius-pill)", padding: "2px 8px", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={activeLabel}>{activeLabel}</span>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
-        <button type="button" className="cf-link-btn cf-chat-head-btn" onClick={() => (showHistory ? setShowHistory(false) : openHistory())} aria-pressed={showHistory}>{showHistory ? "Back to chat" : "History"}</button>
-        {messages.length && !showHistory ? <button type="button" className="cf-link-btn cf-chat-head-btn" onClick={newChat} disabled={busy}>New chat</button> : null}
-        <button type="button" onClick={onClose} aria-label="Close" className="cf-press"
-          style={{ border: "none", background: "none", cursor: "pointer", color: "var(--muted)", height: 40, width: 40, borderRadius: "var(--radius-sm)", fontSize: 14 }}>✕</button>
-        </div>
+      <header className="cf-chat-head">
+        <div><strong>Copilot</strong><span title={activeLabel}>{activeLabel}</span></div>
+        <button type="button" className="fg-btn fg-btn--ghost fg-btn--sm" onClick={() => (showHistory ? setShowHistory(false) : openHistory())} aria-pressed={showHistory}>{showHistory ? "Back to chat" : "History"}</button>
+        {messages.length && !showHistory ? <button type="button" className="fg-btn fg-btn--ghost fg-btn--sm" onClick={newChat} disabled={busy}>New chat</button> : null}
+        <button type="button" onClick={onClose} aria-label="Close" className="cf-icon-btn"><CloseIcon /></button>
       </header>
 
       {showHistory ? (
@@ -665,97 +649,68 @@ function AiChat({ open, onClose, onWorkspaceChange, onUserMessage, data, view, i
       ) : <>
 
       {/* Messages */}
-      <div ref={scrollRef} onScroll={onScroll} style={{ flex: 1, overflowY: "auto", padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
-        {connectionError ? <div role="alert">{connectionError} <button type="button" onClick={loadStatus} disabled={busy}>Retry connections</button></div> : null}
+      <div ref={scrollRef} onScroll={onScroll} className="cf-chat-log">
+        {connectionError ? <p role="alert" className="cf-chat-error">{connectionError} <button type="button" className="cf-link-btn" onClick={loadStatus} disabled={busy}>Retry connections</button></p> : null}
         {!connected && provider ? <ConnectPanel status={provider} onConnected={loadStatus} /> : null}
 
-        {messages.length === 0 && !busy ? (
-          <div style={{ fontSize: 13.5, color: "var(--body)" }}>
-            <p style={{ margin: "0 0 12px", lineHeight: 1.5 }}>{introCopy}</p>
-            <div style={{ borderRadius: "var(--radius-md)", background: "var(--surface-soft)", border: "1px solid var(--hairline)", padding: 10 }}>
-              <p style={{ margin: "0 0 6px", fontSize: 11, textTransform: "uppercase", letterSpacing: "1.2px", color: "var(--ink)", fontWeight: 600 }}>Try</p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                {suggestions.map((s) => (
-                  <button key={s} type="button" onClick={() => send(s)} disabled={!connected || busy || uploading} style={{ textAlign: "left", cursor: connected ? "pointer" : "not-allowed", opacity: connected ? 1 : 0.55, border: "1px solid var(--hairline)", background: "var(--canvas)", borderRadius: "var(--radius-sm)", padding: "7px 10px", fontSize: 12.5, color: "var(--body)" }}>{s}</button>
-                ))}
-              </div>
-            </div>
+        {messages.length === 0 && !busy ? <>
+          <p>{introCopy}</p>
+          <div className="cf-chat-tries">
+            {suggestions.map((s) => <button key={s} type="button" onClick={() => send(s)} disabled={!connected || busy || uploading}>{s}</button>)}
           </div>
-        ) : null}
+        </> : null}
 
         {messages.map((m, i) => (
-          m.role === "assistant" && !m.content && busy && i === messages.length - 1 ? null : (
-          <div key={i} style={{ display: "flex", justifyContent: m.role === "user" ? "flex-end" : "flex-start" }}>
-            <div style={{ maxWidth: "85%", borderRadius: "var(--radius-lg)", padding: "8px 12px", fontSize: 13.5, lineHeight: 1.5,
-              ...(m.role === "user"
-                ? { background: "var(--coral)", color: "var(--on-primary)", whiteSpace: "pre-wrap" }
-                : { background: "var(--surface-card)", color: "var(--ink)", border: "1px solid var(--hairline)" }) }}>
-              {m.role === "user" ? m.content : renderRich(m.content)}
-            </div>
-          </div>
-          )
+          m.role === "assistant" && !m.content && busy && i === messages.length - 1 ? null
+            : <div key={i} className={"cf-chat-msg" + (m.role === "user" ? " is-mine" : "")}>{m.role === "user" ? m.content : renderRich(m.content)}</div>
         ))}
 
         {busy ? (
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--muted)" }}>
-            <TypingDots /> <span>{status || "Working…"}</span>
-            <button type="button" className="cf-link-btn" onClick={stop} style={{ marginLeft: "auto", fontSize: 12 }}>Stop</button>
+          <div className="cf-chat-busy">
+            <span className="fg-sweep" aria-hidden="true" /><span>{status || "Working…"}</span>
+            <button type="button" className="fg-btn fg-btn--secondary fg-btn--sm" onClick={stop}>Stop</button>
           </div>
         ) : null}
       </div>
 
       {/* Attachments + errors */}
       {(attachments.length > 0 || error) ? (
-        <div style={{ padding: "8px 12px", borderTop: "1px solid var(--hairline)", background: "var(--surface-soft)", display: "flex", flexDirection: "column", gap: 6 }}>
+        <div className="cf-chat-tray">
           {attachments.length > 0 ? (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            <div className="cf-chat-files">
               {attachments.map((a, i) => (
-                <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, background: "var(--canvas)", border: "1px solid var(--hairline)", borderRadius: "var(--radius-pill)", padding: "3px 10px", color: "var(--ink)" }}>
-                  <span style={{ display: "grid", placeItems: "center", color: "var(--muted)", flexShrink: 0 }}><AttachIcon size={13} /></span>
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", maxWidth: 180 }}>{a.name}</span>
-                  <button type="button" onClick={() => setAttachments((x) => x.filter((_, j) => j !== i))} aria-label={"Remove " + a.name}
-                    style={{ border: "none", background: "none", cursor: "pointer", color: "var(--muted)", fontSize: 12, padding: 0, lineHeight: 1 }}>✕</button>
+                <span key={i} className="fg-chip"><AttachIcon size={13} /><span>{a.name}</span>
+                  <button type="button" onClick={() => setAttachments((x) => x.filter((_, j) => j !== i))} aria-label={"Remove " + a.name}><CloseIcon size={12} /></button>
                 </span>
               ))}
             </div>
           ) : null}
-          {error ? <div role="alert" style={{ fontSize: 12, color: "var(--error)" }}>{error}</div> : null}
+          {error ? <p role="alert" className="cf-chat-error">{error}</p> : null}
         </div>
       ) : null}
       {queue.length > 0 ? (
-        <div aria-label="Queued messages" style={{ padding: "8px 12px", borderTop: "1px solid var(--hairline)", background: "var(--surface-soft)", display: "flex", flexDirection: "column", gap: 6 }}>
-          <span style={{ fontSize: 11, color: "var(--muted)" }}>{busy ? "Queued · sends after this reply" : "Queued · paused"}</span>
+        <div aria-label="Queued messages" className="cf-chat-tray">
+          <span>{busy ? "Queued · sends after this reply" : "Queued · paused"}</span>
           {queue.map((q) => (
-            <div key={q.id} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12.5, color: "var(--ink)" }}>
-              <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={q.text}>{q.text}</span>
+            <div key={q.id} className="cf-chat-queued">
+              <span title={q.text}>{q.text}</span>
               <button type="button" className="cf-link-btn" onClick={() => sendNow(q)} disabled={uploading || !connected}
-                title={busy ? "Stop the current reply and send this now" : "Send this now"} style={{ fontSize: 12, flexShrink: 0 }}>Send now</button>
-              <button type="button" onClick={() => setQueue((x) => x.filter((y) => y.id !== q.id))} aria-label={"Remove queued message: " + q.text}
-                style={{ border: "none", background: "none", cursor: "pointer", color: "var(--muted)", fontSize: 12, padding: 0, lineHeight: 1, flexShrink: 0 }}>✕</button>
+                title={busy ? "Stop the current reply and send this now" : "Send this now"}>Send now</button>
+              <button type="button" onClick={() => setQueue((x) => x.filter((y) => y.id !== q.id))} aria-label={"Remove queued message: " + q.text}><CloseIcon size={12} /></button>
             </div>
           ))}
         </div>
       ) : null}
-      {saveNote && !error ? <div role="status" style={{ padding: "6px 12px", borderTop: "1px solid var(--hairline)", fontSize: 12, color: "var(--muted)" }}>{saveNote}</div> : null}
+      {saveNote && !error ? <div role="status" className="cf-chat-tray">{saveNote}</div> : null}
 
       {/* Composer */}
-      <form onSubmit={(e) => { e.preventDefault(); if (busy) enqueue(); else send(); }} style={{ borderTop: "1px solid var(--hairline)", padding: 10, background: "var(--canvas)" }}>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
-          <input ref={fileRef} type="file" multiple onChange={(e) => uploadFiles(e.target.files)}
-            accept=".pdf,.docx,.txt,.md,.csv,.tsv,.json,.rtf,.html,text/*" style={{ display: "none" }} />
-          <button type="button" onClick={() => fileRef.current && fileRef.current.click()} disabled={uploading || busy}
-            aria-label="Attach files" title="Attach transcript, resume, files…" className="cf-press"
-            style={{ flexShrink: 0, height: 40, width: 40, borderRadius: "var(--radius-md)", border: "1px solid var(--hairline)", background: "var(--canvas)", cursor: uploading || busy ? "wait" : "pointer", color: "var(--muted)", display: "grid", placeItems: "center", padding: 0, opacity: uploading || busy ? 0.55 : 1 }}>
-            {uploading ? (
-              <span style={{ fontSize: 14, lineHeight: 1, color: "var(--muted)" }}>…</span>
-            ) : (
-              <AttachIcon size={18} />
-            )}
-          </button>
-          <input ref={inputRef} aria-label="Message to college advisor" value={input} onChange={(e) => setInput(e.target.value)} placeholder={connected ? "Ask, or upload files to populate your hub…" : "Connect an AI above to begin…"}
-            style={{ flex: 1, borderRadius: "var(--radius-md)", border: "1px solid var(--hairline)", background: "var(--canvas)", padding: "8px 12px", fontSize: 13.5, color: "var(--ink)", fontFamily: "var(--font-body)" }} />
-          <Button type="submit" size="md" disabled={busy ? !input.trim() : uploading || !connected || (!input.trim() && attachments.length === 0)}>{busy ? "Queue" : "Send"}</Button>
-        </div>
+      <form className="cf-chat-compose" onSubmit={(e) => { e.preventDefault(); if (busy) enqueue(); else send(); }}>
+        <input ref={fileRef} type="file" multiple onChange={(e) => uploadFiles(e.target.files)}
+          accept=".pdf,.docx,.txt,.md,.csv,.tsv,.json,.rtf,.html,text/*" style={{ display: "none" }} />
+        <button type="button" onClick={() => fileRef.current && fileRef.current.click()} disabled={uploading || busy} aria-busy={uploading}
+          aria-label="Attach files" title="Attach transcript, resume, files…" className="cf-icon-btn">{uploading ? <span className="cf-onboard-spinner" /> : <AttachIcon size={18} />}</button>
+        <input ref={inputRef} aria-label="Message to college advisor" value={input} onChange={(e) => setInput(e.target.value)} placeholder={connected ? "Ask, or attach files" : "Connect an AI above to begin"} />
+        <Button type="submit" size="md" disabled={busy ? !input.trim() : uploading || !connected || (!input.trim() && attachments.length === 0)}>{busy ? "Queue" : "Send"}</Button>
       </form>
       </>}
     </div>
@@ -777,7 +732,7 @@ function ChatHistoryList({ history, error, current, onOpen, onDelete, onNew, bus
     <div className="cf-chat-history">
       <div className="cf-chat-history__head">
         <h3>Past chats</h3>
-        <button type="button" className="cf-link-btn" onClick={onNew} disabled={busy}>New chat</button>
+        <button type="button" className="fg-btn fg-btn--secondary fg-btn--sm" onClick={onNew} disabled={busy}>New chat</button>
       </div>
       {error ? <p role="alert" className="cf-chat-history__error">{error}</p> : null}
       {history == null && !error ? <p className="cf-help">Loading…</p> : null}
@@ -790,7 +745,7 @@ function ChatHistoryList({ history, error, current, onOpen, onDelete, onNew, bus
                 <span className="cf-chat-history__title">{c.title}</span>
                 <span className="cf-chat-history__meta cf-nums">{[chatWhen(c.updatedAt), `${c.count} message${c.count === 1 ? "" : "s"}`, c.id === current ? "open now" : ""].filter(Boolean).join(" · ")}</span>
               </button>
-              <button type="button" className="cf-chat-history__del" onClick={() => { if (confirm(`Delete “${c.title}”?`)) onDelete(c.id); }} aria-label={`Delete chat: ${c.title}`} disabled={busy}>✕</button>
+              <button type="button" className="cf-icon-btn" onClick={() => { if (confirm(`Delete “${c.title}”?`)) onDelete(c.id); }} aria-label={`Delete chat: ${c.title}`} disabled={busy}><CloseIcon /></button>
             </li>
           ))}
         </ul>

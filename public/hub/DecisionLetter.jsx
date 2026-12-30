@@ -180,7 +180,7 @@ function LetterViewer({ app, letterId, school, onClose }) {
   const when = letter ? savedOn(letter.capturedAt) : "";
 
   return ReactDOM.createPortal(
-    <dialog ref={ref} className="cf-lv" aria-label={`${school} decision letter`}
+    <dialog data-theme="dark" ref={ref} className="cf-lv" aria-label={`${school} decision letter`}
       onCancel={(e) => { e.preventDefault(); e.stopPropagation(); onClose(); }}
       onClick={(e) => { e.stopPropagation(); if (e.target === ref.current || e.target.classList.contains("cf-lv__scroll")) onClose(); }}>
       <div className="cf-lv__bar">
@@ -190,7 +190,7 @@ function LetterViewer({ app, letterId, school, onClose }) {
           <span>{when ? `Decision letter · saved ${when} · only you can open it` : "Decision letter"}</span>
         </div>
         <div className="cf-lv__actions">
-          {portal ? <a className="cf-lv__portal" href={portal} target="_blank" rel="noopener noreferrer">Open the portal ↗</a> : null}
+          {portal ? <a className="cf-lv__portal" href={portal} target="_blank" rel="noopener noreferrer">Open the portal</a> : null}
           {doc ? <>
             <button type="button" className="cf-lv__icon" onClick={() => step(-1)} disabled={zoom === ZOOMS[0]} aria-label="Zoom out" title="Zoom out"><LvIcon name="minus" /></button>
             <button type="button" className="cf-lv__icon" onClick={() => step(1)} disabled={zoom === ZOOMS[ZOOMS.length - 1]} aria-label="Zoom in" title="Zoom in"><LvIcon name="plus" /></button>

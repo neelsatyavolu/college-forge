@@ -5,12 +5,12 @@ const { Badge, VerdictBadge, Button } = window.CollegeForgeDesignSystem_e95e63;
 // research fact. Only data Forge already has; a missing number is left out or shown as "—".
 
 const SD = window.cfSchoolDetail;
-const SD_TIER = { reach: { label: "Reach", tone: "var(--error)" }, target: { label: "Target", tone: "var(--accent-amber)" }, safety: { label: "Likely", tone: "var(--accent-teal)" } };
+const SD_TIER = { reach: { label: "Reach", tone: "var(--warn)" }, target: { label: "Target", tone: "var(--ink)" }, safety: { label: "Likely", tone: "var(--good)" } };
 const SD_POSITION = { below: "below", within: "inside", above: "above" };
-const SD_ESSAY_TONE = { final: "var(--success)", draft: "var(--accent-amber)", "not started": "var(--muted-soft)" };
+const SD_ESSAY_TONE = { final: "var(--good)", draft: "var(--warn)", "not started": "var(--mute)" };
 const SD_ESSAY_LABEL = { final: "Final", draft: "Draft", "not started": "Not started" };
 const SD_PLAN = { send: "Send scores", withhold: "Apply without scores", undecided: "Not decided" };
-const SD_TP_TONE = { send: "var(--success)", your_call: "var(--accent-amber)", consider_withholding: "var(--coral)" };
+const SD_TP_TONE = { send: "var(--good)", your_call: "var(--warn)", consider_withholding: "var(--ink)" };
 
 const isLink = (u) => /^https?:\/\//.test(u || "");
 const sdDate = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso || "") ? window.cfApp.fmtDate(iso, { year: true }) : iso || "");
@@ -92,7 +92,7 @@ function MajorValue({ data, college, insights }) {
       {fit && fit.offered === true ? <span>Forge’s career data shows graduates in this major here.</span> : null}
       {fit && fit.offered === false ? <span>Forge’s career data shows no graduates in a matching major here. Check the school’s program list.</span> : null}
       {fit && fit.switching.length ? fit.switching.map((s) => (
-        <span key={s.major}>Getting into {s.major} after you enroll: <span className="cf-badge" style={{ "--tone": s.level >= 3 ? "var(--coral)" : s.level >= 2 ? "var(--accent-amber)" : "var(--success)" }}>{s.label}</span></span>
+        <span key={s.major}>Getting into {s.major} after you enroll: <span className="cf-badge" style={{ "--tone": s.level >= 3 ? "var(--ink)" : s.level >= 2 ? "var(--warn)" : "var(--good)" }}>{s.label}</span></span>
       )) : null}
       {fit && fit.offered && !fit.checked ? <span className="cf-sd-muted">Switching rules for this school haven’t been checked.</span> : null}
       {note ? <span><FactValue fact={note} /></span> : null}
@@ -160,8 +160,8 @@ function CostValue({ college, prefs, place }) {
           {cost.fact ? <React.Fragment>{" "}<SourceLink url={cost.fact.sourceUrl} />{SD.cycleTag(cost.fact.cycle) ? <span className="cf-research-tag">{SD.cycleTag(cost.fact.cycle)}</span> : null}</React.Fragment> : null}
         </span>
       ) : null}
-      {cost && cost.fits === true ? <span style={{ color: "var(--success)" }}>Within your budget of {cost.budget}</span> : null}
-      {cost && cost.fits === false ? <span style={{ color: "var(--coral)" }}>Above your budget of {cost.budget}</span> : null}
+      {cost && cost.fits === true ? <span style={{ color: "var(--good)" }}>Within your budget of {cost.budget}</span> : null}
+      {cost && cost.fits === false ? <span style={{ color: "var(--ink)" }}>Above your budget of {cost.budget}</span> : null}
       {sticker ? <span>Sticker price: <FactValue fact={sticker} /></span> : college.coa ? <span className="cf-nums">Sticker price: {college.coa}</span> : null}
     </div>
   );
@@ -181,7 +181,7 @@ function TestingValue({ college, tracked }) {
   if (tp && tp.recommendation) {
     return (
       <div className="cf-sd-stack">
-        <span className="cf-sd-inline"><span className="cf-badge" style={{ "--tone": SD_TP_TONE[tp.recommendation.advice] || "var(--muted-soft)" }}>{tp.recommendation.label}</span> {tp.recommendation.reason}</span>
+        <span className="cf-sd-inline"><span className="cf-badge" style={{ "--tone": SD_TP_TONE[tp.recommendation.advice] || "var(--mute)" }}>{tp.recommendation.label}</span> {tp.recommendation.reason}</span>
         <span>Your plan: <strong>{SD_PLAN[tp.choice.plan] || SD_PLAN.undecided}</strong> · <a href={`#progress/app-${encodeURIComponent(tracked.id)}`}>change it on Progress</a></span>
         {policy ? <span className="cf-sd-muted">Policy: <FactValue fact={policy} /></span> : null}
       </div>
@@ -245,7 +245,7 @@ function AidDeadlinesValue({ college, data }) {
 }
 
 function StatusValue({ college, tracked, onTrack, busy }) {
-  if (tracked) return <span><strong>{tracked.statusLabel}</strong> · <a href="#progress">Open on Progress →</a></span>;
+  if (tracked) return <span><strong>{tracked.statusLabel}</strong> · <a href="#progress">Open on Progress</a></span>;
   return (
     <span className="cf-sd-inline">
       <span className="cf-sd-muted">Not tracked yet.</span>
@@ -299,7 +299,7 @@ function Supplements({ data, college }) {
             {e.prompt ? <p className="cf-sd-essay__prompt">{e.prompt}</p> : null}
             <div className="cf-sd-essay__foot cf-nums">
               <span>{e.count}{e.limit ? ` / ${e.limit}` : ""} {e.unit}</span>
-              <a href={`#essays/${encodeURIComponent(e.id)}`}>{e.status === "not started" ? "Start in Essays →" : "Open in Essays →"}</a>
+              <a href={`#essays/${encodeURIComponent(e.id)}`}>{e.status === "not started" ? "Start in Essays" : "Open in Essays"}</a>
             </div>
           </li>
         ))}
@@ -316,7 +316,7 @@ function ResearchSection({ research, prefs }) {
   const count = groups.reduce((n, g) => n + g.rows.length, 0);
   return (
     <Section id="sd-research" title="Research facts" note={`${count} facts${research.checkedAt ? ` · checked ${research.checkedAt}` : ""}`}>
-      {research.needsReview ? <p className="cf-sd-empty" style={{ color: "var(--coral)" }}>Some facts still need checking.</p> : null}
+      {research.needsReview ? <p className="cf-sd-empty" style={{ color: "var(--ink)" }}>Some facts still need checking.</p> : null}
       <div className="cf-sd-research">
         {groups.map((g) => (
           <div key={g.title} className="cf-sd-research__group">
@@ -373,8 +373,8 @@ function SchoolDetail({ college, data, tracked, odds, oddsStale, onTrack, busy, 
             {college.priority ? <Badge variant="coral" uppercase>Priority</Badge> : null}
             {SD.isUc(college) ? <Badge variant="teal" uppercase>UC Application</Badge> : null}
             {college.verdict && !/^(reach|target|safety|likely)$/i.test(String(college.verdict.label || "").trim()) ? <VerdictBadge tone={college.verdict.tone}>{college.verdict.label}</VerdictBadge> : null}
-            {isLink(college.url) ? <a className="cf-sd-source" href={college.url} target="_blank" rel="noopener noreferrer">School website ↗</a> : null}
-            {info && info.explore ? <a className="cf-sd-source" href={`#explore/${encodeURIComponent(info.explore.slug)}`}>Campus, programs &amp; net price calculator →</a> : null}
+            {isLink(college.url) ? <a className="cf-sd-source" href={college.url} target="_blank" rel="noopener noreferrer">School website</a> : null}
+            {info && info.explore ? <a className="cf-sd-source" href={`#explore/${encodeURIComponent(info.explore.slug)}`}>Campus, programs &amp; net price calculator</a> : null}
           </div>
         </div>
       </header>

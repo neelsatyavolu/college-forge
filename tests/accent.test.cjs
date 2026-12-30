@@ -38,11 +38,11 @@ for (const [page, script] of Object.entries({
     }
   });
 
-  test(`${page} defaults to blue for missing, blocked or invalid preferences`, () => {
-    const defaults = { 'data-theme': 'light', 'data-accent': 'blue' };
+  test(`${page} defaults to yellow for missing, blocked or invalid preferences`, () => {
+    const defaults = { 'data-theme': 'light', 'data-accent': 'yellow' };
     assert.deepEqual(restore(script, {}), defaults);
     assert.deepEqual(restore(script, null), defaults);
     assert.deepEqual(restore(script, { 'cf.theme': 'dark', 'cf.accent': '#abcdef' }),
-      { 'data-theme': 'dark', 'data-accent': 'blue' });
+      { 'data-theme': 'dark', 'data-accent': 'yellow' });
   });
 }

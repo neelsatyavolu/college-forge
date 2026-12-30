@@ -23,7 +23,7 @@ function VerifyDuo({ onVerifyDuo, verifying, duoCode }) {
       : <> <span style={{ color: "var(--ink)" }}>Sending a Duo push to your phone…</span></>;
   }
   if (!onVerifyDuo) return null;
-  return <> <button type="button" className="cf-link-btn" onClick={onVerifyDuo}>Verify with Duo →</button></>;
+  return <> <button type="button" className="cf-link-btn" onClick={onVerifyDuo}>Verify with Duo</button></>;
 }
 
 function PortalLine({ app, odds, onFixLogin, onVerifyDuo, verifying, duoCode }) {
@@ -31,8 +31,8 @@ function PortalLine({ app, odds, onFixLogin, onVerifyDuo, verifying, duoCode }) 
   const p = app.portal;
   const hidden = app.decision.state === "hidden";
   if (!p) {
-    if (hidden) return <div className="cf-app-row__portal"><a href="#decisions" className="is-decision">A decision is posted. Open it on Decisions →</a></div>;
-    const chance = odds ? <span style={{ color: "var(--muted)" }} title={`Likely range ${odds.low}–${odds.high}%`}><b style={{ fontWeight: 500, color: "var(--ink)" }}>{odds.percent}%</b> chance</span> : null;
+    if (hidden) return <div className="cf-app-row__portal"><a href="#decisions" className="is-decision">A decision is posted. Open it on Decisions</a></div>;
+    const chance = odds ? <span style={{ color: "var(--mute)" }} title={`Likely range ${odds.low}–${odds.high}%`}><b style={{ fontWeight: 500, color: "var(--ink)" }}>{odds.percent}%</b> chance</span> : null;
     if (!app.login) return chance ? <div className="cf-app-row__portal">{chance}</div> : null;
     return <div className="cf-app-row__portal"><span className="is-error">Login saved. The next check fills this in.</span>{chance ? <> · {chance}</> : null}</div>;
   }
@@ -43,7 +43,7 @@ function PortalLine({ app, odds, onFixLogin, onVerifyDuo, verifying, duoCode }) 
     return (
       <div className="cf-app-row__portal">
         <span className="is-error">{text} · tried {ago(p.checkedAt)}</span>
-        {loginProblem && onFixLogin ? <> <button type="button" className="cf-link-btn" onClick={onFixLogin}>Update login →</button></> : null}
+        {loginProblem && onFixLogin ? <> <button type="button" className="cf-link-btn" onClick={onFixLogin}>Update login</button></> : null}
         {p.duo ? <VerifyDuo onVerifyDuo={onVerifyDuo} verifying={verifying} duoCode={duoCode} /> : null}
       </div>
     );
@@ -57,11 +57,11 @@ function PortalLine({ app, odds, onFixLogin, onVerifyDuo, verifying, duoCode }) 
   // An unopened decision replaces the portal's own words (they could give it away), but missing items and failures still show.
   return (
     <div className="cf-app-row__portal">
-      {hidden ? <a href="#decisions" className="is-decision">A decision is posted. Open it on Decisions →</a> : (
+      {hidden ? <a href="#decisions" className="is-decision">A decision is posted. Open it on Decisions</a> : (
         <React.Fragment>
           <span>{p.statusText ? <React.Fragment>Portal says <b style={{ fontWeight: 500, color: "var(--ink)" }}>“{p.statusText}”</b></React.Fragment> : portalSummary(app).text}</span>
-          <span style={{ color: "var(--muted)" }}> · {ago(p.checkedAt)}</span>
-          {odds ? <span style={{ color: "var(--muted)" }} title={`Likely range ${odds.low}–${odds.high}%. From Estimate my chances.`}> · <b style={{ fontWeight: 500, color: "var(--ink)" }}>{odds.percent}%</b> chance</span> : null}
+          <span style={{ color: "var(--mute)" }}> · {ago(p.checkedAt)}</span>
+          {odds ? <span style={{ color: "var(--mute)" }} title={`Likely range ${odds.low}–${odds.high}%. From Estimate my chances.`}> · <b style={{ fontWeight: 500, color: "var(--ink)" }}>{odds.percent}%</b> chance</span> : null}
         </React.Fragment>
       )}
       {failed}
@@ -181,7 +181,7 @@ function PortalDetails({ app, act, busy, checking, onCheck, master, data }) {
         </label>
         <div className="cf-row-actions">
           <Button type="submit" size="sm" variant="secondary" disabled={busy || portalUrl === (app.portalUrl || "")}>Save link</Button>
-          {app.portalUrl && !app.portalFromEmail ? <a href={app.portalUrl} target="_blank" rel="noopener noreferrer" className="cf-link-btn" style={{ display: "inline-flex", alignItems: "center" }}>Open {app.portalName || "portal"} ↗</a> : null}
+          {app.portalUrl && !app.portalFromEmail ? <a href={app.portalUrl} target="_blank" rel="noopener noreferrer" className="cf-link-btn" style={{ display: "inline-flex", alignItems: "center" }}>Open {app.portalName || "portal"}</a> : null}
         </div>
       </form>
 
@@ -519,11 +519,7 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
 
       {apps.length === 0 && noPortal.length === 0 ? (
         panel !== "import" ? (
-          <div className="cf-empty">
-            No portals yet. Once you submit, add the school here and save its portal login.{" "}
-            <button type="button" className="cf-link-btn" onClick={() => setPanel("import")}>Coming from College Apps? Bring your schools over.</button>{" "}
-            <button type="button" className="cf-link-btn" onClick={() => setPanel("forward")}>Or forward a school’s portal setup email.</button>
-          </div>
+          <div className="cf-empty cf-empty--page"><h2>No portals yet</h2><p>Once you submit, add the school here and save its portal login. Forge then checks it for you.</p><div><button type="button" className="fg-btn fg-btn--secondary" onClick={() => setPanel("forward")}>Forward a setup email</button><button type="button" className="cf-link-btn" onClick={() => setPanel("import")}>Bring your schools over from College Apps</button></div></div>
         ) : null
       ) : (
         <React.Fragment>
@@ -531,7 +527,7 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
             <div className="cf-apps-toolbar__views">
               {counts.length ? <div className="cf-apps-summary" aria-label="Summary">{counts.map(([s, n]) => <span key={s.id}><strong>{n}</strong>{s.label.toLowerCase()}</span>)}</div> : null}
               <SchoolSearch value={query} onChange={setQuery} />
-              <a className="cf-link-btn" href="#timeline/dates" title="Every deadline and decision date is on the Timeline" aria-label="Every deadline and decision date is on the Timeline">Timeline →</a>
+              <a className="cf-link-btn" href="#timeline/dates" title="Every deadline and decision date is on the Timeline" aria-label="Every deadline and decision date is on the Timeline">Timeline</a>
             </div>
             <div className="cf-apps-toolbar__auto">
               <span className="cf-apps-autocheck">
