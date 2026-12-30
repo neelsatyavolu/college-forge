@@ -35,7 +35,7 @@ export interface CleanLetter {
   pdfBase64?: string;
 }
 
-export const LETTER_LIMITS = { text: 50_000, html: 300_000, pdfBytes: 5 * 1024 * 1024 } as const;
+export const LETTER_LIMITS = { text: 50_000, html: 300_000, tags: 5_000, pdfBytes: 5 * 1024 * 1024 } as const;
 
 // ── Outcome ────────────────────────────────────────────────────────────────
 
@@ -137,11 +137,25 @@ function cleanStyle(style: string): string {
 }
 
 /**
+ * Runs `read` on a letter's HTML, or returns "" when a hostile page would tie up or overflow the parser: cheerio's
+ * tree walking is quadratic in tags and recursive in depth (GHSA-42h4-gpjh-8xhf, GHSA-f3vc-4w2g-4762).
+ */
+function readHtml(html: string, read: ($: cheerio.CheerioAPI) => string): string {
+  const capped = String(html ?? "").slice(0, LETTER_LIMITS.html * 4);
+  if ((capped.match(/<[a-z]/gi)?.length ?? 0) > LETTER_LIMITS.tags) return "";
+  try {
+    return read(cheerio.load(capped));
+  } catch (e) {
+    if (e instanceof RangeError) return "";
+    throw e;
+  }
+}
+
+/**
  * Allowlist sanitizer: known formatting tags only, no scripts, styles' remote urls, forms, frames or event
  * handlers, links only to https/mailto, images only as inlined data: URIs. Returns "" if nothing is left.
  */
-export function sanitizeLetterHtml(html: string): string {
-  const $ = cheerio.load(String(html ?? "").slice(0, LETTER_LIMITS.html * 4));
+export const sanitizeLetterHtml = (html: string): string => readHtml(html, ($) => {
   $(DROP).remove();
   $("*")
     .contents()
@@ -175,15 +189,14 @@ export function sanitizeLetterHtml(html: string): string {
   }
   const out = (root.html() ?? "").trim();
   return out.length > LETTER_LIMITS.html || !root.text().trim() ? "" : out;
-}
+});
 
 /** Plain text of a letter's HTML, for classifying when the Worker sent no text. */
-export function htmlText(html: string): string {
-  const $ = cheerio.load(String(html ?? "").slice(0, LETTER_LIMITS.html * 4));
+export const htmlText = (html: string): string => readHtml(html, ($) => {
   $(DROP).remove();
   $("br, p, div, tr, li, h1, h2, h3, h4").after(" ");
   return $.root().text().replace(/\s+/g, " ").trim().slice(0, LETTER_LIMITS.text);
-}
+});
 
 // ── Validation ─────────────────────────────────────────────────────────────
 
