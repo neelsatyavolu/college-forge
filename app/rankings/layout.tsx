@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
+import Script from "next/script";
 import { THEME_BOOTSTRAP } from "@/lib/theme-bootstrap";
 
 export const metadata: Metadata = {
@@ -24,6 +25,7 @@ export default function RankingsLayout({ children }: { children: ReactNode }) {
       <link rel="stylesheet" href="/hub/workspace.css" />
       <link rel="stylesheet" href="/hub/applications.css" />
       <link rel="stylesheet" href="/hub/forge-list.css" />
+      <Script src="/hub/smooth.js" strategy="afterInteractive" />
       {children}
     </>
   );

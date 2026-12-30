@@ -1,6 +1,6 @@
 // Match the static hub and share pages before first paint.
 export const THEME_BOOTSTRAP = `(function () {
-  var dark = false, accent = "yellow";
+  var dark = false, accent = "periwinkle";
   try {
     dark = localStorage.getItem("cf.theme") === "dark";
     var saved = localStorage.getItem("cf.accent");

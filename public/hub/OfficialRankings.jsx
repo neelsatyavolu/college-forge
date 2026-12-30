@@ -201,7 +201,7 @@ function OfficialRankings({ data: workspace, onWorkspaceChange }) {
       </div>
       {listId === "pay" ? <PayRanking actionsFor={actionsFor} addError={addError} /> : null}
       {data && listId !== "pay" ? (
-        <section aria-label={list.title}>
+        <section key={listId} aria-label={list.title}>
           <div className="cf-orank__bar">
             <p className="cf-orank__source">{list.title}{edition ? `, ${edition}` : ""} · {listId === "forge" ? `${rows.length} colleges` : `top ${list.top}`}{listId !== "forge" && rows.length > list.top ? ` (${rows.length} with ties)` : ""}</p>
             <label className="cf-orank__search">

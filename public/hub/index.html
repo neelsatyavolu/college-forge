@@ -14,7 +14,7 @@
 <script>
   // Runs before first paint: no flash of the wrong theme.
   (function () {
-    var dark = false, accent = "yellow";
+    var dark = false, accent = "periwinkle";
     try {
       dark = localStorage.getItem("cf.theme") === "dark";
       var saved = localStorage.getItem("cf.accent");
@@ -46,6 +46,7 @@
 </head>
 <body>
 <div id="root"></div>
+<script src="./smooth.js"></script>
 <script src="./compiled/react.production.min.js"></script>
 <script src="./compiled/react-dom.production.min.js"></script>
 <script src="../../_ds_bundle.js"></script>

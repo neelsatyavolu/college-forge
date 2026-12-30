@@ -88,7 +88,7 @@ function ActivityRow({ a }) {
         {a.hpw || a.wpy ? (
           <span className="cf-nums" style={{ flexShrink: 0, fontFamily: "var(--font)", fontSize: 13, color: "var(--mute)", marginTop: 4 }}>{[a.hpw ? `${a.hpw} hr/wk` : "", a.wpy ? `${a.wpy} wk/yr` : ""].filter(Boolean).join(" · ")}</span>
         ) : null}
-        <span aria-hidden style={{ flexShrink: 0, color: "var(--mute)", marginTop: 3, transform: open ? "rotate(90deg)" : "none", transition: "transform 140ms ease" }}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m5.5 3.5 3.5 3.5-3.5 3.5" /></svg></span>
+        <span aria-hidden style={{ flexShrink: 0, color: "var(--mute)", marginTop: 3, transform: open ? "rotate(90deg)" : "none", transition: "transform var(--dur-spring) var(--spring)" }}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m5.5 3.5 3.5 3.5-3.5 3.5" /></svg></span>
       </button>
       {open ? (
         <div style={{ padding: "0 0 16px 40px" }}>

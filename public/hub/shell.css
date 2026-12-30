@@ -93,10 +93,6 @@
 .cf-hub-main { max-width: calc(var(--max-content) + 2 * var(--page-gutter)); min-height: calc(100vh - 64px); margin: 0 auto; padding: 0 var(--page-gutter) 24px; outline: none; }
 .cf-workspace-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: calc(var(--max-content) + 2 * var(--page-gutter)); margin: 0 auto; padding: 20px var(--page-gutter); color: var(--mute); font-size: 13px; }
 .cf-workspace-footer a { color: var(--mute); }
-@media (prefers-reduced-motion: no-preference) {
-  .cf-hub-main > .cf-page, .cf-hub-main > .fg-today { animation: fg-page 320ms cubic-bezier(.2, .7, .2, 1); }
-}
-@keyframes fg-page { from { opacity: 0; transform: translateY(6px); } }
 
 .cf-loading-screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; color: var(--body); text-align: center; }
 /* The marker sweeping back and forth: the one loop, while something is worked on. */

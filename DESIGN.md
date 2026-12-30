@@ -6,7 +6,7 @@ The one source for how Forge looks and moves, on web and iPhone. Web values live
 ## The idea
 
 A student applying to college has a page full of things and one of them matters now. Forge is that page after someone went
-over it with a highlighter: white paper, graphite text, and one stroke of color on the thing to look at. If everything is
+over it with a highlighter: white paper, navy ink, and one stroke of color on the thing to look at. If everything is
 highlighted, nothing is.
 
 - **First thing seen on any screen:** what to do next, or what is due next.
@@ -18,22 +18,22 @@ highlighted, nothing is.
 
 ## Color
 
-White paper, neutral graphite. Ink is the primary action. The marker is the only accent.
+White paper, navy ink and cool neutrals. The marker is periwinkle. Ink is the primary action. The marker is the only accent.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `canvas` | `#FFFFFF` | `#121214` | the page |
-| `plane` | `#F5F5F6` | `#1B1B1F` | cards, sidebar, wells, fields on the page |
-| `raised` | `#EAEAED` | `#29292E` | hover, selected, chips, progress tracks |
-| `float` | `#FFFFFF` | `#232327` | menus, dialogs, toasts |
-| `ink` | `#17171A` | `#F4F4F6` | titles, values, links, primary button |
-| `body` | `#3E3E45` | `#CFCFD5` | prose |
-| `mute` | `#62626B` | `#A0A0AA` | secondary text |
-| `faint` | `#A5A5AE` | `#5E5E68` | disabled only |
-| `line` | `#E3E3E7` | `#2C2C32` | hairlines |
-| `line-strong` | `#C9C9D0` | `#494952` | checkbox outlines, link underlines |
-| `mark` | `#FFE44D` | `#F5D93A` | the highlighter |
-| `on-mark` | `#17171A` | `#17171A` | text on the highlighter, in both themes |
+| `canvas` | `#FFFFFF` | `#10131F` | the page |
+| `plane` | `#F4F5FA` | `#191D2E` | cards, sidebar, wells, fields on the page |
+| `raised` | `#E7E9F3` | `#272C42` | hover, selected, chips, progress tracks |
+| `float` | `#FFFFFF` | `#20253A` | menus, dialogs, toasts |
+| `ink` | `#171C3A` | `#F2F4FC` | titles, values, links, primary button |
+| `body` | `#3B415C` | `#CBD0E2` | prose |
+| `mute` | `#5F6580` | `#9BA2BB` | secondary text |
+| `faint` | `#A3A8BF` | `#5B6284` | disabled only |
+| `line` | `#E0E3EE` | `#292E44` | hairlines |
+| `line-strong` | `#C4C9DC` | `#474E6B` | checkbox outlines, link underlines |
+| `mark` | `#C3CFFF` | `#A9B9FF` | the highlighter |
+| `on-mark` | `#171C3A` | `#171C3A` | text on the highlighter, in both themes |
 | `good` `warn` `bad` | `#1B7A4B` `#8F5A00` `#C0322B` | `#62C794` `#E3B04B` `#F2887F` | state, beside words |
 
 **What may use the marker.** Nothing else does:
@@ -47,7 +47,7 @@ White paper, neutral graphite. Ink is the primary action. The marker is the only
 7. Outside the app, one phrase in the landing page headline and link preview, and the tile behind the app icon.
 
 The marker is a fill behind ink. It is never a text color, a border, a button or a progress bar. Students can change its
-color in Settings (yellow, blue, purple, teal, rose, amber); every choice is light enough for ink on top.
+color in Settings (periwinkle, blue, purple, teal, rose, amber); every choice is light enough for ink on top.
 
 Status is a small dot in `good`, `warn`, `bad` or `mute` with a word beside it, never a filled pill. College logos and
 photos bring the rest of the color.
@@ -87,9 +87,13 @@ and a More menu. Below 740 the same pages move to a bar at the bottom, near the 
 ## Motion
 
 Things move from where they were to where they are. One spring (420ms, about 1.5% past) for anything that travels or changes
-size; color takes a 150ms ease; leaving takes 160ms.
+size; color takes a 150ms ease; leaving takes 110 to 200ms.
 
-- One highlight glides between nav items, tabs and segments. It is `raised`, not marker.
+On the web, `public/hub/smooth.js` does this for the whole app: it watches the page and animates whatever opens, closes or
+swaps, so screens only render their state. `data-still` opts an element out. Don't add per-screen open and close animations.
+
+- One highlight glides between nav items, tabs and segments. It is `raised` or ink, not marker.
+- A new page or tab comes in from the side it was picked from, as the old one clears. The two are never both readable.
 - Menus grow from their button. Dialogs rise. On a phone they are sheets.
 - Disclosures unfold and what is below them slides.
 - Lists cascade once, 28ms apart, 12 rows at most. Re-sorted rows slide to their new places.
