@@ -16,7 +16,7 @@ struct ForgeApp: App {
                 .environment(services.store)
                 .environment(services.router)
                 .environment(services.push)
-                .tint(Theme.accent)
+                .tint(Theme.ink)
                 .onOpenURL { services.router.handle($0) }
         }
     }

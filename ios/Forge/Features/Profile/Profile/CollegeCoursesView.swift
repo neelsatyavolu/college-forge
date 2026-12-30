@@ -9,7 +9,7 @@ struct CollegeCoursesView: View {
 
     var body: some View {
         let courses = store.workspace.profile.coursework.dualEnrollment ?? []
-        List {
+        ForgeList {
             Section {
                 ForEach(Array(courses.enumerated()), id: \.offset) { index, course in
                     Button { editing = ProfileActivityEditTarget(index: index) } label: {
@@ -26,15 +26,15 @@ struct CollegeCoursesView: View {
                     .disabled(courses.count >= ProfileTranscript.maxCollegeCourses)
             } header: {
                 if !courses.isEmpty {
-                    Text(ProfileTranscript.collegeSummary(courses)).font(.forgeNumber(.footnote, weight: .regular)).textCase(nil)
+                    Text(ProfileTranscript.collegeSummary(courses)).font(.forge(.footnote, weight: .regular)).monospacedDigit()
                 }
-            } footer: {
+            } footer: { SectionNote {
                 Text(courses.isEmpty
                      ? "Taking classes at a community college or university during high school (dual enrollment)? Add them here, or upload your college transcript and ask the copilot to read it."
                      : "Classes you took at a college during high school, as your college transcript shows them. Leave the grade blank while a class is in progress. These stay out of your high school GPA.")
-            }
+            } }
         }
-        .navigationTitle("College courses")
+        .forgeBar("College courses")
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
         .sheet(item: $editing) { target in
@@ -68,12 +68,12 @@ private struct CollegeCourseRow: View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(course.course).foregroundStyle(Theme.ink)
-                if !place.isEmpty { Text(place).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted) }
+                if !place.isEmpty { Text(place).font(.forge(.footnote)).foregroundStyle(Theme.mute) }
             }
             Spacer()
             Text((grade.isEmpty ? "in progress" : grade) + (units.isEmpty ? "" : " · \(units) units"))
-                .font(.forgeNumber(.subheadline))
-                .foregroundStyle(grade.isEmpty ? Theme.muted : Theme.ink)
+                .font(.forge(.subheadline, weight: .medium)).monospacedDigit()
+                .foregroundStyle(grade.isEmpty ? Theme.mute : Theme.ink)
         }
         .accessibilityElement(children: .combine)
     }
@@ -99,10 +99,10 @@ struct CollegeCourseSheet: View {
                 ProfileLabeledField(label: "Term", text: optional(\.term), prompt: "Fall 2025")
                 ProfileLabeledField(label: "Grade", text: optional(\.grade), prompt: "A, B+, P")
                 ProfileLabeledField(label: "Units", text: optional(\.units), prompt: "5", keyboard: .decimalPad)
-            } footer: {
+            } footer: { SectionNote {
                 // Only the units message: a blank name just keeps Save off.
-                if let error, error.contains("units") { Text(error).foregroundStyle(Theme.danger) }
-            }
+                if let error, error.contains("units") { Text(error).foregroundStyle(Theme.bad) }
+            } }
         }
         .onAppear {
             guard !loaded else { return }

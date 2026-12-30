@@ -33,12 +33,9 @@ struct CollegesView: View {
         @Bindable var router = router
         NavigationStack(path: $router.collegesPath) {
             WorkspaceGate {
-                pinnedPicker(content)
+                content.frame(maxHeight: .infinity, alignment: .top).travels(with: segment, order: CollegesSegment.allCases).safeAreaInset(edge: .top, spacing: 0) { picker }
             }
-            .navigationTitle("Colleges")
-            // The pinned picker and a collapsing large title fight on first appearance (the title vanished
-            // and left an empty band), so the title sits in the bar at large size instead.
-            .toolbarTitleDisplayMode(.inlineLarge)
+            .forgeRootBar("Colleges")
             .forgeScreenBackground()
             .navigationDestination(for: CollegesDetailRoute.self) { route in
                 CollegeDetailView(college: route.college, fromShortlist: route.fromShortlist)
@@ -67,25 +64,11 @@ struct CollegesView: View {
         }
     }
 
-    /// iOS 26's safeAreaBar joins the navigation bar's scroll-edge effect, so the large title stays put
-    /// when the segment changes; older systems use a plain inset.
-    @ViewBuilder private func pinnedPicker(_ content: some View) -> some View {
-        if #available(iOS 26, *) {
-            content.safeAreaBar(edge: .top, spacing: 0) { picker }
-        } else {
-            content.safeAreaInset(edge: .top, spacing: 0) { picker }
-        }
-    }
-
     private var picker: some View {
-        Picker("Section", selection: $segment) {
-            ForEach(CollegesSegment.allCases) { Text($0.title).tag($0) }
-        }
-        .pickerStyle(.segmented)
-        .padding(.horizontal, Theme.Spacing.md)
+        ForgeSegments(label: "Section", selection: $segment, options: CollegesSegment.allCases.map { ($0, $0.title) })
+        .padding(.horizontal, Theme.Spacing.gutter)
         .padding(.vertical, Theme.Spacing.xs)
         .background(Theme.canvas)
-        .sensoryFeedback(.selection, trigger: segment)
     }
 }
 

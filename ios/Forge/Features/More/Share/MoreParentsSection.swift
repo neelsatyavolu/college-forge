@@ -11,7 +11,6 @@ struct MoreParentsSection: View {
     @State private var showingInvite = false
     @State private var busy = false
     @State private var sent: (url: URL, email: String, emailed: Bool)?
-    @State private var removing: ParentLinkInfo?
     @State private var error: APIError?
 
     var body: some View {
@@ -20,18 +19,24 @@ struct MoreParentsSection: View {
                 showingInvite = true
             } label: {
                 HStack {
-                    Label("Invite a \(role.rawValue)", systemImage: role == .counselor ? "person.crop.rectangle.badge.plus" : "person.badge.plus")
+                    Label("Invite a \(role.rawValue)", systemImage: "person.badge.plus")
                     Spacer()
                     if busy { ProgressView() }
                 }
             }
             .disabled(busy)
+            .task { await load() }
+            .sheet(isPresented: $showingInvite) {
+                MoreParentInviteSheet(role: role) { email, level in invite(email: email, level: level) }
+                    .presentationDetents([.medium, .large])
+            }
+            .errorAlert($error)
             if let sent {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     Label(sent.emailed ? "Invite emailed to \(sent.email)" : "The email didn't send. Share the link yourself.", systemImage: sent.emailed ? "checkmark.circle.fill" : "exclamationmark.circle")
-                        .font(.forgeSans(.subheadline).weight(.medium))
-                        .foregroundStyle(sent.emailed ? Theme.success : Theme.amber)
-                    Text("It works once, for 14 days.").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                        .font(.forge(.subheadline, weight: .medium))
+                        .foregroundStyle(sent.emailed ? Theme.good : Theme.warn)
+                    Text("It works once, for 14 days.").font(.forge(.footnote)).foregroundStyle(Theme.mute)
                     ShareLink(item: sent.url) { Label("Share invite link", systemImage: "square.and.arrow.up") }
                         .buttonStyle(.forgeSecondary)
                         .fixedSize()
@@ -39,27 +44,15 @@ struct MoreParentsSection: View {
                 .padding(.vertical, 4)
             }
             ForEach(parents) { parent in
-                MoreParentRow(parent: parent, busy: busy, setLevel: { setLevel(parent, $0) }, resend: { invite(email: parent.email, level: ParentLevel(rawValue: parent.level) ?? role.defaultLevel) })
-                    .swipeActions { Button(parent.isActive ? "Remove" : "Cancel", role: .destructive) { removing = parent } }
+                MoreParentRow(parent: parent, busy: busy, setLevel: { setLevel(parent, $0) }, resend: { invite(email: parent.email, level: ParentLevel(rawValue: parent.level) ?? role.defaultLevel) }, remove: { remove(parent) })
             }
         } header: {
-            Text(role == .counselor ? "Counselors" : "Parents")
-        } footer: {
+            SectionTitle(role == .counselor ? "Counselors" : "Parents")
+        } footer: { SectionNote {
             Text(role == .counselor
                 ? "Your counselor creates a Forge account with the email you invite, sees your applications at the level you choose, and can leave you notes, in general or on an essay. They can't change anything, see portal logins, or see a decision before you open it."
                 : "A parent creates a Forge account with the email you invite and sees your applications read-only, on the web or in this app, at the level you choose. They never see portal logins or a decision before you open it.")
-        }
-        .task { await load() }
-        .sheet(isPresented: $showingInvite) {
-            MoreParentInviteSheet(role: role) { email, level in invite(email: email, level: level) }
-                .presentationDetents([.medium, .large])
-        }
-        .confirmationDialog(removing?.isActive == true ? "Remove this \(role.rawValue)?" : "Cancel this invite?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible, presenting: removing) { parent in
-            Button(parent.isActive ? "Remove" : "Cancel invite", role: .destructive) { remove(parent) }
-        } message: { parent in
-            Text(parent.isActive ? "\(parent.displayName) loses access right away." : "The invite link stops working.")
-        }
-        .errorAlert($error)
+        } }
     }
 
     private func load() async {
@@ -71,7 +64,7 @@ struct MoreParentsSection: View {
         Task {
             do {
                 let reply = try await store.api.parentsAction(fields)
-                withAnimation { links = reply.data }
+                withMotion { links = reply.data }
                 after(reply)
                 Haptics.success()
             } catch {
@@ -85,7 +78,7 @@ struct MoreParentsSection: View {
     private func invite(email: String, level: ParentLevel) {
         run(["action": .string("invite"), "email": .string(email), "level": .string(level.rawValue), "role": .string(role.rawValue)]) { reply in
             guard let url = reply.url.flatMap(URL.init(string:)) else { return }
-            withAnimation { sent = (url, email, reply.emailed) }
+            withMotion { sent = (url, email, reply.emailed) }
         }
     }
 
@@ -103,19 +96,21 @@ private struct MoreParentRow: View {
     let busy: Bool
     let setLevel: (ParentLevel) -> Void
     let resend: () -> Void
+    let remove: () -> Void
+    @State private var confirming = false
 
     var body: some View {
         HStack(spacing: Theme.Spacing.sm) {
             Image(systemName: parent.isActive ? "person.fill.checkmark" : "envelope")
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.ink)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
-                Text(parent.displayName).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink).lineLimit(1)
-                Text(detail).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted).lineLimit(2)
+                Text(parent.displayName).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1)
+                Text(detail).font(.forge(.subheadline)).foregroundStyle(Theme.mute).lineLimit(2)
             }
             Spacer()
             Menu {
-                Section("They see") {
+                Section(header: SectionTitle("They see")) {
                     ForEach(ParentLevel.allCases) { level in
                         Button {
                             setLevel(level)
@@ -129,10 +124,16 @@ private struct MoreParentRow: View {
                 }
             } label: {
                 Text(ParentLevel(rawValue: parent.level)?.label ?? "Basic")
-                    .font(.forgeSans(.subheadline).weight(.medium))
+                    .font(.forge(.subheadline, weight: .medium))
             }
             .disabled(busy)
         }
+        .confirmationDialog(parent.isActive ? "Remove \(parent.displayName)?" : "Cancel this invite?", isPresented: $confirming, titleVisibility: .visible) {
+            Button(parent.isActive ? "Remove" : "Cancel invite", role: .destructive, action: remove)
+        } message: {
+            Text(parent.isActive ? "They lose access right away." : "The invite link stops working.")
+        }
+        .swipeActions { Button(parent.isActive ? "Remove" : "Cancel", role: .destructive) { confirming = true } }
     }
 
     private var detail: String {
@@ -164,30 +165,28 @@ private struct MoreParentInviteSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ForgeList {
                 Section {
-                    TextField(role == .counselor ? "counselor@school.org" : "parent@example.com", text: $email)
+                    TextField(String(role == .counselor ? "counselor@school.org" : "parent@example.com"), text: $email)
                         .keyboardType(.emailAddress)
                         .textContentType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 } header: {
-                    Text(role == .counselor ? "Counselor's email" : "Parent's email")
+                    SectionTitle(role == .counselor ? "Counselor's email" : "Parent's email")
                 }
                 Section {
-                    Picker("They see", selection: $level) {
-                        ForEach(ParentLevel.allCases) { Text($0.label).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                } footer: {
+                    ForgeSegments(label: "They see", selection: $level, options: ParentLevel.allCases.map { ($0, $0.label) })
+                        .forgeListControl()
+                } footer: { SectionNote {
                     Text(level.summary)
-                }
+                } }
             }
-            .navigationTitle("Invite a \(role.rawValue)")
+            .forgeBar("Invite a \(role.rawValue)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) {
                     Button("Send") {
                         send(email.trimmingCharacters(in: .whitespaces), level)
                         dismiss()

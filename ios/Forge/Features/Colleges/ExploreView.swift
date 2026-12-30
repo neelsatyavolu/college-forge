@@ -11,11 +11,11 @@ struct ExploreView: View {
     var body: some View {
         @Bindable var model = model
         content
-            .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search any U.S. college")
+            .forgeSearch(text: $model.query, prompt: "Search any U.S. college")
             .autocorrectionDisabled()
             .task { await model.loadBrowse(api: store.api) }
             .task(id: model.query) { await model.search(api: store.api) }
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { filterButton } }
+            .toolbar { ForgeBarItem(placement: .topBarTrailing) { filterButton } }
             .sheet(isPresented: $showsFilters) { ExploreFilterSheet() }
             .errorAlert($error)
     }
@@ -38,14 +38,13 @@ struct ExploreView: View {
     private var list: some View {
         let rows = model.rows()
         let chips = ExploreFilters.chips(model.filters)
-        return List {
+        return ForgeList {
             if !chips.isEmpty {
                 ExploreChipsRow(chips: chips) { chip in
                     model.filters = chip.cleared
                     Haptics.selection()
                 }
-                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                .listRowBackground(Color.clear)
+                .forgeListControl()
             }
             Section {
                 ForEach(rows) { item in
@@ -62,11 +61,10 @@ struct ExploreView: View {
                 }
             } header: {
                 header(count: rows.count)
-            } footer: {
+            } footer: { SectionNote {
                 if !rows.isEmpty { aboutFooter }
-            }
+            } }
         }
-        .listStyle(.insetGrouped)
         .overlay { emptyState(isEmpty: rows.isEmpty) }
         .refreshable { await model.loadBrowse(api: store.api, force: true) }
     }
@@ -80,25 +78,26 @@ struct ExploreView: View {
             } else {
                 Text("\(count) \(model.isFiltered ? "matching " : "")college\(count == 1 ? "" : "s")")
                 Text(model.filters.sort == .rank ? "Ranked by \(model.rankingName), then by size" : "Sorted by \(model.filters.sort.label.lowercased())")
-                    .foregroundStyle(Theme.mutedSoft)
+                    .foregroundStyle(Theme.mute)
             }
         }
-        .font(.forgeSans(.footnote))
-        .textCase(nil)
+        .font(.forge(.footnote))
+        
     }
 
     @ViewBuilder private func emptyState(isEmpty: Bool) -> some View {
         if let searchError = model.searchError, model.isSearchMode {
-            ContentUnavailableView("Search failed", systemImage: "exclamationmark.triangle", description: Text(searchError.message))
+            StateLayout(systemImage: "exclamationmark.triangle", title: "Search failed", message: searchError.message) {
+                Button("Clear search") { model.query = "" }.buttonStyle(.forgeSecondary)
+            }
+            .background(Theme.canvas)
         } else if isEmpty, !model.isSearching {
             if model.isSearchMode, !model.isFiltered {
-                ContentUnavailableView.search(text: model.query)
+                StateLayout.search(model.query)
             } else {
-                ContentUnavailableView(
-                    "No colleges match these filters",
-                    systemImage: "line.3.horizontal.decrease.circle",
-                    description: Text("Remove a filter or try another one.")
-                )
+                StateLayout(systemImage: "line.3.horizontal.decrease.circle", title: "No colleges match these filters", message: "Remove a filter or try another one.") {
+                    Button("Clear all filters") { model.filters = model.filters.cleared() }.buttonStyle(.forgePrimary)
+                }
             }
         }
     }
@@ -124,7 +123,7 @@ struct ExploreView: View {
             } label: {
                 Label("Add to shortlist", systemImage: "plus")
             }
-            .tint(Theme.accent)
+            .tint(Theme.ink)
             .disabled(busySlug == college.slug)
         }
     }
@@ -154,17 +153,17 @@ struct ExploreRow: View {
         HStack(alignment: .top, spacing: Theme.Spacing.sm) {
             CollegePhoto(name: college.name, url: config.resolve(item.extras.thumb ?? college.photo))
                 .frame(width: 60, height: 60)
-                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.well, style: .continuous))
                 .overlay(alignment: .bottomLeading) { rankTag }
             VStack(alignment: .leading, spacing: 3) {
                 Text(college.name)
-                    .font(.forgeSans(.body).weight(.medium))
+                    .font(.forge(.body, weight: .medium))
                     .foregroundStyle(Theme.ink)
                 Text(college.location?.isEmpty == false ? college.location! : "Location unavailable")
-                    .font(.forgeSans(.subheadline))
-                    .foregroundStyle(Theme.muted)
-                Text("Admit \(CollegesFormat.dash(college.admit)) · SAT \(CollegesFormat.dash(college.satRange))")
-                    .font(.forgeNumber(.footnote, weight: .regular))
+                    .font(.forge(.subheadline))
+                    .foregroundStyle(Theme.mute)
+                Text(numbers)
+                    .font(.forge(.footnote, weight: .regular)).monospacedDigit()
                     .foregroundStyle(Theme.body)
                 tags
             }
@@ -174,15 +173,25 @@ struct ExploreRow: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// "Admit 4.5% · SAT 1520–1580", with only the figures the college publishes.
+    private var numbers: String {
+        let figures = [("Admit", college.admit), ("SAT", college.satRange)].compactMap { label, value -> String? in
+            let text = CollegesFormat.dash(value)
+            return text == "—" ? nil : "\(label) \(text)"
+        }
+        return figures.isEmpty ? "No admission figures" : figures.joined(separator: " · ")
+    }
+
     @ViewBuilder private var rankTag: some View {
         if let (text, spoken) = rankLabel {
             Text(text)
-                .font(.forgeSans(.caption2).weight(.bold).monospacedDigit())
+                .font(.forge(.caption2, weight: .bold).monospacedDigit())
                 .foregroundStyle(.white)
                 .padding(.horizontal, 5)
                 .padding(.vertical, 2)
                 .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 4))
                 .padding(4)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .accessibilityLabel(spoken)
         }
     }
@@ -198,7 +207,7 @@ struct ExploreRow: View {
         let fit = college.tags?.first?.label
         if isSaved || fit != nil {
             HStack(spacing: Theme.Spacing.xs) {
-                if isSaved { Badge(text: "On your shortlist", tone: Theme.accent) }
+                if isSaved { Badge(text: "On your shortlist", showsDot: false) }
                 if let fit, !isSaved { Badge(text: fit, tone: ToneName.color(college.tags?.first?.tone ?? ""), showsDot: false) }
             }
             .padding(.top, 2)

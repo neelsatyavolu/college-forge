@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A centered empty state: icon, title, one line of guidance and an optional action.
+/// An empty state: what goes here, one line of guidance and an optional action.
 struct EmptyStateView: View {
     let systemImage: String
     let title: String
@@ -9,37 +9,81 @@ struct EmptyStateView: View {
     var action: (() -> Void)?
 
     var body: some View {
-        ContentUnavailableView {
-            Label {
-                Text(title).font(.forgeDisplay(.title2))
-            } icon: {
-                Image(systemName: systemImage).foregroundStyle(Theme.accent)
+        if let actionTitle, let action {
+            StateLayout(systemImage: systemImage, title: title, message: message) {
+                Button(actionTitle, action: action).buttonStyle(.forgePrimary)
             }
-        } description: {
-            Text(message).foregroundStyle(Theme.muted)
-        } actions: {
-            if let actionTitle, let action {
-                Button(actionTitle, action: action)
-                    .buttonStyle(.forgePrimary)
-                    .fixedSize()
-            }
+        } else {
+            StateLayout(systemImage: systemImage, title: title, message: message)
         }
     }
 }
 
-/// A full-screen spinner with an optional caption.
+/// Icon, title, words and buttons in a narrow centered column. The shape every empty and error state shares.
+struct StateLayout<Actions: View>: View {
+    let systemImage: String
+    let title: String
+    var message: String?
+    @ViewBuilder var actions: Actions
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Image(systemName: systemImage)
+                .font(.system(size: 26, weight: .regular))
+                .foregroundStyle(Theme.mute)
+                .frame(height: 32)
+                .padding(.bottom, Theme.Spacing.sm)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.forgeTitle(.title3))
+                .foregroundStyle(Theme.ink)
+                .accessibilityAddTraits(.isHeader)
+            if let message {
+                Text(message)
+                    .font(.forge(.subheadline))
+                    .foregroundStyle(Theme.mute)
+                    .padding(.top, 6)
+            }
+            if Actions.self != EmptyView.self {
+                VStack(spacing: Theme.Spacing.sm) { actions }
+                    .fixedSize(horizontal: true, vertical: false)
+                    .padding(.top, Theme.Spacing.lg)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: 320)
+        .padding(.vertical, Theme.Spacing.lg)
+        .padding(.horizontal, Theme.Spacing.gutter)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+extension StateLayout where Actions == EmptyView {
+    init(systemImage: String, title: String, message: String? = nil) {
+        self.init(systemImage: systemImage, title: title, message: message) { EmptyView() }
+    }
+
+    /// A search that found nothing.
+    static func search(_ query: String) -> Self {
+        Self(systemImage: "magnifyingglass", title: "Nothing found", message: "Nothing matches “\(query)”. Check the spelling or try fewer words.")
+    }
+}
+
+/// A full-screen wait: the highlighter sweeping, with an optional caption.
 struct LoadingView: View {
     var label: String?
 
     var body: some View {
         VStack(spacing: Theme.Spacing.md) {
-            ProgressView().controlSize(.large)
+            MarkerSweep(width: 56)
             if let label {
-                Text(label).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                Text(label).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
             }
         }
+        .padding(Theme.Spacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label ?? "Loading")
     }
 }
 
@@ -49,17 +93,15 @@ struct ErrorStateView: View {
     var retry: (() async -> Void)?
 
     var body: some View {
-        ContentUnavailableView {
-            Label("Couldn't load", systemImage: error == .offline ? "wifi.slash" : "exclamationmark.triangle")
-        } description: {
-            Text(error.message)
-        } actions: {
+        StateLayout(
+            systemImage: error == .offline ? "wifi.slash" : "exclamationmark.triangle",
+            title: "Couldn't load", message: error.message
+        ) {
             if let retry {
-                Button("Try again") { Task { await retry() } }
-                    .buttonStyle(.forgePrimary)
-                    .fixedSize()
+                Button("Try again") { Task { await retry() } }.buttonStyle(.forgePrimary)
             }
         }
+        .frame(maxHeight: .infinity)
     }
 }
 
@@ -70,29 +112,30 @@ struct ErrorBanner: View {
     var dismiss: (() -> Void)?
 
     var body: some View {
-        HStack(alignment: .top, spacing: Theme.Spacing.sm) {
-            Image(systemName: "exclamationmark.circle.fill")
-                .foregroundStyle(Theme.danger)
+        HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
+            Circle().fill(Theme.bad).frame(width: 7, height: 7).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 2 }
             Text(message)
-                .font(.forgeSans(.subheadline))
+                .font(.forge(.subheadline))
                 .foregroundStyle(Theme.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let retry {
                 Button("Retry", action: retry)
-                    .font(.forgeSans(.subheadline).weight(.semibold))
-                    .tint(Theme.accent)
+                    .font(.forge(.subheadline))
+                    .buttonStyle(.forgeLink)
             }
             if let dismiss {
                 Button(action: dismiss) {
-                    Image(systemName: "xmark").font(.forgeSans(.footnote).weight(.semibold))
+                    Image(systemName: "xmark")
+                        .font(.forge(.footnote, weight: .semibold))
+                        .foregroundStyle(Theme.mute)
+                        .contentShape(Rectangle().inset(by: -14))
                 }
-                .tint(Theme.muted)
+                .buttonStyle(.plain)
                 .accessibilityLabel("Dismiss")
             }
         }
-        .padding(Theme.Spacing.sm)
-        .background(Theme.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: Theme.Radius.medium))
-        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.medium).strokeBorder(Theme.danger.opacity(0.25), lineWidth: 0.5))
+        .padding(14)
+        .background(Theme.plane, in: RoundedRectangle(cornerRadius: Theme.Radius.well, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

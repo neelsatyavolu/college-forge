@@ -18,6 +18,8 @@ struct WorkspaceGate<Content: View>: View {
                 LoadingView()
             }
         }
+        .motion(value: store.phase)
+        .motion(value: store.hasLoaded)
         .task { await store.loadIfNeeded() }
     }
 }

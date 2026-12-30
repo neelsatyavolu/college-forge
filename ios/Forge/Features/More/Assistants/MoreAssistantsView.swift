@@ -14,10 +14,10 @@ struct MoreAssistantsView: View {
     }
 
     var body: some View {
-        List {
+        ForgeList {
             Section {
                 Text("Let Grok, ChatGPT, Claude or another assistant keep your applications current: add schools, update statuses and dates, record decisions, add follow-ups and flags, and manage share links. It can't see your portal passwords or essays, and you approve it once with your Xanom sign-in.")
-                    .font(.forgeSans(.subheadline))
+                    .font(.forge(.subheadline))
                     .foregroundStyle(Theme.body)
             }
             Section {
@@ -28,27 +28,27 @@ struct MoreAssistantsView: View {
                 } label: {
                     HStack {
                         Text(serverAddress)
-                            .font(.forgeSans(.callout).monospaced())
+                            .font(.forgeCode(.callout))
                             .foregroundStyle(Theme.ink)
                             .textSelection(.enabled)
                         Spacer()
-                        Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                        Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc").contentTransition(.symbolEffect(.replace))
                             .labelStyle(.iconOnly)
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.ink)
                     }
                 }
                 .accessibilityLabel("Copy server address \(serverAddress)")
             } header: {
-                Text("Server address")
+                SectionTitle("Server address")
             }
-            Section("How to add it") {
+            Section(header: SectionTitle("How to add it")) {
                 MoreSetupSteps(title: "Grok", steps: ["Open grok.com/connectors.", "New Connector, then Custom.", "Paste the address, leave client ID and secret empty, and allow access."])
                 MoreSetupSteps(title: "ChatGPT", steps: ["Settings, then Apps and connectors.", "Create a connector with the address.", "Sign in with Xanom when asked."])
                 MoreSetupSteps(title: "Claude", steps: ["Settings, then Connectors.", "Add custom connector with the address.", "Sign in with Xanom when asked."])
             }
             connectedSection
         }
-        .navigationTitle("Assistants")
+        .forgeBar("Assistants")
         .forgeScreenBackground()
         .refreshable { await load() }
         .task { await load() }
@@ -73,15 +73,15 @@ struct MoreAssistantsView: View {
 
     @ViewBuilder
     private var connectedSection: some View {
-        Section("Connected") {
+        Section(header: SectionTitle("Connected")) {
             if let connections {
                 if connections.isEmpty {
-                    Text("No assistants connected yet.").foregroundStyle(Theme.muted)
+                    Text("No assistants connected yet.").foregroundStyle(Theme.mute)
                 }
                 ForEach(connections) { connection in
                     ForgeRow(title: connection.name, subtitle: subtitle(connection)) {
                         Image(systemName: Self.isThisApp(connection) ? "iphone" : "sparkles")
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.ink)
                             .frame(width: 28)
                     }
                     .swipeActions {
@@ -93,11 +93,11 @@ struct MoreAssistantsView: View {
                 }
             } else if let loadError {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                    Text(loadError.message).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
-                    Button("Try again") { Task { await load() } }
+                    Text(loadError.message).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
+                    Button("Try again") { Task { await load() } }.buttonStyle(.forgeLink)
                 }
             } else {
-                HStack { ProgressView(); Text("Loading…").foregroundStyle(Theme.muted) }
+                HStack { ProgressView(); Text("Loading…").foregroundStyle(Theme.mute) }
             }
         }
     }
@@ -123,7 +123,7 @@ struct MoreAssistantsView: View {
 
     private func revoke(_ connection: Connection) {
         let previous = connections
-        withAnimation { connections?.removeAll { $0.id == connection.id } }
+        withMotion { connections?.removeAll { $0.id == connection.id } }
         Task {
             do {
                 try await store.api.revokeConnection(id: connection.id)
@@ -146,8 +146,8 @@ private struct MoreSetupSteps: View {
         DisclosureGroup(title) {
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
-                    Text("\(index + 1).").font(.forgeNumber(.subheadline)).foregroundStyle(Theme.muted)
-                    Text(step).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                    Text("\(index + 1).").font(.forge(.subheadline, weight: .medium)).monospacedDigit().foregroundStyle(Theme.mute)
+                    Text(step).font(.forge(.subheadline)).foregroundStyle(Theme.body)
                 }
             }
         }

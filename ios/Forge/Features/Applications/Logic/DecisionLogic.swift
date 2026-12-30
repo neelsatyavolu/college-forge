@@ -9,7 +9,7 @@ enum DecisionLogic {
     /// "Not admitted" contains "admitted".
     static func guess(_ text: String) -> AppStatus? {
         let rules: [(String, AppStatus)] = [
-            (#"\b(not admitted|not accepted|not offered|deny|denied|rejected|not csu eligible|unable to offer)\b"#, .denied),
+            (#"\b(not admitted|not accepted|not offered|deny|denied|rejected|not csu eligible|we regret|(unable to|cannot|can ?not|can['’]t|not able to) (offer|admit|accept)( you)?)\b"#, .denied),
             (#"\bwait ?list(ed)?\b"#, .waitlisted),
             (#"\bdefer(red)?\b"#, .deferred),
             (#"\b(admit|admitted|accept|accepted|congratulations|offered)\b"#, .admitted),
@@ -21,6 +21,11 @@ enum DecisionLogic {
     /// that sends no `result`, a guess from the portal's words.
     static func outcome(_ decision: DecisionView) -> AppStatus? {
         decision.hasServerResult ? decision.result : guess(decision.portalText)
+    }
+
+    /// Only the server's own reading of an opened decision may fill the screen with good news, never a guess.
+    static func isConfirmedAdmission(_ decision: DecisionView) -> Bool {
+        decision.state == .revealed && decision.hasServerResult && (decision.result == .admitted || decision.result == .committed)
     }
 
     /// A plain line on what a deferral or a waitlist means next (mirrors Decisions.jsx).

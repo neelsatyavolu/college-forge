@@ -27,33 +27,25 @@ extension WidgetItem {
         }
     }
 
-    /// Coral for "needs you now", amber for "soon", green otherwise.
-    var tint: Color {
-        switch tier {
-        case 0, 1: Theme.coral
-        case 2: Theme.amber
-        default: Theme.accent
-        }
-    }
+    /// The date's color: the warn tone when it needs the student now, muted otherwise.
+    var whenTone: Color { tier <= 1 ? Theme.warn : Theme.mute }
 }
 
-/// The small caps label at the top of a widget ("UP NEXT").
+/// The label at the top of a widget ("Up next").
 struct WidgetEyebrow: View {
     let text: String
-    var tint: Color = Theme.muted
     var trailing: String?
 
     var body: some View {
         HStack(spacing: 4) {
-            Text(text.uppercased())
-                .font(.forgeEyebrow)
-                .tracking(0.6)
-                .foregroundStyle(tint)
+            Text(text)
+                .font(.forge(.footnote, weight: .medium))
+                .foregroundStyle(Theme.mute)
             Spacer(minLength: 4)
             if let trailing {
                 Text(trailing)
-                    .font(.forgeNumber(.caption2))
-                    .foregroundStyle(Theme.mutedSoft)
+                    .font(.forge(.caption2, weight: .medium)).monospacedDigit()
+                    .foregroundStyle(Theme.mute)
             }
         }
         .widgetAccentable()
@@ -68,23 +60,23 @@ struct WidgetItemRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: item.symbol)
-                .font(.forgeSans(.caption))
-                .foregroundStyle(item.tint)
+                .font(.forge(.caption))
+                .foregroundStyle(Theme.mute)
                 .frame(width: 16)
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.title)
-                    .font(.forgeSans(.subheadline).weight(.semibold))
+                    .font(.forge(.subheadline, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
                 Text(item.detail)
-                    .font(.forgeSans(.caption))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.caption))
+                    .foregroundStyle(Theme.mute)
                     .lineLimit(1)
             }
             Spacer(minLength: 6)
             Text(item.headline(now: now))
-                .font(.forgeSans(.caption).weight(.medium))
-                .foregroundStyle(item.tier <= 1 ? item.tint : Theme.muted)
+                .font(.forge(.caption, weight: .medium))
+                .foregroundStyle(item.whenTone)
                 .lineLimit(1)
                 .multilineTextAlignment(.trailing)
         }
@@ -99,19 +91,19 @@ struct WidgetLeadItem: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Label(item.headline(now: now), systemImage: item.symbol)
-                .font(.forgeSans(.caption).weight(.semibold))
-                .foregroundStyle(item.tint)
-                .labelStyle(.titleAndIcon)
-                .lineLimit(1)
             Text(item.title)
-                .font(.forgeDisplay(.headline))
-                .foregroundStyle(Theme.ink)
+                .font(.forge(.headline, weight: .semibold))
                 .lineLimit(titleLines)
                 .minimumScaleFactor(0.85)
+                .widgetMarker()
+                .padding(.bottom, 3)
+            Text(item.headline(now: now))
+                .font(.forge(.caption, weight: .semibold))
+                .foregroundStyle(item.tier <= 1 ? Theme.warn : Theme.ink)
+                .lineLimit(1)
             Text(item.detail)
-                .font(.forgeSans(.caption))
-                .foregroundStyle(Theme.muted)
+                .font(.forge(.caption))
+                .foregroundStyle(Theme.mute)
                 .lineLimit(2)
         }
     }
@@ -126,16 +118,16 @@ struct WidgetMessage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Image(systemName: symbol)
-                .font(.forgeSans(.title3))
-                .foregroundStyle(Theme.accent)
+                .font(.forge(.title3))
+                .foregroundStyle(Theme.ink)
                 .padding(.bottom, 2)
             Text(title)
-                .font(.forgeDisplay(.subheadline))
+                .font(.forgeTitle(.subheadline))
                 .foregroundStyle(Theme.ink)
                 .lineLimit(2)
             Text(detail)
-                .font(.forgeSans(.caption))
-                .foregroundStyle(Theme.muted)
+                .font(.forge(.caption))
+                .foregroundStyle(Theme.mute)
                 .lineLimit(3)
         }
         // Grouped in the middle, so a large widget has no gap between the icon and the words.
@@ -157,8 +149,21 @@ struct WidgetGate {
 }
 
 extension View {
-    /// The card background every Forge widget uses.
+    /// The highlighter behind a widget's one "this, now". Widgets can't draw it in, so it is always finished.
+    @ViewBuilder func widgetMarker(_ isOn: Bool = true) -> some View {
+        if isOn {
+            foregroundStyle(Theme.onMark)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 1)
+                .background(Theme.mark, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .padding(.leading, -1)
+        } else {
+            self
+        }
+    }
+
+    /// The page background every Forge widget uses.
     func forgeWidgetBackground() -> some View {
-        containerBackground(Theme.card, for: .widget)
+        containerBackground(Theme.canvas, for: .widget)
     }
 }

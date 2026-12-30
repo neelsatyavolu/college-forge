@@ -14,26 +14,25 @@ struct IdentityEditorView: View {
     @State private var error: APIError?
 
     var body: some View {
-        Form {
+        ForgeList {
             switch section {
             case .about: aboutFields
             case .academics: academicFields
             }
         }
-        .navigationTitle(section == .about ? "About you" : "GPA and SAT")
+        .forgeBar(section == .about ? "About you" : "GPA and SAT", holdsBack: draft != original)
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
+            ForgeBarItem(placement: .confirmationAction) {
                 if saving { ProgressView() } else {
                     Button("Save", action: save).disabled(draft == original || draft.error != nil)
                 }
             }
         }
-        .navigationBarBackButtonHidden(draft != original)
         .toolbar {
             if draft != original {
-                ToolbarItem(placement: .cancellationAction) {
+                ForgeBarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
             }
@@ -54,11 +53,11 @@ struct IdentityEditorView: View {
             ProfileLabeledField(label: "Grad year", text: $draft.gradYear, prompt: "2027", keyboard: .numberPad)
             ProfileLabeledField(label: "Intended major", text: $draft.intended, prompt: "Biology")
         } header: {
-            Text("Basics")
-        } footer: {
-            if let e = ProfileRules.gradYearError(draft.gradYear) { Text(e).foregroundStyle(Theme.danger) }
-        }
-        Section("Details") {
+            SectionTitle("Basics")
+        } footer: { SectionNote {
+            if let e = ProfileRules.gradYearError(draft.gradYear) { Text(e).foregroundStyle(Theme.bad) }
+        } }
+        Section(header: SectionTitle("Details")) {
             ProfileLabeledField(label: "Cycle", text: $draft.cycle, prompt: "Fall 2027")
             ProfileLabeledField(label: "Year label", text: $draft.yearLabel, prompt: "Class of 2027")
             ProfileLabeledField(label: "Location", text: $draft.location, prompt: "Austin, TX")
@@ -72,33 +71,33 @@ struct IdentityEditorView: View {
             ProfileLabeledField(label: "Weighted", text: $draft.gpaWeighted, prompt: "4.25", keyboard: .decimalPad)
             ProfileLabeledField(label: "Unweighted", text: $draft.gpaUnweighted, prompt: "3.80", keyboard: .decimalPad)
         } header: {
-            Text("GPA")
-        } footer: {
+            SectionTitle("GPA")
+        } footer: { SectionNote {
             let gpaError = ProfileRules.weightedGPAError(draft.gpaWeighted) ?? ProfileRules.unweightedGPAError(draft.gpaUnweighted)
             Text(gpaError ?? "Optional. Weighted is on a 0–6 scale, unweighted 0–4.")
-                .foregroundStyle(gpaError == nil ? Theme.muted : Theme.danger)
-        }
+                .foregroundStyle(gpaError == nil ? Theme.mute : Theme.bad)
+        } }
         Section {
             ForEach(GPAYears.all, id: \.key) { year in
                 ProfileLabeledField(label: year.label, text: yearBinding(year.key),
                                     prompt: year.key == "12" ? "if you have it" : "3.70", keyboard: .decimalPad)
             }
         } header: {
-            Text("Unweighted GPA by year")
-        } footer: {
+            SectionTitle("Unweighted GPA by year")
+        } footer: { SectionNote {
             let error = GPAYears.firstError(draft.gpaByYear)
             Text(error ?? "Optional. Two or more years set your grade trend.")
-                .foregroundStyle(error == nil ? Theme.muted : Theme.danger)
-        }
+                .foregroundStyle(error == nil ? Theme.mute : Theme.bad)
+        } }
         Section {
             ProfileLabeledField(label: "SAT", text: $draft.sat, prompt: "1400", keyboard: .numberPad)
             ProfileLabeledField(label: "Note", text: $draft.satNote, prompt: "790 M / 750 EBRW")
         } header: {
-            Text("SAT")
-        } footer: {
+            SectionTitle("SAT")
+        } footer: { SectionNote {
             Text(ProfileRules.satError(draft.sat) ?? "Optional. A whole number from 400 to 1600. Add a note like \"Test optional\".")
-                .foregroundStyle(ProfileRules.satError(draft.sat) == nil ? Theme.muted : Theme.danger)
-        }
+                .foregroundStyle(ProfileRules.satError(draft.sat) == nil ? Theme.mute : Theme.bad)
+        } }
     }
 
     private func yearBinding(_ key: String) -> Binding<String> {
@@ -133,6 +132,7 @@ struct ProfileLabeledField: View {
         LabeledContent(label) {
             TextField(label, text: $text, prompt: Text(prompt))
                 .keyboardType(keyboard)
+                .textFieldStyle(.plain)
                 .multilineTextAlignment(.trailing)
         }
     }

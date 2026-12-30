@@ -25,25 +25,25 @@ struct ActivityEditorSheet: View {
                 ProfileLabeledField(label: "Hours per week", text: optional(\.hpw), prompt: "8", keyboard: .decimalPad)
                 ProfileLabeledField(label: "Weeks per year", text: optional(\.wpy), prompt: "30", keyboard: .decimalPad)
                 Toggle("Continue in college", isOn: Binding(get: { activity.college ?? false }, set: { activity.college = $0 }))
-            } footer: {
-                if let e = timeError { Text(e).foregroundStyle(Theme.danger) }
-            }
+            } footer: { SectionNote {
+                if let e = timeError { Text(e).foregroundStyle(Theme.bad) }
+            } }
             Section {
                 TextField("What you did and what came of it", text: optional(\.desc), axis: .vertical)
                     .lineLimit(3...8)
             } header: {
-                Text("Short description")
-            } footer: {
+                SectionTitle("Short description")
+            } footer: { SectionNote {
                 ProfileDescriptionCounter(text: activity.desc ?? "")
-            }
+            } }
             Section {
                 TextField("One per line", text: $accomplishments, axis: .vertical)
                     .lineLimit(3...10)
             } header: {
-                Text("Additional accomplishments")
-            } footer: {
+                SectionTitle("Additional accomplishments")
+            } footer: { SectionNote {
                 Text("Keep details here while you refine the short description.")
-            }
+            } }
         }
         .onAppear {
             guard !loaded else { return }
@@ -81,9 +81,9 @@ struct ProfileDescriptionCounter: View {
             Text(remaining < 0 ? "\(-remaining) over the Common App limit" : "Common App limit")
             Spacer()
             Text("\(text.count)/\(ProfileRules.descriptionLimit)")
-                .font(.forgeNumber(.footnote, weight: .semibold))
+                .font(.forge(.footnote, weight: .semibold)).monospacedDigit()
         }
-        .foregroundStyle(remaining < 0 ? Theme.danger : remaining <= 15 ? Theme.amber : Theme.muted)
+        .foregroundStyle(remaining < 0 ? Theme.bad : remaining <= 15 ? Theme.warn : Theme.mute)
         .accessibilityElement(children: .combine)
     }
 }

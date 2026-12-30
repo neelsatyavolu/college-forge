@@ -27,14 +27,14 @@ struct ParentOverviewSections: View {
                 Text(total > 0
                      ? "No missing documents, overdue applications or open reminders in this view."
                      : "No applications shared yet. Schools will appear here when \(name) adds them.")
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Theme.mute)
             }
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 Button { pick(row.tab) } label: { attentionRow(row) }
                     .buttonStyle(.plain)
             }
             if plan.attention.count > 4 {
-                Button(showsAll ? "Show fewer" : "Show all \(plan.attention.count) items") { showsAll.toggle() }
+                Button(showsAll ? "Show fewer" : "Show all \(plan.attention.count) items") { withMotion { showsAll.toggle() } }.buttonStyle(.forgeLink)
             }
         } header: {
             header("Needs attention", action: "View progress") { pick(.progress) }
@@ -46,16 +46,18 @@ struct ParentOverviewSections: View {
             if let app = row.app {
                 SchoolLogo(name: app.name, url: config.resolve(app.logo), size: 32)
             } else {
-                Image(systemName: "flag").foregroundStyle(Theme.coral).frame(width: 32)
+                Image(systemName: "flag").foregroundStyle(Theme.warn).frame(width: 32)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(row.title).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-                let detail = [row.app?.name, row.detail].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-                if !detail.isEmpty { Text(detail).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted) }
+            SideBySide(alignment: .center, spacing: Theme.Spacing.sm) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(row.title).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
+                    let detail = [row.app?.name, row.detail].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+                    if !detail.isEmpty { Text(detail).font(.forge(.subheadline)).foregroundStyle(Theme.mute) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(row.actionLabel).font(.forge(.subheadline)).foregroundStyle(Theme.ink)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Text(row.actionLabel).font(.forgeSans(.subheadline)).foregroundStyle(Theme.accent)
-            Image(systemName: "chevron.right").font(.forgeSans(.caption).weight(.semibold)).foregroundStyle(Theme.mutedSoft)
+            Image(systemName: "chevron.right").font(.forge(.caption, weight: .semibold)).foregroundStyle(Theme.mute)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -66,55 +68,55 @@ struct ParentOverviewSections: View {
         let updates = Array((plan.posted + plan.opened).prefix(3))
         return Section {
             if updates.isEmpty {
-                Text("Decisions appear here after \(name) opens or records them.").foregroundStyle(Theme.muted)
+                Text("Decisions appear here after \(name) opens or records them.").foregroundStyle(Theme.mute)
             }
             ForEach(updates) { app in
                 let result = ParentTabsLogic.outcome(app)
                 HStack(spacing: Theme.Spacing.sm) {
                     SchoolLogo(name: app.name, url: config.resolve(app.logo), size: 32)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(app.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-                        if result == nil { Text("\(name) opens this first.").font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted) }
+                    SideBySide(alignment: .center, spacing: Theme.Spacing.sm) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(app.name).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
+                            if result == nil { Text("\(name) opens this first.").font(.forge(.subheadline)).foregroundStyle(Theme.mute) }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Badge(text: result?.label ?? "Posted", tone: result?.status.tone ?? Theme.ink, showsDot: true)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Badge(text: result?.label ?? "Posted", tone: result?.status.tone ?? Theme.accent, showsDot: true)
                 }
                 .accessibilityElement(children: .combine)
             }
         } header: {
             header("Decisions", action: "View decisions") { pick(.decisions) }
-        } footer: {
+        } footer: { SectionNote {
             if !plan.waiting.isEmpty {
                 Text("Waiting to hear from \(plan.waiting.count) \(plan.waiting.count == 1 ? "school" : "schools").")
             }
-        }
+        } }
     }
 
     private func header(_ title: String, action: String, perform: @escaping () -> Void) -> some View {
-        HStack {
-            Text(title)
-            Spacer()
-            Button(action, action: perform).font(.forgeSans(.subheadline)).textCase(nil)
-        }
+        SectionHeader(title: title, actionTitle: action, action: perform)
     }
 }
 
 /// The dated rows shared by Overview and Dates.
 struct ParentDateRows: View {
     let rows: [ParentTabsLogic.DateRow]
+    /// Wide enough for "Jan 2, 2027", so every title starts at the same edge.
+    @ScaledMetric(relativeTo: .footnote) private var dateWidth: CGFloat = 78
 
     var body: some View {
-        if rows.isEmpty { Text("No upcoming dates have been shared.").foregroundStyle(Theme.muted) }
+        if rows.isEmpty { Text("No upcoming dates have been shared.").foregroundStyle(Theme.mute) }
         ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-            HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
-                Text(ForgeDates.short(row.date)).font(.forgeSans(.footnote)).monospacedDigit().foregroundStyle(Theme.muted)
-                    .frame(minWidth: 56, alignment: .leading)
+            SideBySide(spacing: Theme.Spacing.sm) {
+                Text(ForgeDates.short(row.date)).font(.forge(.footnote)).monospacedDigit().foregroundStyle(Theme.mute)
+                    .frame(minWidth: dateWidth, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.title).foregroundStyle(Theme.ink)
-                    if !row.detail.isEmpty { Text(row.detail).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted) }
+                    if !row.detail.isEmpty { Text(row.detail).font(.forge(.subheadline)).foregroundStyle(Theme.mute) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Text(ForgeDates.relative(row.date)).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                Text(ForgeDates.relative(row.date)).font(.forge(.caption)).foregroundStyle(Theme.mute)
             }
             .accessibilityElement(children: .combine)
         }
@@ -131,18 +133,18 @@ struct ParentAidBySchoolSection: View {
             ForEach(schools) { school in
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(school.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-                        Text(ParentAidForms.forms(school)).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                        Text(school.name).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
+                        Text(ParentAidForms.forms(school)).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     if let next = ParentAidForms.nextAidDeadline(school) {
-                        Text("Aid due \(next.date)").font(.forgeSans(.subheadline)).monospacedDigit().foregroundStyle(Theme.body)
+                        Text("Aid due \(next.date)").font(.forge(.subheadline)).monospacedDigit().foregroundStyle(Theme.body)
                     }
                 }
                 .accessibilityElement(children: .combine)
             }
         } header: {
-            Text("Aid forms by school · \(schools.count)")
+            SectionTitle("Aid forms by school · \(schools.count)")
         }
     }
 }

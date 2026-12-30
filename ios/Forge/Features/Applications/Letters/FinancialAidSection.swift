@@ -35,10 +35,10 @@ struct FinancialAidSection: View {
                 Button(savingNotes ? "Saving…" : "Save notes", action: saveNotes).disabled(savingNotes)
             }
         } header: {
-            ApplicationsSectionHeader(title: "Financial aid", count: nil, tone: nil)
-        } footer: {
+            ApplicationsSectionHeader(title: "Financial aid", count: nil)
+        } footer: { SectionNote {
             Text("Create FSA IDs early for you and a parent. Check each school's deadlines on the official sites.")
-        }
+        } }
     }
 
     private var notesBinding: Binding<String> {

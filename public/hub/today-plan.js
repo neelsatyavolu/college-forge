@@ -43,7 +43,7 @@
       href: "#essays/" + encodeURIComponent(s.id), action: s.step === "outline" ? "Open outline" : s.step === "final" ? "Review" : "Continue draft",
     }));
     const events = dates.months.flatMap(m => m.events).filter(e => e.kind !== "other-round").map(e => {
-      const app = apps.find(a => (e.slug && a.slug === e.slug) || a.name === e.title);
+      const app = apps.find(a => a.id === e.appId) || apps.find(a => (e.slug && a.slug === e.slug) || a.name === e.title);
       const title = e.kind === "decision" ? (e.sub.includes("estimated") ? "Estimated decision" : "Decision release")
         : e.kind === "deadline" ? "Application due" : app && e.sub ? e.sub : e.title;
       const href = e.kind === "decision" ? "#decisions" : app ? progressLink(app) : e.href || "#timeline/dates";

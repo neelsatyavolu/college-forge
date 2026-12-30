@@ -48,18 +48,18 @@ struct DatesView: View {
     private func row(_ item: WidgetItem) -> some View {
         HStack(alignment: .center, spacing: 10) {
             VStack(spacing: -1) {
-                Text(month(item.date)).font(.custom(ForgeFonts.Face.mono.family, fixedSize: 9).weight(.semibold)).foregroundStyle(item.tint)
-                Text(day(item.date)).font(.forgeNumber(.subheadline, weight: .bold)).foregroundStyle(Theme.ink)
+                Text(month(item.date)).font(.custom(ForgeFonts.Face.sans.family, fixedSize: 11).weight(.medium)).foregroundStyle(Theme.mute)
+                Text(day(item.date)).font(.forge(.subheadline, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.ink)
             }
-            .frame(width: 30)
+            .frame(width: 28)
             VStack(alignment: .leading, spacing: 0) {
-                Text(item.title).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(1)
-                Text(rowDetail(item)).font(.forgeSans(.caption)).foregroundStyle(Theme.muted).lineLimit(1)
+                Text(item.title).font(.forge(.subheadline, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1)
+                Text(rowDetail(item)).font(.forge(.caption)).foregroundStyle(Theme.mute).lineLimit(1)
             }
             Spacer(minLength: 4)
             Text(WidgetAgenda.when(item.date, now: entry.date))
-                .font(.forgeSans(.caption2).weight(.medium))
-                .foregroundStyle(item.tier <= 1 ? item.tint : Theme.mutedSoft)
+                .font(.forge(.caption2, weight: .medium))
+                .foregroundStyle(item.whenTone)
                 .lineLimit(1)
         }
     }
@@ -72,7 +72,7 @@ struct DatesView: View {
     }
 
     private func month(_ iso: String) -> String {
-        ForgeDates.day(iso)?.formatted(.dateTime.month(.abbreviated)).uppercased() ?? ""
+        ForgeDates.day(iso)?.formatted(.dateTime.month(.abbreviated)) ?? ""
     }
 
     private func day(_ iso: String) -> String {

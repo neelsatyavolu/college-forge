@@ -30,7 +30,7 @@ struct MoreChatView: View {
                     }
                     Color.clear.frame(height: 1).id(bottomID)
                 }
-                .padding(Theme.Spacing.md)
+                .padding(.horizontal, Theme.Spacing.gutter).padding(.vertical, Theme.Spacing.md)
             }
             .scrollDismissesKeyboard(.interactively)
             .defaultScrollAnchor(model.messages.isEmpty ? .top : .bottom)
@@ -41,27 +41,27 @@ struct MoreChatView: View {
             VStack(spacing: 0) {
                 if let note = model.saveNote, model.error == nil {
                     Text(note)
-                        .font(.forgeSans(.footnote))
-                        .foregroundStyle(Theme.muted)
+                        .font(.forge(.footnote))
+                        .foregroundStyle(Theme.mute)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, Theme.Spacing.md)
+                        .padding(.horizontal, Theme.Spacing.gutter)
                         .padding(.vertical, Theme.Spacing.xs)
                         .background(Theme.canvas)
                 }
                 MoreChatComposer(model: model) { send(nil) }
             }
         }
-        .navigationTitle("Copilot")
+        .forgeBar("Copilot")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .principal) {
+            ForgeBarItem(placement: .principal) {
                 VStack(spacing: 0) {
-                    Text("Copilot").font(.forgeSans(.headline, weight: .semibold))
-                    Text(model.headerLabel).font(.forgeSans(.caption)).foregroundStyle(model.canSend ? Theme.muted : Theme.coral)
+                    Text("Copilot").font(.forge(.headline, weight: .semibold))
+                    Text(model.headerLabel).font(.forge(.caption)).foregroundStyle(model.canSend ? Theme.mute : Theme.warn)
                 }
                 .accessibilityElement(children: .combine)
             }
-            ToolbarItemGroup(placement: .topBarTrailing) {
+            ForgeBarItem(placement: .topBarTrailing) {
                 Button("History", systemImage: "clock.arrow.circlepath") { showHistory = true }
                 Button("New chat", systemImage: "square.and.pencil") { model.clear() }
                     .disabled(model.messages.isEmpty || model.isSending)
@@ -72,6 +72,7 @@ struct MoreChatView: View {
                 .presentationDetents([.medium, .large])
         }
         .background(Theme.canvas.ignoresSafeArea())
+        .easesChanges()
         .task { await model.loadStatus() }
     }
 
@@ -97,27 +98,24 @@ private struct MoreChatIntro: View {
             HStack(alignment: .top, spacing: Theme.Spacing.sm) {
                 ForgeMark(size: 28)
                 Text(MoreChatSuggestions.intro(for: workspace))
-                    .font(.forgeSans(.body))
+                    .font(.forge(.body))
                     .foregroundStyle(Theme.body)
             }
-            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                Eyebrow(text: "Try")
+            VStack(alignment: .leading, spacing: 0) {
+                SectionTitle("Try asking").padding(.top, Theme.Spacing.sm).padding(.bottom, Theme.Spacing.xxs)
                 ForEach(MoreChatSuggestions.prompts(for: workspace), id: \.self) { prompt in
                     Button { send(prompt) } label: {
-                        HStack(alignment: .top) {
-                            Text(prompt).multilineTextAlignment(.leading)
-                            Spacer(minLength: Theme.Spacing.xs)
-                            Image(systemName: "arrow.up.circle").foregroundStyle(Theme.accent)
-                        }
-                        .font(.forgeSans(.subheadline))
-                        .foregroundStyle(Theme.ink)
-                        .padding(Theme.Spacing.sm)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 0.5))
+                        Text(prompt)
+                            .font(.forge(.subheadline, weight: .medium))
+                            .foregroundStyle(enabled ? Theme.ink : Theme.mute)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, Theme.Spacing.sm)
+                            .overlay(alignment: .bottom) { Theme.line.frame(height: 1) }
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .disabled(!enabled)
-                    .opacity(enabled ? 1 : 0.5)
                 }
             }
         }
@@ -132,10 +130,10 @@ private struct MoreChatConnectCard: View {
 
     var body: some View {
         Card {
-            Text("Connect an AI to start").font(.forgeSans(.headline, weight: .semibold)).foregroundStyle(Theme.ink)
+            Text("Connect an AI to start").font(.forge(.headline, weight: .semibold)).foregroundStyle(Theme.ink)
             Text("The copilot runs on your own Grok or ChatGPT account. The rest of Forge works without AI.")
-                .font(.forgeSans(.subheadline))
-                .foregroundStyle(Theme.muted)
+                .font(.forge(.subheadline))
+                .foregroundStyle(Theme.mute)
             Button("Set up AI providers", action: open)
                 .buttonStyle(.forgePrimary)
                 .fixedSize()
@@ -152,10 +150,10 @@ private struct MoreChatProgress: View {
         HStack(spacing: Theme.Spacing.xs) {
             ProgressView().controlSize(.small)
             Text(text.isEmpty ? "Working…" : text)
-                .font(.forgeSans(.footnote))
-                .foregroundStyle(Theme.muted)
+                .font(.forge(.footnote))
+                .foregroundStyle(Theme.mute)
                 .contentTransition(.opacity)
-                .animation(.easeInOut, value: text)
+                .motion(value: text)
         }
         .accessibilityElement(children: .combine)
     }

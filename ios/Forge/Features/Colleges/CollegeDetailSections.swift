@@ -21,20 +21,20 @@ struct CollegeDetailHero: View {
                     .clipped()
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     CollegePhotoCreditLine(credit: extras?.credit)
-                    Eyebrow(text: eyebrow)
+                    GroupLabel(text: eyebrow)
                     Text(college.name)
-                        .font(.forgeDisplay(.title))
+                        .font(.forgeTitle(.title))
                         .foregroundStyle(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     let place = CollegesFormat.place(college)
                     if !place.isEmpty {
-                        Text(place).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                        Text(place).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
                     }
                     badges
                 }
                 .padding(Theme.Spacing.md)
             }
-            .listRowInsets(EdgeInsets())
+            .forgeListControl()
         }
     }
 
@@ -43,7 +43,7 @@ struct CollegeDetailHero: View {
         if college.verdict != nil || college.tier?.isPlanning == true || !tags.isEmpty || college.priority == true {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Theme.Spacing.xs) {
-                    if college.priority == true { Badge(text: "Priority", tone: Theme.coral) }
+                    if college.priority == true { Badge(text: "Priority", showsDot: false) }
                     // With a tier set, a verdict that only names a tier is stale or repeats it.
                     if let verdict = college.verdict, !verdict.label.isEmpty,
                        college.tier?.isPlanning != true || CollegesSchoolPage.showsVerdict(verdict) {
@@ -65,7 +65,7 @@ struct CollegeAdmissionsSection: View {
     let college: College
 
     var body: some View {
-        Section("Admissions") {
+        Section(header: SectionTitle("Admissions")) {
             row("Admit rate", college.admit)
             row("SAT middle 50%", college.satRange)
             row("ACT middle 50%", college.act)
@@ -76,7 +76,7 @@ struct CollegeAdmissionsSection: View {
 
     private func row(_ label: String, _ value: String?) -> some View {
         LabeledValueRow(label: label, value: value ?? "")
-            .font(.forgeNumber(.body, weight: .regular))
+            .font(.forge(.body, weight: .regular)).monospacedDigit()
     }
 }
 
@@ -104,7 +104,7 @@ struct CollegeGlanceSection: View {
         let website = college.url.flatMap(URL.init(string:))
         let calculator = college.priceCalcUrl.flatMap(URL.init(string:))
         if !rows.isEmpty || website != nil || calculator != nil {
-            Section("At a glance") {
+            Section(header: SectionTitle("At a glance")) {
                 ForEach(rows, id: \.0) { LabeledValueRow(label: $0.0, value: $0.1) }
                 if let website {
                     Link(destination: website) { Label("College website", systemImage: "safari") }
@@ -133,18 +133,18 @@ struct CollegeCostSection: View {
             row("Median earnings, 10 yrs", college.earnings)
         } header: {
             HStack {
-                Text("Cost & outcomes")
+                SectionTitle("Cost & outcomes")
                 Spacer()
                 if isLoading { ProgressView().controlSize(.mini) }
             }
-        } footer: {
+        } footer: { SectionNote {
             Text("Average net price is what families paid after grants, not your aid offer. Use the college’s net price calculator for an estimate.")
-        }
+        } }
     }
 
     private func row(_ label: String, _ value: String?) -> some View {
         LabeledValueRow(label: label, value: value ?? "")
-            .font(.forgeNumber(.body, weight: .regular))
+            .font(.forge(.body, weight: .regular)).monospacedDigit()
     }
 }
 
@@ -162,8 +162,8 @@ struct CollegePlansSection: View {
                 ExploreDeadlineRows(deadlines: fromNotes)
             } else if plans.isEmpty, deadlines.isEmpty {
                 Text("Plan-specific admit rates and deadlines aren’t in the federal dataset. The overall admit rate (\(CollegesFormat.dash(college.admit))) describes a past applicant pool, not your odds. Confirm plans and deadlines on the college’s admissions website.")
-                    .font(.forgeSans(.subheadline))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.subheadline))
+                    .foregroundStyle(Theme.mute)
             }
             ForEach(Array(plans.enumerated()), id: \.offset) { _, plan in
                 LabeledValueRow(label: "\(plan.plan) admit rate", value: plan.rate)
@@ -172,10 +172,10 @@ struct CollegePlansSection: View {
                 LabeledValueRow(label: "\(deadline.plan) deadline", value: deadline.date, systemImage: "calendar")
             }
         } header: {
-            Text("Admission plans & deadlines")
-        } footer: {
+            SectionTitle("Admission plans & deadlines")
+        } footer: { SectionNote {
             if !fromNotes.isEmpty { Text("From the college’s site, via Forge’s notes.") }
-        }
+        } }
     }
 }
 
@@ -187,17 +187,17 @@ struct CollegeTransferSection: View {
         Section {
             ExploreSwitchingRows(switching: switching)
             if let transfer = college.transfer, !transfer.isEmpty {
-                Text(transfer).font(.forgeSans(.subheadline)).foregroundStyle(Theme.ink)
+                Text(transfer).font(.forge(.subheadline)).foregroundStyle(Theme.ink)
             } else if switching.isEmpty {
                 Text("Check \(college.short.isEmpty ? college.name : college.short)’s official department and admissions pages for restrictions on changing majors or colleges.")
-                    .font(.forgeSans(.subheadline))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.subheadline))
+                    .foregroundStyle(Theme.mute)
             }
         } header: {
-            Text(switching.isEmpty ? "Switching majors" : "Switching majors · Forge’s read of each school’s rules")
-        } footer: {
+            SectionTitle(switching.isEmpty ? "Switching majors" : "Switching majors · Forge’s read of each school’s rules")
+        } footer: { SectionNote {
             Text("A dash means the data is unavailable. Verify testing policies and deadlines for your application year.")
                 .padding(.bottom, Theme.Spacing.md)
-        }
+        } }
     }
 }

@@ -1,6 +1,16 @@
 import SwiftUI
 
-private let noEssays = "No essays to plan. Add schools to your list, and their prompts will appear on the Essays tab and here."
+/// What the plan shows before there is a school with prompts.
+struct NoEssaysToPlan: View {
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        EmptyStateView(systemImage: "pencil.line", title: "No essays to plan",
+                       message: "Add schools to your list, and their prompts will appear on the Essays tab and here.",
+                       actionTitle: "Find colleges") { router.selectedTab = .colleges }
+            .forgeListControl()
+    }
+}
 
 /// This week: each outline, draft and final pass on the day it's due, what to start now that's due later, and
 /// the next deadline and aid date.
@@ -17,16 +27,16 @@ struct TimelineWeekPanel: View {
                 Button { select(.rounds) } label: {
                     HStack {
                         Text("**\(TimelineDates.plural(rounds, "school"))** still need\(rounds == 1 ? "s" : "") a round. Until you pick one, the plan aims for the earliest.")
-                            .font(.forgeSans(.subheadline))
+                            .font(.forge(.subheadline))
                             .foregroundStyle(Theme.ink)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        Text("Pick rounds").font(.forgeSans(.subheadline).weight(.semibold))
+                        Text("Pick rounds").font(.forge(.subheadline, weight: .semibold))
                     }
                 }
             }
         }
         if plan.groups.isEmpty {
-            Section { TimelineNote(LocalizedStringKey(noEssays)) }
+            NoEssaysToPlan()
         } else {
             let split = TimelineSteps.week(plan, week: week)
             Section {
@@ -40,20 +50,20 @@ struct TimelineWeekPanel: View {
                 NextDates(content: content)
             } header: {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("This week")
+                    SectionTitle("This week")
                     Spacer()
                     Text("\(TimelineDates.shortDate(week.start)) – \(TimelineDates.shortDate(week.end))\(week.words > 0 ? " · about \(week.words.formatted()) words" : "")")
-                        .font(.forgeNumber(.caption))
-                        .textCase(nil)
+                        .font(.forge(.caption, weight: .medium)).monospacedDigit()
+                        
                 }
             }
             ForEach(split.due) { day in
-                Section(TimelineDates.dayHeading(day.date, today: content.today)) {
+                Section(header: SectionTitle(TimelineDates.dayHeading(day.date, today: content.today))) {
                     ForEach(day.steps) { TimelineStepRow(step: $0, today: content.today) }
                 }
             }
             if !split.ahead.isEmpty {
-                Section("Start this week, due later") {
+                Section(header: SectionTitle("Start this week, due later")) {
                     ForEach(split.ahead) { AheadRow(item: $0) }
                 }
             }
@@ -75,7 +85,7 @@ private struct NextDates: View {
                 Text("\(next.title) · \(deadline.plan) · \(TimelineDates.shortDate(deadline.date)) (\(TimelineDates.daysLabel(TimelineDates.dayDiff(today, deadline.date))))")
                     .multilineTextAlignment(.trailing)
             }
-            .font(.forgeSans(.subheadline))
+            .font(.forge(.subheadline))
         }
         if let aid = content.upcomingAid.first {
             let what = aid.kind == .aid ? (aid.form?.form ?? aid.sub) : aid.sub
@@ -83,7 +93,7 @@ private struct NextDates: View {
                 Text("\(what) for \(aid.title) · \(TimelineDates.shortDate(aid.date)) (\(TimelineDates.daysLabel(TimelineDates.dayDiff(today, aid.date))))")
                     .multilineTextAlignment(.trailing)
             }
-            .font(.forgeSans(.subheadline))
+            .font(.forge(.subheadline))
         }
     }
 }
@@ -98,12 +108,12 @@ private struct AheadRow: View {
                 TimelineStepChip(step: item.step)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.label).foregroundStyle(Theme.ink)
-                    Text(item.school).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                    Text(item.school).font(.forge(.footnote)).foregroundStyle(Theme.mute)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text("due \(TimelineDates.weekday(item.by)), \(TimelineDates.shortDate(item.by))")
-                    .font(.forgeNumber(.caption))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.caption, weight: .medium)).monospacedDigit()
+                    .foregroundStyle(Theme.mute)
             }
         }
         .tint(Theme.ink)

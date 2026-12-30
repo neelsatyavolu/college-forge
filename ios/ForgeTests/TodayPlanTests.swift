@@ -101,4 +101,13 @@ struct TodayPlanTests {
         #expect(summary.submitted == 1)
         #expect(summary.total == 3)
     }
+
+    /// An application saved by full name only still keeps its dates when the college goes by a short name.
+    @Test func matchesAnApplicationWithoutASlugToACollegeWithAShortName() throws {
+        let college = Self.merged(Self.college, ["short": "Alpha"])
+        var tracked = Self.app
+        tracked["slug"] = nil
+        let plan = try Self.plan(Self.merged(Self.ws, ["colleges": [college]]), [tracked])
+        #expect(plan.events.first { $0.kind == .deadline }?.appID == "a")
+    }
 }

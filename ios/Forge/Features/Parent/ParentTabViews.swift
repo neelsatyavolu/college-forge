@@ -6,34 +6,10 @@ struct ParentTabBar: View {
     @Binding var selection: ParentTab
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Theme.Spacing.xs) {
-                ForEach(tabs, id: \.tab) { item in
-                    chip(item.tab, count: item.count)
-                }
-            }
-            .padding(.vertical, Theme.Spacing.xxs)
-        }
-    }
-
-    private func chip(_ tab: ParentTab, count: Int?) -> some View {
-        let selected = tab == selection
-        return Button {
-            selection = tab
-            Haptics.selection()
-        } label: {
-            HStack(spacing: Theme.Spacing.xxs) {
-                Text(tab.label)
-                if let count { Text("\(count)").monospacedDigit().foregroundStyle(selected ? Theme.canvas.opacity(0.8) : Theme.muted) }
-            }
-            .font(.forgeSans(.subheadline).weight(.medium))
-            .foregroundStyle(selected ? Theme.canvas : Theme.ink)
-            .padding(.horizontal, Theme.Spacing.sm)
-            .padding(.vertical, Theme.Spacing.xs)
-            .background(selected ? Theme.ink : Theme.fill, in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
+        ForgeSegments(
+            label: "Sections", selection: $selection, options: tabs.map { ($0.tab, $0.tab.label) },
+            counts: Dictionary(uniqueKeysWithValues: tabs.compactMap { item in item.count.map { (item.tab, $0) } })
+        )
     }
 }
 
@@ -51,30 +27,30 @@ struct ParentApplicationRow: View {
             HStack(spacing: Theme.Spacing.sm) {
                 SchoolLogo(name: app.name, url: logo, size: 36)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(app.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-                    Text(subtitle).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                    Text(app.name).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
+                    Text(subtitle).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if app.decision.state == .hidden {
-                    Badge(text: "Posted", tone: Theme.coral)
+                    Badge(text: "Posted", tone: Theme.warn)
                 } else {
                     StatusBadge(status: app.status)
                 }
             }
             if app.decision.state == .revealed || app.decision.state == .recorded, !app.decision.portalText.isEmpty {
-                Text(app.decision.portalText).font(.forgeSans(.subheadline)).foregroundStyle(Theme.ink)
+                Text(app.decision.portalText).font(.forge(.subheadline)).foregroundStyle(Theme.ink)
             } else if let portal = app.portal, !portal.statusText.isEmpty {
-                Text(portal.statusText).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body).lineLimit(3)
+                Text(portal.statusText).font(.forge(.subheadline)).foregroundStyle(Theme.body).lineLimit(3)
             }
             if let odds { chance(odds) }
             if !app.missing.isEmpty {
                 Label("\(app.missing.count) missing: \(app.missing.joined(separator: ", "))", systemImage: "exclamationmark.circle")
-                    .font(.forgeSans(.subheadline))
-                    .foregroundStyle(Theme.amber)
+                    .font(.forge(.subheadline))
+                    .foregroundStyle(Theme.warn)
             }
             ForEach(app.followUps) { followUp in
-                Label(followUp.due.isEmpty ? followUp.text : "\(followUp.text) · \(followUp.due)", systemImage: "circle")
-                    .font(.forgeSans(.subheadline))
+                Label(followUp.due.isEmpty ? followUp.text : "\(followUp.text) · \(ForgeDates.short(followUp.due))", systemImage: "circle")
+                    .font(.forge(.subheadline))
                     .foregroundStyle(Theme.body)
             }
         }
@@ -91,12 +67,12 @@ struct ParentApplicationRow: View {
 
     private func chance(_ odds: AdmissionOdds) -> some View {
         HStack(spacing: Theme.Spacing.xs) {
-            Text("\(odds.percent)% chance").font(.forgeSans(.subheadline).weight(.medium)).monospacedDigit().foregroundStyle(Theme.ink)
-            Text("\(odds.low)–\(odds.high)%").font(.forgeSans(.subheadline)).monospacedDigit().foregroundStyle(Theme.muted)
+            Text("\(odds.percent)% chance").font(.forge(.subheadline, weight: .medium)).monospacedDigit().foregroundStyle(Theme.ink)
+            Text("\(odds.low)–\(odds.high)%").font(.forge(.subheadline)).monospacedDigit().foregroundStyle(Theme.mute)
             if hasReasons {
                 Button("Why") { showOdds = true }
-                    .font(.forgeSans(.subheadline))
-                    .buttonStyle(.borderless)
+                    .font(.forge(.subheadline))
+                    .buttonStyle(.forgeLink)
             }
         }
         .accessibilityElement(children: .combine)

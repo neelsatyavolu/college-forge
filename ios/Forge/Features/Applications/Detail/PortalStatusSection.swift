@@ -13,8 +13,8 @@ struct PortalStatusSection: View {
             summary
             if let failure = app.lastFailure, app.portal?.ok != false {
                 Label("Latest check didn't finish: \(failure.error) (\(ForgeDates.ago(milliseconds: failure.at))). Showing the last good check.", systemImage: "exclamationmark.triangle")
-                    .font(.forgeSans(.subheadline))
-                    .foregroundStyle(Theme.danger)
+                    .font(.forge(.subheadline))
+                    .foregroundStyle(Theme.bad)
             }
             if checks.duoAppID == app.id {
                 DuoWaitingRow(code: checks.duoCode)
@@ -51,13 +51,12 @@ struct PortalStatusSection: View {
                 }
             }
         } header: {
-            Text("Portal")
-        } footer: {
+            SectionTitle("Portal")
+        } footer: { SectionNote {
             if app.hasSavedPassword {
                 Text("Forge signs in to check this portal on your check schedule when automatic checks are on.")
             }
-        }
-        .sheet(isPresented: $updatingLogin) { PortalLoginSheet(app: app) }
+        } }
     }
 
     /// The student's own open/closed choice; nil until they tap, so it opens when something is missing.
@@ -90,25 +89,26 @@ struct PortalStatusSection: View {
             if portal.ok {
                 VStack(alignment: .leading, spacing: 2) {
                     if !portal.statusText.isEmpty {
-                        Text("“\(portal.statusText)”").font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                        Text("“\(portal.statusText)”").font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
                     }
                     if !portal.update.isEmpty {
-                        Text(portal.update).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                        Text(portal.update).font(.forge(.subheadline)).foregroundStyle(Theme.body)
                     }
-                    Text("Checked \(ForgeDates.ago(milliseconds: portal.checkedAt))").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                    Text("Checked \(ForgeDates.ago(milliseconds: portal.checkedAt))").font(.forge(.footnote)).foregroundStyle(Theme.mute)
                 }
             } else {
                 Label("\(PortalPresentation.errorText(portal)) · tried \(ForgeDates.ago(milliseconds: portal.checkedAt))", systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(Theme.danger)
+                    .foregroundStyle(Theme.bad)
                 // A login problem opens the login form, in place of the service's "update it on the school's page".
                 if PortalPresentation.isLoginProblem(portal) {
                     Button { updatingLogin = true } label: { Label("Update login", systemImage: "key") }
+                        .sheet(isPresented: $updatingLogin) { PortalLoginSheet(app: app) }
                 }
             }
         } else if app.login != nil {
-            Text("Login saved. The next check fills this in.").foregroundStyle(Theme.muted)
+            Text("Login saved. The next check fills this in.").foregroundStyle(Theme.mute)
         } else {
-            Text("Save the portal login below and Forge will check it for you.").foregroundStyle(Theme.muted)
+            Text("Save the portal login below and Forge will check it for you.").foregroundStyle(Theme.mute)
         }
     }
 }
@@ -121,8 +121,8 @@ private struct DuoWaitingRow: View {
         HStack(spacing: Theme.Spacing.sm) {
             if let code {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(code).font(.forgeNumber(.title, weight: .semibold)).foregroundStyle(Theme.ink).textSelection(.enabled)
-                    Text("Enter this in Duo Mobile to approve the push.").font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                    Text(code).font(.forge(.title, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.ink).textSelection(.enabled).isSecret()
+                    Text("Enter this in Duo Mobile to approve the push.").font(.forge(.subheadline)).foregroundStyle(Theme.body)
                 }
             } else {
                 Text("Sending a Duo push to your phone…").foregroundStyle(Theme.body)
@@ -167,23 +167,22 @@ private struct PortalChecklistRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
-            Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(item.done ? Theme.success : (item.optional || notDueYet ? Theme.mutedSoft : Theme.amber))
+            TickMark(isOn: item.done)
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.item).foregroundStyle(Theme.ink)
                 let detail = [item.status, ForgeDates.short(item.date), item.optional ? "Optional" : ""].filter { !$0.isEmpty }
                 if missing {
                     // "Missing" sits under the name rather than in a trailing badge, so long names wrap freely.
                     Text(detail.isEmpty ? "Missing" : "Missing · \(detail.joined(separator: " · "))")
-                        .font(.forgeSans(.footnote).weight(.medium))
-                        .foregroundStyle(Theme.amber)
+                        .font(.forge(.footnote, weight: .medium))
+                        .foregroundStyle(Theme.warn)
                 } else if notDueYet {
                     // Muted, not amber: mid-year grades can't be sent before first semester ends.
                     Text(([PortalPresentation.notDueNote] + detail).joined(separator: " · "))
-                        .font(.forgeSans(.footnote))
-                        .foregroundStyle(Theme.muted)
+                        .font(.forge(.footnote))
+                        .foregroundStyle(Theme.mute)
                 } else if !detail.isEmpty {
-                    Text(detail.joined(separator: " · ")).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                    Text(detail.joined(separator: " · ")).font(.forge(.footnote)).foregroundStyle(Theme.mute)
                 }
             }
         }

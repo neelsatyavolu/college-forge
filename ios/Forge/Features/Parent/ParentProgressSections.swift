@@ -14,7 +14,7 @@ struct ParentProgressSections: View {
         let progress = ParentProgress(tracker: data.progress)
         let current = progress.tabs.contains { $0.tab == tab } ? tab : .overview
         if data.progress.apps.isEmpty {
-            Section { Text("No applications yet.").foregroundStyle(Theme.muted) }
+            Section { Text("No applications yet.").foregroundStyle(Theme.mute) }
             flags
         } else {
             Section {
@@ -24,26 +24,17 @@ struct ParentProgressSections: View {
                     }
                     .pickerStyle(.menu)
                 }
-                HStack(spacing: Theme.Spacing.xs) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(Theme.muted).accessibilityHidden(true)
-                    TextField("Find a school", text: $query)
-                        .autocorrectionDisabled()
-                        .submitLabel(.search)
-                    if !query.isEmpty {
-                        Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.mutedSoft) }
-                            .buttonStyle(.borderless)
-                            .accessibilityLabel("Clear search")
-                    }
-                }
-            } footer: {
+                ForgeSearchField(text: $query, prompt: "Find a school")
+                    .listRowSeparator(.hidden)
+            } footer: { SectionNote {
                 if !searching, current == .overview {
                     Text(progress.summary.headline(flags: data.progress.flags.count)).monospacedDigit()
                 }
-            }
+            } }
             if searching {
                 let found = progress.search(query)
                 Section {
-                    if found.isEmpty { Text("No school matches “\(query.trimmingCharacters(in: .whitespaces))”.").foregroundStyle(Theme.muted) }
+                    if found.isEmpty { Text("No school matches “\(query.trimmingCharacters(in: .whitespaces))”.").foregroundStyle(Theme.mute) }
                     rows(found)
                 }
             } else {
@@ -59,15 +50,15 @@ struct ParentProgressSections: View {
 
     @ViewBuilder private var flags: some View {
         if !data.progress.flags.isEmpty {
-            Section("Flags") {
+            Section(header: SectionTitle("Flags")) {
                 ForEach(data.progress.flags) { flag in
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(flag.text).foregroundStyle(Theme.ink)
-                            if !flag.scope.isEmpty { Text(flag.scope).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted) }
+                            if !flag.scope.isEmpty { Text(flag.scope).font(.forge(.footnote)).foregroundStyle(Theme.mute) }
                         }
                     } icon: {
-                        Image(systemName: "flag.fill").foregroundStyle(Theme.coral)
+                        Image(systemName: "flag.fill").foregroundStyle(Theme.warn)
                     }
                 }
             }
@@ -77,11 +68,11 @@ struct ParentProgressSections: View {
     @ViewBuilder private func overview(_ summary: ProgressSummary) -> some View {
         flags
         if !summary.attention.isEmpty {
-            Section("Needs attention · \(summary.attention.count)") { rows(summary.attention) }
+            Section(header: SectionTitle("Needs attention · \(summary.attention.count)")) { rows(summary.attention) }
         }
-        Section(summary.nextUp.isEmpty ? "Next up" : "Next up · \(summary.nextUp.count)") {
+        Section(header: SectionTitle(summary.nextUp.isEmpty ? "Next up" : "Next up · \(summary.nextUp.count)")) {
             if summary.nextUp.isEmpty {
-                Text("Every application is in. Decisions and follow-ups show up here as they come.").foregroundStyle(Theme.muted)
+                Text("Every application is in. Decisions and follow-ups show up here as they come.").foregroundStyle(Theme.mute)
             }
             rows(summary.nextUp)
         }
@@ -109,16 +100,16 @@ struct ParentProgressSections: View {
         return HStack(alignment: .top, spacing: Theme.Spacing.sm) {
             SchoolLogo(name: app.name, url: config.resolve(app.logo), size: 36)
             VStack(alignment: .leading, spacing: 2) {
-                Text(app.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                Text(app.name).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
                 let line = [app.round.short, detail].filter { !$0.isEmpty }.joined(separator: " · ")
-                if !line.isEmpty { Text(line).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted) }
-                if !hidden, !app.decisionNote.isEmpty { Text(app.decisionNote).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body) }
+                if !line.isEmpty { Text(line).font(.forge(.subheadline)).foregroundStyle(Theme.mute) }
+                if !hidden, !app.decisionNote.isEmpty { Text(app.decisionNote).font(.forge(.subheadline)).foregroundStyle(Theme.body) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if !hidden, let outcome {
                 Badge(text: outcome.label, tone: outcome.status.tone)
             } else {
-                Badge(text: "Posted", tone: Theme.coral)
+                Badge(text: "Posted", tone: Theme.warn)
             }
         }
         .accessibilityElement(children: .combine)
@@ -128,11 +119,11 @@ struct ParentProgressSections: View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.followUp.text).foregroundStyle(Theme.ink)
-                Text(item.appName).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                Text(item.appName).font(.forge(.footnote)).foregroundStyle(Theme.mute)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Text(item.followUp.due.isEmpty ? "No date" : ForgeDates.short(item.followUp.due))
-                .font(.forgeNumber(.footnote)).foregroundStyle(Theme.muted)
+                .font(.forge(.footnote, weight: .medium)).monospacedDigit().foregroundStyle(Theme.mute)
         }
         .accessibilityElement(children: .combine)
     }

@@ -1,40 +1,53 @@
 import SwiftUI
 import UIKit
 
-/// Forge's look on iOS, taken from the web hub's live theme (public/hub/quad.css): warm paper and navy ink by
-/// day, deep navy by night, one accent the student picks (blue by default) for actions and links.
-/// Every color adapts to dark mode.
+/// Forge's look on iOS: "Highlight" (DESIGN.md). Cool white paper, navy ink, and one stroke of highlighter on the
+/// thing that matters now. Every color has a light and a dark value; the names match public/styles.css.
 enum Theme {
-    // MARK: Surfaces and text
+    // MARK: Planes
 
-    /// Page background (--canvas).
-    static let canvas = Color(light: 0xFAF7EF, dark: 0x101727)
-    /// Grouped sections and sidebars (--surface-soft).
-    static let surface = Color(light: 0xF4F1E9, dark: 0x172135)
-    /// Cards on the canvas (--surface-card).
-    static let card = Color(light: 0xFFFDF8, dark: 0x1E2B42)
-    /// Pressed or selected fills (--surface-cream-strong).
-    static let fill = Color(light: 0xEAE7DF, dark: 0x263650)
-    static let hairline = Color(light: 0xD5D5CF, dark: 0x354157)
+    /// The page.
+    static let canvas = Color(light: 0xFFFFFF, dark: 0x10131F)
+    /// Cards, wells, and fields on the page.
+    static let plane = Color(light: 0xF4F5FA, dark: 0x191D2E)
+    /// Pressed, selected, chips and progress tracks.
+    static let raised = Color(light: 0xE7E9F3, dark: 0x272C42)
+    /// Menus, dialogs and toasts.
+    static let float = Color(light: 0xFFFFFF, dark: 0x20253A)
 
-    static let ink = Color(light: 0x192239, dark: 0xF7F5EF)
-    static let body = Color(light: 0x333E53, dark: 0xD6DEEE)
-    static let muted = Color(light: 0x606777, dark: 0xABB8D0)
-    static let mutedSoft = Color(light: 0x666E7D, dark: 0xA0ACC3)
+    // MARK: Text
 
-    // MARK: Accents
+    /// Titles, values, links and the primary button.
+    static let ink = Color(light: 0x171C3A, dark: 0xF2F4FC)
+    static let body = Color(light: 0x3B415C, dark: 0xCBD0E2)
+    static let mute = Color(light: 0x5F6580, dark: 0x9BA2BB)
+    /// Disabled things only.
+    static let faint = Color(light: 0xA3A8BF, dark: 0x5B6284)
 
-    /// Actions, links, selection (--workspace-accent), in the accent the student chose in More.
-    static var accent: Color { AccentChoice.current.color }
-    /// Tinted fills behind accent text (--workspace-accent-soft).
-    static var accentSoft: Color { AccentChoice.current.softColor }
-    /// The web folds its old coral into the accent, so "needs you now" uses the accent too.
-    static var coral: Color { accent }
-    static let teal = Color(light: 0x006E65, dark: 0x68D9C6)
-    /// Warnings (--warning).
-    static let amber = Color(light: 0x8D5B0B, dark: 0xFFC373)
-    static let success = Color(light: 0x21704C, dark: 0x6FCE85)
-    static let danger = Color(light: 0xB43A3A, dark: 0xF08A8A)
+    /// Text and icons on a solid ink fill.
+    static let onPrimary = Color(light: 0xFFFFFF, dark: 0x171C3A)
+
+    // MARK: Lines
+
+    static let line = Color(light: 0xE0E3EE, dark: 0x292E44)
+    /// Checkbox outlines and link underlines.
+    static let lineStrong = Color(light: 0xC4C9DC, dark: 0x474E6B)
+
+    // MARK: The highlighter
+
+    /// The one accent: the next thing, today, something unopened, "you", and matched text (DESIGN.md). Always a fill
+    /// behind `onMark`, never a text color, a border or a button.
+    static var mark: Color { MarkerChoice.current.color }
+    static let onMark = Color(light: 0x171C3A, dark: 0x171C3A)
+
+    // MARK: State, always beside a word
+
+    static let good = Color(light: 0x1B7A4B, dark: 0x62C794)
+    static let warn = Color(light: 0x8F5A00, dark: 0xE3B04B)
+    static let bad = Color(light: 0xC0322B, dark: 0xF2887F)
+
+    /// The scattergram's waitlist blue, as on the website: it has to stay apart from the admit green.
+    static let waitlisted = Color(light: 0x5B7FD6, dark: 0x8EA7E8)
 
     // MARK: Layout
 
@@ -45,70 +58,66 @@ enum Theme {
         static let md: CGFloat = 16
         static let lg: CGFloat = 24
         static let xl: CGFloat = 32
+        /// The space between the page's edge and its content.
+        static let gutter: CGFloat = 20
     }
 
-    /// The web's squared-off corners (--radius-sm/md/lg).
+    /// One radius per kind of thing, growing with size.
     enum Radius {
-        static let small: CGFloat = 4
-        static let medium: CGFloat = 5
-        static let large: CGFloat = 6
+        static let logo: CGFloat = 6
+        static let control: CGFloat = 8
+        static let well: CGFloat = 12
+        static let card: CGFloat = 14
+        static let sheet: CGFloat = 20
     }
 
-    /// Navigation bar titles in Newsreader, like the web's headings.
+    /// Opaque system bars in the app's face, for what UIKit still draws.
     @MainActor
     static func configureAppearance() {
-        let appearance = UINavigationBar.appearance()
-        appearance.largeTitleTextAttributes = [.font: ForgeFonts.uiFont(.serif, style: .largeTitle, weight: .medium)]
-        appearance.titleTextAttributes = [.font: ForgeFonts.uiFont(.serif, style: .headline, weight: .medium)]
+        let bar = UINavigationBarAppearance()
+        bar.configureWithOpaqueBackground()
+        bar.backgroundColor = UIColor(canvas)
+        bar.shadowColor = .clear
+        let ink = UIColor(ink)
+        bar.largeTitleTextAttributes = [.font: ForgeFonts.uiFont(.sans, style: .title1, weight: .semibold), .foregroundColor: ink]
+        bar.titleTextAttributes = [.font: ForgeFonts.uiFont(.sans, style: .headline, weight: .semibold), .foregroundColor: ink]
+        let proxy = UINavigationBar.appearance()
+        proxy.standardAppearance = bar
+        proxy.scrollEdgeAppearance = bar
+        proxy.compactAppearance = bar
+        UITextField.appearance(whenContainedInInstancesOf: [UISearchBar.self]).font = ForgeFonts.uiFont(.sans, style: .callout, weight: .regular)
     }
 }
 
-// MARK: Accent
+// MARK: Marker color
 
-/// The five accents the web's Settings offers. The web keeps the choice per device (localStorage
-/// "cf.accent"); iOS keeps it in UserDefaults under `storageKey`.
-enum AccentChoice: String, CaseIterable, Identifiable, Sendable {
-    case blue, purple, teal, rose, amber
+/// The highlighter colors in More, light enough for ink on top in both themes. The web keeps the choice per device
+/// (localStorage "cf.accent"); iOS keeps it in UserDefaults under `storageKey`.
+/// A stored color that is no longer offered, such as the old yellow, reads as periwinkle.
+enum MarkerChoice: String, CaseIterable, Identifiable, Sendable {
+    case periwinkle, blue, purple, teal, rose, amber
 
     static let storageKey = "forgeAccent"
 
     var id: String { rawValue }
     var label: String { rawValue.capitalized }
 
-    static var current: AccentChoice {
-        UserDefaults.standard.string(forKey: storageKey).flatMap(AccentChoice.init(rawValue:)) ?? .blue
+    static var current: MarkerChoice {
+        UserDefaults.standard.string(forKey: storageKey).flatMap(MarkerChoice.init(rawValue:)) ?? .periwinkle
     }
 
-    /// --day-ink / --night-ink.
-    var hex: (day: UInt32, night: UInt32) {
+    var hex: (light: UInt32, dark: UInt32) {
         switch self {
-        case .blue: (0x164AB9, 0x94BAFF)
-        case .purple: (0x7035BD, 0xC5A6FF)
-        case .teal: (0x006E65, 0x68D9C6)
-        case .rose: (0xAD245B, 0xFFA0BC)
-        case .amber: (0x945100, 0xFFC373)
+        case .periwinkle: (0xC3CFFF, 0xA9B9FF)
+        case .blue: (0x94DCF7, 0x94DCF7)
+        case .purple: (0xD2B9FF, 0xD2B9FF)
+        case .teal: (0x86E5CB, 0x86E5CB)
+        case .rose: (0xFFB0CA, 0xFFB0CA)
+        case .amber: (0xFFC58A, 0xFFC58A)
         }
     }
 
-    var color: Color { Color(light: hex.day, dark: hex.night) }
-
-    /// Blue has hand-picked soft fills; the others mix 12% of the accent into the card, as the web does.
-    var softColor: Color {
-        if self == .blue { return Color(light: 0xE7EDFA, dark: 0x1E3256) }
-        return Color(
-            light: Self.mix(hex.day, 0.12, into: 0xFFFDF8),
-            dark: Self.mix(hex.night, 0.12, into: 0x1E2B42)
-        )
-    }
-
-    /// `color-mix(in srgb, top share%, bottom)`.
-    static func mix(_ top: UInt32, _ share: Double, into bottom: UInt32) -> UInt32 {
-        func channel(_ shift: UInt32) -> UInt32 {
-            let a = Double((top >> shift) & 0xFF), b = Double((bottom >> shift) & 0xFF)
-            return UInt32((a * share + b * (1 - share)).rounded()) << shift
-        }
-        return channel(16) | channel(8) | channel(0)
-    }
+    var color: Color { Color(light: hex.light, dark: hex.dark) }
 }
 
 // MARK: Light and dark
@@ -134,15 +143,14 @@ enum AppearanceChoice: String, CaseIterable, Identifiable, Sendable {
 
 // MARK: Typography
 
-/// The web's three faces, bundled in Resources/Fonts: Newsreader for headings, Geist for interface text,
-/// Geist Mono for numbers and labels. Sizes follow Dynamic Type.
+/// Hanken Grotesk for everything; Geist Mono only for text someone copies letter by letter (links, tokens, codes).
+/// Both are bundled in Resources/Fonts and follow Dynamic Type.
 enum ForgeFonts {
     enum Face {
-        case serif, sans, mono
+        case sans, mono
         var family: String {
             switch self {
-            case .serif: "Newsreader 16pt"
-            case .sans: "Geist"
+            case .sans: "Hanken Grotesk"
             case .mono: "Geist Mono"
             }
         }
@@ -150,31 +158,43 @@ enum ForgeFonts {
 
     /// A UIKit font in `face` at the text style's current size (for UIKit appearance proxies).
     static func uiFont(_ face: Face, style: UIFont.TextStyle, weight: UIFont.Weight) -> UIFont {
-        let size = UIFont.preferredFont(forTextStyle: style).pointSize
+        let base = baseSize(style)
         let descriptor = UIFontDescriptor(fontAttributes: [
             .family: face.family,
             .traits: [UIFontDescriptor.TraitKey.weight: weight],
         ])
-        let font = UIFont(descriptor: descriptor, size: size)
+        let font = UIFont(descriptor: descriptor, size: base)
         // An unregistered family falls back to a different one: use the system face instead.
-        guard font.familyName == face.family else { return .systemFont(ofSize: size, weight: weight) }
-        return font
+        let resolved = font.familyName == face.family ? font : .systemFont(ofSize: base, weight: weight)
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: resolved)
     }
 
-    /// Default point size of each text style at the Large Dynamic Type setting.
+    private static func baseSize(_ style: UIFont.TextStyle) -> CGFloat {
+        switch style {
+        case .largeTitle: baseSize(Font.TextStyle.largeTitle)
+        case .title1: baseSize(Font.TextStyle.title)
+        case .title2: baseSize(Font.TextStyle.title2)
+        case .title3: baseSize(Font.TextStyle.title3)
+        case .callout: baseSize(Font.TextStyle.callout)
+        case .subheadline: baseSize(Font.TextStyle.subheadline)
+        case .footnote: baseSize(Font.TextStyle.footnote)
+        case .caption1, .caption2: baseSize(Font.TextStyle.caption)
+        default: baseSize(Font.TextStyle.body)
+        }
+    }
+
+    /// Default point size of each text style at the Large Dynamic Type setting (DESIGN.md, Type).
     static func baseSize(_ style: Font.TextStyle) -> CGFloat {
         switch style {
-        case .largeTitle: 34
-        case .title: 28
+        case .largeTitle: 28
+        case .title: 26
         case .title2: 22
-        case .title3: 20
-        case .headline, .body: 17
-        case .callout: 16
-        case .subheadline: 15
+        case .title3: 19
+        case .headline, .body: 16
+        case .callout, .subheadline: 15
         case .footnote: 13
-        case .caption: 12
-        case .caption2: 11
-        @unknown default: 17
+        case .caption, .caption2: 12
+        @unknown default: 16
         }
     }
 
@@ -184,21 +204,18 @@ enum ForgeFonts {
 }
 
 extension Font {
-    /// Serif display text for screen and card titles (Newsreader). Scales with Dynamic Type.
-    static func forgeDisplay(_ style: Font.TextStyle = .largeTitle, weight: Font.Weight = .medium) -> Font {
-        ForgeFonts.font(.serif, style, weight: weight)
-    }
-
-    /// Interface text (Geist). Scales with Dynamic Type.
-    static func forgeSans(_ style: Font.TextStyle = .body, weight: Font.Weight = .regular) -> Font {
+    /// Interface text. Scales with Dynamic Type.
+    static func forge(_ style: Font.TextStyle = .body, weight: Font.Weight = .regular) -> Font {
         ForgeFonts.font(.sans, style, weight: weight)
     }
 
-    /// Small label above a section ("DUE THIS WEEK"), in Geist Mono like the web's eyebrows.
-    static let forgeEyebrow = ForgeFonts.font(.mono, .caption2, weight: .medium)
+    /// Screen, section and card titles.
+    static func forgeTitle(_ style: Font.TextStyle = .title3, weight: Font.Weight = .semibold) -> Font {
+        ForgeFonts.font(.sans, style, weight: weight)
+    }
 
-    /// Numbers that line up in columns (Geist Mono).
-    static func forgeNumber(_ style: Font.TextStyle = .body, weight: Font.Weight = .medium) -> Font {
+    /// Text someone copies letter by letter: links, tokens, recovery codes, forwarding addresses.
+    static func forgeCode(_ style: Font.TextStyle = .footnote, weight: Font.Weight = .regular) -> Font {
         ForgeFonts.font(.mono, style, weight: weight)
     }
 }

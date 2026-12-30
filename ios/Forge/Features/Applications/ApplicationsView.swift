@@ -10,7 +10,7 @@ struct ApplicationsView: View {
         @Bindable var router = router
         NavigationStack(path: $router.applicationsPath) {
             WorkspaceGate { ApplicationsHome() }
-                .navigationTitle("Applications")
+                .forgeRootBar("Applications")
                 .forgeScreenBackground()
                 .navigationDestination(for: ApplicationRoute.self) { route in
                     ApplicationDetailView(id: route.id)
@@ -69,11 +69,14 @@ private struct ApplicationsHome: View {
         Group {
             // Today has its own empty state and List still ranks every college; the other views need a school first.
             if store.applications.isEmpty && mode != .today && mode != .list {
-                ApplicationsEmptyView(sheet: $sheet, picker: picker)
+                ApplicationsEmptyView(sheet: $sheet)
             } else {
                 content
             }
         }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .travels(with: mode, order: ApplicationsMode.allCases)
+        .safeAreaInset(edge: .top, spacing: 0) { picker }
         .toolbar { ApplicationsToolbar(sheet: $sheet) }
         .onChange(of: router.pendingApplicationsMode, initial: true) { _, wanted in
             guard let wanted else { return }
@@ -92,11 +95,11 @@ private struct ApplicationsHome: View {
 
     @ViewBuilder private var content: some View {
         switch mode {
-        case .today: TodayView(picker: picker, mode: $mode)
-        case .status: ApplicationsStatusList(picker: picker, sheet: $sheet)
+        case .today: TodayView(mode: $mode)
+        case .status: ApplicationsStatusList(sheet: $sheet)
         case .dates: ApplicationsDatesList(picker: picker)
         case .decisions: DecisionsList(picker: picker)
-        case .list: ApplicationsRankList(picker: picker)
+        case .list: ApplicationsRankList()
         }
     }
 
@@ -105,52 +108,40 @@ private struct ApplicationsHome: View {
     }
 }
 
-/// Today / Status / Dates / Decisions / List. Sits in the first list row so the large title stays visible.
+/// Today / Status / Dates / Decisions / List, pinned above whichever is showing.
 struct ApplicationsModePicker: View {
     @Binding var mode: ApplicationsMode
     var hiddenDecisions = 0
 
     var body: some View {
-        Picker("View", selection: $mode.animation(.snappy)) {
-            ForEach(ApplicationsMode.allCases) { mode in
-                Text(mode == .decisions && hiddenDecisions > 0 ? "\(mode.title) (\(hiddenDecisions))" : mode.title).tag(mode)
-            }
-        }
-        .pickerStyle(.segmented)
-        .sensoryFeedback(.selection, trigger: mode)
-        .listRowInsets(EdgeInsets())
-        .listRowBackground(Color.clear)
+        ForgeSegments(
+            label: "View", selection: $mode, options: ApplicationsMode.allCases.map { ($0, $0.title) },
+            newCounts: hiddenDecisions > 0 ? [.decisions: hiddenDecisions] : [:]
+        )
+        .padding(.horizontal, Theme.Spacing.gutter)
+        .padding(.vertical, Theme.Spacing.xs)
+        .background(Theme.canvas)
     }
 }
 
 private struct ApplicationsEmptyView: View {
     @Binding var sheet: ApplicationsSheet?
-    let picker: ApplicationsModePicker
     @Environment(WorkspaceStore.self) private var store
 
     var body: some View {
         ScrollView {
-            picker.padding(.horizontal, Theme.Spacing.md)
-            ContentUnavailableView {
-                Label {
-                    Text("No applications yet").font(.forgeDisplay(.title2))
-                } icon: {
-                    Image(systemName: "tray").foregroundStyle(Theme.accent)
-                }
-            } description: {
-                Text("Add each school you apply to and save its portal login. Forge checks the portal on your schedule and tells you what changed.")
-                    .foregroundStyle(Theme.muted)
-            } actions: {
-                VStack(spacing: Theme.Spacing.sm) {
-                    Button("Add a school") { sheet = .add }
-                        .buttonStyle(.forgePrimary)
-                    Button("Bring schools from College Apps") { sheet = .importCollegeApps }
-                        .buttonStyle(.forgeSecondary)
-                    Button("Forward a portal setup email") { sheet = .forwardEmails }
-                        .font(.forgeSans(.subheadline).weight(.medium))
-                        .padding(.top, Theme.Spacing.xxs)
-                }
-                .fixedSize(horizontal: true, vertical: false)
+            StateLayout(
+                systemImage: "tray", title: "No applications yet",
+                message: "Add each school you apply to and save its portal login. Forge checks the portal on your schedule and tells you what changed."
+            ) {
+                Button { sheet = .add } label: { Text("Add a school").frame(maxWidth: .infinity) }
+                    .buttonStyle(.forgePrimary)
+                Button { sheet = .importCollegeApps } label: { Text("Bring schools from College Apps").frame(maxWidth: .infinity) }
+                    .buttonStyle(.forgeSecondary)
+                Button("Forward a portal setup email") { sheet = .forwardEmails }
+                    .font(.forge(.subheadline))
+                    .buttonStyle(.forgeLink)
+                    .padding(.top, Theme.Spacing.xs)
             }
             .padding(.top, Theme.Spacing.xl)
         }

@@ -22,16 +22,17 @@ struct RecommendationPreferencesSheet: View {
                     LoadingView(label: "Loading preferences…")
                 }
             }
-            .tint(Theme.accent)
-            .navigationTitle("Preferences")
+            .tint(Theme.ink)
+            .forgeBar("Preferences")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(isSaving) }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(isSaving) }
+                ForgeBarItem(placement: .confirmationAction) {
                     if isSaving {
                         ProgressView()
                     } else if loaded {
-                        Button("Update recommendations") { Task { await save() } }
+                        Button("Update") { Task { await save() } }
+                            .accessibilityLabel("Update recommendations")
                     }
                 }
             }
@@ -42,8 +43,8 @@ struct RecommendationPreferencesSheet: View {
     }
 
     private var form: some View {
-        Form {
-            Section("Intended major") {
+        ForgeList {
+            Section(header: SectionTitle("Intended major")) {
                 TextField("e.g. Computer Science", text: $draft.intended)
                     .textInputAutocapitalization(.words)
             }
@@ -69,7 +70,7 @@ struct RecommendationPreferencesSheet: View {
                     ForEach(CollegesPreferenceDraft.edChoices, id: \.id) { Text($0.label).tag($0.id) }
                 }
             }
-            Section("Anything else the list should follow") {
+            Section(header: SectionTitle("Anything else the list should follow")) {
                 TextField("e.g. strong marine biology, in-state publics, no schools in big cities",
                           text: $draft.notes, axis: .vertical)
                     .lineLimit(3...8)
@@ -77,7 +78,7 @@ struct RecommendationPreferencesSheet: View {
                         draft.notes = CollegesPreferenceDraft.limitedNotes(value)
                     }
             }
-            Section("Financial aid") {
+            Section(header: SectionTitle("Financial aid")) {
                 Toggle("We will apply for need-based aid", isOn: $draft.needAid)
             }
             Section {
@@ -85,19 +86,19 @@ struct RecommendationPreferencesSheet: View {
                     Toggle(option.label, isOn: toggle(option.id, region: true))
                 }
             } header: {
-                Text("Regions")
-            } footer: {
+                SectionTitle("Regions")
+            } footer: { SectionNote {
                 Text("Leave all off for anywhere.")
-            }
+            } }
             Section {
                 ForEach(CollegesPreferenceDraft.settings, id: \.id) { option in
                     Toggle(option.label, isOn: toggle(option.id, region: false))
                 }
             } header: {
-                Text("Campus setting")
-            } footer: {
+                SectionTitle("Campus setting")
+            } footer: { SectionNote {
                 Text("Leave all off for any setting.")
-            }
+            } }
         }
         .disabled(isSaving)
     }

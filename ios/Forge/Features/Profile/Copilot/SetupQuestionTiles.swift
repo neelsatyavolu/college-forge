@@ -10,7 +10,7 @@ struct SetupQuestionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             if !SetupChat.leadSays(lead, prompt: question.prompt), !question.prompt.isEmpty {
-                Text(question.prompt).font(.forgeSans(.headline, weight: .semibold)).foregroundStyle(Theme.ink)
+                Text(question.prompt).font(.forge(.headline, weight: .semibold)).foregroundStyle(Theme.ink)
             }
             tiles
         }
@@ -47,18 +47,16 @@ struct SetupTile: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
+                Text(label).font(.forge(.subheadline, weight: .semibold)).foregroundStyle(selected ? Theme.onPrimary : Theme.ink)
                 if let hint, !hint.isEmpty {
-                    Text(hint).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                    Text(hint).font(.forge(.caption)).foregroundStyle(selected ? Theme.onPrimary.opacity(0.75) : Theme.mute)
                 }
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .padding(.horizontal, Theme.Spacing.sm)
             .padding(.vertical, Theme.Spacing.xs)
-            .background(selected ? Theme.accentSoft : Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
-                .strokeBorder(selected ? Theme.accent : Theme.hairline, lineWidth: selected ? 1.5 : 0.5))
+            .background(selected ? Theme.ink : Theme.plane, in: RoundedRectangle(cornerRadius: Theme.Radius.well, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -86,7 +84,7 @@ struct SetupChoiceGrid: View {
                         .buttonStyle(.forgePrimary)
                         .fixedSize()
                         .disabled(picked.isEmpty)
-                    Text("Pick all that apply").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                    Text("Pick all that apply").font(.forge(.caption)).foregroundStyle(Theme.mute)
                 }
             }
         }
@@ -118,7 +116,7 @@ struct SetupNumberTile: View {
         HStack(spacing: Theme.Spacing.sm) {
             TextField(placeholder, text: $value)
                 .keyboardType(.decimalPad)
-                .textFieldStyle(.roundedBorder)
+                .forgeField()
                 .frame(maxWidth: 140)
                 .accessibilityLabel(question.prompt)
             Button("Send") { answer(value.trimmingCharacters(in: .whitespaces)) }
@@ -126,7 +124,8 @@ struct SetupNumberTile: View {
                 .fixedSize()
                 .disabled(!valid)
             Button("I don't know") { answer("I don't know it yet") }
-                .font(.forgeSans(.subheadline))
+                .font(.forge(.subheadline))
+                .buttonStyle(.forgeLink)
         }
     }
 }
@@ -147,27 +146,27 @@ struct SetupUploadTile: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Button { importing = true } label: {
                 HStack(spacing: Theme.Spacing.sm) {
-                    if uploading { ProgressView() } else { Image(systemName: "arrow.up.doc").font(.forgeSans(.title3)) }
+                    if uploading { ProgressView() } else { Image(systemName: "arrow.up.doc").font(.forge(.title3)) }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(uploading ? "Reading your file…" : title ?? (compact ? "Upload a resume or activities list" : "Upload your transcript"))
-                            .font(.forgeSans(.subheadline).weight(.semibold))
+                            .font(.forge(.subheadline, weight: .semibold))
                             .multilineTextAlignment(.leading)
-                        Text("PDF, Word, text or Markdown · up to 15 MB").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("PDF, Word, text or Markdown · up to 15 MB").font(.forge(.caption)).foregroundStyle(Theme.mute)
                     }
                     Spacer(minLength: 0)
                 }
                 .foregroundStyle(Theme.ink)
                 .padding(Theme.Spacing.sm)
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
-                    .strokeBorder(Theme.hairline, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                .background(Theme.raised, in: RoundedRectangle(cornerRadius: Theme.Radius.well, style: .continuous))
             }
             .buttonStyle(.plain)
             .disabled(uploading)
-            if let error { Text(error).font(.forgeSans(.footnote)).foregroundStyle(Theme.danger) }
+            if let error { Text(error).font(.forge(.footnote)).foregroundStyle(Theme.bad) }
             if !compact, onUploaded == nil {
                 Button("I'll type my grades instead") { answer("I don't have my transcript handy. Let's do it by hand.") }
-                    .font(.forgeSans(.subheadline))
+                    .font(.forge(.subheadline))
+                    .buttonStyle(.forgeLink)
                     .disabled(uploading)
             }
         }
@@ -218,16 +217,16 @@ struct SetupSchoolSearchTile: View {
                 FlowLayout(spacing: Theme.Spacing.xs) {
                     ForEach(picked, id: \.self) { name in
                         Button { picked.removeAll { $0 == name } } label: {
-                            Label(name, systemImage: "xmark").labelStyle(.titleAndIcon).font(.forgeSans(.footnote))
+                            Label(name, systemImage: "xmark").labelStyle(.titleAndIcon).font(.forge(.footnote))
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.forgeSmallQuiet)
                         .accessibilityLabel("Remove \(name)")
                     }
                 }
             }
             HStack(spacing: Theme.Spacing.sm) {
                 TextField("Search schools", text: $query)
-                    .textFieldStyle(.roundedBorder)
+                    .forgeField()
                     .submitLabel(.done)
                     .onSubmit { add(matches.first?.name ?? query) }
                 Button(picked.isEmpty ? "None yet" : "Continue") {
@@ -238,7 +237,7 @@ struct SetupSchoolSearchTile: View {
             }
             ForEach(matches) { school in
                 Button(school.name) { add(school.name) }
-                    .font(.forgeSans(.subheadline))
+                    .font(.forge(.subheadline))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }

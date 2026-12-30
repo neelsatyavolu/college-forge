@@ -28,22 +28,24 @@ struct TodayPlanSection: View {
             }
             if tasks.isEmpty {
                 HStack(spacing: Theme.Spacing.xxs) {
-                    Text("No tasks due today.").foregroundStyle(Theme.muted)
-                    Button("Check your writing plan") { open(.timeline(.week)) }.tint(Theme.accent)
+                    Text("No tasks due today.").foregroundStyle(Theme.mute)
+                    Button("Check your writing plan") { open(.timeline(.week)) }.buttonStyle(.forgeLink)
                 }
-                .font(.forgeSans(.subheadline))
+                .font(.forge(.subheadline))
             }
             addRow
             if !error.isEmpty {
-                Text(error).font(.forgeSans(.footnote)).foregroundStyle(Theme.danger)
+                Text(error).font(.forge(.footnote)).foregroundStyle(Theme.bad)
             }
         } header: {
             HStack(alignment: .firstTextBaseline) {
                 SectionHeader(title: "Today’s plan")
-                Text("\(tasks.filter(\.done).count) of \(tasks.count) done")
-                    .font(.forgeNumber(.footnote))
-                    .foregroundStyle(Theme.muted)
-                    .textCase(nil)
+                if !tasks.isEmpty {
+                    Text("\(tasks.filter(\.done).count) of \(tasks.count) done")
+                        .font(.forge(.footnote)).monospacedDigit()
+                        .foregroundStyle(Theme.mute)
+                        .rolls(tasks.filter(\.done).count)
+                }
             }
         }
     }
@@ -51,15 +53,15 @@ struct TodayPlanSection: View {
     @ViewBuilder private var addRow: some View {
         if adding {
             TodayAddTaskForm(schools: plan.active.compactMap { store.application(id: $0) }, busy: busy,
-                             add: add, cancel: { adding = false; error = "" })
+                             add: add, cancel: { withMotion { adding = false }; error = "" })
         } else if !plan.active.isEmpty {
-            Button { adding = true } label: { Label("Add task", systemImage: "plus") }
-                .font(.forgeSans(.subheadline).weight(.medium))
-                .tint(Theme.accent)
+            Button { withMotion { adding = true } } label: { Label("Add task", systemImage: "plus") }
+                .font(.forge(.subheadline))
+                .buttonStyle(.forgeAction)
         } else {
             Button { open(.applications) } label: { Label("Add a school", systemImage: "plus") }
-                .font(.forgeSans(.subheadline).weight(.medium))
-                .tint(Theme.accent)
+                .font(.forge(.subheadline))
+                .buttonStyle(.forgeAction)
         }
     }
 
@@ -112,44 +114,80 @@ private struct TodayTaskRow: View {
     @Environment(WorkspaceStore.self) private var store
 
     var body: some View {
-        HStack(alignment: .center, spacing: Theme.Spacing.sm) {
-            Button(action: toggle) {
-                Image(systemName: task.done ? "checkmark.circle.fill" : "circle")
-                    .font(.forgeSans(.title2))
-                    .foregroundStyle(task.done ? Theme.accent : Theme.mutedSoft)
-            }
-            .buttonStyle(.plain)
-            .disabled(busy)
-            .accessibilityLabel("Complete \(task.title) for \(task.school ?? "")")
-            .accessibilityAddTraits(task.done ? .isSelected : [])
-            VStack(alignment: .leading, spacing: 2) {
-                Text(task.title)
-                    .font(.forgeSans(.body).weight(.medium))
-                    .foregroundStyle(task.done ? Theme.muted : Theme.ink)
-                    .strikethrough(task.done)
-                HStack(spacing: Theme.Spacing.xxs) {
-                    if task.appID != nil, let school = task.school {
-                        SchoolLogo(name: school, path: logo, config: store.config, size: 16)
-                    }
-                    Text(task.school ?? "").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+        HStack(alignment: .top, spacing: Theme.Spacing.sm) {
+            Button(action: toggle) { TickMark(isOn: task.done) }
+                .buttonStyle(.plain)
+                .disabled(busy)
+                .accessibilityLabel("Complete \(task.title) for \(task.school ?? "")")
+                .accessibilityAddTraits(task.done ? .isSelected : [])
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Theme.Spacing.sm) {
+                    // Side by side only when the title fits on one line.
+                    what(lineLimit: 1).fixedSize()
+                    Spacer(minLength: 0)
+                    actionButton
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    what(lineLimit: nil).frame(maxWidth: .infinity, alignment: .leading)
+                    actionButton
                 }
             }
-            Spacer(minLength: Theme.Spacing.xs)
-            if let action = task.action {
-                actionButton(action)
-            }
         }
-        .padding(.vertical, 2)
+        .motion(value: task.done)
     }
 
-    @ViewBuilder private func actionButton(_ action: String) -> some View {
-        let button = Button(action: open) { Text(action).font(.forgeSans(.footnote).weight(.semibold)) }
-            .accessibilityLabel("\(action) · \(task.title)")
-        if primary {
-            button.buttonStyle(.borderedProminent).tint(Theme.accent)
-        } else {
-            button.buttonStyle(.bordered).tint(Theme.accent)
+    private func what(lineLimit: Int?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(task.title)
+                .font(.forge(.body, weight: .medium))
+                .lineLimit(lineLimit)
+                .highlighted(primary)
+                .foregroundStyle(task.done ? Theme.mute : Theme.ink)
+                .strikethrough(task.done, color: Theme.lineStrong)
+            if let school = task.school, !school.isEmpty {
+                HStack(spacing: 6) {
+                    if task.appID != nil { SchoolLogo(name: school, path: logo, config: store.config, size: 16) }
+                    Text(school).font(.forge(.footnote)).foregroundStyle(Theme.mute).lineLimit(lineLimit)
+                }
+            }
         }
+    }
+
+    @ViewBuilder private var actionButton: some View {
+        if let action = task.action {
+            let button = Button(action, action: open).accessibilityLabel("\(action) · \(task.title)")
+            if primary { button.buttonStyle(.forgeSmall) } else { button.buttonStyle(.forgeSmallQuiet) }
+        }
+    }
+}
+
+/// The round check-off: an outline that fills with ink and draws its check.
+struct TickMark: View {
+    let isOn: Bool
+
+    var body: some View {
+        Circle()
+            .strokeBorder(isOn ? Theme.ink : Theme.lineStrong, lineWidth: 1.5)
+            .background { Circle().fill(isOn ? Theme.ink : .clear) }
+            .frame(width: 22, height: 22)
+            .overlay {
+                CheckStroke()
+                    .trim(from: 0, to: isOn ? 1 : 0)
+                    .stroke(Theme.onPrimary, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .frame(width: 10, height: 8)
+            }
+            .motion(value: isOn)
+            .contentShape(Rectangle().inset(by: -11))
+    }
+}
+
+private struct CheckStroke: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.width * 0.38, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        return path
     }
 }
 
@@ -171,12 +209,13 @@ private struct TodayAddTaskForm: View {
                 .onSubmit(submit)
                 .onChange(of: text) { _, value in if value.count > 300 { text = String(value.prefix(300)) } }
                 .accessibilityLabel("Task")
+                .forgeField()
             Picker("School", selection: $schoolID) {
                 ForEach(schools) { Text($0.name).tag($0.id) }
             }
             HStack {
-                Button("Add task", action: submit).buttonStyle(.borderedProminent).tint(Theme.accent)
-                Button("Cancel", action: cancel).buttonStyle(.bordered)
+                Button("Add task", action: submit).buttonStyle(.forgeSmall)
+                Button("Cancel", action: cancel).buttonStyle(.forgeSmallQuiet)
             }
             .disabled(busy)
         }

@@ -33,7 +33,7 @@ struct TimelineDatesPanel: View {
                 }
             }
             ForEach(TimelineDatesFilter.visible(months, today: content.today, showPast: showPast, showOther: showOther), id: \.key) { month in
-                Section(month.label) {
+                Section(header: SectionTitle(month.label)) {
                     ForEach(Array(month.events.enumerated()), id: \.offset) { index, event in
                         if index == month.todayAt { TodayLine(today: content.today) }
                         TimelineEventRow(event: event)
@@ -50,11 +50,9 @@ private struct TodayLine: View {
 
     var body: some View {
         HStack(spacing: Theme.Spacing.xs) {
-            Circle().fill(Theme.coral).frame(width: 8, height: 8)
             Text("Today · \(TimelineDates.weekday(today)) \(TimelineDates.shortDate(today))")
-                .font(.forgeNumber(.caption, weight: .semibold))
-                .foregroundStyle(Theme.coral)
-            Rectangle().fill(Theme.coral.opacity(0.4)).frame(height: 1)
+                .font(.forge(.footnote, weight: .semibold)).monospacedDigit()
+                .highlighted()
         }
         .accessibilityElement(children: .combine)
     }
@@ -68,10 +66,10 @@ struct TimelineRoundsPanel: View {
         Section {
             ForEach(rows) { RoundRow(row: $0) }
         } header: {
-            Text("Pick a round")
-        } footer: {
+            SectionTitle("Pick a round")
+        } footer: { SectionNote {
             Text("Until you pick a round, the timeline shows every round muted and the writing plan aims for the earliest one.")
-        }
+        } }
     }
 }
 
@@ -84,11 +82,11 @@ private struct RoundRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-            Text(row.title).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+            Text(row.title).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
             if row.options.isEmpty {
                 Text("No deadlines saved. Rebuild deadlines in Settings or ask the copilot.")
-                    .font(.forgeSans(.footnote))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.footnote))
+                    .foregroundStyle(Theme.mute)
             } else {
                 HStack {
                     Picker("Round for \(row.title)", selection: $choice) {
@@ -134,8 +132,8 @@ struct TimelineAidPanel: View {
             Section {
                 ForEach(used, id: \.id) { form in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(form.form).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
-                        Text(form.note).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                        Text(form.form).font(.forge(.subheadline, weight: .semibold)).foregroundStyle(Theme.ink)
+                        Text(form.note).font(.forge(.footnote)).foregroundStyle(Theme.mute)
                     }
                 }
                 if forms.isEmpty {
@@ -143,7 +141,7 @@ struct TimelineAidPanel: View {
                 }
                 ForEach(Array(forms.enumerated()), id: \.offset) { _, e in AidRow(event: e) }
             } header: {
-                Text("Aid forms · \(TimelineDates.plural(forms.count, "date"))")
+                SectionTitle("Aid forms · \(TimelineDates.plural(forms.count, "date"))")
             }
         }
         if content.extras.wantsMerit {
@@ -152,7 +150,7 @@ struct TimelineAidPanel: View {
                 if merit.isEmpty { TimelineNote("No scholarship dates saved for your schools.") }
                 ForEach(Array(merit.enumerated()), id: \.offset) { _, e in AidRow(event: e) }
             } header: {
-                Text("Scholarships · \(TimelineDates.plural(merit.count, "date"))")
+                SectionTitle("Scholarships · \(TimelineDates.plural(merit.count, "date"))")
             }
         }
     }

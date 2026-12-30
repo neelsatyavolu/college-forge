@@ -11,7 +11,7 @@ struct TranscriptView: View {
         let coursework = store.workspace.profile.coursework
         let classes = coursework.transcript ?? []
         let method = ProfileTranscript.method(coursework.gpaMethod)
-        List {
+        ForgeList {
             Section {
                 Picker("How your school's GPA counts + and −", selection: methodBinding(classes: classes, method: method)) {
                     ForEach(ProfileTranscript.methods, id: \.value) { Text($0.label).tag($0.value) }
@@ -19,13 +19,13 @@ struct TranscriptView: View {
                 .pickerStyle(.inline)
                 .labelsHidden()
             } header: {
-                Text("How your school's GPA counts + and −")
-            } footer: {
+                SectionTitle("How your school's GPA counts + and −")
+            } footer: { SectionNote {
                 Text(classes.isEmpty
                      ? "Add your high school classes and grades, or upload your transcript and ask the copilot to read it. The copilot and your chance estimates use them."
                      : ProfileTranscript.summary(classes, method: method))
-                    .font(.forgeNumber(.footnote, weight: .regular))
-            }
+                    .font(.forge(.footnote, weight: .regular)).monospacedDigit()
+            } }
             ForEach(ProfileTranscript.years, id: \.self) { year in
                 let rows = classes.indices.filter { classes[$0].year == year }
                 if !rows.isEmpty {
@@ -42,10 +42,10 @@ struct TranscriptView: View {
                         }
                     } header: {
                         HStack {
-                            Text(ProfileTranscript.yearLabel(year))
+                            SectionTitle(ProfileTranscript.yearLabel(year))
                             Spacer()
                             if let gpa = ProfileTranscript.gpa(classes.filter { $0.year == year }, method: method) {
-                                Text(gpa).font(.forgeNumber(.footnote))
+                                Text(gpa).font(.forge(.footnote, weight: .medium)).monospacedDigit()
                             }
                         }
                     }
@@ -54,11 +54,11 @@ struct TranscriptView: View {
             Section {
                 Button("Add class", systemImage: "plus") { editing = ProfileActivityEditTarget(index: nil) }
                     .disabled(classes.count >= ProfileTranscript.maxClasses)
-            } footer: {
+            } footer: { SectionNote {
                 Text("Every high school class with its grade, as your transcript shows it. Use one row per class per term when your school grades by semester. Leave the grade blank while a class is in progress.")
-            }
+            } }
         }
-        .navigationTitle("Transcript")
+        .forgeBar("Transcript")
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
         .sheet(item: $editing) { target in
@@ -99,14 +99,14 @@ private struct TranscriptClassRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.course).foregroundStyle(Theme.ink)
                 if !detail.isEmpty {
-                    Text(detail.joined(separator: " · ")).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                    Text(detail.joined(separator: " · ")).font(.forge(.footnote)).foregroundStyle(Theme.mute)
                 }
             }
             Spacer()
             let grade = item.grade ?? ""
             Text(grade.isEmpty ? "in progress" : grade)
-                .font(.forgeNumber(.subheadline))
-                .foregroundStyle(grade.isEmpty ? Theme.muted : Theme.ink)
+                .font(.forge(.subheadline, weight: .medium)).monospacedDigit()
+                .foregroundStyle(grade.isEmpty ? Theme.mute : Theme.ink)
         }
         .accessibilityElement(children: .combine)
     }
@@ -135,9 +135,9 @@ struct TranscriptClassSheet: View {
                 }
                 ProfileLabeledField(label: "Term", text: optional(\.term), prompt: "Fall, Semester 1")
                 ProfileLabeledField(label: "Grade", text: optional(\.grade), prompt: "A-, 93")
-            } footer: {
+            } footer: { SectionNote {
                 Text("Leave the grade blank while a class is in progress.")
-            }
+            } }
         }
         .onAppear {
             guard !loaded else { return }

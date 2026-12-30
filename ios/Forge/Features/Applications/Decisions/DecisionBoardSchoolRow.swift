@@ -17,7 +17,7 @@ struct DecisionBoardSchoolRow: View {
                 }
             }
             if school.pickable || school.cost != nil {
-                Text(school.costText).font(.forgeSans(.footnote).monospacedDigit()).foregroundStyle(Theme.body)
+                Text(school.costText).font(.forge(.footnote).monospacedDigit()).foregroundStyle(Theme.body)
             }
         }
         .padding(.vertical, Theme.Spacing.xxs)
@@ -25,11 +25,11 @@ struct DecisionBoardSchoolRow: View {
             details
             if school.pickable {
                 Button(school.aidOffer == nil ? "Add aid offer" : "Edit aid offer", action: onEditAid)
-                    .font(.forgeSans(.subheadline).weight(.medium))
+                    .font(.forge(.subheadline, weight: .medium))
             }
-            NavigationLink("Open application", value: ApplicationRoute(id: school.id)).font(.forgeSans(.subheadline))
+            NavigationLink("Open application", value: ApplicationRoute(id: school.id)).font(.forge(.subheadline))
         } label: {
-            Text("Details").font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+            Text("Details").font(.forge(.subheadline)).foregroundStyle(Theme.mute)
         }
         .accessibilityHint("Advantages, disadvantages and notes for \(school.name)")
     }
@@ -38,16 +38,16 @@ struct DecisionBoardSchoolRow: View {
         HStack(spacing: Theme.Spacing.sm) {
             SchoolLogo(name: school.name, path: school.logo, config: config, size: 36, bleedsFilledTiles: true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(school.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                Text(school.name).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
                 Text("\(school.standingLabel) · \(school.average == nil ? "Not ranked" : "Forge rank \(school.rankText)")")
-                    .font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                    .font(.forge(.caption)).foregroundStyle(Theme.mute)
             }
             Spacer(minLength: Theme.Spacing.xs)
             if let fit = school.fit {
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(fit.score.formatted(.number.precision(.fractionLength(0))))
-                        .font(.forgeNumber(.title3, weight: .semibold)).foregroundStyle(Theme.ink)
-                    Text("fit").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                        .font(.forge(.title3, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.ink)
+                    Text("fit").font(.forge(.caption)).foregroundStyle(Theme.mute)
                 }
             }
         }
@@ -72,8 +72,8 @@ struct DecisionBoardSchoolRow: View {
         }
     }
 
-    private func line(_ text: String, _ color: Color = Theme.muted) -> some View {
-        Text(text).font(.forgeSans(.footnote)).foregroundStyle(color)
+    private func line(_ text: String, _ color: Color = Theme.mute) -> some View {
+        Text(text).font(.forge(.footnote)).foregroundStyle(color)
     }
 }
 
@@ -86,17 +86,17 @@ private struct DecisionFitBar: View {
 
     var body: some View {
         HStack(spacing: Theme.Spacing.xs) {
-            Text(label).font(.forgeSans(.caption)).foregroundStyle(Theme.muted).frame(width: labelWidth, alignment: .leading)
+            Text(label).font(.forge(.caption)).foregroundStyle(Theme.mute).frame(width: labelWidth, alignment: .leading)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Theme.fill)
-                    if let value { Capsule().fill(Theme.accent).frame(width: geo.size.width * min(1, max(0, value / 100))) }
+                    Capsule().fill(Theme.raised)
+                    if let value { Capsule().fill(Theme.ink).frame(width: geo.size.width * min(1, max(0, value / 100))) }
                 }
             }
             .frame(height: 5)
             Text(value.map { "\(Int($0.rounded()))" } ?? "no data")
-                .font(value == nil ? .forgeSans(.caption) : .forgeNumber(.caption))
-                .foregroundStyle(value == nil ? Theme.muted : Theme.body)
+                .font(.forge(.caption, weight: value == nil ? .regular : .medium))
+                .foregroundStyle(value == nil ? Theme.mute : Theme.body)
                 .frame(width: valueWidth, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)

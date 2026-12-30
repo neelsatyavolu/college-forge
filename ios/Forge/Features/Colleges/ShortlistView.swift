@@ -27,8 +27,8 @@ struct ShortlistView: View {
         }
         .toolbar {
             if !colleges.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) { EditButton() }
-                ToolbarItem(placement: .topBarTrailing) { filterMenu }
+                ForgeBarItem(placement: .topBarTrailing) { EditButton() }
+                ForgeBarItem(placement: .topBarTrailing) { filterMenu }
             }
         }
         .confirmationDialog(
@@ -50,24 +50,23 @@ struct ShortlistView: View {
 
     private var list: some View {
         let sections = CollegesShortlist.sections(colleges, filter: filter)
-        return List {
+        return ForgeList {
             if let refreshError = store.refreshError {
                 ErrorBanner(message: refreshError.message, retry: { Task { await store.refresh() } }, dismiss: { store.refreshError = nil })
-                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                    .listRowBackground(Color.clear)
+                    .forgeListControl()
             }
             Section {
                 ShortlistStats(colleges: colleges)
-            } footer: {
+            } footer: { SectionNote {
                 Text(disclaimer)
-            }
+            } }
             Section {
                 NavigationLink(value: ScattergramsRoute()) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Scattergrams").font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                        Text("Scattergrams").font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
                         Text("Where past applicants from your high school landed, from Maia Learning")
-                            .font(.forgeSans(.caption))
-                            .foregroundStyle(Theme.muted)
+                            .font(.forge(.caption))
+                            .foregroundStyle(Theme.mute)
                     }
                 }
             }
@@ -86,7 +85,7 @@ struct ShortlistView: View {
                         }
                         .swipeActions(edge: .leading) {
                             trackAction(college)
-                            EssaySchoolButton(college: college) { self.error = $0 }.tint(Theme.muted)
+                            EssaySchoolButton(college: college) { self.error = $0 }.tint(Theme.mute)
                         }
                         .contextMenu {
                             ShortlistRowMenu(
@@ -106,11 +105,10 @@ struct ShortlistView: View {
             if sections.isEmpty, let tier = filter.tier {
                 Section {
                     Text("No \(tier.pluralLabel.lowercased()) yet. Choose All to see your full list.")
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Theme.mute)
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .refreshable { await store.refresh() }
     }
 
@@ -125,9 +123,9 @@ struct ShortlistView: View {
     private func sectionHeader(_ section: CollegesTierSection) -> some View {
         HStack(spacing: Theme.Spacing.xs) {
             HStack(spacing: Theme.Spacing.xs) {
-                Circle().fill(section.tier?.tone ?? Theme.mutedSoft).frame(width: 8, height: 8)
-                Text(section.title).font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
-                Text("\(section.colleges.count)").font(.forgeNumber(.subheadline)).foregroundStyle(Theme.muted)
+                Circle().fill(section.tier?.tone ?? Theme.mute).frame(width: 8, height: 8)
+                Text(section.title).font(.forgeTitle(.title3)).foregroundStyle(Theme.ink)
+                Text("\(section.colleges.count)").font(.forge(.subheadline, weight: .medium)).monospacedDigit().foregroundStyle(Theme.mute)
             }
             .accessibilityElement(children: .combine)
             if section.tier == nil {
@@ -135,7 +133,7 @@ struct ShortlistView: View {
                 ShortlistAssessButton(count: section.colleges.count)
             }
         }
-        .textCase(nil)
+        
     }
 
     private var filterMenu: some View {
@@ -151,7 +149,7 @@ struct ShortlistView: View {
     @ViewBuilder private func trackAction(_ college: College) -> some View {
         if store.shortlistTrackedApplication(for: college) == nil {
             Button { Task { await track(college) } } label: { Label("Track", systemImage: "paperplane") }
-                .tint(Theme.accent)
+                .tint(Theme.ink)
         }
     }
 
@@ -219,8 +217,8 @@ private struct ShortlistStats: View {
     @ViewBuilder private func cells(_ items: [(String, String)]) -> some View {
         ForEach(items, id: \.0) { label, value in
             VStack(alignment: .leading, spacing: 2) {
-                Text(value).font(.forgeDisplay(.title2)).monospacedDigit().foregroundStyle(Theme.ink)
-                Text(label.uppercased()).font(.forgeEyebrow).tracking(1.2).foregroundStyle(Theme.muted)
+                Text(value).font(.forgeTitle(.title2)).monospacedDigit().foregroundStyle(Theme.ink)
+                Text(label).font(.forge(.footnote, weight: .medium)).foregroundStyle(Theme.mute)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }

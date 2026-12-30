@@ -26,7 +26,7 @@ struct RecommendationsView: View {
         .refreshable { await picks.load(api: store.api) }
         .task(id: CollegesPicksKey(store.workspace)) { await picks.load(api: store.api) }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ForgeBarItem(placement: .topBarTrailing) {
                 Button { showsPreferences = true } label: { Label("Adjust preferences", systemImage: "slider.horizontal.3") }
             }
         }
@@ -53,7 +53,7 @@ struct RecommendationsView: View {
             ForEach(set.recommendations) { RecommendationCard(recommendation: $0) }
             RecommendationMethodology(set: set)
         }
-        .padding(.horizontal, Theme.Spacing.md)
+        .padding(.horizontal, Theme.Spacing.gutter)
         .padding(.bottom, Theme.Spacing.lg)
     }
 }
@@ -66,26 +66,24 @@ private struct RecommendationsIntro: View {
     var body: some View {
         let intended = store.workspace.profile.intended.trimmingCharacters(in: .whitespaces)
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-            Eyebrow(text: "Evidence first. Your priorities always.")
             Text(intended.isEmpty ? "Exploring your options" : intended)
-                .font(.forgeDisplay(.title2))
+                .font(.forgeTitle(.title2))
                 .foregroundStyle(Theme.ink)
             Text(intended.isEmpty
-                 ? "Add your major and academics to make this list more personal."
-                 : "A starting list grounded in graduate outcomes, your academics and what matters to you. Major evidence appears where published data exists.")
-                .font(.forgeSans(.subheadline))
+                 ? "Evidence first. Your priorities always. Add your major and academics to make this list more personal."
+                 : "Evidence first. Your priorities always. A starting list grounded in graduate outcomes, your academics and what matters to you. Major evidence appears where published data exists.")
+                .font(.forge(.subheadline))
                 .foregroundStyle(Theme.body)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: Theme.Spacing.md) {
-                Button("Adjust preferences", action: showPreferences)
+            FlowLayout(spacing: Theme.Spacing.xs) {
+                Button("Preferences", action: showPreferences).accessibilityLabel("Adjust preferences")
                 Button("Edit profile") { router.selectedTab = .profile }
                 Button("Discuss with AI") {
                     router.openChat(prompt: "Review my recommended colleges using the ranking evidence. Explain the best fits, compare the source evidence, flag missing information, and help me build a balanced list. Do not change my saved list until I ask.")
                 }
             }
-            .font(.forgeSans(.subheadline).weight(.medium))
-            .tint(Theme.accent)
-            .padding(.top, 2)
+            .buttonStyle(.forgeSmallQuiet)
+            .padding(.top, Theme.Spacing.xs)
         }
         .padding(.top, Theme.Spacing.sm)
     }
@@ -98,15 +96,15 @@ private struct RecommendationGaps: View {
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                ForEach(gaps, id: \.self) { CollegesBullet(text: $0, tone: Theme.amber) }
+                ForEach(gaps, id: \.self) { CollegesBullet(text: $0, tone: Theme.warn) }
             }
             .padding(.top, Theme.Spacing.xs)
         } label: {
             Label("Make this list more useful · \(gaps.count) to check", systemImage: "lightbulb")
-                .font(.forgeSans(.subheadline).weight(.medium))
+                .font(.forge(.subheadline, weight: .medium))
                 .foregroundStyle(Theme.ink)
         }
-        .tint(Theme.muted)
+        .tint(Theme.mute)
         .forgeCard(padding: Theme.Spacing.sm)
     }
 }
@@ -120,22 +118,22 @@ private struct RecommendationMethodology: View {
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
             VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-                Text(set.methodology).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                Text(set.methodology).font(.forge(.subheadline)).foregroundStyle(Theme.body)
                 ForEach(set.limitations, id: \.self) { CollegesBullet(text: $0) }
                 ForEach(set.sources, id: \.url) { source in
                     if let url = store.config.resolve(source.url) {
                         Link(destination: url) { Label(source.label, systemImage: "arrow.up.right.square") }
-                            .font(.forgeSans(.subheadline))
+                            .font(.forge(.subheadline))
                     }
                 }
             }
             .padding(.top, Theme.Spacing.xs)
         } label: {
             Text("How this list is made · sources and limits")
-                .font(.forgeSans(.subheadline).weight(.medium))
+                .font(.forge(.subheadline, weight: .medium))
                 .foregroundStyle(Theme.ink)
         }
-        .tint(Theme.muted)
+        .tint(Theme.mute)
         .forgeCard(padding: Theme.Spacing.sm)
         .padding(.top, Theme.Spacing.xs)
     }

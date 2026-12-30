@@ -11,14 +11,13 @@ struct MoreChatBubble: View {
         HStack {
             if isUser { Spacer(minLength: 48) }
             content
-                .font(.forgeSans(.body))
-                .foregroundStyle(isUser ? Theme.canvas : Theme.ink)
-                .tint(isUser ? Theme.canvas : Theme.accent)
+                .font(.forge(.body))
+                .foregroundStyle(isUser ? Theme.onPrimary : Theme.ink)
+                .tint(isUser ? Theme.canvas : Theme.ink)
                 .textSelection(.enabled)
                 .padding(.horizontal, Theme.Spacing.sm)
                 .padding(.vertical, 10)
                 .background(background, in: shape)
-                .overlay { if !isUser { shape.strokeBorder(Theme.hairline, lineWidth: 0.5) } }
                 .contextMenu {
                     Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = message.content }
                 }
@@ -28,10 +27,10 @@ struct MoreChatBubble: View {
     }
 
     private var shape: some InsettableShape {
-        RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
+        RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous)
     }
 
-    private var background: Color { isUser ? Theme.accent : Theme.card }
+    private var background: Color { isUser ? Theme.ink : Theme.plane }
 
     /// The student's own words stay plain text; replies are laid out from their Markdown.
     @ViewBuilder private var content: some View {

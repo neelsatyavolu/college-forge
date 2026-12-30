@@ -38,22 +38,22 @@ private struct ParentCoachEssayList: View {
     let update: (ParentCoachData) -> Void
 
     var body: some View {
-        List {
+        ForgeList {
             Section {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     Text("\(data.name)’s essays")
-                        .font(.forgeDisplay(.title))
+                        .font(.forgeTitle(.title))
                         .foregroundStyle(Theme.ink)
-                    Text(intro).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                    Text(intro).font(.forge(.subheadline)).foregroundStyle(Theme.body)
                 }
                 .padding(.vertical, Theme.Spacing.xs)
             }
             let groups = data.groups
             if groups.isEmpty {
-                Section { Text("No essays yet.").foregroundStyle(Theme.muted) }
+                Section { Text("No essays yet.").foregroundStyle(Theme.mute) }
             }
             ForEach(groups) { group in
-                Section("\(group.title) · \(group.items.count)") {
+                Section(header: SectionTitle("\(group.title) · \(group.items.count)")) {
                     ForEach(group.items) { essay in
                         NavigationLink {
                             ParentCoachEssayDetail(essayID: essay.id, initial: data, studentID: studentID, update: update)
@@ -64,7 +64,6 @@ private struct ParentCoachEssayList: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
         .forgeScreenBackground()
     }
 
@@ -81,8 +80,8 @@ private struct ParentCoachEssayList: View {
             comments == 0 ? "" : "\(comments) comment\(comments == 1 ? "" : "s")",
         ].filter { !$0.isEmpty }.joined(separator: " · ")
         return VStack(alignment: .leading, spacing: 2) {
-            Text(essay.label).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-            Text(meta).font(.forgeSans(.subheadline).monospacedDigit()).foregroundStyle(Theme.muted)
+            Text(essay.label).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
+            Text(meta).font(.forge(.subheadline).monospacedDigit()).foregroundStyle(Theme.mute)
         }
         .padding(.vertical, 2)
     }
@@ -118,10 +117,10 @@ private struct ParentCoachEssayDetail: View {
             if let essay {
                 form(essay)
             } else {
-                EmptyStateView(systemImage: "doc.text", title: "Essay not shared", message: "This essay isn’t shared with you anymore.")
+                MissingPageView(systemImage: "doc.text", title: "Essay not shared", message: "This essay isn’t shared with you anymore.")
             }
         }
-        .navigationTitle(essay?.label ?? "Essay")
+        .forgeBar(essay?.label ?? "Essay")
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
         .errorAlert($error)
@@ -134,20 +133,20 @@ private struct ParentCoachEssayDetail: View {
 
     private func form(_ essay: Essay) -> some View {
         let draft = data.draft(essay)
-        return List {
+        return ForgeList {
             Section {
-                Text(essay.prompt).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
-            } footer: {
+                Text(essay.prompt).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
+            } footer: { SectionNote {
                 Text([("\(essay.length(of: draft))/\(essay.limit) \(essay.unit)"), data.statusLabel(essay)].filter { !$0.isEmpty }.joined(separator: " · "))
-            }
-            Section("Draft") {
+            } }
+            Section(header: SectionTitle("Draft")) {
                 Text(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "No draft yet." : draft)
                     .foregroundStyle(Theme.body)
                     .textSelection(.enabled)
             }
             let comments = data.comments(on: essay)
             if !comments.isEmpty {
-                Section("Your comments · \(comments.count)") {
+                Section(header: SectionTitle("Your comments · \(comments.count)")) {
                     ForEach(comments) { note in comment(note) }
                 }
             }
@@ -165,20 +164,19 @@ private struct ParentCoachEssayDetail: View {
                     }
                 }
                 .disabled(busy || trimmed.isEmpty || trimmed.utf16.count > Self.limit)
-            } footer: {
+            } footer: { SectionNote {
                 if trimmed.utf16.count > Self.limit {
-                    Text("Too long by \(trimmed.utf16.count - Self.limit) characters.").foregroundStyle(Theme.danger)
+                    Text("Too long by \(trimmed.utf16.count - Self.limit) characters.").foregroundStyle(Theme.bad)
                 }
-            }
+            } }
         }
-        .listStyle(.insetGrouped)
     }
 
     private func comment(_ note: CounselorNote) -> some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
             Text(note.body).foregroundStyle(Theme.body).textSelection(.enabled)
             Text(Date(milliseconds: note.createdAt).formatted(.dateTime.month(.abbreviated).day()))
-                .font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                .font(.forge(.caption)).foregroundStyle(Theme.mute)
         }
         .padding(.vertical, 2)
         .swipeActions {

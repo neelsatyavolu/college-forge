@@ -12,7 +12,7 @@ struct AidStepsSection: View {
             }
             Button(action: onAsk) { Label("Help me fill it out", systemImage: "sparkles") }
         } header: {
-            ApplicationsSectionHeader(title: "What you'll need: FAFSA and CSS Profile", count: nil, tone: nil)
+            ApplicationsSectionHeader(title: "What you'll need: FAFSA and CSS Profile", count: nil)
         }
     }
 }
@@ -23,19 +23,19 @@ private struct AidStepRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
-            Text("\(number)").font(.forgeNumber(.subheadline)).foregroundStyle(Theme.muted).accessibilityHidden(true)
+            Text("\(number)").font(.forge(.subheadline, weight: .medium)).monospacedDigit().foregroundStyle(Theme.mute).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: Theme.Spacing.xs) {
-                    Text(step.title).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-                    if step.done { Badge(text: "Done", tone: Theme.teal) }
+                    Text(step.title).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
+                    if step.done { Badge(text: "Done", tone: Theme.good) }
                 }
-                Text(step.why).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                Text(step.why).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
                 ForEach(step.items, id: \.self) { item in
-                    Text("• \(item)").font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                    Text("• \(item)").font(.forge(.subheadline)).foregroundStyle(Theme.body)
                 }
                 ForEach(step.links, id: \.url) { link in
                     if let url = URL(string: link.url) {
-                        Link(destination: url) { Label(link.label, systemImage: "arrow.up.right.square") }.font(.forgeSans(.subheadline))
+                        Link(destination: url) { Label(link.label, systemImage: "arrow.up.right.square") }.font(.forge(.subheadline))
                     }
                 }
             }

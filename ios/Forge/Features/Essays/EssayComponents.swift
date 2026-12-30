@@ -8,13 +8,13 @@ struct EssayRoute: Hashable {
 /// Color for a length: red over the limit, amber near it, teal otherwise.
 enum EssayLengthTone {
     static func color(count: Int, essay: Essay) -> Color {
-        if EssayMetrics.isOver(count, essay) { return Theme.danger }
-        return EssayMetrics.progress(count, essay) > 0.85 ? Theme.amber : Theme.teal
+        if EssayMetrics.isOver(count, essay) { return Theme.bad }
+        return EssayMetrics.progress(count, essay) > 0.85 ? Theme.warn : Theme.good
     }
 
     static func dot(count: Int, essay: Essay) -> Color {
-        if EssayMetrics.isOver(count, essay) { return Theme.danger }
-        return count > 0 ? Theme.teal : Theme.hairline
+        if EssayMetrics.isOver(count, essay) { return Theme.bad }
+        return count > 0 ? Theme.good : Theme.line
     }
 }
 
@@ -25,7 +25,7 @@ struct EssayLengthBar: View {
 
     var body: some View {
         GeometryReader { proxy in
-            Capsule().fill(Theme.fill)
+            Capsule().fill(Theme.raised)
                 .overlay(alignment: .leading) {
                     Capsule()
                         .fill(EssayLengthTone.color(count: count, essay: essay))
@@ -33,7 +33,7 @@ struct EssayLengthBar: View {
                 }
         }
         .frame(height: 4)
-        .animation(.easeOut(duration: 0.16), value: count)
+        .motion(value: count)
         .accessibilityHidden(true)
     }
 }
@@ -50,7 +50,7 @@ struct EssayRow: View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             if isFinal {
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.forgeSans(.caption))
+                    .font(.forge(.caption))
                     .foregroundStyle(Theme.ink)
                     .accessibilityLabel("Marked final")
             } else {
@@ -62,20 +62,20 @@ struct EssayRow: View {
             let short = EssayLabels.sidebarLabel(essay)
             VStack(alignment: .leading, spacing: 6) {
                 Text(group.map { "\($0) · \(short.text)" } ?? short.text)
-                    .font(.forgeSans(.body))
+                    .font(.forge(.body))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(3)
                 if let tag = short.tag {
                     Text(tag)
-                        .font(.forgeSans(.caption))
-                        .foregroundStyle(Theme.muted)
+                        .font(.forge(.caption))
+                        .foregroundStyle(Theme.mute)
                 }
                 HStack(spacing: Theme.Spacing.xs) {
                     EssayLengthBar(count: count, essay: essay)
                         .frame(maxWidth: 140)
                     Text("\(count) / \(essay.limit)")
-                        .font(.forgeNumber(.caption))
-                        .foregroundStyle(EssayMetrics.isOver(count, essay) ? Theme.danger : Theme.muted)
+                        .font(.forge(.caption, weight: .medium)).monospacedDigit()
+                        .foregroundStyle(EssayMetrics.isOver(count, essay) ? Theme.bad : Theme.mute)
                 }
             }
         }
@@ -100,36 +100,36 @@ struct EssayGroupHeader: View {
             HStack(spacing: Theme.Spacing.xs) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(group.title)
-                        .font(.forgeSans(.subheadline).weight(.semibold))
-                        .foregroundStyle(group.kind == .orphan ? Theme.mutedSoft : Theme.ink)
+                        .font(.forge(.subheadline, weight: .semibold))
+                        .foregroundStyle(group.kind == .orphan ? Theme.mute : Theme.ink)
                     if let due = group.due {
                         Text("Due \(due.shortDate) · \(due.round)\(group.kind == .school ? "" : " · " + due.school)")
-                            .font(.forgeSans(.caption))
-                            .foregroundStyle(Theme.muted)
+                            .font(.forge(.caption))
+                            .foregroundStyle(Theme.mute)
                         if unfinished, let days = ForgeDates.daysUntil(due.date), days < 14 {
-                            Badge(text: days == 0 ? "due today" : "\(days)d left", tone: Theme.danger)
+                            Badge(text: days == 0 ? "due today" : "\(days)d left", tone: Theme.bad)
                         }
                     } else if let subtitle = group.subtitle {
                         Text(subtitle)
-                            .font(.forgeSans(.caption))
-                            .foregroundStyle(Theme.muted)
+                            .font(.forge(.caption))
+                            .foregroundStyle(Theme.mute)
                             .lineLimit(1)
                     }
                 }
-                .textCase(nil)
+                
                 Spacer(minLength: Theme.Spacing.xs)
                 if done {
                     Image(systemName: "checkmark")
-                        .font(.forgeSans(.caption).weight(.bold))
-                        .foregroundStyle(Theme.teal)
+                        .font(.forge(.caption, weight: .bold))
+                        .foregroundStyle(Theme.good)
                 } else {
                     Text("\(started)/\(group.essays.count)")
-                        .font(.forgeNumber(.caption))
-                        .foregroundStyle(Theme.muted)
+                        .font(.forge(.caption, weight: .medium)).monospacedDigit()
+                        .foregroundStyle(Theme.mute)
                 }
                 Image(systemName: "chevron.right")
-                    .font(.forgeSans(.caption).weight(.semibold))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.caption, weight: .semibold))
+                    .foregroundStyle(Theme.mute)
                     .rotationEffect(.degrees(isExpanded ? 90 : 0))
             }
             .contentShape(Rectangle())
@@ -149,18 +149,18 @@ struct EssaySaveStatusLabel: View {
         HStack(spacing: 5) {
             switch state {
             case .saved:
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.teal)
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.good)
                 Text("Saved")
             case .saving:
                 ProgressView().controlSize(.mini)
                 Text("Saving…")
             case .failed:
-                Image(systemName: "exclamationmark.circle.fill").foregroundStyle(Theme.danger)
+                Image(systemName: "exclamationmark.circle.fill").foregroundStyle(Theme.bad)
                 Text("Not saved")
             }
         }
-        .font(.forgeSans(.caption))
-        .foregroundStyle(Theme.muted)
+        .font(.forge(.caption))
+        .foregroundStyle(Theme.mute)
         .accessibilityElement(children: .combine)
     }
 }

@@ -19,17 +19,16 @@ struct LetterTasksSection: View {
                 ForEach(tasks) { row($0) }
             } header: {
                 HStack {
-                    Text("Letters still missing")
+                    SectionTitle("Letters still missing").errorAlert($error, title: "Couldn't save")
                     Spacer()
                     Button("Recs & aid") {
                         router.selectedTab = .applications
                         router.applicationsPath.append(ApplicationsDestination.lettersAid)
-                    }
-                    .font(.forgeSans(.subheadline))
-                    .textCase(nil)
+                    }.buttonStyle(.forgeLink)
+                    .font(.forge(.subheadline))
+                    
                 }
             }
-            .errorAlert($error, title: "Couldn't save")
         }
     }
 
@@ -39,8 +38,8 @@ struct LetterTasksSection: View {
                 Text(t.text).foregroundStyle(Theme.ink)
                 if !t.due.isEmpty {
                     Text((t.overdue ? "overdue · " : t.kind == .ask ? "ask by " : "due ") + ForgeDates.short(t.due))
-                        .font(.forgeNumber(.footnote, weight: .regular))
-                        .foregroundStyle(t.overdue ? Theme.danger : Theme.muted)
+                        .font(.forge(.footnote, weight: .regular)).monospacedDigit()
+                        .foregroundStyle(t.overdue ? Theme.bad : Theme.mute)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -56,15 +55,14 @@ struct LetterTasksSection: View {
             button(t, title: "Sent") { $0.thankYouSent = true }
         case .nudge:
             Button("Dismiss") { dismiss(t) }
-                .buttonStyle(.borderless)
-                .font(.forgeSans(.subheadline))
+                .buttonStyle(.forgeLink)
+                .font(.forge(.subheadline))
         }
     }
 
     private func button(_ t: ProgressTasks.LetterTask, title: String, change: @escaping (inout Recommendation) -> Void) -> some View {
         Button(busy == t.id ? "Saving…" : title) { save(t, change) }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
+            .buttonStyle(.forgeSmallQuiet)
             .disabled(busy != nil)
     }
 
@@ -110,13 +108,13 @@ struct InterviewsAheadSection: View {
         let today = ForgeDates.today()
         let (ahead, owed) = ProgressTasks.interviews(store.applications, today: today)
         if !ahead.isEmpty || !owed.isEmpty {
-            Section("Interviews") {
+            Section(header: SectionTitle("Interviews")) {
                 if !ahead.isEmpty {
-                    Eyebrow(text: "Coming up")
+                    GroupLabel(text: "Coming up")
                     ForEach(ahead) { row($0, note: ForgeDates.relative($0.event.date)) }
                 }
                 if !owed.isEmpty {
-                    Eyebrow(text: "Thank-you notes owed")
+                    GroupLabel(text: "Thank-you notes owed")
                     ForEach(owed) { row($0, note: "Interviewed; no thank-you sent yet") }
                 }
             }
@@ -127,14 +125,14 @@ struct InterviewsAheadSection: View {
         Button { router.openApplication(id: r.appId) } label: {
             HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.md) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(ForgeDates.short(r.event.date)).font(.forgeNumber(.subheadline))
+                    Text(ForgeDates.short(r.event.date)).font(.forge(.subheadline, weight: .medium)).monospacedDigit()
                     let time = ProgressTasks.time(r.event.time)
-                    if !time.isEmpty { Text(time).font(.forgeNumber(.caption, weight: .regular)).foregroundStyle(Theme.muted) }
+                    if !time.isEmpty { Text(time).font(.forge(.caption, weight: .regular)).monospacedDigit().foregroundStyle(Theme.mute) }
                 }
                 .frame(minWidth: 64, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(r.school + ((r.event.who ?? "").isEmpty ? "" : " · \(r.event.who ?? "")")).foregroundStyle(Theme.ink)
-                    Text(note).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                    Text(note).font(.forge(.footnote)).foregroundStyle(Theme.mute)
                 }
             }
         }
@@ -159,18 +157,18 @@ struct ScoreSendsSection: View {
                             Spacer()
                             if !app.deadline.isEmpty {
                                 Text("application due \(ForgeDates.short(app.deadline))")
-                                    .font(.forgeNumber(.footnote, weight: .regular))
-                                    .foregroundStyle(Theme.muted)
+                                    .font(.forge(.footnote, weight: .regular)).monospacedDigit()
+                                    .foregroundStyle(Theme.mute)
                             }
                         }
                     }
                     .tint(Theme.ink)
                 }
             } header: {
-                Text("Score sends · \(sends.count)")
-            } footer: {
+                SectionTitle("Score sends · \(sends.count)")
+            } footer: { SectionNote {
                 Text("Official SAT/ACT reports to order from College Board or ACT. Record the date on each school once it's sent.")
-            }
+            } }
         }
     }
 }

@@ -11,12 +11,12 @@ struct FullScreenPDFLetter: View {
         NavigationStack {
             PDFLetter(data: data)
                 .ignoresSafeArea(edges: .bottom)
-                .navigationTitle("\(school) letter")
+                .forgeBar("\(school) letter")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                    ForgeBarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
                     if let shareFile {
-                        ToolbarItem(placement: .primaryAction) {
+                        ForgeBarItem(placement: .primaryAction) {
                             ShareLink(item: shareFile) { Label("Share", systemImage: "square.and.arrow.up") }
                         }
                     }

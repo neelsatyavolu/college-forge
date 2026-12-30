@@ -14,7 +14,7 @@ struct ShortlistRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(college.name.isEmpty ? college.short : college.name)
-                    .font(.forgeDisplay(.headline))
+                    .font(.forgeTitle(.headline))
                     .foregroundStyle(Theme.ink)
                 Spacer(minLength: Theme.Spacing.xs)
                 // A verdict naming only a tier goes stale when the Tier menu changes; other labels still show.
@@ -23,26 +23,24 @@ struct ShortlistRow: View {
                 }
             }
             if !subtitle.isEmpty {
-                Text(subtitle).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                Text(subtitle).font(.forge(.subheadline)).foregroundStyle(Theme.body)
             }
             badges
             if let admit = college.admit, !admit.isEmpty {
                 Text("Overall admission rate: \(admit)")
-                    .font(.forgeNumber(.caption, weight: .regular))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.caption, weight: .regular)).monospacedDigit()
+                    .foregroundStyle(Theme.mute)
             }
             if let odds {
                 oddsLine(odds)
                 if chances.metadata(for: store.workspace)?.staleKeys.contains(college.slug) == true {
                     Text("Estimated before your profile changed")
-                        .font(.forgeSans(.caption))
-                        .foregroundStyle(Theme.amber)
+                        .font(.forge(.caption))
+                        .foregroundStyle(Theme.warn)
                 }
             }
             if let app = store.shortlistTrackedApplication(for: college) {
-                Label("Applying · \(app.statusLabel)", systemImage: "paperplane.fill")
-                    .font(.forgeSans(.caption).weight(.medium))
-                    .foregroundStyle(Theme.accent)
+                Badge(text: "Applying · \(app.statusLabel)", tone: app.status.tone)
             }
         }
         .padding(.vertical, 4)
@@ -59,13 +57,13 @@ struct ShortlistRow: View {
 
     private var badges: some View {
         HStack(spacing: Theme.Spacing.xs) {
-            if college.priority == true { Badge(text: "Priority", tone: Theme.coral) }
-            if CollegesShortlist.isUCCampus(college) { Badge(text: "UC App", tone: Theme.teal, showsDot: false) }
+            if college.priority == true { Badge(text: "Priority", showsDot: false) }
+            if CollegesShortlist.isUCCampus(college) { Badge(text: "UC App", tone: Theme.good, showsDot: false) }
             CollegesSuppBadge(load: college.supp)
             let round = CollegesSchoolPage.chosenRound(college)
             Text(round?.label ?? "Round not chosen")
-                .font(.forgeNumber(.caption, weight: round == nil ? .regular : .medium))
-                .foregroundStyle(round == nil ? Theme.mutedSoft : Theme.body)
+                .font(.forge(.caption, weight: round == nil ? .regular : .medium)).monospacedDigit()
+                .foregroundStyle(round == nil ? Theme.mute : Theme.body)
                 .lineLimit(1)
         }
     }
@@ -73,12 +71,12 @@ struct ShortlistRow: View {
     private func oddsLine(_ odds: AdmissionOdds) -> some View {
         Button { showsOdds = true } label: {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("\(odds.percent)% chance").font(.forgeNumber(.subheadline, weight: .semibold)).foregroundStyle(Theme.ink)
-                Text("range \(odds.low)–\(odds.high)%").font(.forgeNumber(.caption, weight: .regular)).foregroundStyle(Theme.muted)
-                Text("Why").font(.forgeSans(.caption).weight(.medium)).foregroundStyle(Theme.accent)
+                Text("\(odds.percent)% chance").font(.forge(.subheadline, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.ink)
+                Text("range \(odds.low)–\(odds.high)%").font(.forge(.caption, weight: .regular)).monospacedDigit().foregroundStyle(Theme.mute)
+                Text("Why").font(.forge(.caption, weight: .medium)).foregroundStyle(Theme.ink)
             }
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.forgeLink)
         .accessibilityLabel("\(odds.percent) percent chance, likely range \(odds.low) to \(odds.high) percent. Show why.")
     }
 }

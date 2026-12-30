@@ -14,7 +14,7 @@ struct ParentHomeView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle(title)
+                .forgeBar(title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { toolbar }
                 .forgeScreenBackground()
@@ -65,7 +65,7 @@ struct ParentHomeView: View {
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        ForgeBarItem(placement: .topBarTrailing) {
             Menu {
                 if let email = session.user?.email {
                     Text(email)

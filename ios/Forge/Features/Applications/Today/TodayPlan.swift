@@ -32,6 +32,8 @@ struct TodayItem: Hashable, Sendable, Identifiable {
     /// Set for an application follow-up (saved on the tracker, not the planner).
     var followUpID: String?
     var done = false
+    /// Set for a dated event (not a writing step), so the season line can tell deadlines from decisions.
+    var kind: TimelineEvent.Kind?
 
     var id: String { key }
 }
@@ -145,7 +147,7 @@ struct TodayPlan: Hashable, Sendable {
     private static func eventItems(_ dates: TimelineDateList, apps: [TrackedApplication]) -> [TodayItem] {
         let events = dates.months.flatMap(\.events).filter { $0.kind != .otherRound }
         return events.enumerated().map { index, e in
-            let app = apps.first { a in
+            let app = apps.first { $0.id == e.appID } ?? apps.first { a in
                 if let slug = e.slug, !slug.isEmpty, a.slug == slug { return true }
                 return a.name == e.title
             }
@@ -157,7 +159,7 @@ struct TodayPlan: Hashable, Sendable {
             }
             let title = (app != nil ? named : e.title) + (e.est ? " (est.)" : "")
             return TodayItem(key: "event:\(index):\(e.date)", date: e.date, title: title,
-                             destination: destination(e, app: app), appID: app?.id, school: app?.name)
+                             destination: destination(e, app: app), appID: app?.id, school: app?.name, kind: e.kind)
         }
     }
 

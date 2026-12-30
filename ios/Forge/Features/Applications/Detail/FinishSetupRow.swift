@@ -11,17 +11,17 @@ struct FinishSetupRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Label("Finish setup", systemImage: "envelope.badge")
-                .font(.forgeSans(.headline, weight: .semibold))
+                .font(.forge(.headline, weight: .semibold))
                 .foregroundStyle(Theme.ink)
             Text("Forge couldn't finish setting up this portal from your forwarded email\(details.map { $0.reason.isEmpty ? "." : ": \($0.reason)" } ?? "."). The details are kept here, encrypted, until the login works.")
-                .font(.forgeSans(.subheadline))
+                .font(.forge(.subheadline))
                 .foregroundStyle(Theme.body)
             if let details {
                 if !details.username.isEmpty { detail("Username", details.username) }
                 if !details.pin.isEmpty { detail("PIN", details.pin) }
                 if !details.password.isEmpty { detail("Password Forge made", details.password) }
                 if let url = details.checkedLink {
-                    Link("Open the set-up page", destination: url)
+                    Link("Open the set-up page", destination: url).buttonStyle(.forgeLink).isSecret()
                 }
             } else {
                 Button(loading ? "Opening…" : "Show PIN, link and password") { Task { await reveal() } }
@@ -34,7 +34,7 @@ struct FinishSetupRow: View {
 
     private func detail(_ label: String, _ value: String) -> some View {
         LabeledContent(label) {
-            Text(value).font(.forgeSans(.body).monospaced()).foregroundStyle(Theme.ink).textSelection(.enabled)
+            Text(value).font(.forgeCode(.body)).foregroundStyle(Theme.ink).textSelection(.enabled).isSecret()
         }
     }
 

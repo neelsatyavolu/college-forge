@@ -7,49 +7,27 @@ struct TodayHero: View {
     let open: (TodayDestination) -> Void
     var now: Date = .now
 
-    static let maxBars = 12
-
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            Label(Self.dateLine(now), systemImage: "sun.horizon")
-                .font(.forgeSans(.subheadline).weight(.medium))
-                .foregroundStyle(Theme.muted)
+        VStack(alignment: .leading, spacing: 6) {
             Text(Self.greeting(now: now, name: name))
-                .font(.forgeDisplay(.largeTitle))
+                .font(.forgeTitle(.largeTitle))
                 .foregroundStyle(Theme.ink)
                 .accessibilityAddTraits(.isHeader)
-            if summary.total > 0 {
-                progress
-            } else {
-                Button { open(.shortlist) } label: {
-                    Label("Build your college list", systemImage: "arrow.right")
-                        .labelStyle(TodayTrailingIconLabelStyle())
-                }
-                .font(.forgeSans(.subheadline).weight(.medium))
-                .tint(Theme.accent)
+            Text(summary.total > 0 ? "\(Self.dateLine(now))\n\(submitted)" : Self.dateLine(now))
+                .font(.forge(.subheadline))
+                .foregroundStyle(Theme.mute)
+            if summary.total == 0 {
+                Button("Build your college list") { open(.shortlist) }
+                    .buttonStyle(.forgePrimary)
+                    .padding(.top, Theme.Spacing.sm)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, Theme.Spacing.xs)
     }
 
-    private var progress: some View {
-        let bars = min(Self.maxBars, summary.total)
-        let filled = Int((Double(summary.submitted) / Double(summary.total) * Double(bars)).rounded())
-        return VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-            HStack(spacing: 3) {
-                ForEach(0..<bars, id: \.self) { i in
-                    Capsule()
-                        .fill(i < filled ? Theme.accent : Theme.hairline)
-                        .frame(height: 6)
-                }
-            }
-            .accessibilityHidden(true)
-            let count = Text("\(summary.submitted) of \(summary.total)").font(.forgeNumber(.subheadline, weight: .semibold)).foregroundStyle(Theme.ink)
-            Text("\(count) \(summary.total == 1 ? "application" : "applications") submitted")
-                .font(.forgeSans(.subheadline))
-                .foregroundStyle(Theme.muted)
-        }
+    private var submitted: String {
+        "\(summary.submitted) of \(summary.total) \(summary.total == 1 ? "application" : "applications") submitted"
     }
 
     /// "Good morning" before noon, "Good afternoon" before 6pm, else "Good evening", with the first name.
@@ -63,15 +41,5 @@ struct TodayHero: View {
     /// "Saturday, December 19".
     static func dateLine(_ now: Date) -> String {
         now.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(Locale(identifier: "en_US")))
-    }
-}
-
-/// Title first, icon after it (web's "Build your college list →").
-struct TodayTrailingIconLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: Theme.Spacing.xxs) {
-            configuration.title
-            configuration.icon.imageScale(.small)
-        }
     }
 }

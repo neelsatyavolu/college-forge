@@ -19,31 +19,31 @@ struct TimelineCalendarPanel: View {
             HStack {
                 Button("Earlier", systemImage: "chevron.left") { start = TimelineDates.addDays(first, -7 * Self.weeks) }
                 Spacer()
-                if first != home { Button("This week") { start = nil } }
+                if first != home { Button("This week") { start = nil }.buttonStyle(.forgeLink) }
                 Spacer()
                 Button { start = TimelineDates.addDays(first, 7 * Self.weeks) } label: {
                     Label("Later", systemImage: "chevron.right").labelStyle(TrailingIconLabel())
                 }
             }
-            .buttonStyle(.borderless)
-            .font(.forgeSans(.subheadline).weight(.semibold))
+            .buttonStyle(.forgeAction)
+            .font(.forge(.subheadline, weight: .semibold))
             CalendarGrid(cells: cells, entries: entries, today: content.today)
         } header: {
-            Text("\(TimelineDates.shortDate(first)) – \(TimelineDates.shortDate(last))\(last.prefix(4) != content.today.prefix(4) ? ", \(last.prefix(4))" : "")")
-        } footer: {
+            SectionTitle("\(TimelineDates.shortDate(first)) – \(TimelineDates.shortDate(last))\(last.prefix(4) != content.today.prefix(4) ? ", \(last.prefix(4))" : "")")
+        } footer: { SectionNote {
             Legend()
-        }
+        } }
         if withEntries.isEmpty {
             Section { TimelineNote("Nothing planned in these weeks.") }
         }
         ForEach(withEntries, id: \.self) { day in
-            Section(TimelineDates.dayHeading(day, today: content.today)) {
+            Section(header: SectionTitle(TimelineDates.dayHeading(day, today: content.today))) {
                 ForEach(Array((entries[day] ?? []).enumerated()), id: \.offset) { _, entry in CalendarEntryRow(entry: entry) }
             }
         }
         if let later {
             Section {
-                Button("Next after this: \(TimelineDates.shortDate(later)). Jump there") { start = TimelineDates.mondayOf(later) }
+                Button("Next after this: \(TimelineDates.shortDate(later)). Jump there") { start = TimelineDates.mondayOf(later) }.buttonStyle(.forgeLink)
             }
         }
     }
@@ -74,7 +74,7 @@ private struct CalendarGrid: View {
         VStack(spacing: 6) {
             HStack(spacing: 2) {
                 ForEach(Array(["M", "T", "W", "T", "F", "S", "S"].enumerated()), id: \.offset) { _, d in
-                    Text(d).font(.forgeSans(.caption2).weight(.semibold)).foregroundStyle(Theme.muted).frame(maxWidth: .infinity)
+                    Text(d).font(.forge(.caption2, weight: .semibold)).foregroundStyle(Theme.mute).frame(maxWidth: .infinity)
                 }
             }
             ForEach(0..<(cells.count / 7), id: \.self) { row in
@@ -95,12 +95,12 @@ private struct DayCell: View {
     var body: some View {
         VStack(spacing: 3) {
             Text(day.hasSuffix("-01") ? TimelineDates.shortDate(day) : String(Int(day.suffix(2)) ?? 0))
-                .font(.forgeNumber(.caption, weight: day == today ? .bold : .regular))
-                .foregroundStyle(day == today ? Theme.canvas : day < today ? Theme.mutedSoft : Theme.ink)
+                .font(.forge(.caption, weight: day == today ? .semibold : .regular)).monospacedDigit()
+                .foregroundStyle(day == today ? Theme.onMark : day < today ? Theme.mute : Theme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .padding(.horizontal, 4)
-                .background(day == today ? Theme.coral : .clear, in: Capsule())
+                .background(day == today ? Theme.mark : .clear, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
             HStack(spacing: 2) {
                 ForEach(Array(items.prefix(3).enumerated()), id: \.offset) { _, e in Circle().fill(e.tint).frame(width: 5, height: 5) }
             }
@@ -120,7 +120,7 @@ private struct Legend: View {
             item("Decision", TimelineEvent.Kind.decision.tint)
             item("Other date", TimelineEvent.Kind.milestone.tint)
         }
-        .font(.forgeSans(.caption2))
+        .font(.forge(.caption2))
     }
 
     private func item(_ text: String, _ color: Color) -> some View {
@@ -145,12 +145,12 @@ private struct CalendarEntryRow: View {
     private var content: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             Text(entry.label)
-                .font(.forgeSans(.caption).weight(.semibold))
+                .font(.forge(.caption, weight: .semibold))
                 .foregroundStyle(entry.tint)
                 .frame(minWidth: 64, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.title).foregroundStyle(Theme.ink)
-                if !entry.sub.isEmpty { Text(entry.sub).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted) }
+                if !entry.sub.isEmpty { Text(entry.sub).font(.forge(.footnote)).foregroundStyle(Theme.mute) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

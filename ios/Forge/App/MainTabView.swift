@@ -8,27 +8,23 @@ struct MainTabView: View {
     @Environment(SessionModel.self) private var session
     @Environment(\.scenePhase) private var scenePhase
     @State private var showPushPrimer = false
+    @State private var keyboardIsUp = false
     @State private var lastRefresh = Date.now
 
     var body: some View {
-        TabView(selection: tabSelection) {
-            Tab(AppTab.applications.title, systemImage: AppTab.applications.systemImage, value: AppTab.applications) {
-                ApplicationsView()
+        @Bindable var router = router
+        VStack(spacing: 0) {
+            TabView(selection: $router.selectedTab) {
+                ForEach(AppTab.allCases, id: \.self) { tab in
+                    Tab(value: tab) { root(tab).toolbarVisibility(.hidden, for: .tabBar) }
+                }
             }
-            .badge(unopenedDecisions)
-            Tab(AppTab.essays.title, systemImage: AppTab.essays.systemImage, value: AppTab.essays) {
-                EssaysView()
-            }
-            Tab(AppTab.colleges.title, systemImage: AppTab.colleges.systemImage, value: AppTab.colleges) {
-                CollegesView()
-            }
-            Tab(AppTab.profile.title, systemImage: AppTab.profile.systemImage, value: AppTab.profile) {
-                ProfileView()
-            }
-            Tab(AppTab.more.title, systemImage: AppTab.more.systemImage, value: AppTab.more) {
-                MoreView()
+            .travels(with: router.selectedTab, order: AppTab.allCases)
+            if !keyboardIsUp {
+                ForgeTabBar(selection: tabSelection, newDecisions: unopenedDecisions)
             }
         }
+        .modifier(KeyboardReader(isUp: $keyboardIsUp))
         .onboardingCover()
         .task { await store.loadIfNeeded() }
         .task(id: PrimerTrigger(hasApplications: !store.applications.isEmpty, onboarding: OnboardingGate.shouldPresent(store))) {
@@ -51,6 +47,16 @@ struct MainTabView: View {
         .sheet(isPresented: $showPushPrimer) {
             PushPrimerSheet()
                 .presentationDragIndicator(.visible)
+        }
+    }
+
+    @ViewBuilder private func root(_ tab: AppTab) -> some View {
+        switch tab {
+        case .applications: ApplicationsView()
+        case .essays: EssaysView()
+        case .colleges: CollegesView()
+        case .profile: ProfileView()
+        case .more: MoreView()
         }
     }
 

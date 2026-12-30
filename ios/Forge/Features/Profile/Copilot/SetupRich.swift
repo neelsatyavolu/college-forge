@@ -60,14 +60,13 @@ struct SetupBubble: View {
         HStack {
             if isUser { Spacer(minLength: 48) }
             Text(isUser ? AttributedString(content) : SetupRich.render(content))
-                .font(.forgeSans(.body))
-                .foregroundStyle(isUser ? Theme.canvas : Theme.ink)
-                .tint(isUser ? Theme.canvas : Theme.accent)
+                .font(.forge(.body))
+                .foregroundStyle(isUser ? Theme.onPrimary : Theme.ink)
+                .tint(isUser ? Theme.canvas : Theme.ink)
                 .textSelection(.enabled)
                 .padding(.horizontal, Theme.Spacing.sm)
                 .padding(.vertical, 10)
-                .background(isUser ? Theme.accent : Theme.card, in: shape)
-                .overlay { if !isUser { shape.strokeBorder(Theme.hairline, lineWidth: 0.5) } }
+                .background(isUser ? Theme.ink : Theme.plane, in: shape)
                 .contextMenu {
                     Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = content }
                 }
@@ -77,6 +76,6 @@ struct SetupBubble: View {
     }
 
     private var shape: some InsettableShape {
-        RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
+        RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous)
     }
 }

@@ -35,13 +35,15 @@ private struct ProgressHeader: View {
         HStack(spacing: Theme.Spacing.md) {
             ProgressRing(progress: readiness.progress, lineWidth: 6, label: "\(readiness.doneCount)/\(readiness.items.count)", size: 60)
             VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-                Eyebrow(text: "Readiness")
+                Text("Readiness")
+                    .font(.forgeTitle(.title3))
+                    .foregroundStyle(Theme.ink)
                 Text(readiness.nextItem.map { "Next: \($0.title)" } ?? "Everything's on file")
-                    .font(.forgeDisplay(.title3))
+                    .font(.forge(.subheadline, weight: .medium))
                     .foregroundStyle(Theme.ink)
                 Text(summary.total > 0 ? summary.headline(flags: flags) : "Add the schools you're applying to and they'll show up here.")
-                    .font(.forgeSans(.subheadline))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.subheadline))
+                    .foregroundStyle(Theme.mute)
             }
         }
         .padding(.vertical, Theme.Spacing.xs)
@@ -57,7 +59,7 @@ private struct UpcomingDeadlinesSection: View {
         Section {
             if deadlines.isEmpty {
                 Text("No upcoming deadlines.")
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Theme.mute)
             } else {
                 ForEach(deadlines.prefix(4)) { DeadlineRow(item: $0) }
             }
@@ -66,21 +68,21 @@ private struct UpcomingDeadlinesSection: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Timeline").foregroundStyle(Theme.ink)
                         Text("Every date, and a week-by-week essay plan")
-                            .font(.forgeSans(.footnote))
-                            .foregroundStyle(Theme.muted)
+                            .font(.forge(.footnote))
+                            .foregroundStyle(Theme.mute)
                     }
                 } icon: {
-                    Image(systemName: "calendar.day.timeline.left").foregroundStyle(Theme.accent)
+                    Image(systemName: "calendar.day.timeline.left").foregroundStyle(Theme.ink)
                 }
             }
         } header: {
             HStack {
-                Text("Coming up")
+                SectionTitle("Coming up")
                 Spacer()
                 if deadlines.count > 4 {
                     NavigationLink("See all \(deadlines.count)", value: ProfileRoute.deadlines)
-                        .font(.forgeSans(.subheadline))
-                        .textCase(nil)
+                        .font(.forge(.subheadline))
+                        
                 }
             }
         }
@@ -102,29 +104,29 @@ private struct FlagsSection: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(flag.text).foregroundStyle(Theme.ink)
                         if !flag.scope.isEmpty {
-                            Text(flag.scope).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                            Text(flag.scope).font(.forge(.footnote)).foregroundStyle(Theme.mute)
                         }
                     }
                 } icon: {
-                    Image(systemName: "flag.fill").foregroundStyle(Theme.coral)
+                    Image(systemName: "flag.fill").foregroundStyle(Theme.warn)
                 }
                 .swipeActions {
-                    Button("Resolve", systemImage: "checkmark") { resolve(flag) }.tint(Theme.success)
+                    Button("Resolve", systemImage: "checkmark") { resolve(flag) }.tint(Theme.good)
                 }
                 .contextMenu {
                     Button("Resolve", systemImage: "checkmark") { resolve(flag) }
                 }
             }
             Button("Flag something", systemImage: "flag") { adding = true }
+                .alert("Flag something that needs attention", isPresented: $adding) {
+                    TextField("Counselor letter not sent", text: $text)
+                    Button("Cancel", role: .cancel) { text = "" }
+                    Button("Flag it") { add() }
+                }
+                .errorAlert($error)
         } header: {
-            if !flags.isEmpty { Text("Flags") }
+            if !flags.isEmpty { SectionTitle("Flags") }
         }
-        .alert("Flag something that needs attention", isPresented: $adding) {
-            TextField("Counselor letter not sent", text: $text)
-            Button("Cancel", role: .cancel) { text = "" }
-            Button("Flag it") { add() }
-        }
-        .errorAlert($error)
     }
 
     private func resolve(_ flag: TrackerFlag) {

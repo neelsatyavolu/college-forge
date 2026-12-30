@@ -9,7 +9,7 @@ struct ApplicationsToolbar: ToolbarContent {
     @State private var error: APIError?
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        ForgeBarItem(placement: .topBarTrailing) {
             Menu {
                 let withLogin = store.applications.filter(\.hasSavedPassword)
                 if !withLogin.isEmpty {
@@ -20,13 +20,13 @@ struct ApplicationsToolbar: ToolbarContent {
                     }
                     .disabled(checks.isChecking)
                 }
-                Section("Automatic checks") {
+                Section(header: SectionTitle("Automatic checks")) {
                     Toggle("Check portals automatically", isOn: binding(\.autocheck, action: { .autocheck(on: $0) }))
                     Toggle("Email me when a portal changes", isOn: binding(\.emails, action: { .emails(on: $0) }))
                         .disabled(!store.tracker.autocheck)
                 }
                 if let schedule = store.tracker.schedule {
-                    Section(CheckScheduleText.summary(schedule)) {
+                    Section(header: SectionTitle(CheckScheduleText.summary(schedule))) {
                         Picker("How often", selection: scheduleBinding(schedule, \.everyHours)) {
                             ForEach(CheckSchedule.frequencies, id: \.self) { h in
                                 Text(h == 24 ? "Once a day" : "Every \(h) hours").tag(h)
@@ -49,18 +49,18 @@ struct ApplicationsToolbar: ToolbarContent {
                     }
                 }
             } label: {
-                Label("Portal tools", systemImage: "ellipsis.circle")
+                Label("Portal tools", systemImage: "ellipsis")
             }
             .errorAlert($error)
         }
-        ToolbarItem(placement: .topBarTrailing) {
+        ForgeBarItem(placement: .topBarTrailing) {
             Button { sheet = .add } label: { Label("Add a school", systemImage: "plus") }
         }
         if let progress = checks.progress {
-            ToolbarItem(placement: .bottomBar) {
+            ForgeBarItem(placement: .bottomBar) {
                 HStack(spacing: Theme.Spacing.xs) {
                     ProgressView().controlSize(.small)
-                    Text(progress).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                    Text(progress).font(.forge(.footnote)).foregroundStyle(Theme.mute)
                 }
             }
         }

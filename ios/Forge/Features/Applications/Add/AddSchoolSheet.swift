@@ -17,18 +17,18 @@ struct AddSchoolSheet: View {
     var body: some View {
         let results = SchoolSearch.results(query: query, tracked: store.applications, shortlist: store.workspace.colleges, catalog: catalog ?? [])
         NavigationStack {
-            List {
+            ForgeList {
                 Section {
                     Toggle("I've already applied", isOn: $applied)
-                } footer: {
+                } footer: { SectionNote {
                     Text(applied ? "Added as submitted. Save its portal login next so Forge can check it." : "Added as not started.")
-                }
+                } }
                 if catalogFailed {
                     Text("Couldn't load the school list. You can still add a school by name.")
-                        .font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                        .font(.forge(.footnote)).foregroundStyle(Theme.mute)
                 }
                 if !results.shortlist.isEmpty {
-                    Section(query.isEmpty ? "From your shortlist" : "On your shortlist") {
+                    Section(header: SectionTitle(query.isEmpty ? "From your shortlist" : "On your shortlist")) {
                         ForEach(results.shortlist, id: \.slug) { college in
                             resultRow(key: "s-\(college.slug)", name: college.name, detail: "On your shortlist", logo: nil) {
                                 .add(name: college.name, slug: college.slug, edit: edit)
@@ -37,7 +37,7 @@ struct AddSchoolSheet: View {
                     }
                 }
                 if !results.catalog.isEmpty {
-                    Section("Schools") {
+                    Section(header: SectionTitle("Schools")) {
                         ForEach(results.catalog) { school in
                             resultRow(key: school.id, name: school.name, detail: "\(school.state) · \(school.portalName)", logo: school.logo, tint: school.colors.first.flatMap(UIColor.init(css:)).map(Color.init(uiColor:))) {
                                 .add(name: school.name, collegeId: school.id, edit: edit)
@@ -54,15 +54,15 @@ struct AddSchoolSheet: View {
                     }
                 }
                 if catalog == nil, !catalogFailed, query.count >= 2 {
-                    HStack { Spacer(); ProgressView(); Spacer() }.listRowBackground(Color.clear)
+                    HStack { Spacer(); ProgressView(); Spacer() }.forgeListControl()
                 }
             }
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Michigan, Pomona…")
+            .forgeSearch(text: $query, prompt: "Michigan, Pomona…")
             .autocorrectionDisabled()
-            .navigationTitle("Add a school")
+            .forgeBar("Add a school")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
             .task { await loadCatalog() }
             .errorAlert($error, title: "Couldn't add the school")

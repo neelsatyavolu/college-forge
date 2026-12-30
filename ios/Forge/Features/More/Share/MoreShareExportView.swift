@@ -3,19 +3,24 @@ import SwiftUI
 /// Share a read-only view with a counselor or parent, read their notes, and export drafts, deadlines or a backup.
 struct MoreShareExportView: View {
     @Environment(WorkspaceStore.self) private var store
+    // Held here, not on the export rows: a file can be ready after its row scrolled away.
+    @State private var exported: MoreExportedFile?
+    @State private var exportError: APIError?
 
     var body: some View {
-        List {
+        ForgeList {
             MoreParentsSection(role: .parent)
             MoreParentsSection(role: .counselor)
             MoreShareLinksSection()
             MoreCalendarFeedSection()
-            MoreExportSection()
+            MoreExportSection(exported: $exported, error: $exportError)
             MoreAdvisorNotesSection()
         }
-        .navigationTitle("Share & export")
+        .forgeBar("Share & export")
         .forgeScreenBackground()
         .refreshable { await store.refresh() }
+        .sheet(item: $exported) { MoreExportReadySheet(file: $0) }
+        .errorAlert($exportError)
     }
 }
 
@@ -24,8 +29,8 @@ private struct MoreExportSection: View {
     @Environment(WorkspaceStore.self) private var store
     @State private var essayId = ""
     @State private var downloading: MoreExportFormat?
-    @State private var exported: MoreExportedFile?
-    @State private var error: APIError?
+    @Binding var exported: MoreExportedFile?
+    @Binding var error: APIError?
 
     var body: some View {
         Section {
@@ -41,31 +46,27 @@ private struct MoreExportSection: View {
                 Button { download(format) } label: {
                     HStack(spacing: Theme.Spacing.sm) {
                         Image(systemName: format.systemImage)
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.ink)
                             .frame(width: 28)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(format.title).foregroundStyle(Theme.ink)
-                            Text(format.detail).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                            Text(format.detail).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
                         }
                         Spacer()
                         if downloading == format {
                             ProgressView()
                         } else {
-                            Image(systemName: "square.and.arrow.up").foregroundStyle(Theme.mutedSoft)
+                            Image(systemName: "square.and.arrow.up").foregroundStyle(Theme.mute)
                         }
                     }
                 }
                 .disabled(downloading != nil)
             }
         } header: {
-            Text("Export")
-        } footer: {
+            SectionTitle("Export")
+        } footer: { SectionNote {
             Text("Use these when filling out the Common App. School supplements are always in the pack. Calendar dates without a year use your graduation year's cycle; unclear dates are left out.")
-        }
-        .sheet(item: $exported) { file in
-            MoreExportReadySheet(file: file)
-        }
-        .errorAlert($error)
+        } }
     }
 
     private func download(_ format: MoreExportFormat) {
@@ -98,15 +99,15 @@ private struct MoreExportReadySheet: View {
         VStack(spacing: Theme.Spacing.md) {
             Image(systemName: "doc.badge.arrow.up")
                 .font(.system(size: 40))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.ink)
             VStack(spacing: Theme.Spacing.xxs) {
                 Text(file.url.lastPathComponent)
-                    .font(.forgeSans(.headline, weight: .semibold))
+                    .font(.forge(.headline, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.center)
                 Text(file.message)
-                    .font(.forgeSans(.subheadline))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.subheadline))
+                    .foregroundStyle(Theme.mute)
                     .multilineTextAlignment(.center)
             }
             ShareLink(item: file.url) {
@@ -134,7 +135,7 @@ private struct MoreAdvisorNotesSection: View {
         Section {
             if notes.isEmpty {
                 Text("Notes from people you share with show up here.")
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Theme.mute)
             }
             ForEach(notes) { note in
                 MoreAdvisorNoteRow(note: note, essayLabel: essayLabel(note.essayId))
@@ -145,9 +146,8 @@ private struct MoreAdvisorNotesSection: View {
                     }
             }
         } header: {
-            Text(notes.isEmpty ? "Advisor notes" : "Advisor notes (\(notes.count))")
+            SectionTitle(notes.isEmpty ? "Advisor notes" : "Advisor notes (\(notes.count))").errorAlert($error)
         }
-        .errorAlert($error)
     }
 
     private func essayLabel(_ id: String?) -> String? {
@@ -177,18 +177,18 @@ private struct MoreAdvisorNoteRow: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
             HStack(alignment: .firstTextBaseline) {
                 Text(note.author.isEmpty ? "Advisor" : note.author)
-                    .font(.forgeSans(.subheadline).weight(.semibold))
+                    .font(.forge(.subheadline, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                 Spacer()
                 Text(note.createdDate.formatted(date: .abbreviated, time: .shortened))
-                    .font(.forgeSans(.caption))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.caption))
+                    .foregroundStyle(Theme.mute)
             }
             if let essayLabel {
-                Text("On \(essayLabel)").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                Text("On \(essayLabel)").font(.forge(.caption)).foregroundStyle(Theme.mute)
             }
             Text(note.body)
-                .font(.forgeSans(.body))
+                .font(.forge(.body))
                 .foregroundStyle(Theme.body)
                 .textSelection(.enabled)
         }

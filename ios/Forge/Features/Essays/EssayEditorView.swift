@@ -12,8 +12,7 @@ struct EssayEditorView: View {
         if let item = EssayCatalog.items(in: groups).first(where: { $0.id == id }) {
             EssayEditorContent(item: item, groups: groups, queue: EssayDraftQueues.queue(for: store))
         } else {
-            ContentUnavailableView("Essay not found", systemImage: "doc.questionmark",
-                                   description: Text("This prompt was removed from your workspace."))
+            MissingPageView(systemImage: "doc.questionmark", title: "Essay not found", message: "This prompt was removed from your workspace.", back: "Back to essays")
                 .forgeScreenBackground()
         }
     }
@@ -50,7 +49,7 @@ private struct EssayEditorContent: View {
                     ScrollView { editorHeader }
                 }
                 .frame(maxHeight: geometry.size.height * 0.55, alignment: .top)
-                Divider().overlay(Theme.hairline)
+                Divider().overlay(Theme.line)
                 editor
             }
         }
@@ -59,7 +58,7 @@ private struct EssayEditorContent: View {
         .safeAreaInset(edge: .bottom) {
             if !writing { EssayCountBar(essay: item.essay, count: count, state: queue.state) }
         }
-        .navigationTitle(item.groupTitle)
+        .forgeBar(item.groupTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar(count: count) }
         .sheet(item: $promptForm) { draft in
@@ -71,7 +70,7 @@ private struct EssayEditorContent: View {
         }
         .sensoryFeedback(.warning, trigger: EssayMetrics.isOver(count, item.essay)) { _, isOver in isOver }
         .onChange(of: writing) { _, isWriting in
-            withAnimation(.snappy) { promptExpanded = !isWriting }
+            withMotion { promptExpanded = !isWriting }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { EssayBackgroundSave.flush(queue) }
@@ -91,7 +90,7 @@ private struct EssayEditorContent: View {
             if !writing { draftActions }
             if queue.errorMessage != nil || (queue.storageUnavailable && queue.hasUnsaved) {
                 EssaySaveErrorBanner(queue: queue)
-                    .padding(.horizontal, Theme.Spacing.md)
+                    .padding(.horizontal, Theme.Spacing.gutter)
             }
         }
         .padding(.bottom, Theme.Spacing.xs)
@@ -99,22 +98,22 @@ private struct EssayEditorContent: View {
 
     @ViewBuilder
     private var draftActions: some View {
-        ScrollView(.horizontal) {
-            HStack {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Theme.Spacing.xs) {
+                markFinalButton
                 ForEach(EssayCopilotAction.allCases, id: \.self) { action in
                     Button(action.rawValue) { askCopilot(action) }
                 }
             }
-            .padding(.horizontal, Theme.Spacing.md)
+            .padding(.horizontal, Theme.Spacing.gutter)
         }
-        .buttonStyle(.bordered)
-        .controlSize(.small)
+        .buttonStyle(.forgeSmallQuiet)
 
         if let suggestion = metadata.suggestions[item.id] {
             EssaySuggestionPanel(text: suggestion, essay: item.essay,
                                  replace: { applySuggestion(suggestion) },
                                  dismiss: { update(.dismiss(id: item.id)) })
-                .padding(.horizontal, Theme.Spacing.md)
+                .padding(.horizontal, Theme.Spacing.gutter)
         }
 
         if !text.contains(where: { !$0.isWhitespace }) {
@@ -128,21 +127,22 @@ private struct EssayEditorContent: View {
                         Button(source.label) { queue.edit(id: item.id, text: source.text) }
                     }
                 }
-                .padding(.horizontal, Theme.Spacing.md)
+                .padding(.horizontal, Theme.Spacing.gutter)
             }
         }
-        let final = metadata.status[item.id] == "final"
-        Button(final ? "Final · Undo" : "Mark final") {
-            update(.final(id: item.id, marked: !final))
-        }
-        .disabled(!metadata.loaded || (!final && !text.contains(where: { !$0.isWhitespace })))
-        .padding(.horizontal, Theme.Spacing.md)
-
         EssayAiCheckPanel(essayID: item.id, words: EssayMetrics.wordCount(text)) {
             await queue.flush()
             return queue.isCurrent() && queue.state == .saved
         }
-        .padding(.horizontal, Theme.Spacing.md)
+        .padding(.horizontal, Theme.Spacing.gutter)
+    }
+
+    private var markFinalButton: some View {
+        let final = metadata.status[item.id] == "final"
+        return Button(final ? "Final · Undo" : "Mark final") {
+            update(.final(id: item.id, marked: !final))
+        }
+        .disabled(!metadata.loaded || (!final && !text.contains(where: { !$0.isWhitespace })))
     }
 
     private func askCopilot(_ action: EssayCopilotAction) {
@@ -189,19 +189,19 @@ private struct EssayEditorContent: View {
 
     private var editor: some View {
         TextEditor(text: Binding(get: { text }, set: { queue.edit(id: item.id, text: $0) }))
-            .font(.forgeDisplay(.body, weight: .regular))
+            .font(.custom(ForgeFonts.Face.sans.family, size: 17, relativeTo: .body))
             .lineSpacing(6)
             .foregroundStyle(Theme.ink)
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.interactively)
-            .padding(.horizontal, Theme.Spacing.sm)
+            .padding(.horizontal, Theme.Spacing.gutter - 5)
             .focused($writing)
             .overlay(alignment: .topLeading) {
                 if text.isEmpty {
                     Text("Start writing, or paste a draft. It saves to your hub, so it's on every device.")
-                        .font(.forgeDisplay(.body, weight: .regular))
-                        .foregroundStyle(Theme.mutedSoft)
-                        .padding(.horizontal, Theme.Spacing.md + 1)
+                        .font(.custom(ForgeFonts.Face.sans.family, size: 17, relativeTo: .body))
+                        .foregroundStyle(Theme.mute)
+                        .padding(.horizontal, Theme.Spacing.gutter)
                         .padding(.top, 8)
                         .allowsHitTesting(false)
                 }
@@ -211,7 +211,7 @@ private struct EssayEditorContent: View {
 
     @ToolbarContentBuilder
     private func toolbar(count: Int) -> some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
+        ForgeBarItem(placement: .primaryAction) {
             Menu {
                 Button { promptForm = store.editingDraft(item) } label: { Label("Edit prompt", systemImage: "pencil") }
                 if !notes.isEmpty {
@@ -226,11 +226,11 @@ private struct EssayEditorContent: View {
                     }
                 }
             } label: {
-                Label("More", systemImage: "ellipsis.circle")
+                Label("More", systemImage: "ellipsis")
             }
         }
         if !notes.isEmpty {
-            ToolbarItem(placement: .primaryAction) {
+            ForgeBarItem(placement: .primaryAction) {
                 Button { showingNotes = true } label: { Label("Advisor notes", systemImage: "text.bubble") }
                     .accessibilityValue("\(notes.count)")
             }
@@ -238,7 +238,7 @@ private struct EssayEditorContent: View {
         ToolbarItemGroup(placement: .keyboard) {
             EssayKeyboardCount(essay: item.essay, count: count, state: queue.state)
             Spacer()
-            Button { withAnimation(.snappy) { promptExpanded.toggle() } } label: {
+            Button { withMotion { promptExpanded.toggle() } } label: {
                 Label(promptExpanded ? "Hide prompt" : "Show prompt", systemImage: "text.quote")
             }
             Button("Done") { writing = false }.fontWeight(.semibold)

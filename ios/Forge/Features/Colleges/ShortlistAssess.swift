@@ -16,7 +16,7 @@ struct ShortlistAssessButton: View {
                 Text("Assess all \(count)")
             }
         }
-        .font(.forgeSans(.subheadline).weight(.medium))
+        .font(.forge(.subheadline, weight: .medium))
         .disabled(chances.isBusy)
         .accessibilityHint("Sorts each school into reach, target or likely: from your grades and scores where it can, otherwise from an AI estimate of your chances. The AI step needs ChatGPT or Grok connected.")
     }
@@ -33,22 +33,22 @@ struct ShortlistAssessStatusSection: View {
                     ChancesProgress(fraction: chances.fraction, text: chances.progress)
                 } else {
                     Label(chances.progress, systemImage: "arrow.triangle.2.circlepath")
-                        .font(.forgeSans(.footnote))
-                        .foregroundStyle(Theme.muted)
+                        .font(.forge(.footnote))
+                        .foregroundStyle(Theme.mute)
                 }
-            } footer: {
+            } footer: { SectionNote {
                 Text("Keep Forge open until this finishes.")
-            }
+            } }
         } else if let outcome = chances.assessOutcome, !(outcome.notice.isEmpty && outcome.error == nil) {
             Section {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     if !outcome.notice.isEmpty {
-                        Text(outcome.notice).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                        Text(outcome.notice).font(.forge(.footnote)).foregroundStyle(Theme.mute)
                     }
                     if let error = outcome.error {
                         Label(error, systemImage: "exclamationmark.circle")
-                            .font(.forgeSans(.footnote))
-                            .foregroundStyle(Theme.danger)
+                            .font(.forge(.footnote))
+                            .foregroundStyle(Theme.bad)
                     }
                 }
             }

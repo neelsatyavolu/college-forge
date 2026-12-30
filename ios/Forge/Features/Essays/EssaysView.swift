@@ -19,7 +19,7 @@ private struct EssaysNavigation: View {
         @Bindable var router = router
         NavigationStack(path: $router.essaysPath) {
             WorkspaceGate { EssaysList() }
-                .navigationTitle("Essays")
+                .forgeRootBar("Essays")
                 .forgeScreenBackground()
                 .navigationDestination(for: EssayRoute.self) { EssayEditorView(id: $0.id) }
         }
@@ -70,37 +70,32 @@ private struct EssaysList: View {
         let queue = queue
         let drafts = store.workspace.essayDrafts.merging(queue.pending) { _, local in local }
         let progress = EssayWritingProgress(groups: groups, drafts: drafts, status: metadata.status, rules: metadata.rules)
-        List {
+        ForgeList {
             if let refreshError = store.refreshError {
                 ErrorBanner(message: refreshError.message, retry: { Task { await store.refresh() } },
                             dismiss: { store.refreshError = nil })
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .forgeListControl()
             }
             if queue.errorMessage != nil || (queue.storageUnavailable && queue.hasUnsaved) {
                 EssaySaveErrorBanner(queue: queue)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .forgeListControl()
             }
             if search.isEmpty {
                 if metadata.loaded {
                     EssaysOverview(progress: progress, saveState: queue.state)
                 } else if metadata.error == nil {
-                    Section("Writing progress") { ProgressView("Loading writing progress…") }
+                    Section(header: SectionTitle("Writing progress")) { ProgressView("Loading writing progress…") }
                 }
                 notWritingFor
-                Picker("Sort essays", selection: $byType) {
-                    Text("By school").tag(false)
-                    Text("By prompt type").tag(true)
-                }
-                .pickerStyle(.segmented)
+                ForgeSegments(label: "Sort essays", selection: $byType, options: [(false, "By school"), (true, "By prompt type")])
+                    .forgeListControl()
                 if byType {
                     ForEach(EssayArchetype.sections(for: EssayCatalog.items(in: groups))) { section in
                         Section {
                             ForEach(section.items) { row($0, queue: queue, showGroup: true) }
                         } header: {
                             HStack {
-                                Text(section.label)
+                                SectionTitle(section.label)
                                 Spacer()
                                 Text(section.items.count, format: .number)
                             }
@@ -116,22 +111,19 @@ private struct EssaysList: View {
                 searchResults(groups: groups, queue: queue)
             }
         }
-        .listStyle(.insetGrouped)
         .overlay { emptyState(groups) }
-        .searchable(text: $search, prompt: "Search prompts")
+        .forgeSearch(text: $search, prompt: "Search prompts")
         .refreshable {
             await store.refresh()
             await metadata.refresh(store: store)
         }
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            ForgeBarItem(placement: .topBarTrailing) {
+                if !store.workspace.colleges.isEmpty {
+                    Button { pickingSchools = true } label: { Label("Pick essay schools", systemImage: "checklist") }
+                }
                 Button { promptForm = .new(in: EssayCatalog.commonKey) } label: {
                     Label("Add prompt", systemImage: "plus")
-                }
-            }
-            if !store.workspace.colleges.isEmpty {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { pickingSchools = true } label: { Label("Pick essay schools", systemImage: "checklist") }
                 }
             }
         }
@@ -180,12 +172,12 @@ private struct EssaysList: View {
                             row(EssayItem(essay: essay, groupKey: group.key, groupTitle: group.title), queue: queue, isHidden: true)
                         }
                     }
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Theme.mute)
                 }
             }
         } header: {
             EssayGroupHeader(group: group, started: startedCount(group, queue), isExpanded: isOpen, unfinished: unfinished, done: done) {
-                withAnimation(.snappy) { toggle(group.key) }
+                withMotion { toggle(group.key) }
                 Haptics.selection()
             }
         }
@@ -199,8 +191,8 @@ private struct EssaysList: View {
         }
         .swipeActions(edge: .trailing) {
             Button { promptForm = store.editingDraft(item) } label: { Label("Edit prompt", systemImage: "pencil") }
-                .tint(Theme.accent)
-            hideButton(item.essay, isHidden: isHidden).tint(Theme.muted)
+                .tint(Theme.ink)
+            hideButton(item.essay, isHidden: isHidden).tint(Theme.mute)
         }
         .contextMenu {
             Button { promptForm = store.editingDraft(item) } label: { Label("Edit prompt", systemImage: "pencil") }
@@ -241,7 +233,7 @@ private struct EssaysList: View {
     private func commonAppChoiceRow(_ group: EssayGroup) -> some View {
         if store.workspace.commonAppPrompt != nil {
             Button { Task { await chooseCommonAppPrompt(nil) } } label: {
-                LabeledContent("Your prompt is chosen") { Text("Change prompt").foregroundStyle(Theme.accent) }
+                LabeledContent("Your prompt is chosen") { Text("Change prompt").foregroundStyle(Theme.ink) }
             }
         } else if group.essays.contains(where: EssayMetrics.isPersonalStatement) {
             Menu {
@@ -249,7 +241,7 @@ private struct EssaysList: View {
                     Button(essay.label.isEmpty ? essay.id : essay.label) { Task { await chooseCommonAppPrompt(essay.id) } }
                 }
             } label: {
-                LabeledContent("Choose your prompt") { Image(systemName: "chevron.up.chevron.down").foregroundStyle(Theme.accent) }
+                LabeledContent("Choose your prompt") { Image(systemName: "chevron.up.chevron.down").foregroundStyle(Theme.ink) }
             }
         }
     }
@@ -278,8 +270,8 @@ private struct EssaysList: View {
     private func placeholderRow(_ group: EssayGroup) -> some View {
         Button { promptForm = .new(in: group.key) } label: {
             VStack(alignment: .leading, spacing: 4) {
-                Text("No prompts yet").font(.forgeSans(.subheadline)).foregroundStyle(Theme.ink)
-                Text("Add one from this school's application.").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                Text("No prompts yet").font(.forge(.subheadline)).foregroundStyle(Theme.ink)
+                Text("Add one from this school's application.").font(.forge(.caption)).foregroundStyle(Theme.mute)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -295,10 +287,10 @@ private struct EssaysList: View {
                 || $0.groupTitle.localizedCaseInsensitiveContains(query)
         }
         if matches.isEmpty {
-            ContentUnavailableView.search(text: query).listRowBackground(Color.clear)
+            StateLayout.search(query).forgeListControl()
         } else {
             ForEach(matches) { item in
-                Section(item.groupTitle) { row(item, queue: queue) }
+                Section(header: SectionTitle(item.groupTitle)) { row(item, queue: queue) }
             }
         }
     }
@@ -350,7 +342,7 @@ private struct EssaysOverview: View {
     let saveState: EssayDraftQueue.SaveState
 
     var body: some View {
-        Section("Writing progress") {
+        Section(header: SectionTitle("Writing progress")) {
             LabeledContent("Essays drafted", value: "\(progress.drafted) of \(progress.required)")
             LabeledContent("Marked final", value: "\(progress.final) of \(progress.required)")
             LabeledContent("Words written", value: "\(progress.wordsWritten.formatted()) of \(progress.wordsRequired.formatted())")
@@ -358,7 +350,7 @@ private struct EssaysOverview: View {
                 if let due = progress.next, let days = ForgeDates.daysUntil(due.date) {
                     let remaining = days == 0 ? "today" : "\(days) " + (days == 1 ? "day" : "days")
                     Text("\(due.shortDate) · \(due.school) \(due.round) (\(remaining))")
-                        .foregroundStyle(days < 14 ? Theme.danger : Theme.body)
+                        .foregroundStyle(days < 14 ? Theme.bad : Theme.body)
                         .multilineTextAlignment(.trailing)
                 } else {
                     Text("None saved")

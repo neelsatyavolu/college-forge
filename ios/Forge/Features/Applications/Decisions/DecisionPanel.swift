@@ -9,6 +9,8 @@ struct DecisionPanel: View {
     /// Bumped for an admit. The screen hosting the panel draws the confetti over everything, so a List row
     /// doesn't clip it.
     @Binding var celebrate: Int
+    /// Set when a decision opens as an admission. The hosting screen fills the screen with it.
+    @Binding var admitted: String?
 
     @Environment(WorkspaceStore.self) private var store
     @State private var busy = false
@@ -39,14 +41,9 @@ struct DecisionPanel: View {
 
     private var cover: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            Label {
-                Text("A decision is posted in the portal.").foregroundStyle(Theme.ink)
-            } icon: {
-                Image(systemName: "envelope.fill").foregroundStyle(Theme.coral)
-            }
-            .font(.forgeSans(.body).weight(.medium))
+            Text("A decision is posted in the portal.").font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
             Text("Forge keeps it covered until you choose to open it.")
-                .font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                .font(.forge(.footnote)).foregroundStyle(Theme.mute)
             PrimaryButton(title: "Open decision", systemImage: "envelope.open", isLoading: busy, action: reveal)
         }
     }
@@ -56,23 +53,23 @@ struct DecisionPanel: View {
         let suggested = result
         if app.hasRecordedOutcome {
             HStack(spacing: Theme.Spacing.xs) {
-                Image(systemName: app.status.systemImage).foregroundStyle(app.status.tone)
-                Text(app.status.label).font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
+                Circle().fill(app.status.tone).frame(width: 9, height: 9)
+                Text(app.status.label).font(.forgeTitle(.title3)).foregroundStyle(Theme.ink)
             }
             .accessibilityElement(children: .combine)
         }
         if !words.isEmpty, justRevealed.contains(app.id) || !app.hasRecordedOutcome {
             Text(words)
-                .font(.forgeDisplay(.title3, weight: .regular))
-                .foregroundStyle(suggested == .admitted ? Theme.success : Theme.ink)
+                .font(.forgeTitle(.title3, weight: .regular))
+                .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .transition(.opacity.combined(with: .scale(scale: 0.96)))
         } else if words.isEmpty, !app.hasRecordedOutcome, app.letter == nil {
             Text("The portal posted a decision. Open the portal to read it.")
-                .font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                .font(.forge(.subheadline)).foregroundStyle(Theme.mute)
         }
         if app.decision.state == .revealed, let note = DecisionLogic.resultNote(result) {
-            Text(note).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            Text(note).font(.forge(.footnote)).foregroundStyle(Theme.mute).fixedSize(horizontal: false, vertical: true)
         }
         if app.decision.state == .revealed, let letter = app.letter {
             if !letter.awards.isEmpty {
@@ -81,21 +78,21 @@ struct DecisionPanel: View {
                 }
             }
             Button { readingLetter = LetterChoice(letterId: nil) } label: { Label("Read your letter", systemImage: "envelope.open") }
-                .font(.forgeSans(.subheadline).weight(.medium))
-                .buttonStyle(.borderless)
+                .font(.forge(.subheadline, weight: .medium))
+                .buttonStyle(.forgeAction)
         }
         // The portal stays one tap away once a decision is out, letter or not (PortalLink in Decisions.jsx).
         if app.decision.state == .revealed, let url = app.openablePortalURL {
             Link(destination: url) { Label(DecisionLogic.portalLabel(app), systemImage: "arrow.up.right.square") }
-                .font(.forgeSans(.subheadline).weight(.medium))
-                .buttonStyle(.borderless)
+                .font(.forge(.subheadline, weight: .medium))
+                .buttonStyle(.forgeAction)
         }
         ForEach(app.letterHistory) { old in
             Button { readingLetter = LetterChoice(letterId: old.id) } label: {
                 Label("Earlier letter" + (old.result.map { ": \($0.label)" } ?? ""), systemImage: "clock.arrow.circlepath")
             }
-            .font(.forgeSans(.footnote))
-            .buttonStyle(.borderless)
+            .font(.forge(.footnote))
+            .buttonStyle(.forgeAction)
         }
         if !app.hasRecordedOutcome || justRevealed.contains(app.id) {
             RecordOutcomeButtons(suggested: suggested, current: app.status, disabled: busy, record: record)
@@ -106,14 +103,13 @@ struct DecisionPanel: View {
         if editingNote {
             DecisionNoteField(school: app.name, text: $note)
                 .focused($noteFocused)
-                .textFieldStyle(.roundedBorder)
+                .forgeField()
                 .disabled(busy)
             HStack {
-                Button("Save", action: saveNote)
+                Button("Save", action: saveNote).buttonStyle(.forgeSmall)
                     .disabled(ApplicationsValidation.trimmed(note) == app.decisionNote)
-                Button("Cancel") { editingNote = false }
+                Button("Cancel") { withMotion { editingNote = false } }.buttonStyle(.forgeSmallQuiet)
             }
-            .buttonStyle(.borderless)
             .disabled(busy)
         } else {
             if !app.decisionNote.isEmpty { Text(app.decisionNote) }
@@ -122,7 +118,7 @@ struct DecisionPanel: View {
                 editingNote = true
                 noteFocused = true
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.forgeLink)
             .disabled(busy)
         }
     }
@@ -149,9 +145,9 @@ struct DecisionPanel: View {
             defer { busy = false }
             do {
                 try await store.revealDecision(forApplication: app.id)
-                withAnimation(.smooth) { _ = justRevealed.insert(app.id) }
-                let outcome = store.application(id: app.id).flatMap { DecisionLogic.outcome($0.decision) }
-                if outcome == .admitted { celebrate += 1 } else { Haptics.tap() }
+                withMotion { _ = justRevealed.insert(app.id) }
+                let opened = store.application(id: app.id)?.decision
+                if let opened, DecisionLogic.isConfirmedAdmission(opened) { admitted = app.id } else { Haptics.tap() }
             } catch {
                 self.error = APIError.wrap(error)
                 Haptics.error()
@@ -201,7 +197,7 @@ private struct RecordOutcomeButtons: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-            Text(current == suggested ? "Not right? Change it" : "Record it").font(.forgeSans(.footnote).weight(.medium)).foregroundStyle(Theme.muted)
+            Text(current == suggested ? "Not right? Change it" : "Record it").font(.forge(.footnote, weight: .medium)).foregroundStyle(Theme.mute)
             FlowLayout { buttons }
         }
         .disabled(disabled)
@@ -211,15 +207,13 @@ private struct RecordOutcomeButtons: View {
         ForEach(DecisionLogic.recordOptions(suggested: suggested).filter { $0 != current }) { status in
             if status == suggested {
                 Button(status.label) { record(status) }
-                    .buttonStyle(.borderedProminent)
-                    .tint(status.tone)
+                    .buttonStyle(.forgeSmall)
             } else {
                 Button(status.label) { record(status) }
-                    .buttonStyle(.bordered)
-                    .tint(Theme.accent)
+                    .buttonStyle(.forgeSmallQuiet)
+                    .tint(Theme.ink)
             }
         }
-        .controlSize(.small)
         .fixedSize()
     }
 }
@@ -229,5 +223,5 @@ private struct RecordOutcomeButtons: View {
     @Previewable @State var celebrate = 0
     var app = PreviewData.tracker.apps[0]
     app.decision = DecisionView(state: .hidden)
-    return List { DecisionPanel(app: app, justRevealed: $revealed, celebrate: $celebrate) }.previewEnvironment()
+    return ForgeList { DecisionPanel(app: app, justRevealed: $revealed, celebrate: $celebrate, admitted: .constant(nil)) }.previewEnvironment()
 }

@@ -4,13 +4,12 @@ import SwiftUI
 extension AppStatus {
     var tone: Color {
         switch self {
-        case .planning, .withdrawn: Theme.mutedSoft
-        case .inProgress, .deferred, .waitlisted: Theme.amber
-        case .finalChecks, .complete: Theme.teal
-        case .submitted, .submittedNpy: Theme.coral
-        case .admitted, .committed: Theme.success
-        case .denied: Theme.danger
-        default: Theme.mutedSoft
+        case .planning, .withdrawn: Theme.mute
+        case .inProgress, .deferred, .waitlisted: Theme.warn
+        case .submitted, .submittedNpy: Theme.ink
+        case .finalChecks, .complete, .admitted, .committed: Theme.good
+        case .denied: Theme.bad
+        default: Theme.mute
         }
     }
 
@@ -28,11 +27,11 @@ extension AppStatus {
 extension AppStage {
     var tone: Color {
         switch self {
-        case .working: Theme.amber
-        case .waiting: Theme.teal
-        case .admitted: Theme.success
-        case .denied: Theme.danger
-        default: Theme.mutedSoft
+        case .working: Theme.warn
+        case .waiting: Theme.good
+        case .admitted: Theme.good
+        case .denied: Theme.bad
+        default: Theme.mute
         }
     }
 }
@@ -40,10 +39,10 @@ extension AppStage {
 extension CollegeTier {
     var tone: Color {
         switch self {
-        case .reach: Theme.coral
-        case .target: Theme.teal
-        case .safety: Theme.success
-        default: Theme.mutedSoft
+        case .reach: Theme.warn
+        case .target: Theme.ink
+        case .safety: Theme.good
+        default: Theme.mute
         }
     }
 }
@@ -52,12 +51,12 @@ extension CollegeTier {
 enum ToneName {
     static func color(_ name: String) -> Color {
         switch name.lowercased() {
-        case "good", "ok", "success", "green", "safety": Theme.success
-        case "warn", "warning", "amber", "hold", "waiting": Theme.amber
-        case "bad", "error", "danger", "red": Theme.danger
-        case "top", "coral", "accent", "hot": Theme.coral
-        case "info", "teal": Theme.teal
-        default: Theme.mutedSoft
+        case "good", "ok", "success", "green", "safety": Theme.good
+        case "warn", "warning", "amber", "hold", "waiting": Theme.warn
+        case "bad", "error", "danger", "red": Theme.bad
+        case "top", "coral", "accent", "hot": Theme.good
+        case "info", "teal": Theme.good
+        default: Theme.mute
         }
     }
 }

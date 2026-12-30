@@ -9,15 +9,15 @@ struct MoreAccountSection: View {
         Section {
             HStack(spacing: Theme.Spacing.sm) {
                 Text(SchoolLogo.initials(for: displayName))
-                    .font(.forgeSans(.headline, weight: .semibold))
-                    .foregroundStyle(Theme.canvas)
+                    .font(.forge(.headline, weight: .semibold))
+                    .foregroundStyle(Theme.onPrimary)
                     .frame(width: 48, height: 48)
-                    .background(Theme.accent, in: Circle())
+                    .background(Theme.ink, in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(displayName).font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
+                    Text(displayName).font(.forgeTitle(.title3)).foregroundStyle(Theme.ink)
                     if let email = session.user?.email, !email.isEmpty {
-                        Text(email).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                        Text(email).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
                     }
                 }
             }
@@ -28,9 +28,9 @@ struct MoreAccountSection: View {
             } label: {
                 Label("Manage Xanom account", systemImage: "arrow.up.right.square")
             }
-        } footer: {
+        } footer: { SectionNote {
             Text("Your applications, essays and lists follow this account to any device.")
-        }
+        } }
     }
 
     private var displayName: String {
@@ -54,21 +54,21 @@ struct MoreSetupSection: View {
         Section {
             Button(role: .destructive) { confirmReset = true } label: {
                 HStack {
-                    Text("Reset hub and start over")
+                    Text("Reset hub and start over").foregroundStyle(Theme.bad)
                     Spacer()
                     if resetting { ProgressView() }
                 }
             }
             .disabled(resetting)
-        } footer: {
+                .confirmationDialog("Reset your hub?", isPresented: $confirmReset, titleVisibility: .visible) {
+                    Button("Reset hub", role: .destructive) { reset() }
+                } message: {
+                    Text("This can't be undone. Export a full backup first if you might want anything back.")
+                }
+                .errorAlert($error)
+        } footer: { SectionNote {
             Text("Clears your profile, colleges, essay drafts and setup answers, then starts onboarding again. AI sign-ins stay connected.")
-        }
-        .confirmationDialog("Reset your hub?", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("Reset hub", role: .destructive) { reset() }
-        } message: {
-            Text("This can't be undone. Export a full backup first if you might want anything back.")
-        }
-        .errorAlert($error)
+        } }
     }
 
     private func reset() {
@@ -95,7 +95,7 @@ struct MoreAboutSection: View {
     var body: some View {
         Section {
             MoreAboutPoint(systemImage: "lock", text: "Your work is saved to your Xanom account. Portal passwords are encrypted and only used to check your portals.")
-            MoreAboutPoint(systemImage: "cpu", text: "AI sign-ins, copilot choices and your accent color are kept on this iPhone. Connect only the account you want the copilot to use.")
+            MoreAboutPoint(systemImage: "cpu", text: "AI sign-ins, copilot choices and your highlighter color are kept on this iPhone. Connect only the account you want the copilot to use.")
             Link(destination: store.config.baseURL) {
                 Label("Forge on the web", systemImage: "safari")
             }
@@ -104,7 +104,7 @@ struct MoreAboutSection: View {
             }
             LabeledValueRow(label: "Version", value: Self.version)
         } header: {
-            Text("About")
+            SectionTitle("About")
         }
     }
 
@@ -124,9 +124,9 @@ private struct MoreAboutPoint: View {
 
     var body: some View {
         Label {
-            Text(text).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+            Text(text).font(.forge(.subheadline)).foregroundStyle(Theme.body)
         } icon: {
-            Image(systemName: systemImage).foregroundStyle(Theme.muted)
+            Image(systemName: systemImage).foregroundStyle(Theme.mute)
         }
     }
 }
@@ -139,16 +139,15 @@ struct MoreSignOutSection: View {
 
     var body: some View {
         Section {
-            Button("Sign out", role: .destructive) { confirm = true }
-                .frame(maxWidth: .infinity)
+            Button("Sign out", role: .destructive) { confirm = true }.foregroundStyle(Theme.bad)
+                .confirmationDialog("Sign out of Forge on this iPhone?", isPresented: $confirm, titleVisibility: .visible) {
+                    Button("Sign out", role: .destructive) {
+                        chat.ai?.jar.clear()
+                        Task { await session.signOut() }
+                    }
+                } message: {
+                    Text("Notifications stop on this iPhone until you sign in again.")
         }
-        .confirmationDialog("Sign out of Forge on this iPhone?", isPresented: $confirm, titleVisibility: .visible) {
-            Button("Sign out", role: .destructive) {
-                chat.ai?.jar.clear()
-                Task { await session.signOut() }
-            }
-        } message: {
-            Text("Notifications stop on this iPhone until you sign in again.")
         }
     }
 }
@@ -171,14 +170,14 @@ struct DeveloperSection: View {
                 saved = AppConfig.setDebugBaseURL(serverURL.isEmpty ? nil : serverURL)
             }
         } header: {
-            Text("Developer")
-        } footer: {
+            SectionTitle("Developer")
+        } footer: { SectionNote {
             switch saved {
             case true?: Text("Saved. Quit and reopen Forge.")
             case false?: Text("Enter an http or https URL.")
             case nil: Text("Leave empty for \(AppConfig.productionURL.host() ?? "production").")
             }
-        }
+        } }
     }
 }
 #endif

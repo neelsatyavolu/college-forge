@@ -43,12 +43,11 @@ struct MoreDeleteAccountSection: View {
 
     var body: some View {
         Section {
-            Button("Delete account", role: .destructive) { showSheet = true }
-                .frame(maxWidth: .infinity)
-        } footer: {
+            Button("Delete account", role: .destructive) { showSheet = true }.foregroundStyle(Theme.bad)
+                .sheet(isPresented: $showSheet) { MoreDeleteAccountSheet(chat: chat) }
+        } footer: { SectionNote {
             Text("Permanently deletes your Forge account and its data. Your Xanom sign-in stays.")
-        }
-        .sheet(isPresented: $showSheet) { MoreDeleteAccountSheet(chat: chat) }
+        } }
     }
 }
 
@@ -65,14 +64,14 @@ private struct MoreDeleteAccountSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ForgeList {
                 Section {
                     Text("This permanently deletes your Forge account and everything in it: your profile, list, applications, essays, uploads, copilot chats, saved portal logins, share links, calendar feed, parent and counselor access, and notifications.")
                         .font(.subheadline)
                         .foregroundStyle(Theme.body)
                     Text("It can't be undone. Export a full backup from Share & export first if you might want anything back.")
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Theme.danger)
+                        .foregroundStyle(Theme.bad)
                 }
                 Section {
                     TextField(MoreDeleteAccount.phrase, text: $typed)
@@ -81,31 +80,31 @@ private struct MoreDeleteAccountSheet: View {
                         .disabled(deleting)
                         .accessibilityLabel("Type DELETE to confirm")
                 } header: {
-                    Text("Type DELETE to confirm")
+                    SectionTitle("Type DELETE to confirm")
                 }
                 Section {
                     Button(role: .destructive) { delete() } label: {
                         HStack {
-                            Text("Delete my account")
+                            Text("Delete my account").foregroundStyle(Theme.bad)
                             Spacer()
                             if deleting { ProgressView() }
                         }
                     }
                     .disabled(!MoreDeleteAccount.isConfirmed(typed) || deleting || shownEmail.isEmpty)
-                } footer: {
+                } footer: { SectionNote {
                     if shownEmail.isEmpty {
                         Text("Go online and reopen More to delete your account.")
                     } else {
                         Text("Deletes \(shownEmail). Your Xanom sign-in account isn't deleted. Manage it at accounts.xanom.co.")
                     }
-                }
+                } }
             }
-            .scrollContentBackground(.hidden)
             .background(Theme.canvas.ignoresSafeArea())
-            .navigationTitle("Delete account")
+            .easesChanges()
+            .forgeBar("Delete account")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                ForgeBarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }.disabled(deleting)
                 }
             }

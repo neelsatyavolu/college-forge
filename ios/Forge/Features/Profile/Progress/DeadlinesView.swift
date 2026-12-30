@@ -17,26 +17,26 @@ struct DeadlineRow: View {
     }
 
     private var content: some View {
-        HStack(alignment: .center, spacing: Theme.Spacing.sm) {
+        SideBySide(alignment: .center, spacing: Theme.Spacing.sm) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(ForgeDates.short(item.date))
-                    .font(.forgeNumber(.subheadline, weight: .semibold))
-                    .foregroundStyle(isSoon ? Theme.coral : Theme.ink)
+                    .font(.forge(.subheadline, weight: .semibold)).monospacedDigit()
+                    .foregroundStyle(Theme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Text(ForgeDates.relative(item.date))
-                    .font(.forgeSans(.caption2))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.caption2, weight: isSoon ? .semibold : .regular))
+                    .foregroundStyle(isSoon ? Theme.warn : Theme.mute)
                     .lineLimit(1)
             }
-            .frame(width: dateWidth, alignment: .leading)
+            .frame(minWidth: dateWidth, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).foregroundStyle(Theme.ink)
                 if !item.detail.isEmpty {
                     Label(item.detail, systemImage: item.systemImage)
-                        .font(.forgeSans(.footnote))
-                        .foregroundStyle(Theme.muted)
-                        .labelStyle(.titleAndIcon)
+                        .font(.forge(.footnote))
+                        .foregroundStyle(Theme.mute)
+                        .labelStyle(.inline)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -51,13 +51,14 @@ struct DeadlineRow: View {
 
 /// Every upcoming date, grouped by month.
 struct DeadlinesView: View {
+    @Environment(Router.self) private var router
     @Environment(WorkspaceStore.self) private var store
 
     var body: some View {
         let items = UpcomingDeadlines.build(workspace: store.workspace, tracker: store.tracker)
-        List {
+        ForgeList {
             ForEach(Self.months(items), id: \.title) { month in
-                Section(month.title) {
+                Section(header: SectionTitle(month.title)) {
                     ForEach(month.items) { DeadlineRow(item: $0) }
                 }
             }
@@ -65,10 +66,11 @@ struct DeadlinesView: View {
         .overlay {
             if items.isEmpty {
                 EmptyStateView(systemImage: "calendar", title: "Nothing coming up",
-                               message: "Deadlines from your schools, letters and scholarships show up here.")
+                               message: "Deadlines from your schools, letters and scholarships show up here.",
+                               actionTitle: "See your applications") { router.selectedTab = .applications }
             }
         }
-        .navigationTitle("Coming up")
+        .forgeBar("Coming up")
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
         .refreshable { await store.refresh() }
@@ -93,12 +95,12 @@ struct ReadinessView: View {
 
     var body: some View {
         let readiness = ProfileReadiness(workspace: store.workspace)
-        List {
+        ForgeList {
             Section {
                 HStack(spacing: Theme.Spacing.md) {
                     ProgressRing(progress: readiness.progress, lineWidth: 8, label: "\(Int((readiness.progress * 100).rounded()))%", size: 72)
                     Text("\(readiness.doneCount) of \(readiness.items.count) parts of your application are on file.")
-                        .font(.forgeDisplay(.title3))
+                        .font(.forgeTitle(.title3))
                         .foregroundStyle(Theme.ink)
                 }
                 .padding(.vertical, Theme.Spacing.xs)
@@ -108,11 +110,11 @@ struct ReadinessView: View {
                     Button { open(item.target) } label: { ReadinessRow(item: item) }
                         .tint(Theme.ink)
                 }
-            } footer: {
+            } footer: { SectionNote {
                 Text("A checklist of what's filled in, not a prediction of any decision.")
-            }
+            } }
         }
-        .navigationTitle("Readiness")
+        .forgeBar("Readiness")
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
     }
@@ -130,17 +132,15 @@ private struct ReadinessRow: View {
 
     var body: some View {
         HStack(spacing: Theme.Spacing.sm) {
-            Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
-                .font(.forgeSans(.title3))
-                .foregroundStyle(item.isDone ? Theme.success : Theme.mutedSoft)
+            TickMark(isOn: item.isDone)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).foregroundStyle(Theme.ink)
-                Text(item.detail).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                Text(item.detail).font(.forge(.footnote)).foregroundStyle(Theme.mute)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
-                .font(.forgeSans(.footnote).weight(.semibold))
-                .foregroundStyle(Theme.mutedSoft)
+                .font(.forge(.footnote, weight: .semibold))
+                .foregroundStyle(Theme.mute)
         }
         .accessibilityElement(children: .combine)
         .accessibilityValue(item.isDone ? "Done" : "To do")

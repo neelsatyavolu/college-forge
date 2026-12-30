@@ -13,17 +13,15 @@ struct DecisionBoardView: View {
     private var board: DecisionBoardResponse? { model.board }
 
     var body: some View {
-        List { content }
-            .listStyle(.insetGrouped)
-            .listSectionSpacing(.compact)
-            .navigationTitle("Decision board")
+        ForgeList { content }
+            .forgeBar("Decision board")
             .navigationBarTitleDisplayMode(.inline)
             .forgeScreenBackground()
             .refreshable { await load() }
             .task(id: reloadKey) { await load() }
             .toolbar {
                 if let board, board.schools.contains(where: \.pickable) {
-                    ToolbarItem(placement: .primaryAction) {
+                    ForgeBarItem(placement: .primaryAction) {
                         Button(board.picks == nil ? "Get picks" : "Refresh") { Task { await getPicks() } }
                             .disabled(running)
                     }
@@ -42,11 +40,11 @@ struct DecisionBoardView: View {
     @ViewBuilder private var content: some View {
         if let board {
             if running {
-                Section { Label("Comparing your offers…", systemImage: "sparkles").foregroundStyle(Theme.muted) }
+                Section { Label("Comparing your offers…", systemImage: "sparkles").foregroundStyle(Theme.mute) }
             }
             if board.schools.isEmpty {
-                ContentUnavailableView("No offers yet", systemImage: "envelope.open", description: Text("When you record an admission, the school shows up here."))
-                    .listRowBackground(Color.clear)
+                MissingPageView(systemImage: "envelope.open", title: "No offers yet", message: "When you record an admission, the school shows up here.", back: "See your decisions")
+                    .forgeListControl()
             }
             if let weights = model.weights, let priorities = board.priorities, board.schools.contains(where: \.pickable) {
                 DecisionWeightsSection(priorities: priorities, weights: weights, defaults: board.defaults, failed: model.saveFailed) {
@@ -57,16 +55,12 @@ struct DecisionBoardView: View {
             schools(board.schools.filter(\.pickable), title: "Your offers", footer: judged(board), board: board)
             schools(board.schools.filter { !$0.pickable }, title: "Waitlisted and deferred", footer: "Shown here but never scored or picked.", board: board)
         } else if model.error != nil {
-            ContentUnavailableView {
-                Label("Couldn’t load the board", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text("Check your connection and try again.")
-            } actions: {
-                Button("Try again") { Task { await load() } }
+            StateLayout(systemImage: "exclamationmark.triangle", title: "Couldn’t load the board", message: "Check your connection and try again.") {
+                Button("Try again") { Task { await load() } }.buttonStyle(.forgeLink)
             }
-            .listRowBackground(Color.clear)
+            .forgeListControl()
         } else {
-            ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
+            LoadingView(label: "Loading your offers…").frame(minHeight: 160).forgeListControl()
         }
     }
 
@@ -77,10 +71,10 @@ struct DecisionBoardView: View {
                     DecisionBoardSchoolRow(school: school, priorities: board.priorities ?? [], config: store.config) { editingAid = school }
                 }
             } header: {
-                ApplicationsSectionHeader(title: title, count: schools.count, tone: nil)
-            } footer: {
+                ApplicationsSectionHeader(title: title, count: schools.count)
+            } footer: { SectionNote {
                 Text(footer)
-            }
+            } }
         }
     }
 
@@ -88,33 +82,33 @@ struct DecisionBoardView: View {
         Section {
             if board.stale {
                 Label("Your priorities, offers or notes changed since these picks. Refresh them to include that.", systemImage: "clock.arrow.circlepath")
-                    .font(.forgeSans(.footnote))
-                    .foregroundStyle(Theme.coral)
+                    .font(.forge(.footnote))
+                    .foregroundStyle(Theme.warn)
             }
             ForEach(Array(picks.picks.enumerated()), id: \.element.appId) { index, pick in
                 VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-                    Text("\(index + 1). \(name(pick.appId, in: board))").font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
-                    Text(pick.headline).font(.forgeSans(.subheadline).weight(.medium)).foregroundStyle(Theme.ink)
-                    Text(pick.why).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                    Text("\(index + 1). \(name(pick.appId, in: board))").font(.forgeTitle(.title3)).foregroundStyle(Theme.ink)
+                    Text(pick.headline).font(.forge(.subheadline, weight: .medium)).foregroundStyle(Theme.ink)
+                    Text(pick.why).font(.forge(.subheadline)).foregroundStyle(Theme.body)
                     if !pick.watchOut.isEmpty {
-                        Text("Watch out: \(pick.watchOut)").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                        Text("Watch out: \(pick.watchOut)").font(.forge(.footnote)).foregroundStyle(Theme.mute)
                     }
                 }
                 .padding(.vertical, Theme.Spacing.xxs)
                 .accessibilityElement(children: .combine)
             }
             if !picks.summary.isEmpty {
-                Text(picks.summary).font(.forgeSans(.subheadline)).foregroundStyle(Theme.ink)
+                Text(picks.summary).font(.forge(.subheadline)).foregroundStyle(Theme.ink)
             }
         } header: {
-            ApplicationsSectionHeader(title: picks.picks.count > 1 ? "Your two best picks" : "Your best pick", count: nil, tone: nil)
+            ApplicationsSectionHeader(title: picks.picks.count > 1 ? "Your two best picks" : "Your best pick", count: nil)
         }
         if picks.picks.count == 2 {
             let a = name(picks.picks[0].appId, in: board), b = name(picks.picks[1].appId, in: board)
             Section {
                 ForEach(Array(compareRows(picks, board: board).enumerated()), id: \.offset) { _, row in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(row.label).font(.forgeSans(.caption).weight(.semibold)).foregroundStyle(Theme.muted)
+                        Text(row.label).font(.forge(.caption, weight: .semibold)).foregroundStyle(Theme.mute)
                         ViewThatFits(in: .horizontal) {
                             HStack(alignment: .top, spacing: Theme.Spacing.md) {
                                 cell(a, row.a).frame(maxWidth: .infinity, alignment: .leading)
@@ -127,15 +121,15 @@ struct DecisionBoardView: View {
                     .accessibilityLabel("\(row.label). \(a): \(row.a.isEmpty ? "none" : row.a). \(b): \(row.b.isEmpty ? "none" : row.b).")
                 }
             } header: {
-                ApplicationsSectionHeader(title: "Side by side", count: nil, tone: nil)
+                ApplicationsSectionHeader(title: "Side by side", count: nil)
             }
         }
     }
 
     private func cell(_ school: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(school).font(.forgeSans(.caption2)).foregroundStyle(Theme.mutedSoft)
-            Text(value.isEmpty ? "—" : value).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+            Text(school).font(.forge(.caption2)).foregroundStyle(Theme.mute)
+            Text(value.isEmpty ? "—" : value).font(.forge(.subheadline)).foregroundStyle(Theme.body)
         }
     }
 

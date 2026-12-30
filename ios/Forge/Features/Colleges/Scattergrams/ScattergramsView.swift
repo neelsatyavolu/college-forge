@@ -13,7 +13,7 @@ struct ScattergramsView: View {
         Group {
             if let model { ScattergramsContent(model: model) } else { LoadingView(label: "Loading scattergrams…") }
         }
-        .navigationTitle("Scattergrams")
+        .forgeBar("Scattergrams")
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
         .onAppear {
@@ -42,11 +42,11 @@ private struct ScattergramsContent: View {
             .task(id: scenePhase == .active) { if scenePhase == .active { await model.load() } }
             .toolbar {
                 if model.doc != nil {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ForgeBarItem(placement: .topBarTrailing) {
                         Menu {
-                            Button("Delete saved data", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                            Button("Delete saved data", systemImage: "trash", role: .destructive) { confirmingDelete = true }.foregroundStyle(Theme.bad)
                         } label: {
-                            Label("Options", systemImage: "ellipsis.circle")
+                            Label("Options", systemImage: "ellipsis")
                         }
                         .disabled(busy || model.isBatching)
                     }
@@ -73,7 +73,8 @@ private struct ScattergramsContent: View {
         } else if model.doc == nil, model.connection == nil {
             ScrollView {
                 EmptyStateView(systemImage: "chart.dots.scatter", title: "No scattergrams yet",
-                               message: model.reconnectMessage ?? Self.emptyMessage)
+                               message: model.reconnectMessage ?? Self.emptyMessage,
+                               actionTitle: "Check again") { Task { await model.load() } }
                     .padding(.top, Theme.Spacing.xl)
             }
             .refreshable { await model.load() }
@@ -85,14 +86,14 @@ private struct ScattergramsContent: View {
     private func list(_ doc: ScattergramDoc) -> some View {
         let student = ScattergramLogic.studentMarker(doc: doc, applicant: store.workspace.applicant)
         let sections = ScattergramLogic.sections(doc: doc, list: store.workspace.colleges, query: query)
-        return List {
+        return ForgeList {
             connectionSection
             if model.doc != nil {
                 Section {
                     ScattergramsIntro(doc: doc, student: student)
-                } footer: {
+                } footer: { SectionNote {
                     Text(Self.privacyNote)
-                }
+                } }
             }
             searchSection(doc)
             ForEach(sections.onList) { college in
@@ -101,11 +102,10 @@ private struct ScattergramsContent: View {
             missingSection(sections.missing)
             othersSection(sections.others, student: student)
             if sections.onList.isEmpty, sections.others.isEmpty, !query.isEmpty, model.connection == nil {
-                Section { Text("No saved school matches “\(query)”.").foregroundStyle(Theme.muted) }
+                Section { Text("No saved school matches “\(query)”.").foregroundStyle(Theme.mute) }
             }
         }
-        .listStyle(.insetGrouped)
-        .searchable(text: $query, prompt: model.connection == nil ? "Find a saved school" : "Look up any school")
+        .forgeSearch(text: $query, prompt: model.connection == nil ? "Find a saved school" : "Look up any school")
         .task(id: query) { await search() }
         .refreshable { await model.load() }
     }
@@ -117,24 +117,24 @@ private struct ScattergramsContent: View {
             Section {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(connection.label()).foregroundStyle(Theme.ink)
-                    if let progress = model.progress { Text(progress).font(.forgeSans(.footnote)).monospacedDigit().foregroundStyle(Theme.muted) }
+                    if let progress = model.progress { Text(progress).font(.forge(.footnote)).monospacedDigit().foregroundStyle(Theme.mute) }
                 }
                 Button("Refresh my list", systemImage: "arrow.triangle.2.circlepath") {
                     Task { await model.refreshList(store.workspace.colleges.map(\.slug)) }
                 }
                 .disabled(model.isBatching || busy || store.workspace.colleges.isEmpty)
-                Button("Disconnect", systemImage: "xmark.circle", role: .destructive) { confirmingDisconnect = true }
+                Button("Disconnect", systemImage: "xmark.circle", role: .destructive) { confirmingDisconnect = true }.foregroundStyle(Theme.bad)
                     .disabled(model.isBatching || busy)
             }
         } else if let message = model.reconnectMessage {
             Section {
-                Label("\(message) Do this on a computer.", systemImage: "exclamationmark.triangle").foregroundStyle(Theme.amber)
+                Label("\(message) Do this on a computer.", systemImage: "exclamationmark.triangle").foregroundStyle(Theme.warn)
             }
         } else {
             Section {
                 Text("To look up any school from here, connect Scoir or Maia once on a computer, from Scattergrams on the College Forge website.")
-                    .font(.forgeSans(.footnote))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.footnote))
+                    .foregroundStyle(Theme.mute)
             }
         }
     }
@@ -145,7 +145,7 @@ private struct ScattergramsContent: View {
     @ViewBuilder private func searchSection(_ doc: ScattergramDoc) -> some View {
         let unsaved = found.filter { doc.colleges[$0.slug] == nil }
         if let connection = model.connection, !query.isEmpty, !unsaved.isEmpty {
-            Section("Look up in \(connection.platform.name)") {
+            Section(header: SectionTitle("Look up in \(connection.platform.name)")) {
                 ForEach(unsaved, id: \.slug) { ScatterLookupRow(college: $0, model: model) }
             }
         }
@@ -161,13 +161,13 @@ private struct ScattergramsContent: View {
                     .disabled(model.isBatching || busy)
                     ForEach(missing, id: \.slug) { ScatterLookupRow(college: $0, model: model) }
                 } header: {
-                    Text("\(missing.count) on your list \(missing.count == 1 ? "has" : "have") no \(connection.platform.name) data yet").textCase(nil)
+                    SectionTitle("\(missing.count) on your list \(missing.count == 1 ? "has" : "have") no \(connection.platform.name) data yet")
                 }
             } else {
                 Section {
                     Text("Not looked up yet: \(missing.map { $0.short.isEmpty ? $0.name : $0.short }.joined(separator: ", ")).")
-                        .font(.forgeSans(.footnote))
-                        .foregroundStyle(Theme.muted)
+                        .font(.forge(.footnote))
+                        .foregroundStyle(Theme.mute)
                 }
             }
         }
@@ -186,18 +186,18 @@ private struct ScattergramsContent: View {
         if !others.isEmpty {
             Section {
                 Text("\(others.count) saved school\(others.count == 1 ? "" : "s") not on your list, ranked schools first.")
-                    .font(.forgeSans(.footnote))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.footnote))
+                    .foregroundStyle(Theme.mute)
             } header: {
-                Text("Other schools").font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink).textCase(nil)
+                SectionTitle("Other schools").font(.forgeTitle(.title3)).foregroundStyle(Theme.ink)
             }
             ForEach(others.prefix(othersShown)) { college in
                 Section { ScattergramCard(college: college, student: student) }
             }
             if othersShown < others.count {
                 Section {
-                    Button("Show more (\(others.count - othersShown) left)") { othersShown += Self.othersPage }
-                        .tint(Theme.accent)
+                    Button("Show more (\(others.count - othersShown) left)") { othersShown += Self.othersPage }.buttonStyle(.forgeLink)
+                        .tint(Theme.ink)
                 }
             }
         }
@@ -228,21 +228,21 @@ private struct ScatterLookupRow: View {
             Button { Task { await model.lookUp(college.slug) } } label: {
                 HStack {
                     Text(college.name).foregroundStyle(Theme.ink).frame(maxWidth: .infinity, alignment: .leading)
-                    if state == .loading { ProgressView() } else { Image(systemName: "magnifyingglass").foregroundStyle(Theme.accent) }
+                    if state == .loading { ProgressView() } else { Image(systemName: "magnifyingglass").foregroundStyle(Theme.ink) }
                 }
             }
             .disabled(state == .loading || model.isBatching)
             .accessibilityLabel("Look up \(college.name)")
             if case .failed(let failure) = state {
-                Text(failure.message).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                Text(failure.message).font(.forge(.footnote)).foregroundStyle(Theme.mute)
                 ForEach(failure.candidates) { candidate in
                     Button(candidate.label) { Task { await model.lookUp(college.slug, scid: candidate.scid) } }
-                        .font(.forgeSans(.subheadline))
+                        .font(.forge(.subheadline))
                         .disabled(model.isBatching)
                 }
             }
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.forgeAction)
     }
 }
 
@@ -254,13 +254,13 @@ private struct ScattergramsIntro: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             Text("Where past applicants from your high school landed, by GPA and SAT, best U.S. News rank first.")
-                .font(.forgeSans(.subheadline))
+                .font(.forge(.subheadline))
                 .foregroundStyle(Theme.body)
             if let imported = ScattergramLogic.importedLabel(doc) {
-                Text(imported.uppercased()).font(.forgeEyebrow).tracking(1.2).foregroundStyle(Theme.muted)
+                Text(imported).font(.forge(.footnote, weight: .medium)).foregroundStyle(Theme.mute)
             }
             if let student {
-                Text(ScattergramLogic.studentLine(student)).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                Text(ScattergramLogic.studentLine(student)).font(.forge(.footnote)).foregroundStyle(Theme.mute)
             }
             ScattergramLegend(hasStudent: student != nil, source: doc.source)
         }
@@ -277,23 +277,23 @@ private struct ScattergramCard: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
                 if let rank = college.rank {
-                    Text("#\(rank)").font(.forgeNumber(.subheadline)).foregroundStyle(Theme.muted)
+                    Text("#\(rank)").font(.forge(.subheadline, weight: .medium)).monospacedDigit().foregroundStyle(Theme.mute)
                 }
-                Text(college.name).font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
+                Text(college.name).font(.forgeTitle(.title3)).foregroundStyle(Theme.ink)
             }
             .accessibilityElement(children: .combine)
-            Text(ScattergramLogic.headline(college, student: student)).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+            Text(ScattergramLogic.headline(college, student: student)).font(.forge(.footnote)).foregroundStyle(Theme.mute)
             if college.n == 0 {
                 Text("\(college.source.name) has no past applicants from your school for this college.")
-                    .font(.forgeSans(.subheadline))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.subheadline))
+                    .foregroundStyle(Theme.mute)
             } else {
                 ScattergramChart(college: college, student: student)
                 let unplotted = ScattergramLogic.unplotted(college)
                 if unplotted > 0 {
                     Text("\(unplotted) applicant\(unplotted == 1 ? "" : "s") without both SAT and GPA aren’t plotted.")
-                        .font(.forgeSans(.caption))
-                        .foregroundStyle(Theme.muted)
+                        .font(.forge(.caption))
+                        .foregroundStyle(Theme.mute)
                 }
             }
         }

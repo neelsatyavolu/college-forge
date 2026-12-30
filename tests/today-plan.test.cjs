@@ -94,3 +94,8 @@ test('Today links selected rounds, estimated decisions, scholarships and milesto
   assert.deepEqual(cfTodayPlan.nextEvents(events, '2026-12-15'), events.slice(1));
   assert.deepEqual(cfTodayPlan.nextEvents(events, '2026-12-16'), events.slice(2));
 });
+
+test('an application without a slug keeps its dates when the college goes by a short name', () => {
+  const plan = todayPlan({ ...ws, colleges: [{ ...ws.colleges[0], short: 'Alpha' }] }, [{ ...app, slug: undefined }], today);
+  assert.equal(plan.events.find(e => e.kind === 'deadline').appId, 'a');
+});

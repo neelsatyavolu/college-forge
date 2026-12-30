@@ -16,22 +16,22 @@ struct SetupActivitiesTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            Eyebrow(text: "Activities")
+            GroupLabel(text: "Activities")
             ForEach(rows.indices, id: \.self) { i in activityRow(i) }
             if rows.count < Self.maxActivities {
-                Button("Add activity", systemImage: "plus") { rows.append(Activity()) }.font(.forgeSans(.subheadline))
+                Button("Add activity", systemImage: "plus") { rows.append(Activity()) }.font(.forge(.subheadline)).buttonStyle(.forgeAction)
             }
-            Eyebrow(text: "Awards and honors").padding(.top, Theme.Spacing.xs)
+            GroupLabel(text: "Awards and honors").padding(.top, Theme.Spacing.xs)
             ForEach(honors.indices, id: \.self) { i in honorRow(i) }
             if honors.count < Self.maxHonors {
-                Button("Add honor", systemImage: "plus") { honors.append(Honor()) }.font(.forgeSans(.subheadline))
+                Button("Add honor", systemImage: "plus") { honors.append(Honor()) }.font(.forge(.subheadline)).buttonStyle(.forgeAction)
             }
             PrimaryButton(title: "Save my list", isLoading: saving, action: save)
                 .padding(.top, Theme.Spacing.xs)
             Text("Up to \(Self.maxActivities) activities and \(Self.maxHonors) honors, like the Common App. Rough is fine.")
-                .font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
-            if let error { Text(error).font(.forgeSans(.footnote)).foregroundStyle(Theme.danger) }
-            Text("Have a resume or activities list already?").font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                .font(.forge(.caption)).foregroundStyle(Theme.mute)
+            if let error { Text(error).font(.forge(.footnote)).foregroundStyle(Theme.bad) }
+            Text("Have a resume or activities list already?").font(.forge(.subheadline)).foregroundStyle(Theme.body)
             SetupUploadTile(model: model, compact: true, answer: { msg in
                 answer("\(msg) It has my activities and awards; please read it and fill in my list.")
             })
@@ -45,19 +45,19 @@ struct SetupActivitiesTile: View {
             HStack {
                 TextField("Activity, e.g. Robotics team", text: $rows[i].name)
                 Button("Remove", systemImage: "minus.circle") { rows.remove(at: i) }
-                    .labelStyle(.iconOnly).foregroundStyle(Theme.muted)
+                    .labelStyle(.iconOnly).foregroundStyle(Theme.mute)
                     .accessibilityLabel("Remove activity \(i + 1)")
             }
             HStack {
                 TextField("Your role", text: optional($rows[i].role))
-                TextField("Grades", text: optional($rows[i].years)).frame(maxWidth: 70)
-                TextField("Hrs/wk", text: optional($rows[i].hpw)).keyboardType(.numberPad).frame(maxWidth: 64)
+                TextField("Grades", text: optional($rows[i].years)).frame(maxWidth: 84)
+                TextField("Hrs/wk", text: optional($rows[i].hpw)).keyboardType(.numberPad).frame(maxWidth: 84)
             }
-            .font(.forgeSans(.subheadline))
+            .font(.forge(.subheadline))
         }
-        .textFieldStyle(.roundedBorder)
+        .textFieldStyle(ForgeFieldStyle(onCard: true))
         .padding(Theme.Spacing.xs)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+        .background(Theme.plane, in: RoundedRectangle(cornerRadius: Theme.Radius.well, style: .continuous))
     }
 
     private func honorRow(_ i: Int) -> some View {
@@ -65,18 +65,18 @@ struct SetupActivitiesTile: View {
             HStack {
                 TextField("Award, e.g. AP Scholar", text: $honors[i].title)
                 Button("Remove", systemImage: "minus.circle") { honors.remove(at: i) }
-                    .labelStyle(.iconOnly).foregroundStyle(Theme.muted)
+                    .labelStyle(.iconOnly).foregroundStyle(Theme.mute)
                     .accessibilityLabel("Remove honor \(i + 1)")
             }
             HStack {
                 TextField("Level: School, State, National…", text: $honors[i].level)
-                TextField("Year", text: optional($honors[i].year)).frame(maxWidth: 70)
+                TextField("Year", text: optional($honors[i].year)).frame(maxWidth: 84)
             }
-            .font(.forgeSans(.subheadline))
+            .font(.forge(.subheadline))
         }
-        .textFieldStyle(.roundedBorder)
+        .textFieldStyle(ForgeFieldStyle(onCard: true))
         .padding(Theme.Spacing.xs)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+        .background(Theme.plane, in: RoundedRectangle(cornerRadius: Theme.Radius.well, style: .continuous))
     }
 
     private func optional(_ binding: Binding<String?>) -> Binding<String> {

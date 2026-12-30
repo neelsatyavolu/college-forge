@@ -17,13 +17,14 @@ struct MoreCalendarOptionsSection: View {
                 ))
             }
         } header: {
-            Text("What goes on it")
+            SectionTitle("What goes on it")
         }
         .disabled(busy)
         Section {
             Picker("Titles", selection: stringBinding(\.titles, field: "titles")) {
                 ForEach(MoreCalendarPrefs.titleOptions, id: \.value) { Text($0.label).tag($0.value) }
             }
+            .errorAlert($error)
             Picker("School names", selection: stringBinding(\.names, field: "names")) {
                 ForEach(MoreCalendarPrefs.nameOptions, id: \.value) { Text($0.label).tag($0.value) }
             }
@@ -34,12 +35,11 @@ struct MoreCalendarOptionsSection: View {
                 ForEach(MoreCalendarPrefs.alertOptions, id: \.value) { Text($0.label).tag($0.value) }
             }
         } header: {
-            Text("Format")
-        } footer: {
+            SectionTitle("Format")
+        } footer: { SectionNote {
             Text("Decisions with a known release time show as a 15-minute block marked free; without one, as an all-day event. Each links to the school's portal and its page in Forge.")
-        }
+        } }
         .disabled(busy)
-        .errorAlert($error)
     }
 
     private func stringBinding(_ path: KeyPath<MoreCalendarPrefs, String>, field: String) -> Binding<String> {

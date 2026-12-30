@@ -13,19 +13,19 @@ struct ListRankRow: View {
     var body: some View {
         HStack(spacing: Theme.Spacing.sm) {
             Text(position.map(String.init) ?? "")
-                .font(.forgeNumber(.subheadline, weight: .semibold))
-                .foregroundStyle(Theme.muted)
+                .font(.forge(.subheadline, weight: .semibold)).monospacedDigit()
+                .foregroundStyle(Theme.mute)
                 .frame(width: 24, alignment: .trailing)
             SchoolLogo(name: row.name, path: logo, config: config, size: 36)
             VStack(alignment: .leading, spacing: 3) {
-                Text(row.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-                secondLine.font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                Text(row.name).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
+                secondLine.font(.forge(.caption)).foregroundStyle(Theme.mute)
             }
             Spacer(minLength: Theme.Spacing.xs)
             VStack(alignment: .trailing, spacing: 0) {
-                if chance == nil, row.isOutside { Text("about").font(.forgeSans(.caption2)).foregroundStyle(Theme.muted) }
+                if chance == nil, row.isOutside { Text("about").font(.forge(.caption2)).foregroundStyle(Theme.mute) }
                 Text(trailing)
-                    .font(.forgeNumber(.headline, weight: .semibold))
+                    .font(.forge(.headline, weight: .semibold)).monospacedDigit()
                     .foregroundStyle(Theme.ink)
             }
             .fixedSize()
@@ -40,7 +40,7 @@ struct ListRankRow: View {
     /// "Admitted · U.S. News #15 · Forbes #9".
     private var secondLine: Text {
         guard let outcome = row.outcome else { return Text(detail) }
-        let label = Text(outcome == "committed" ? "Committed" : "Admitted").foregroundStyle(Theme.success).fontWeight(.semibold)
+        let label = Text(outcome == "committed" ? "Committed" : "Admitted").foregroundStyle(Theme.good).fontWeight(.semibold)
         return detail.isEmpty ? label : Text("\(label) · \(detail)")
     }
 

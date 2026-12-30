@@ -29,17 +29,17 @@ struct SignInView: View {
             HStack(spacing: 10) {
                 ForgeMark(size: 30)
                 Text("College Forge")
-                    .font(.forgeDisplay(.title2, weight: .medium))
+                    .font(.forgeTitle(.title2, weight: .medium))
                     .foregroundStyle(Theme.ink)
             }
             .accessibilityElement(children: .combine)
             Text("Every application, in one place.")
-                .font(.forgeDisplay(.largeTitle))
+                .font(.forgeTitle(.largeTitle))
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Theme.Spacing.lg)
             Text("Track each school's status and deadlines, let Forge check your portals, and open decisions when you're ready.")
-                .font(.forgeSans(.body))
+                .font(.forge(.body))
                 .foregroundStyle(Theme.body)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -55,8 +55,8 @@ struct SignInView: View {
                 Task { await session.signIn(using: openBrowser) }
             }
             Text("Forge uses your Xanom account, the same one as Mullwell, Lodestar and Tare. New here? You can create one on the next screen.")
-                .font(.forgeSans(.footnote))
-                .foregroundStyle(Theme.muted)
+                .font(.forge(.footnote))
+                .foregroundStyle(Theme.mute)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -66,7 +66,7 @@ struct SignInView: View {
         .frame(maxWidth: 520)
         .frame(maxWidth: .infinity)
         .background(Theme.canvas)
-        .animation(.snappy, value: session.signInMessage)
+        .motion(value: session.signInMessage)
         .sensoryFeedback(.error, trigger: session.signInMessage) { _, new in new != nil }
     }
 
@@ -92,10 +92,10 @@ private struct SignInFeatureList: View {
             ForEach(items, id: \.1) { icon, text in
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
                     Image(systemName: icon)
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.ink)
                         .frame(width: 24)
                     Text(text)
-                        .font(.forgeSans(.subheadline))
+                        .font(.forge(.subheadline))
                         .foregroundStyle(Theme.body)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -103,6 +103,6 @@ private struct SignInFeatureList: View {
         }
         .padding(Theme.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+        .background(Theme.plane, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
     }
 }

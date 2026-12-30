@@ -46,8 +46,7 @@ targets:
       properties:
         CFBundleDisplayName: Forge
         UIAppFonts:
-          - Newsreader.ttf
-          - Geist.ttf
+          - HankenGrotesk.ttf
           - GeistMono.ttf
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -85,6 +84,8 @@ targets:
       - path: Forge/DesignSystem/Theme.swift
       - path: Forge/Resources/Fonts
       - path: Forge/DesignSystem/Components/ProgressRing.swift
+      - path: Forge/DesignSystem/Motion.swift
+      - path: Forge/DesignSystem/SecretsOnScreen.swift
       - path: Forge/Core/Util/ForgeDates.swift
       - path: Forge/Core/Auth/Keychain.swift
     settings:
@@ -105,8 +106,7 @@ targets:
       properties:
         CFBundleDisplayName: Forge
         UIAppFonts:
-          - Newsreader.ttf
-          - Geist.ttf
+          - HankenGrotesk.ttf
           - GeistMono.ttf
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

@@ -22,7 +22,7 @@ struct ApplicationListRow: View {
                     .tint(next.tone)
             }
             Button { choosingStatus = true } label: { Label("Status", systemImage: "list.bullet") }
-                .tint(Theme.accent)
+                .tint(Theme.ink)
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) { confirmRemove = true } label: { Label("Remove", systemImage: "trash") }
@@ -30,7 +30,7 @@ struct ApplicationListRow: View {
                 Button { Task { await checks.check([app], store: store) } } label: {
                     Label("Check", systemImage: "arrow.triangle.2.circlepath")
                 }
-                .tint(Theme.teal)
+                .tint(Theme.good)
                 .disabled(checks.isChecking(app.id))
             }
         }
@@ -106,9 +106,9 @@ struct ApplicationRowContent: View {
         HStack(alignment: .top, spacing: Theme.Spacing.sm) {
             SchoolLogo(name: app.name, path: app.logo, config: store.config, size: 40)
             VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-                HStack(alignment: .firstTextBaseline) {
+                SideBySide {
                     Text(app.name)
-                        .font(.forgeSans(.body).weight(.medium))
+                        .font(.forge(.body, weight: .medium))
                         .foregroundStyle(Theme.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     StatusBadge(status: app.status)
@@ -133,8 +133,8 @@ struct ApplicationMetaLine: View {
         let parts = segments
         if !parts.isEmpty {
             Text(parts.joined(separator: " · "))
-                .font(.forgeSans(.subheadline))
-                .foregroundStyle(isSoon ? Theme.coral : Theme.muted)
+                .font(.forge(.subheadline))
+                .foregroundStyle(isSoon ? Theme.warn : Theme.mute)
                 .fontWeight(isSoon ? .medium : .regular)
         }
     }
@@ -180,16 +180,16 @@ struct PortalSummaryLine: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
             if checking {
                 Label("Checking portal…", systemImage: "arrow.triangle.2.circlepath")
-                    .foregroundStyle(Theme.teal)
+                    .foregroundStyle(Theme.good)
                     .symbolEffect(.rotate, isActive: true)
             } else if app.decision.state == .hidden {
                 Label("Decision posted. Open it when you're ready.", systemImage: "envelope.badge")
-                    .foregroundStyle(Theme.coral)
+                    .foregroundStyle(Theme.warn)
                     .fontWeight(.medium)
             } else if let portal = app.portal {
                 if !portal.ok {
                     Label("\(PortalPresentation.errorText(portal)) · tried \(ForgeDates.ago(milliseconds: portal.checkedAt))", systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(Theme.danger)
+                        .foregroundStyle(Theme.bad)
                 } else if portal.statusText.isEmpty, let summary = PortalPresentation.notDueSummary(app) {
                     Text(withChance("\(summary) · \(ForgeDates.ago(milliseconds: portal.checkedAt))"))
                         .foregroundStyle(Theme.body)
@@ -199,35 +199,35 @@ struct PortalSummaryLine: View {
                         .foregroundStyle(Theme.body)
                         .lineLimit(expanded ? 3 : 1)
                 } else if let chance {
-                    Text(chance).foregroundStyle(Theme.muted)
+                    Text(chance).foregroundStyle(Theme.mute)
                 }
             } else if app.login != nil {
-                Text(withChance("Login saved. The next check fills this in.")).foregroundStyle(Theme.muted)
+                Text(withChance("Login saved. The next check fills this in.")).foregroundStyle(Theme.mute)
             } else if !PortalPresentation.hasPortal(app), app.stage == .working || app.stage == .waiting {
                 // The web lists these under "No portal yet"; here the row says so and the school's screen adds the login.
-                Text(withChance("No portal yet")).foregroundStyle(Theme.muted)
+                Text(withChance("No portal yet")).foregroundStyle(Theme.mute)
             } else if let chance {
-                Text(chance).foregroundStyle(Theme.muted)
+                Text(chance).foregroundStyle(Theme.mute)
             }
             if !checking, let failure = app.lastFailure, app.portal?.ok != false {
                 Label("Latest check didn't finish: \(failure.error)", systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(Theme.danger)
+                    .foregroundStyle(Theme.bad)
                     .lineLimit(expanded ? 3 : 1)
             }
             if !app.missing.isEmpty, app.stage == .working || app.stage == .waiting {
                 Label(expanded ? "Missing: " + app.missing.joined(separator: ", ") : "\(app.missing.count) missing", systemImage: "doc.badge.ellipsis")
-                    .foregroundStyle(Theme.amber)
+                    .foregroundStyle(Theme.warn)
                     .lineLimit(expanded ? 4 : 1)
             }
             // Mid-year items before Jan 5: quiet, not amber; they aren't missing yet.
             if let later = PortalPresentation.notDueLine(app.notDueYet), app.decision.state != .hidden,
                app.stage == .working || app.stage == .waiting {
                 Label(later, systemImage: "calendar.badge.clock")
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Theme.mute)
                     .lineLimit(expanded ? 3 : 1)
             }
         }
-        .font(.forgeSans(.footnote))
+        .font(.forge(.footnote))
         // Status labels line up with the text lines above them instead of taking the list's icon column.
         .labelStyle(.inline)
     }
@@ -240,7 +240,7 @@ struct PortalSummaryLine: View {
     var later = PreviewData.tracker.apps[0]
     later.missing = []
     later.notDueYet = ["Senior Grades"]
-    return List {
+    return ForgeList {
         ApplicationListRow(app: PreviewData.tracker.apps[0], expanded: true)
         ApplicationListRow(app: PreviewData.tracker.apps[1])
         ApplicationListRow(app: attention, expanded: true)

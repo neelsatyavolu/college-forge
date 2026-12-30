@@ -24,9 +24,19 @@ struct CounselorNotesSection: View {
                 }
             }
             .disabled(busy)
+            .sheet(isPresented: $writing) {
+                CounselorNoteSheet(firstName: firstName, essays: essays) { body, essayID in
+                    // The sheet keeps the draft until the server has it.
+                    let saved = try await store.api.leaveCounselorNote(studentID: studentID, body: body, essayID: essayID)
+                    update(saved)
+                    Haptics.success()
+                }
+                .presentationDetents([.medium, .large])
+            }
+            .errorAlert($error)
             ForEach(notes) { note in
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(caption(note)).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                    Text(caption(note)).font(.forge(.caption)).foregroundStyle(Theme.mute)
                     Text(note.body).foregroundStyle(Theme.body)
                 }
                 .padding(.vertical, 2)
@@ -35,20 +45,10 @@ struct CounselorNotesSection: View {
                 }
             }
         } header: {
-            Text("Notes")
-        } footer: {
+            SectionTitle("Notes")
+        } footer: { SectionNote {
             Text("\(firstName) sees your notes in Forge. Swipe to delete one you wrote.")
-        }
-        .sheet(isPresented: $writing) {
-            CounselorNoteSheet(firstName: firstName, essays: essays) { body, essayID in
-                // The sheet keeps the draft until the server has it.
-                let saved = try await store.api.leaveCounselorNote(studentID: studentID, body: body, essayID: essayID)
-                update(saved)
-                Haptics.success()
-            }
-            .presentationDetents([.medium, .large])
-        }
-        .errorAlert($error)
+        } }
     }
 
     private func caption(_ note: CounselorNote) -> String {
@@ -89,15 +89,21 @@ private struct CounselorNoteSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ForgeList {
                 Section {
                     TextEditor(text: $text)
-                        .frame(minHeight: 140)
-                } footer: {
+                        .font(.forge())
+                        .scrollContentBackground(.hidden)
+                        .frame(minHeight: 120)
+                        .padding(.horizontal, Theme.Spacing.xs)
+                        .padding(.vertical, 4)
+                        .background(Theme.plane, in: RoundedRectangle(cornerRadius: Theme.Radius.well, style: .continuous))
+                        .accessibilityLabel("Note")
+                } footer: { SectionNote {
                     let used = trimmed.utf16.count
                     Text(used > Self.limit ? "Too long by \(used - Self.limit) characters." : "\(firstName) sees it in Forge.")
-                        .foregroundStyle(used > Self.limit ? Theme.danger : Theme.muted)
-                }
+                        .foregroundStyle(used > Self.limit ? Theme.bad : Theme.mute)
+                } }
                 if !essays.isEmpty {
                     Section {
                         Picker("About", selection: $essayID) {
@@ -107,11 +113,11 @@ private struct CounselorNoteSheet: View {
                     }
                 }
             }
-            .navigationTitle("Note for \(firstName)")
+            .forgeBar("Note for \(firstName)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) {
                     if sending {
                         ProgressView()
                     } else {

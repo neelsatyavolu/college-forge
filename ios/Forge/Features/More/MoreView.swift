@@ -16,7 +16,7 @@ struct MoreView: View {
         @Bindable var router = router
         NavigationStack(path: $router.morePath) {
             WorkspaceGate { MoreList(chat: chat) }
-                .navigationTitle("More")
+                .forgeRootBar("More")
                 .forgeScreenBackground()
                 .navigationDestination(for: MoreRoute.self) { route in
                     switch route {
@@ -55,38 +55,38 @@ private struct MoreList: View {
     let chat: MoreChatModel
 
     var body: some View {
-        List {
+        ForgeList {
             MoreAccountSection()
             MoreAppearanceSection()
             Section {
                 NavigationLink(value: MoreRoute.chat) {
-                    MoreNavRow(title: "Copilot", detail: copilotDetail, systemImage: "sparkles", tint: Theme.coral)
+                    MoreNavRow(title: "Copilot", detail: copilotDetail, systemImage: "sparkles")
                 }
                 .disabled(!accountKnown)
                 NavigationLink(value: MoreRoute.notifications) {
-                    MoreNavRow(title: "Notifications", detail: notificationDetail, systemImage: "bell.badge", tint: Theme.amber)
+                    MoreNavRow(title: "Notifications", detail: notificationDetail, systemImage: "bell.badge")
                 }
                 NavigationLink(value: MoreRoute.share) {
-                    MoreNavRow(title: "Share & export", detail: shareDetail, systemImage: "square.and.arrow.up", tint: Theme.teal)
+                    MoreNavRow(title: "Share & export", detail: shareDetail, systemImage: "square.and.arrow.up")
                 }
                 if session.parent.students > 0 {
                     Button {
                         session.showParentDashboard = true
                     } label: {
-                        MoreNavRow(title: "Parent dashboard", detail: "Students you follow", systemImage: "person.2", tint: Theme.accent)
+                        MoreNavRow(title: "Parent dashboard", detail: "Students you follow", systemImage: "person.2")
                     }
                 }
             }
-            Section("Connections") {
+            Section(header: SectionTitle("Connections")) {
                 NavigationLink(value: MoreRoute.assistants) {
-                    MoreNavRow(title: "Assistants", detail: "Let Grok, ChatGPT or Claude update your list", systemImage: "point.3.connected.trianglepath.dotted", tint: Theme.accent)
+                    MoreNavRow(title: "Assistants", detail: "Let Grok, ChatGPT or Claude update your list", systemImage: "point.3.connected.trianglepath.dotted")
                 }
                 NavigationLink(value: MoreRoute.providers) {
-                    MoreNavRow(title: "AI providers", detail: accountKnown ? "The account the copilot runs on" : "Available once you're online", systemImage: "cpu", tint: Theme.accent)
+                    MoreNavRow(title: "AI providers", detail: accountKnown ? "The account the copilot runs on" : "Available once you're online", systemImage: "cpu")
                 }
                 .disabled(!accountKnown)
                 NavigationLink(value: MoreRoute.detectors) {
-                    MoreNavRow(title: "AI writing checks", detail: "Connect GPTZero or Pangram to check essay drafts", systemImage: "text.magnifyingglass", tint: Theme.accent)
+                    MoreNavRow(title: "AI writing checks", detail: "Connect GPTZero or Pangram to check essay drafts", systemImage: "text.magnifyingglass")
                 }
             }
             MoreSetupSection()
@@ -124,24 +124,22 @@ private struct MoreList: View {
     }
 }
 
-/// A list row with a tinted icon tile.
+/// A list row with an icon.
 struct MoreNavRow: View {
     let title: String
     var detail: String?
     let systemImage: String
-    var tint: Color = Theme.accent
 
     var body: some View {
         HStack(spacing: Theme.Spacing.sm) {
             Image(systemName: systemImage)
-                .font(.forgeSans(.body).weight(.medium))
-                .foregroundStyle(tint)
-                .frame(width: 32, height: 32)
-                .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
+                .font(.forge(.body, weight: .medium))
+                .foregroundStyle(Theme.ink)
+                .frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).foregroundStyle(Theme.ink)
+                Text(title).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
                 if let detail, !detail.isEmpty {
-                    Text(detail).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted).lineLimit(2)
+                    Text(detail).font(.forge(.footnote)).foregroundStyle(Theme.mute).lineLimit(2)
                 }
             }
         }

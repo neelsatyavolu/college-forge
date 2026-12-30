@@ -9,7 +9,6 @@ enum ListRankScope: String, CaseIterable, Identifiable {
 
 /// "List" view: the Forge ranking, for the student's applications or every college.
 struct ApplicationsRankList: View {
-    let picker: ApplicationsModePicker
     @Environment(WorkspaceStore.self) private var store
     @Environment(ForgeRankingModel.self) private var model
     @AppStorage("forge.rankList.mode") private var mode: ListRankMode = .rank
@@ -18,13 +17,7 @@ struct ApplicationsRankList: View {
     @State private var pickingMajors = false
 
     var body: some View {
-        Group {
-            if scope == .all {
-                list.searchable(text: $query, prompt: "Find a college")
-            } else {
-                list
-            }
-        }
+        list
         // Reload when schools are added, removed, renamed or change status.
         .task(id: reloadKey) { await model.load(api: store.api) }
         .sheet(isPresented: $pickingMajors) {
@@ -41,13 +34,13 @@ struct ApplicationsRankList: View {
     }
 
     private var list: some View {
-        List {
-            Section { picker }
-            Section { scopePicker }
+        ForgeList {
+            Section {
+                scopePicker
+                if scope == .all { ForgeSearchField(text: $query, prompt: "Find a college").forgeListControl() }
+            }
             content
         }
-        .listStyle(.insetGrouped)
-        .listSectionSpacing(.compact)
         .refreshable {
             await store.refresh()
             await model.load(api: store.api)
@@ -55,13 +48,8 @@ struct ApplicationsRankList: View {
     }
 
     private var scopePicker: some View {
-        Picker("Schools", selection: $scope) {
-            ForEach(ListRankScope.allCases) { Text($0.title).tag($0) }
-        }
-        .pickerStyle(.segmented)
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
-        .sensoryFeedback(.selection, trigger: scope)
+        ForgeSegments(label: "Schools", selection: $scope, options: ListRankScope.allCases.map { ($0, $0.title) })
+            .forgeListControl()
     }
 
     @ViewBuilder private var content: some View {
@@ -73,16 +61,12 @@ struct ApplicationsRankList: View {
                 RankingMineSection(items: ListRankItem.items(response), mode: mode, majorsPrompt: response.majorsPrompt)
             }
         } else if model.error != nil {
-            ContentUnavailableView {
-                Label("Couldn’t load the ranking", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text("Check your connection and try again.")
-            } actions: {
-                Button("Try again") { Task { await model.load(api: store.api) } }
+            StateLayout(systemImage: "exclamationmark.triangle", title: "Couldn’t load the ranking", message: "Check your connection and try again.") {
+                Button("Try again") { Task { await model.load(api: store.api) } }.buttonStyle(.forgeLink)
             }
-            .listRowBackground(Color.clear)
+            .forgeListControl()
         } else {
-            ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
+            ProgressView().frame(maxWidth: .infinity).forgeListControl()
         }
     }
 
@@ -93,23 +77,23 @@ struct ApplicationsRankList: View {
                     Text("Majors").foregroundStyle(Theme.ink)
                     Spacer()
                     Text(response.majorList(response.picks.majors, none: ForgeRankingFormat.anyMajor))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Theme.mute)
                         .multilineTextAlignment(.trailing)
-                    Image(systemName: "chevron.right").font(.forgeSans(.footnote).weight(.semibold)).foregroundStyle(Theme.mutedSoft)
+                    Image(systemName: "chevron.right").font(.forge(.footnote, weight: .semibold)).foregroundStyle(Theme.mute)
                 }
-                .font(.forgeSans(.body))
+                .font(.forge(.body))
             }
             .accessibilityHint("Changes the majors colleges are scored on")
             if scope == .mine, !response.mine.isEmpty {
                 Picker("Order", selection: $mode) {
                     ForEach(ListRankMode.allCases) { Text($0.title).tag($0) }
                 }
-                .font(.forgeSans(.body))
-                .tint(Theme.muted)
+                .font(.forge(.body))
+                .tint(Theme.mute)
             }
-        } footer: {
+        } footer: { SectionNote {
             if response.picks.source == "intended" { Text("Taken from the intended major on your profile.") }
-        }
+        } }
     }
 
     private var reloadKey: [String] {
@@ -125,9 +109,9 @@ struct RankingMethodFooter: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(ForgeRankingFormat.method)
             if let url = config.resolve(ForgeRankingFormat.methodologyPath) {
-                Link("How the ranking works", destination: url)
-                    .font(.forgeSans(.footnote).weight(.semibold))
-                    .foregroundStyle(Theme.accent)
+                Link("How the ranking works", destination: url).buttonStyle(.forgeLink)
+                    .font(.forge(.footnote, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
             }
         }
         .padding(.top, Theme.Spacing.xs)

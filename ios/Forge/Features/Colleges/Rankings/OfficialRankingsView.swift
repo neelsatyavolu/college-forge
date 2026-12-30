@@ -39,17 +39,15 @@ struct OfficialRankingsView: View {
     }
 
     private func rows(_ data: OfficialRankings) -> some View {
-        List {
+        ForgeList {
             Section {
-                OfficialListStrip(selected: $list)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                ForgeSegments(label: "Ranking", selection: $list, options: OfficialRankingList.allCases.map { ($0, $0.label) })
+                    .forgeListControl()
             }
-            .listSectionSpacing(Theme.Spacing.xs)
 
             Section {
                 Button { router.openApplications(mode: "list") } label: {
-                    Label("See the Forge ranking", systemImage: "list.number").font(.forgeSans(.body)).foregroundStyle(Theme.accent)
+                    Label("See the Forge ranking", systemImage: "list.number").font(.forge(.body)).foregroundStyle(Theme.ink)
                 }
                 .accessibilityHint("Opens the List view on the Applications tab")
             }
@@ -60,10 +58,8 @@ struct OfficialRankingsView: View {
                 published(data)
             }
         }
-        .listStyle(.insetGrouped)
-        .listSectionSpacing(.compact)
         .contentMargins(.top, Theme.Spacing.xxs, for: .scrollContent)
-        .searchable(text: $query, prompt: "Search this list")
+        .forgeSearch(text: $query, prompt: "Search this list")
     }
 
     private func published(_ data: OfficialRankings) -> some View {
@@ -72,7 +68,7 @@ struct OfficialRankingsView: View {
         return Section {
             if shown.isEmpty {
                 Text("No school on this list matches “\(query.trimmingCharacters(in: .whitespaces))”.")
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Theme.mute)
             }
             ForEach(shown, id: \.self) { row in
                 NavigationLink(value: OfficialRankingRoute(row: row, list: list.rawValue)) {
@@ -81,16 +77,16 @@ struct OfficialRankingsView: View {
             }
         } header: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(list.title).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
-                Text(sourceLine(data, rows: rows.count)).foregroundStyle(Theme.muted)
+                SectionTitle(list.title).font(.forge(.subheadline, weight: .semibold)).foregroundStyle(Theme.ink)
+                Text(sourceLine(data, rows: rows.count)).foregroundStyle(Theme.mute)
             }
-            .font(.forgeSans(.footnote))
-            .textCase(nil)
+            .font(.forge(.footnote))
+            
             .padding(.bottom, Theme.Spacing.xxs)
-        } footer: {
-            Text("Ranks are copied from each publisher. Admit rate and SAT come from U.S. News and the College Scorecard where we have them, otherwise Forbes; setting from U.S. News; cost, salary and size from Forbes.")
+        } footer: { SectionNote {
+            Text("Ranks are copied from each publisher. Admit rate and SAT come from U.S. News and the College Scorecard where we have them, otherwise Forbes; setting from U.S. News; cost, salary and size from Forbes. Forge’s list here covers all majors; pick yours on the Ranked list page, in Applications under List.")
                 .padding(.top, Theme.Spacing.xs)
-        }
+        } }
     }
 
     private func sourceLine(_ data: OfficialRankings, rows: Int) -> String {
@@ -101,40 +97,6 @@ struct OfficialRankingsView: View {
     }
 }
 
-/// The lists as scrolling chips; a segmented control can't fit them.
-private struct OfficialListStrip: View {
-    @Binding var selected: OfficialRankingList
-
-    var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Theme.Spacing.xs) {
-                    ForEach(OfficialRankingList.allCases) { item in
-                        let isOn = item == selected
-                        Button {
-                            Haptics.selection()
-                            selected = item
-                        } label: {
-                            Text(item.label)
-                                .font(.forgeSans(.subheadline).weight(isOn ? .semibold : .regular))
-                                .padding(.horizontal, Theme.Spacing.sm)
-                                .padding(.vertical, 7)
-                                .foregroundStyle(isOn ? Theme.canvas : Theme.body)
-                                .background(isOn ? Theme.accent : Theme.fill, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(isOn ? .isSelected : [])
-                        .id(item)
-                    }
-                }
-                .padding(.horizontal, Theme.Spacing.md)
-                .padding(.vertical, Theme.Spacing.xxs)
-            }
-            .onAppear { proxy.scrollTo(selected, anchor: .center) }
-        }
-    }
-}
-
 private struct OfficialRankingRowView: View {
     let row: OfficialRankingRow
     let config: AppConfig
@@ -142,13 +104,13 @@ private struct OfficialRankingRowView: View {
     var body: some View {
         HStack(spacing: Theme.Spacing.sm) {
             Text("\(row.rank)")
-                .font(.forgeNumber(.headline, weight: .semibold))
-                .foregroundStyle(Theme.ink)
-                .frame(width: 40)
+                .font(.forge(.subheadline, weight: .medium)).monospacedDigit()
+                .foregroundStyle(Theme.mute)
+                .frame(minWidth: 26, alignment: .leading)
             SchoolLogo(name: row.name, path: row.logo, config: config, size: 36)
             VStack(alignment: .leading, spacing: 2) {
-                Text(row.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-                if !row.place.isEmpty { Text(row.place).font(.forgeSans(.caption)).foregroundStyle(Theme.muted) }
+                Text(row.name).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
+                if !row.place.isEmpty { Text(row.place).font(.forge(.caption)).foregroundStyle(Theme.mute) }
             }
         }
         .padding(.vertical, 2)
@@ -166,42 +128,41 @@ struct OfficialRankingDetailView: View {
     @State private var error: APIError?
 
     var body: some View {
-        List {
+        ForgeList {
             Section {
                 HStack(spacing: Theme.Spacing.md) {
                     SchoolLogo(name: row.name, path: row.logo, config: store.config, size: 56)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("#\(row.rank)").font(.forgeDisplay(.title, weight: .semibold)).foregroundStyle(Theme.ink)
-                        Text(OfficialRankingList.otherLabel(list)).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
-                        if !row.place.isEmpty { Text(row.place).font(.forgeSans(.caption)).foregroundStyle(Theme.mutedSoft) }
+                        Text("#\(row.rank)").font(.forgeTitle(.title, weight: .semibold)).foregroundStyle(Theme.ink)
+                        Text(OfficialRankingList.otherLabel(list)).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
+                        if !row.place.isEmpty { Text(row.place).font(.forge(.caption)).foregroundStyle(Theme.mute) }
                     }
                 }
                 .padding(.vertical, Theme.Spacing.xxs)
             }
             actions
             if facts.isEmpty {
-                Section { Text("No admissions or cost figures on file for this school.").foregroundStyle(Theme.muted) }
+                Section { Text("No admissions or cost figures on file for this school.").foregroundStyle(Theme.mute) }
             } else {
-                Section("Facts") {
+                Section(header: SectionTitle("Facts")) {
                     ForEach(facts, id: \.0) { fact($0.0, $0.1) }
                 }
             }
-            Section("Also ranked") {
+            Section(header: SectionTitle("Also ranked")) {
                 if others.isEmpty {
-                    Text("Not on the other lists here.").foregroundStyle(Theme.muted)
+                    Text("Not on the other lists here.").foregroundStyle(Theme.mute)
                 } else {
                     ForEach(others, id: \.0) { fact(OfficialRankingList.otherLabel($0.0), "#\($0.1)") }
                 }
             }
             if let site = row.facts?.website, let url = URL(string: "https://\(site)") {
                 Section {
-                    Link(site.replacingOccurrences(of: "www.", with: ""), destination: url)
-                        .foregroundStyle(Theme.accent)
+                    Link(site.replacingOccurrences(of: "www.", with: ""), destination: url).buttonStyle(.forgeLink)
+                        .foregroundStyle(Theme.ink)
                 }
             }
         }
-        .listStyle(.insetGrouped)
-        .navigationTitle(row.name)
+        .forgeBar(row.name)
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
         .task { await explore.loadBrowse(api: store.api) }
@@ -214,11 +175,11 @@ struct OfficialRankingDetailView: View {
             let college = item.college
             Section {
                 NavigationLink(value: CollegesDetailRoute(college: college)) {
-                    Label("Open in Explore", systemImage: "building.columns").foregroundStyle(Theme.accent)
+                    Label("Open in Explore", systemImage: "building.columns").foregroundStyle(Theme.ink)
                 }
                 if let saved = store.shortlistCollege(matching: college) {
                     NavigationLink(value: ShortlistSchoolRoute(slug: saved.slug)) {
-                        Label("On your shortlist", systemImage: "checkmark.circle").foregroundStyle(Theme.success)
+                        Label("On your shortlist", systemImage: "checkmark.circle").foregroundStyle(Theme.good)
                     }
                 } else {
                     Button { Task { await add(college) } } label: {
@@ -227,7 +188,7 @@ struct OfficialRankingDetailView: View {
                             if isAdding { Spacer(); ProgressView() }
                         }
                     }
-                    .tint(Theme.accent)
+                    .tint(Theme.ink)
                     .disabled(isAdding)
                 }
             }
@@ -274,8 +235,8 @@ struct OfficialRankingDetailView: View {
 
     private func fact(_ label: String, _ value: String) -> some View {
         LabeledContent(label) {
-            Text(value).font(.forgeNumber(.subheadline)).foregroundStyle(Theme.ink).multilineTextAlignment(.trailing)
+            Text(value).font(.forge(.subheadline, weight: .medium)).monospacedDigit().foregroundStyle(Theme.ink).multilineTextAlignment(.trailing)
         }
-        .font(.forgeSans(.subheadline))
+        .font(.forge(.subheadline))
     }
 }

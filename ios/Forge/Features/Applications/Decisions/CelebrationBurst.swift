@@ -39,7 +39,7 @@ struct CelebrationBurst: View {
 
     private func fire() {
         guard !reduceMotion else { return }
-        let colors = [Theme.coral, Theme.success, Theme.amber, Theme.teal, Theme.accent]
+        let colors = [Theme.mark, Theme.ink, Theme.mark, Theme.lineStrong, Theme.mark]
         pieces = (0..<28).map { i in
             Piece(
                 id: trigger * 100 + i,
