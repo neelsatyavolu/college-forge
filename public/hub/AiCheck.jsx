@@ -58,7 +58,6 @@ function DetectorPanel({ Panel, detector }) {
     } catch (e) { setErr(e.message); }
     setBusy(false);
   };
-  const field = { padding: "9px 10px", borderRadius: "var(--radius-sm)", border: "1px solid var(--hairline)", background: "var(--canvas)", color: "var(--ink)", fontSize: 14 };
 
   return (
     <Panel title={d.name}>
@@ -71,19 +70,19 @@ function DetectorPanel({ Panel, detector }) {
             <Button size="sm" variant="secondary" disabled={busy} onClick={() => send({ action: "disconnect" })}>{busy ? "Disconnecting…" : "Disconnect"}</Button>
           </div>
         ) : null}
-        {status && !status.connected && status.failed ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>{status.error}</p> : null}
+        {status && !status.connected && status.failed ? <p role="alert" className="cf-help" style={{ color: "var(--bad)" }}>{status.error}</p> : null}
         {status && !status.connected ? (
           <form onSubmit={(e) => { e.preventDefault(); if (email.trim() && password) send({ action: "connect", email: email.trim(), password }); }} style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
             <label style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--ink)", flex: "1 1 220px" }}>{d.name} email
-              <input type="email" required maxLength={254} autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} style={field} />
+              <input type="email" required maxLength={254} autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
             </label>
             <label style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--ink)", flex: "1 1 180px" }}>Password
-              <input type="password" required maxLength={256} autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} style={field} />
+              <input type="password" required maxLength={256} autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
             </label>
             <Button size="sm" type="submit" disabled={busy || !email.trim() || !password} style={{ height: 40 }}>{busy ? "Connecting…" : "Connect"}</Button>
           </form>
         ) : null}
-        {err ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>{err}</p> : null}
+        {err ? <p role="alert" className="cf-help" style={{ color: "var(--bad)" }}>{err}</p> : null}
       </div>
     </Panel>
   );
@@ -98,14 +97,14 @@ const pct = (x) => `${Math.round((x || 0) * 100)}%`;
 /** Pangram's middle share is AI-assisted text; GPTZero's is mixed. Checks saved before Pangram support are GPTZero's. */
 function AiBars({ r, source }) {
   return (
-    <div style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 12.5, color: "var(--muted)" }}>
-      {[["AI", r.ai, "var(--error)"], [source === "pangram" ? "AI-assisted" : "Mixed", r.mixed, "var(--accent-amber)"], ["Human", r.human, "var(--accent-teal)"]].map(([label, v, color]) => (
+    <div style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 13, color: "var(--mute)" }}>
+      {[["AI", r.ai, "var(--bad)"], [source === "pangram" ? "AI-assisted" : "Mixed", r.mixed, "var(--warn)"], ["Human", r.human, "var(--good)"]].map(([label, v, color]) => (
         <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           {label}
-          <span aria-hidden style={{ width: 44, height: 5, borderRadius: "var(--radius-pill)", background: "var(--surface-cream-strong)", overflow: "hidden" }}>
+          <span aria-hidden style={{ width: 44, height: 5, borderRadius: "var(--r-pill)", background: "var(--raised)", overflow: "hidden" }}>
             <span style={{ display: "block", height: "100%", width: pct(v), background: color }} />
           </span>
-          <span className="cf-nums" style={{ fontFamily: "var(--font-mono)", color: "var(--ink)" }}>{pct(v)}</span>
+          <span className="cf-nums" style={{ fontFamily: "var(--font)", color: "var(--ink)" }}>{pct(v)}</span>
         </span>
       ))}
     </div>

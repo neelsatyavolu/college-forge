@@ -23,7 +23,7 @@ function earlyLabel(apps) {
 }
 
 function StatusBadge({ app }) {
-  if (app.decision.state === "hidden") return <span className="cf-badge" style={{ "--tone": "var(--coral)" }}>Posted</span>;
+  if (app.decision.state === "hidden") return <span className="cf-badge" style={{ "--tone": "var(--ink)" }}>Posted</span>;
   const { statusMeta } = window.cfApp;
   const meta = statusMeta(app.status);
   return <span className="cf-badge" style={{ "--tone": meta.tone }}>{meta.label}</span>;
@@ -67,9 +67,9 @@ function FollowUpLines({ app, editable, act, busy }) {
           {editable ? (
             <label>
               <input type="checkbox" disabled={busy} onChange={() => act({ action: "followup-set", id: app.id, followUpId: f.id, done: true }, "Follow-up done.")} />
-              <span><span aria-hidden="true">→ </span>{f.text}{f.due ? ` · ${fmtDate(f.due)}` : ""}</span>
+              <span>{f.text}{f.due ? ` · ${fmtDate(f.due)}` : ""}</span>
             </label>
-          ) : <span><span aria-hidden="true">→ </span>{f.text}{f.due ? ` · ${fmtDate(f.due)}` : ""}</span>}
+          ) : <span>{f.text}{f.due ? ` · ${fmtDate(f.due)}` : ""}</span>}
         </li>
       ))}
     </ul>
@@ -139,10 +139,10 @@ function ProgressRow({ app, editable, act, busy, open, onToggle, renderDetails, 
         <span className="cf-prow__status">{editable ? <StatusBadgeSelect app={app} disabled={busy} onChange={(status) => act({ action: "update", id: app.id, edit: { status } }, `${app.name}: status updated.`)} /> : <StatusBadge app={app} />}</span>
       </div>
       <div className="cf-prow__sub" id={`app-${app.id}`}>
-        {app.decision.state === "hidden" && showMore ? <div className="cf-prow__note is-decision">{editable ? <a href="#decisions">A decision is posted. Open it on Decisions →</a> : "A decision is posted in the portal."}</div> : null}
+        {app.decision.state === "hidden" && showMore ? <div className="cf-prow__note is-decision">{editable ? <a href="#decisions">A decision is posted. Open it on Decisions</a> : "A decision is posted in the portal."}</div> : null}
         {/* Portal details live on the Portals tab; a share link has no Portals tab, so it keeps this line. */}
         {missing && showMore && !editable ? <div className="cf-prow__note">Portal still needs: {missing.join(", ")}</div> : null}
-        {showMore && editable && ((app.portal && !app.portal.ok) || app.lastFailure) ? <div className="cf-prow__note">Latest portal check didn’t finish: {String(app.lastFailure ? app.lastFailure.error : app.portal.error).replace(/\.\s*$/, "")}. <a href="#applications">Fix it on Portals →</a></div> : null}
+        {showMore && editable && ((app.portal && !app.portal.ok) || app.lastFailure) ? <div className="cf-prow__note">Latest portal check didn’t finish: {String(app.lastFailure ? app.lastFailure.error : app.portal.error).replace(/\.\s*$/, "")}. <a href="#applications">Fix it on Portals</a></div> : null}
         {!editable ? estimate : null}
         <FollowUpLines app={app} editable={editable} act={act} busy={busy} />
         {open && editable && renderDetails ? renderDetails(app) : null}
@@ -258,7 +258,7 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
               <ul className="cf-flags">
                 {flags.map((f) => (
                   <li key={f.id}>
-                    <span className="cf-flags__mark" aria-hidden="true">!</span>
+                    <span className="cf-flags__mark" aria-hidden="true" />
                     <span className="cf-flags__text">{f.text}</span>
                     <span className="cf-flags__scope">{f.scope}</span>
                     {editable ? <button type="button" className="cf-link-btn" disabled={busy} onClick={() => act({ action: "flag-resolve", flagId: f.id }, "Flag cleared.")}>Resolve</button> : null}
@@ -274,7 +274,7 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
               <ul className="cf-flags">
                 {scoreSends.map((a) => (
                   <li key={a.id}>
-                    <span className="cf-flags__mark" aria-hidden="true">→</span>
+                    <span className="cf-flags__mark" aria-hidden="true" />
                     <span className="cf-flags__text">{a.name}</span>
                     <span className="cf-flags__scope">{a.deadline ? `application due ${fmtDate(a.deadline)}` : ""}</span>
                   </li>
@@ -320,9 +320,9 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
                       <span className="cf-prow__when">{a.decision.state === "hidden" ? "posted, not opened yet" : a.decision.portalText ? `portal: ${a.decision.portalText}` : ""}</span>
                       <span className="cf-prow__signal" />
                     </span>
-                    <span className="cf-prow__status">{recorded ? <span className="cf-badge cf-badge--solid" style={{ "--tone": meta.tone }}>{meta.label}</span> : <span className="cf-badge" style={{ "--tone": "var(--coral)" }}>Posted</span>}</span>
+                    <span className="cf-prow__status">{recorded ? <span className="cf-badge" style={{ "--tone": meta.tone }}>{meta.label}</span> : <span className="cf-badge" style={{ "--tone": "var(--ink)" }}>Posted</span>}</span>
                   </div>
-                  {a.decision.state === "hidden" ? (editable ? <div className="cf-prow__sub"><a className="cf-prow__note is-decision" href="#decisions">Open it on Decisions →</a></div> : null) : (
+                  {a.decision.state === "hidden" ? (editable ? <div className="cf-prow__sub"><a className="cf-prow__note is-decision" href="#decisions">Open it on Decisions</a></div> : null) : (
                     <div className="cf-prow__sub"><DecisionNote app={a} editable={editable} act={act} busy={busy} /></div>
                   )}
                 </li>

@@ -1,24 +1,10 @@
 const { Badge, VerdictBadge, SectionLabel, Button } = window.CollegeForgeDesignSystem_e95e63;
 
 const TIER_META = {
-  reach: { label: "Reaches", dot: "var(--error)" },
-  target: { label: "Targets", dot: "var(--accent-amber)" },
-  safety: { label: "Likely", dot: "var(--accent-teal)" },
+  reach: { label: "Reaches" },
+  target: { label: "Targets" },
+  safety: { label: "Likely" },
 };
-
-const SUPP_STYLE = {
-  "No supps": { bg: "color-mix(in srgb, var(--success) 14%, transparent)", color: "var(--success)" },
-  "Supps optional": { bg: "color-mix(in srgb, var(--warning) 16%, transparent)", color: "var(--warning)" },
-  "Supps required": { bg: "var(--surface-card)", color: "var(--muted)" },
-  "Shared UC essays": { bg: "color-mix(in srgb, var(--teal, var(--accent)) 12%, transparent)", color: "var(--ink)" },
-};
-
-function SuppPill({ load }) {
-  const s = SUPP_STYLE[load] || SUPP_STYLE["Supps required"];
-  return (
-    <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: "var(--radius-xs)", fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "1.4px", background: s.bg, color: s.color }}>{load || "—"}</span>
-  );
-}
 
 const EFFECT_MARK = { up: "+", down: "−", neutral: "·" };
 
@@ -63,7 +49,7 @@ function isStaleOdds(odds, fingerprint) {
   return !!(odds && odds.profileFingerprint && odds.profileFingerprint !== fingerprint);
 }
 
-const LINK_BUTTON = { fontSize: 12, color: "var(--workspace-accent)", background: "none", border: 0, padding: 0, cursor: "pointer" };
+const LINK_BUTTON = { fontSize: 13, color: "var(--ink)", background: "none", border: 0, padding: 0, cursor: "pointer", textDecoration: "underline", textDecorationColor: "var(--line-strong)", textUnderlineOffset: 3 };
 
 /** Re-estimates one school (rereading the application only if the profile changed since the last read). */
 function ReestimateButton({ oddsKey, onWorkspaceChange, label }) {
@@ -85,7 +71,7 @@ function ReestimateButton({ oddsKey, onWorkspaceChange, label }) {
       <button type="button" onClick={run} disabled={running} style={{ ...LINK_BUTTON, opacity: running ? 0.6 : 1, cursor: running ? "default" : "pointer" }}>
         {running ? "Estimating…" : label || "Re-estimate"}
       </button>
-      {status ? <span role="status" style={{ fontSize: 12, color: status.tone === "error" ? "var(--error)" : "var(--muted)" }}>{status.text}</span> : null}
+      {status ? <span role="status" style={{ fontSize: 13, color: status.tone === "error" ? "var(--bad)" : "var(--mute)" }}>{status.text}</span> : null}
     </>
   );
 }
@@ -97,45 +83,45 @@ function OddsLine({ odds, stale, oddsKey, onWorkspaceChange }) {
   const canRun = !!(oddsKey && onWorkspaceChange);
   if (!odds) {
     return canRun ? (
-      <div style={{ marginTop: 10, display: "flex", gap: 10, alignItems: "baseline", flexWrap: "wrap" }}>
+      <div className="cf-odds">
         <ReestimateButton oddsKey={oddsKey} onWorkspaceChange={onWorkspaceChange} label="Estimate my chances here" />
       </div>
     ) : null;
   }
   return (
-    <div style={{ marginTop: 10 }}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
-        <span className="cf-nums" style={{ fontSize: 15, fontWeight: 600, color: "var(--ink)" }}>{odds.percent}% chance</span>
-        <span className="cf-nums" style={{ fontSize: 12, color: "var(--muted)" }}>likely range {odds.low}–{odds.high}% · from {odds.baselineSource}</span>
+    <div className="cf-odds">
+      <div style={{ display: "flex", alignItems: "baseline", gap: "2px 10px", flexWrap: "wrap" }}>
+        <span className="cf-odds__n">{odds.percent}% chance</span>
+        <span className="cf-nums" style={{ fontSize: 13, color: "var(--mute)" }}>likely range {odds.low}–{odds.high}% · from {odds.baselineSource}</span>
         {odds.summary || (odds.factors && odds.factors.length) ? <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}
           style={LINK_BUTTON}>{open ? "Hide why" : "Why"}</button> : null}
         {canRun ? <ReestimateButton oddsKey={oddsKey} onWorkspaceChange={onWorkspaceChange} /> : null}
       </div>
-      {stale ? <div style={{ fontSize: 12, color: "var(--warning)", marginTop: 4 }}>Estimated before your profile changed</div> : null}
+      {stale ? <div style={{ fontSize: 13, color: "var(--warn)", marginTop: 4 }}>Estimated before your profile changed</div> : null}
       {open && (odds.summary || (odds.factors && odds.factors.length)) ? (
-        <div style={{ marginTop: 8, paddingLeft: 12, borderLeft: "2px solid var(--hairline)", fontSize: 13, color: "var(--body)" }}>
+        <div style={{ marginTop: 10, maxWidth: "72ch", fontSize: 13, color: "var(--body)" }}>
           <p style={{ margin: "0 0 8px" }}>{odds.summary}</p>
           {odds.factors && odds.factors.length ? (
             <ul style={{ margin: "0 0 8px", padding: 0, listStyle: "none" }}>
               {odds.factors.map((f, i) => (
                 <li key={i} style={{ marginBottom: 4 }}>
-                  <span className="cf-nums" aria-label={f.effect} style={{ display: "inline-block", width: 14, color: f.effect === "up" ? "var(--success)" : f.effect === "down" ? "var(--error)" : "var(--muted)" }}>{EFFECT_MARK[f.effect] || "·"}</span>
+                  <span className="cf-nums" aria-label={f.effect} style={{ display: "inline-block", width: 14, color: f.effect === "up" ? "var(--good)" : f.effect === "down" ? "var(--bad)" : "var(--mute)" }}>{EFFECT_MARK[f.effect] || "·"}</span>
                   <strong style={{ fontWeight: 600 }}>{f.label}</strong>{f.detail ? `: ${f.detail}` : ""}
                 </li>
               ))}
             </ul>
           ) : null}
           {odds.sources && odds.sources.length ? (
-            <div style={{ fontSize: 12, color: "var(--muted)", display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <div style={{ fontSize: 13, color: "var(--mute)", display: "flex", gap: 10, flexWrap: "wrap" }}>
               Sources:
               {odds.sources.filter((u) => /^https:\/\//.test(u)).map((u) => {
                 let host = u;
                 try { host = new URL(u).hostname.replace(/^www\./, ""); } catch (e) {}
-                return <a key={u} href={u} target="_blank" rel="noopener noreferrer" style={{ color: "var(--workspace-accent)" }}>{host}</a>;
+                return <a key={u} href={u} target="_blank" rel="noopener noreferrer" style={{ color: "var(--ink)" }}>{host}</a>;
               })}
             </div>
           ) : null}
-          <div className="cf-nums" style={{ fontSize: 12, color: "var(--muted-soft)", marginTop: 6 }}>Estimated {String(odds.estimatedAt).slice(0, 10)}</div>
+          <div className="cf-nums" style={{ fontSize: 13, color: "var(--mute)", marginTop: 6 }}>Estimated {String(odds.estimatedAt).slice(0, 10)}</div>
         </div>
       ) : null}
     </div>
@@ -216,12 +202,12 @@ function OddsProgress({ frac, text }) {
   return (
     <span role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Estimating your chances" style={{ display: "grid", gap: 5 }}>
       <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span style={{ flex: 1, height: 4, borderRadius: 999, background: "var(--surface-cream-strong)", overflow: "hidden" }}>
-          <span style={{ display: "block", height: "100%", width: `${Math.max(3, pct)}%`, background: "var(--coral)", borderRadius: 999, transition: "width 300ms ease" }} />
+        <span style={{ flex: 1, height: 4, borderRadius: 999, background: "var(--raised)", overflow: "hidden" }}>
+          <span style={{ display: "block", height: "100%", width: `${Math.max(3, pct)}%`, background: "var(--ink)", borderRadius: 999, transition: "width 300ms ease" }} />
         </span>
-        <span className="cf-nums" style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--muted)", minWidth: 32, textAlign: "right" }}>{pct}%</span>
+        <span className="cf-nums" style={{ fontFamily: "var(--font)", fontSize: 13, color: "var(--mute)", minWidth: 32, textAlign: "right" }}>{pct}%</span>
       </span>
-      <span style={{ fontSize: 12, lineHeight: 1.35, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{text}</span>
+      <span style={{ fontSize: 13, lineHeight: 1.35, color: "var(--mute)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{text}</span>
     </span>
   );
 }
@@ -288,7 +274,7 @@ function ChancesPanel({ data, onWorkspaceChange, compact }) {
     <span className={"cf-odds-compact" + (compact ? "" : " cf-odds-compact--start")}>
       {running ? <OddsPill frac={frac} text={progress} /> : <Button size="sm" variant="secondary" onClick={run}
         title="Starts from each school's published rate for your round (or your residency at a public school), moved for where your SAT and GPA sit in its range and how students near you from your high school fared. The AI then reads your profile, essays, supplements and uploads and can move it at most threefold. A rough guide.">{label}</Button>}
-      {line ? <span role="status" aria-live="polite" className="cf-odds-compact__line" style={{ color: result && result.tone === "error" ? "var(--error)" : staleCount && !running && !result ? "var(--warning)" : "var(--muted)" }}>{line}</span> : null}
+      {line ? <span role="status" aria-live="polite" className="cf-odds-compact__line" style={{ color: result && result.tone === "error" ? "var(--bad)" : staleCount && !running && !result ? "var(--warn)" : "var(--mute)" }}>{line}</span> : null}
     </span>
   );
 }
@@ -302,46 +288,47 @@ function openFromCard(e, slug) {
   window.location.hash = window.cfSchoolDetail.hashFor(slug).slice(1);
 }
 
-function SchoolRow({ s, odds, oddsStale, last, tracked, onTier, onTrack, onRemove, busy, error, onWorkspaceChange }) {
+function SchoolRow({ s, logo, odds, oddsStale, tracked, onTier, onTrack, onRemove, busy, error, onWorkspaceChange }) {
   const [confirmRemove, setConfirmRemove] = React.useState(false);
   const round = window.cfSchoolDetail.chosenRound(s);
   // What the school's own sources say about demonstrated interest, while a visit can still count.
   const signal = tracked && (tracked.stage === "working" || tracked.stage === "waiting") ? tracked.interestSignal : null;
   const interest = signal && (signal.counts === "important" || signal.counts === "considered") ? signal : null;
   return (
-    <div id={"school-" + s.slug} className="cf-short-card" onClick={(e) => openFromCard(e, s.slug)} style={{ display: "block", background: s.priority ? "color-mix(in srgb, var(--coral) 5%, transparent)" : "transparent", borderBottom: last ? "none" : "1px solid var(--hairline)" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16, alignItems: "center", padding: "16px 20px" }}>
+    <div id={"school-" + s.slug} className="cf-short-card" onClick={(e) => openFromCard(e, s.slug)}>
+      <window.cfApp.SchoolMark name={s.name || s.short} logo={(tracked && tracked.logo) || logo} />
+      <div className="cf-short-card__body">
         <div style={{ minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
-            <h3 className="cf-display" style={{ margin: 0, fontSize: 19, lineHeight: 1.3, color: "var(--ink)" }}>
+            <h3 className="cf-display" style={{ margin: 0, fontSize: 15, lineHeight: 1.3, color: "var(--ink)" }}>
               <a className="cf-short-card__name" href={window.cfSchoolDetail.hashFor(s.slug)}>{s.name || s.short}</a>
             </h3>
-            {s.priority ? <Badge variant="coral" uppercase>Priority</Badge> : null}
+            {s.priority ? <Badge>Priority</Badge> : null}
             {interest ? <Badge variant="cream" uppercase>Counts interest</Badge> : null}
-            {isUcCampus(s) ? <Badge variant="teal" uppercase>UC Application</Badge> : null}
-            {window.cfEssayArchetypes.isCsuCampus(s) ? <Badge variant="teal" uppercase>Cal State Apply</Badge> : null}
+            {isUcCampus(s) ? <Badge>UC Application</Badge> : null}
+            {window.cfEssayArchetypes.isCsuCampus(s) ? <Badge>Cal State Apply</Badge> : null}
           </div>
           <div style={{ fontSize: 13, color: "var(--body)", marginBottom: 6 }}>
-            {s.major || "—"}
-            {s.location ? <span style={{ color: "var(--muted-soft)" }}> · {s.location}</span> : null}
+            {[s.major, s.location].filter(Boolean).join(" · ")}
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <SuppPill load={window.cfEssayArchetypes.isCsuCampus(s) || s.supplementsNeeded === "no" ? "No supps" : isUcCampus(s) ? "Shared UC essays" : s.supp} />
-            {s.admit ? <span className="cf-nums" style={{ fontSize: 12, color: "var(--muted)" }}>Overall admission rate: {s.admit}</span> : null}
-            {s.netPriceForYou ? <span className="cf-nums" style={{ fontSize: 12, color: "var(--muted)" }}>Your likely cost: {s.netPriceForYou}</span> : null}
+          <div className="cf-short-card__facts cf-nums">
+            <span>{(window.cfEssayArchetypes.isCsuCampus(s) || s.supplementsNeeded === "no" ? "No supps" : isUcCampus(s) ? "Shared UC essays" : s.supp) || "Supps not checked"}</span>
+            {s.admit ? <span >Overall admission rate: {s.admit}</span> : null}
+            {s.netPriceForYou ? <span >Your likely cost: {s.netPriceForYou}</span> : null}
           </div>
-          <OddsLine odds={odds} stale={oddsStale} oddsKey={s.slug} onWorkspaceChange={onWorkspaceChange} />
           {interest ? <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--body)" }}>
             {interest.counts === "important" ? "Demonstrated interest is important here." : "Demonstrated interest counts here."}{" "}
             {interest.logged ? `${interest.logged} logged on Portals.` : "Think about a visit or info session."}{" "}
-            <a href={window.cfSchoolDetail.hashFor(s.slug)} style={{ color: "var(--workspace-accent)" }}>What they say →</a>
+            <a href={window.cfSchoolDetail.hashFor(s.slug)} style={{ color: "var(--ink)" }}>What they say</a>
           </p> : null}
-          {s.research && (s.research.facts || []).length ? <a className="cf-short-research cf-nums" href={window.cfSchoolDetail.hashFor(s.slug)}>Research: {s.research.facts.length} sourced facts on its page →</a> : null}
-          <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
-            <label style={{ fontSize: 11, color: "var(--muted)", display: "flex", alignItems: "center", gap: 6 }}>
+          {s.research && (s.research.facts || []).length ? <a className="cf-short-research cf-nums" href={window.cfSchoolDetail.hashFor(s.slug)}>Research: {s.research.facts.length} sourced facts on its page</a> : null}
+        </div>
+        <div className="cf-short-card__side">
+          <OddsLine odds={odds} stale={oddsStale} oddsKey={s.slug} onWorkspaceChange={onWorkspaceChange} />
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <label style={{ fontSize: 13, color: "var(--mute)", display: "flex", alignItems: "center", gap: 6 }}>
               Tier
-              <select disabled={busy} value={TIER_META[s.tier] ? s.tier : ""} onChange={(e) => onTier(s.slug, e.target.value)}
-                style={{ fontSize: 12, padding: "4px 8px", borderRadius: "var(--radius-xs)", border: "1px solid var(--hairline)", background: "var(--canvas)", color: "var(--ink)" }}>
+              <select disabled={busy} value={TIER_META[s.tier] ? s.tier : ""} onChange={(e) => onTier(s.slug, e.target.value)}>
                 <option value="" disabled>Not assessed</option>
                 <option value="reach">Reach</option>
                 <option value="target">Target</option>
@@ -349,12 +336,12 @@ function SchoolRow({ s, odds, oddsStale, last, tracked, onTier, onTrack, onRemov
               </select>
             </label>
             {tracked
-              ? <a href="#progress" style={{ fontSize: 12, color: "var(--workspace-accent)" }}>Applying · {tracked.statusLabel} →</a>
+              ? <a href="#progress" style={{ fontSize: 13, color: "var(--ink)" }}>Applying · {tracked.statusLabel}</a>
               : <Button variant="secondary" size="sm" disabled={busy} onClick={() => onTrack(s)}>Track application</Button>}
             <span className="cf-short-round cf-nums" data-chosen={round ? "true" : "false"}>{window.cfSchoolDetail.roundText(s)}</span>
             {!confirmRemove ? <Button variant="secondary" size="sm" disabled={busy} onClick={() => setConfirmRemove(true)}>Remove school</Button> : null}
           </div>
-          {confirmRemove ? <div data-card-stay="" style={{ marginTop: 12, padding: 12, background: "var(--surface-soft)", borderRadius: "var(--radius-sm)" }}>
+          {confirmRemove ? <div data-card-stay="" style={{ marginTop: 12, padding: 14, background: "var(--plane)", borderRadius: "var(--r-well)" }}>
             <p style={{ margin: "0 0 10px", fontSize: 13, color: "var(--body)" }}>
               Remove {s.name || s.short} from your list?{" "}
               {!tracked ? "" : tracked.untouched
@@ -367,7 +354,7 @@ function SchoolRow({ s, odds, oddsStale, last, tracked, onTier, onTrack, onRemov
               <Button variant="secondary" size="sm" disabled={busy} onClick={() => setConfirmRemove(false)}>Keep school</Button>
             </div>
           </div> : null}
-          {error ? <p role="alert" style={{ margin: "10px 0 0", color: "var(--error)", fontSize: 13 }}>{error}</p> : null}
+          {error ? <p role="alert" style={{ margin: "10px 0 0", color: "var(--bad)", fontSize: 13 }}>{error}</p> : null}
         </div>
         {/* A verdict that only names a tier was copied from the tier when the school was added and goes
             stale when the student changes the Tier menu above; only other labels are worth showing. */}
@@ -471,6 +458,14 @@ Work from get_scattergrams and what you already know about me and my list. Searc
 
 function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorkspaceChange, onRevisit }) {
   const [filter, setFilter] = React.useState("all");
+  const [catalog, setCatalog] = React.useState([]);
+  // Logos only decorate the rows, so a failed load leaves the initials in place.
+  React.useEffect(() => { window.cfApi.catalog().then((list) => setCatalog(list || []), () => {}); }, []);
+  const logoOf = (c) => {
+    const name = String(c.name || "").toLowerCase();
+    const hit = catalog.find((k) => k.id === c.slug || k.name.toLowerCase() === name || (k.aliases || []).some((a) => a.toLowerCase() === name));
+    return (hit && hit.logo) || null;
+  };
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState(null);
   const [notice, setNotice] = React.useState("");
@@ -602,7 +597,7 @@ function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorksp
     if (!open) {
       return (
         <div className="cf-page cf-sd">
-          <a className="cf-sd-back" href="#shortlist">← Your shortlist</a>
+          <a className="cf-sd-back" href="#shortlist">Your shortlist</a>
           <div className="cf-empty">That school isn’t on your list. It may have been removed or renamed.</div>
         </div>
       );
@@ -620,14 +615,14 @@ function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorksp
           <p className="cf-page-lede">Schools here also show on Progress as Not started.</p>
         </div>
         <div className="cf-row-actions">
-          {data.colleges.length > 0 ? <a className="cf-link-btn" href="#list" style={{ display: "inline-flex", alignItems: "center" }}>See them ranked →</a> : null}
-          <Button variant="secondary" size="sm" onClick={onAsk}>Ask copilot to adjust ✱</Button>
+          {data.colleges.length > 0 ? <a className="cf-link-btn" href="#list" style={{ display: "inline-flex", alignItems: "center" }}>See them ranked</a> : null}
+          <Button variant="secondary" size="sm" onClick={onAsk}>Ask copilot to adjust</Button>
           {data.colleges.length > 0 ? <Button variant="secondary" size="sm" onClick={() => onAsk(SCATTER_AUDIT_PROMPT, { send: true })}>Audit shortlist via scattergrams</Button> : null}
           {onRevisit ? <Button variant="secondary" size="sm" onClick={onRevisit}>Rework my list</Button> : null}
         </div>
       </header>
 
-      <div role="status" aria-live="polite" style={{ fontSize: 13, color: "var(--muted)", marginBottom: notice || busy ? 16 : 0 }}>{busy ? notice || "Saving change…" : notice}</div>
+      <div role="status" aria-live="polite" style={{ fontSize: 13, color: "var(--mute)", marginBottom: notice || busy ? 16 : 0 }}>{busy ? notice || "Saving change…" : notice}</div>
 
       {data.colleges.length > 0 ? (
         <div className="cf-grid-short-stats cf-short-stats" style={{ marginBottom: 20 }}>
@@ -639,8 +634,8 @@ function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorksp
             ["Likely", byTier.safety.length],
           ].map(([l, v, title]) => (
             <div key={l} title={title || undefined}>
-              <div className="cf-display cf-nums" style={{ fontSize: 32, lineHeight: 1, letterSpacing: "-0.5px", color: "var(--ink)" }}>{v}</div>
-              <div style={{ fontSize: 12, fontWeight: 500, textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted)", marginTop: 4 }}>{l}</div>
+              <div className="fg-stat__label">{l}</div>
+              <div className="fg-stat__value">{v}</div>
             </div>
           ))}
         </div>
@@ -653,7 +648,7 @@ function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorksp
       ) : null}
 
       {data.colleges.length === 0 ? (
-        <div className="cf-empty">No schools on your list yet. Tell the copilot which colleges to add, or search from Explore.</div>
+        <div className="cf-empty cf-empty--page"><h2>No schools on your list yet</h2><p>Start from colleges matched to your profile, search for ones you know, or tell the copilot which to add.</p><div><a className="fg-btn fg-btn--primary" href="#recommendations">See colleges for you</a><a className="fg-btn fg-btn--secondary" href="#explore">Explore colleges</a></div></div>
       ) : (
         <React.Fragment>
           <div style={{ display: "flex", gap: 4, marginBottom: 24, flexWrap: "wrap" }} role="group" aria-label="Filter by tier">
@@ -675,13 +670,12 @@ function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorksp
             return (
               <section key={tier} style={{ marginBottom: 40 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-                  <span style={{ width: 8, height: 8, borderRadius: "50%", background: meta.dot }} />
-                  <h2 className="cf-display" style={{ margin: 0, fontSize: "clamp(22px, 3vw, 28px)", letterSpacing: "-0.3px", color: "var(--ink)" }}>{meta.label}</h2>
-                  <span className="cf-nums" style={{ fontSize: 13, color: "var(--muted)" }}>({list.length})</span>
+                                    <h2 className="cf-display" style={{ margin: 0, fontSize: 18, color: "var(--ink)" }}>{meta.label}</h2>
+                  <span className="cf-nums" style={{ fontSize: 13, color: "var(--mute)" }}>{list.length}</span>
                 </div>
-                <div style={{ background: "var(--canvas)", border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", overflow: "hidden" }}>
+                <div className="cf-short-list">
                   {list.map((s, i) => (
-                    <SchoolRow key={s.slug} s={s} onWorkspaceChange={onWorkspaceChange} odds={(data.admissionOdds || {})[s.slug]} oddsStale={isStaleOdds((data.admissionOdds || {})[s.slug], fingerprint)} last={i === list.length - 1}
+                    <SchoolRow key={s.slug} s={s} logo={logoOf(s)} onWorkspaceChange={onWorkspaceChange} odds={(data.admissionOdds || {})[s.slug]} oddsStale={isStaleOdds((data.admissionOdds || {})[s.slug], fingerprint)}
                       tracked={trackedFor(s)}
                       onTier={onTier} onTrack={onTrack} onRemove={onRemove} busy={busy} error={error?.slug === s.slug ? error.message : ""} />
                   ))}
@@ -695,16 +689,16 @@ function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorksp
           {filter === "all" && untiered.length > 0 ? (
             <section style={{ marginBottom: 40 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
-                <h2 className="cf-display" style={{ margin: 0, fontSize: 22, color: "var(--ink)" }}>Not assessed yet</h2>
+                <h2 className="cf-display" style={{ margin: 0, fontSize: 18, color: "var(--ink)" }}>Not assessed yet</h2>
                 <Button size="sm" variant="secondary" disabled={busy} onClick={onAssessAll}
                   title="Sorts each school into reach, target or likely: from your grades and scores where it can, otherwise from an AI estimate of your chances (needs ChatGPT or Grok connected)">
                   Assess all {untiered.length}
                 </Button>
               </div>
-              {error && error.slug === "__assess" ? <p role="alert" style={{ margin: "0 0 12px", fontSize: 13, color: "var(--error)" }}>{error.message}</p> : null}
-              <div style={{ background: "var(--canvas)", border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", overflow: "hidden" }}>
+              {error && error.slug === "__assess" ? <p role="alert" style={{ margin: "0 0 12px", fontSize: 13, color: "var(--bad)" }}>{error.message}</p> : null}
+              <div className="cf-short-list">
                 {untiered.map((s, i) => (
-                  <SchoolRow key={s.slug} s={s} onWorkspaceChange={onWorkspaceChange} odds={(data.admissionOdds || {})[s.slug]} oddsStale={isStaleOdds((data.admissionOdds || {})[s.slug], fingerprint)} last={i === untiered.length - 1}
+                  <SchoolRow key={s.slug} s={s} logo={logoOf(s)} onWorkspaceChange={onWorkspaceChange} odds={(data.admissionOdds || {})[s.slug]} oddsStale={isStaleOdds((data.admissionOdds || {})[s.slug], fingerprint)}
                     tracked={trackedFor(s)}
                     onTier={onTier} onTrack={onTrack} onRemove={onRemove} busy={busy} error={error?.slug === s.slug ? error.message : ""} />
                 ))}
@@ -713,7 +707,7 @@ function Shortlist({ data, tracker, detailSlug, onTrackerChange, onAsk, onWorksp
           ) : null}
         </React.Fragment>
       )}
-      <p className="cf-help"><a href="#scattergrams">Import past results from Maia Learning (if your school uses it) →</a></p>
+      <p className="cf-help" style={{ marginTop: 20 }}><a href="#scattergrams">Import past results from Maia Learning (if your school uses it)</a></p>
     </div>
   );
 }

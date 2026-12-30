@@ -72,7 +72,7 @@ function AddSchool({ title = "Add a school", tracked, shortlist, onAdd, onClose 
           </ul>
         ) : null}
       </div>
-      {error ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>{error}</p> : null}
+      {error ? <p role="alert" className="cf-help" style={{ color: "var(--bad)" }}>{error}</p> : null}
     </section>
   );
 }
@@ -111,7 +111,7 @@ function ImportCollegeApps({ onImported, onClose }) {
         </label>
         <div><Button type="submit" disabled={busy || !email || !password}>{busy ? "Copying your schools…" : "Bring them over"}</Button></div>
       </form>
-      {error ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>{error}</p> : null}
+      {error ? <p role="alert" className="cf-help" style={{ color: "var(--bad)" }}>{error}</p> : null}
     </section>
   );
 }
@@ -206,7 +206,7 @@ function ForwardEmails({ onClose, master, inbox, onInbox }) {
       ) : (
         <div><Button size="sm" disabled={busy} onClick={() => run({ on: true })}>Get my forwarding address</Button></div>
       )}
-      {error ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>{error}</p> : null}
+      {error ? <p role="alert" className="cf-help" style={{ color: "var(--bad)" }}>{error}</p> : null}
     </section>
   );
 }

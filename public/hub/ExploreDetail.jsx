@@ -42,18 +42,18 @@ function Stats({ items, compact }) {
 
 function Table({ head, rows }) {
   return (
-    <div style={{ borderRadius: "var(--radius-md)", border: "1px solid var(--hairline)", overflow: "hidden" }}>
+    <div style={{ borderBlock: "1px solid var(--line)" }}>
       <table style={{ width: "100%", fontSize: 14, borderCollapse: "collapse" }}>
-        <thead><tr style={{ textAlign: "left", color: "var(--muted)", borderBottom: "1px solid var(--hairline)" }}>
+        <thead><tr style={{ textAlign: "left", color: "var(--mute)", borderBottom: "1px solid var(--line)" }}>
           {head.map((h, i) => (
             <th key={i} style={{ padding: "8px 12px", fontWeight: 500, textAlign: h.right ? "right" : "left" }}>{h.label}</th>
           ))}
         </tr></thead>
         <tbody>
           {rows.map((cells, i) => (
-            <tr key={i} style={{ borderTop: i === 0 ? "none" : "1px solid var(--hairline-soft)" }}>
+            <tr key={i} style={{ borderTop: i === 0 ? "none" : "1px solid var(--line)" }}>
               {cells.map((c, j) => (
-                <td key={j} style={{ padding: "8px 12px", color: "var(--ink)", textAlign: head[j].right ? "right" : "left", fontFamily: head[j].mono ? "var(--font-mono)" : "var(--font-body)" }}>{c}</td>
+                <td key={j} style={{ padding: "8px 12px", color: "var(--ink)", textAlign: head[j].right ? "right" : "left", fontFamily: head[j].mono ? "var(--font)" : "var(--font)" }}>{c}</td>
               ))}
             </tr>
           ))}
@@ -82,24 +82,24 @@ function Programs({ programs }) {
   if (!programs.length) return <NoteBox>No bachelor’s program data published for this school.</NoteBox>;
 
   return (
-    <div style={{ borderRadius: "var(--radius-md)", border: "1px solid var(--hairline)", overflow: "hidden" }}>
+    <div style={{ borderBlock: "1px solid var(--line)" }}>
       {areas.map((a, i) => {
         const open = openArea === a.area;
         return (
-          <div key={a.area} style={{ borderTop: i === 0 ? "none" : "1px solid var(--hairline-soft)" }}>
+          <div key={a.area} style={{ borderTop: i === 0 ? "none" : "1px solid var(--line)" }}>
             <button type="button" aria-expanded={open} onClick={() => setOpenArea(open ? null : a.area)}
-              style={{ width: "100%", textAlign: "left", cursor: "pointer", background: open ? "var(--surface-soft)" : "transparent", border: "none", padding: "10px 12px", display: "flex", alignItems: "center", gap: 10 }}>
-              <span aria-hidden style={{ color: "var(--muted-soft)", transform: open ? "rotate(90deg)" : "none", transition: "transform 140ms ease", fontSize: 12 }}>›</span>
+              style={{ width: "100%", textAlign: "left", cursor: "pointer", background: open ? "var(--plane)" : "transparent", border: "none", padding: "10px 4px", display: "flex", alignItems: "center", gap: 10 }}>
+              <span aria-hidden style={{ color: "var(--mute)", transform: open ? "rotate(90deg)" : "none", transition: "transform 140ms ease", fontSize: 13 }}>›</span>
               <span style={{ flex: 1, fontSize: 13.5, color: "var(--ink)" }}>{a.area}</span>
-              <span style={{ fontSize: 12, color: "var(--muted)" }}>{a.items.length} program{a.items.length === 1 ? "" : "s"}</span>
-              {a.awards ? <span style={{ fontFamily: "var(--font-mono)", fontSize: 11.5, color: "var(--muted-soft)" }}>{a.awards.toLocaleString()} awarded</span> : null}
+              <span style={{ fontSize: 13, color: "var(--mute)" }}>{a.items.length} program{a.items.length === 1 ? "" : "s"}</span>
+              {a.awards ? <span style={{ fontFamily: "var(--font)", fontSize: 13, color: "var(--mute)" }}>{a.awards.toLocaleString()} awarded</span> : null}
             </button>
             {open ? (
               <div style={{ padding: "0 12px 10px 34px", display: "flex", flexDirection: "column", gap: 4 }}>
                 {a.items.map((p) => (
                   <div key={p.code} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, fontSize: 13 }}>
                     <span style={{ color: "var(--body)" }}>{p.title}</span>
-                    <span style={{ flexShrink: 0, fontFamily: "var(--font-mono)", fontSize: 11.5, color: "var(--muted-soft)" }}>
+                    <span style={{ flexShrink: 0, fontFamily: "var(--font)", fontSize: 13, color: "var(--mute)" }}>
                       {p.awards ? `${p.awards.toLocaleString()} · ` : ""}{p.code}
                     </span>
                   </div>
@@ -133,13 +133,13 @@ function FieldEarnings({ programs }) {
           <div key={p.code}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginBottom: 3 }}>
               <span style={{ fontSize: 13, color: "var(--ink)", minWidth: 0 }}>{p.title}</span>
-              <span style={{ flexShrink: 0, fontFamily: "var(--font-mono)", fontSize: 12.5, color: "var(--ink)" }}>{money(p.earnings4)}</span>
+              <span style={{ flexShrink: 0, fontFamily: "var(--font)", fontSize: 13, color: "var(--ink)" }}>{money(p.earnings4)}</span>
             </div>
-            <div style={{ position: "relative", height: 6, borderRadius: "var(--radius-pill)", background: "var(--surface-cream-strong)", overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${(p.earnings4 / max) * 100}%`, background: beats ? "var(--accent-teal)" : "var(--coral)", borderRadius: "var(--radius-pill)" }} />
+            <div style={{ position: "relative", height: 6, borderRadius: "var(--r-pill)", background: "var(--raised)", overflow: "hidden" }}>
+              <div style={{ height: "100%", width: `${(p.earnings4 / max) * 100}%`, background: beats ? "var(--good)" : "var(--ink)", borderRadius: "var(--r-pill)" }} />
             </div>
             {typeof p.national4 === "number" ? (
-              <div style={{ marginTop: 2, fontSize: 11.5, color: "var(--muted-soft)" }}>
+              <div style={{ marginTop: 2, fontSize: 13, color: "var(--mute)" }}>
                 national median {money(p.national4)} · {beats ? "+" : ""}{Math.round(((p.earnings4 - p.national4) / p.national4) * 100)}%
               </div>
             ) : null}
@@ -182,7 +182,7 @@ function ExploreDetail({ c, detail, savedCollege, loading, edition, onAdd, onRem
 
       <header className="cf-explore-page__head">
         <div style={{ minWidth: 0, flex: "1 1 320px" }}>
-          <div className="cf-eyebrow" style={{ textTransform: "uppercase" }}>{eyebrow}</div>
+          <p className="cf-explore-page__place" style={{ margin: "0 0 6px" }}>{eyebrow}</p>
           <h1 className="cf-explore-page__title">{d.name}</h1>
           <p className="cf-explore-page__place">{[place, setting ? `${setting} campus` : null, d.ownership].filter(Boolean).join(" · ")}</p>
           {d.verdict || d.tier || (d.tags || []).length ? (
@@ -196,7 +196,7 @@ function ExploreDetail({ c, detail, savedCollege, loading, edition, onAdd, onRem
         <div className="cf-explore-actions">
           {onList ? (
             <React.Fragment>
-              <a className="cf-link-btn" href={window.cfSchoolDetail.hashFor(d.slug)} style={{ display: "inline-flex", alignItems: "center" }}>Open on your shortlist →</a>
+              <a className="cf-link-btn" href={window.cfSchoolDetail.hashFor(d.slug)} style={{ display: "inline-flex", alignItems: "center" }}>Open on your shortlist</a>
               <Button variant="secondary" onClick={() => setConfirmRemove(true)} disabled={busy}>Remove from shortlist</Button>
             </React.Fragment>
           ) : (
@@ -240,8 +240,8 @@ function ExploreDetail({ c, detail, savedCollege, loading, edition, onAdd, onRem
             <Glance label="Women’s college">{d.women || d.f?.women ? "Yes" : null}</Glance>
           </dl>
           <div className="cf-explore-glance__links">
-            {d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer">College website ↗</a> : null}
-            {d.priceCalcUrl ? <a href={d.priceCalcUrl} target="_blank" rel="noopener noreferrer">Net price calculator ↗</a> : null}
+            {d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer">College website</a> : null}
+            {d.priceCalcUrl ? <a href={d.priceCalcUrl} target="_blank" rel="noopener noreferrer">Net price calculator</a> : null}
           </div>
         </aside>
 

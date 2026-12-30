@@ -188,6 +188,16 @@ function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
   // scroll events from layout changes (a tall tile closing, the window resizing) are ignored.
   const userScrollAt = React.useRef(0);
   const markUserScroll = () => { userScrollAt.current = Date.now(); };
+  /** Follows the newest message, but opens one taller than the thread (the quick-start form, a college list) at its top. */
+  const follow = (el) => {
+    const failed = el.querySelector(".oc-error");
+    if (failed) { failed.scrollIntoView({ block: "nearest" }); return; }
+    const newest = [...el.querySelectorAll(".oc-msg")].pop();
+    const top = newest ? newest.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 16 : Infinity;
+    el.scrollTop = Math.min(top, el.scrollHeight);
+  };
+  // Working in a form inside the thread must not move the page under the student.
+  const holdThread = () => { followRef.current = false; };
   const onThreadScroll = () => {
     const el = scrollRef.current;
     if (!el || Date.now() - userScrollAt.current > 800) return;
@@ -197,14 +207,14 @@ function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
     const last = turns[turns.length - 1];
     if (last && last.role === "user") followRef.current = true;
     const el = scrollRef.current;
-    if (el && followRef.current) el.scrollTop = el.scrollHeight;
+    if (el && followRef.current) follow(el);
   }, [turns, busy, cards, status, error]);
   // Tiles and images can grow after render (fonts, layout); keep the bottom in view while following.
   React.useEffect(() => {
     const el = scrollRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     // Content growing, or the thread shrinking (a phone keyboard opening, a smaller window), keeps the bottom in view.
-    const ro = new ResizeObserver(() => { if (followRef.current) el.scrollTop = el.scrollHeight; });
+    const ro = new ResizeObserver(() => { if (followRef.current) follow(el); });
     ro.observe(el);
     if (el.firstElementChild) ro.observe(el.firstElementChild);
     return () => ro.disconnect();
@@ -213,6 +223,7 @@ function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
   /** Sends one student message to the interviewer and streams the reply. Resolves true when the reply arrived. */
   const send = async (text) => {
     if (busyRef.current || !text.trim()) return false;
+    followRef.current = true;
     setError(""); setRetry(null); setBusy(true); setStatus("Thinking…");
     const before = turnsRef.current;
     const history = [...before, { role: "user", content: text }];
@@ -432,7 +443,7 @@ function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
     } catch (e) { setError(e.message || "Couldn't finish setting up. Try again."); setBusy(false); setStatus(""); }
   };
 
-  if (ai === null) return <div className="cf-loading-screen" role="status"><span className="cf-loading-mark">✱</span>Checking your AI connection…</div>;
+  if (ai === null) return <div className="cf-loading-screen" role="status"><span className="fg-sweep" aria-hidden="true" />Checking your AI connection…</div>;
   if (ai === false) return <div className="oc-shell"><OcConnectGate onConnected={checkAi} onCancel={onCancel} /></div>;
 
   const sectionIndex = Math.max(0, OC_SECTIONS.findIndex(([id]) => id === iv?.section));
@@ -469,7 +480,7 @@ function OnboardingChat({ data, onComplete, onCancel, revisit = false }) {
           {onCancel && <button type="button" className="oc-link" onClick={onCancel}>Save and exit</button>}
         </div>
       </header>
-      <div className="oc-scroll" ref={scrollRef} onScroll={onThreadScroll} onWheel={markUserScroll} onTouchMove={markUserScroll}
+      <div className="oc-scroll" ref={scrollRef} onScroll={onThreadScroll} onFocus={holdThread} onWheel={markUserScroll} onTouchMove={markUserScroll}
         // Only a press on the scrollbar itself is scrolling; a click on a tile's button (which may collapse the tile) is not.
         onPointerDown={(e) => { if (e.target === e.currentTarget) markUserScroll(); }}
         // Keys typed into a field inside the thread (the intake form) aren't scrolling either.

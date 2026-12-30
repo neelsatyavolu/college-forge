@@ -26,7 +26,7 @@ function SharePanel({ data, onWorkspaceChange, onClose }) {
         </label>
         <div><Button type="submit" size="sm" disabled={busy}>Create link</Button></div>
       </form>
-      {error ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>{error}</p> : null}
+      {error ? <p role="alert" className="cf-help" style={{ color: "var(--bad)" }}>{error}</p> : null}
       {(data.shares || []).some((s) => !s.revokedAt && s.scope !== "progress" && s.scope !== "list") ? (
         <p className="cf-help">You also have full advisor links, which include essays. Manage them in <a href="#share">Share &amp; export</a>.</p>
       ) : null}
@@ -107,10 +107,10 @@ function Progress({ data, tracker, onTrackerChange, onWorkspaceChange }) {
               <input id="new-flag" value={flagText} onChange={(e) => setFlagText(e.target.value)} placeholder="Flag something that needs attention" maxLength={500} />
               <Button type="submit" size="sm" variant="secondary" disabled={busy || !flagText.trim()}>Flag it</Button>
             </form>
-            <a className="cf-link-btn" href="#applications" style={{ display: "inline-flex", alignItems: "center" }}>Saved logins and what each portal says are on Portals →</a>
+            <a className="cf-link-btn" href="#applications" style={{ display: "inline-flex", alignItems: "center" }}>Saved logins and what each portal says are on Portals</a>
           </div>
         </React.Fragment>
-      ) : <div className="cf-empty">Add the schools you’re applying to with “Add a school” and they’ll show up here by round.</div>}
+      ) : <div className="cf-empty cf-empty--page"><h2>No applications yet</h2><p>Add the schools you’re applying to with “Add a school” and they’ll show up here by round.</p><div><a className="cf-link-btn" href="#shortlist">Build your college list first</a></div></div>}
     </div>
   );
 }

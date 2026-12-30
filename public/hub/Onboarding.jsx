@@ -148,12 +148,12 @@ function restoreFields(defaults, saved) {
 function OnboardFieldLabel({ children, hint, required }) {
   return (
     <label style={{ display: "block", marginBottom: 6 }}>
-      <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink)", letterSpacing: "0.2px" }}>
+      <span style={{ fontSize: 13, fontWeight: 600, color: "var(--ink)", }}>
         {children}
-        {required ? <span style={{ color: "var(--coral)", marginLeft: 4 }}>*</span> : null}
+        {required ? <span style={{ color: "var(--ink)", marginLeft: 4 }}>*</span> : null}
       </span>
       {hint ? (
-        <span style={{ display: "block", fontSize: 12, color: "var(--muted)", marginTop: 2, fontWeight: 400 }}>
+        <span style={{ display: "block", fontSize: 13, color: "var(--mute)", marginTop: 2, fontWeight: 400 }}>
           {hint}
         </span>
       ) : null}
@@ -352,7 +352,7 @@ function ConnectStep({ status, onConnected, useAi, onUseAi }) {
           </div>
         </div>
       )}
-      {err ? <p style={{ margin: "14px 0 0", color: "var(--error)", fontSize: 13 }}>{err}</p> : null}
+      {err ? <p style={{ margin: "14px 0 0", color: "var(--bad)", fontSize: 13 }}>{err}</p> : null}
     </div>
   );
 }
@@ -365,7 +365,7 @@ function StoryStep({ story, onChange }) {
 
   return (
     <div>
-      <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 26, color: "var(--ink)" }}>
+      <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 18, color: "var(--ink)" }}>
         Your story
       </h2>
       <p style={{ margin: "0 0 10px", fontSize: 14, color: "var(--body)", lineHeight: 1.65, maxWidth: 560 }}>
@@ -523,7 +523,7 @@ function MustHaveSchools({ selected, onChange, max = 8 }) {
             <div key={c.slug} className="cf-onboard-school-row">
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ink)" }}>{c.name}</div>
-                <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
+                <div style={{ fontSize: 13, color: "var(--mute)", marginTop: 2 }}>
                   {[c.location, c.admit ? `${c.admit} admit` : null].filter(Boolean).join(" · ")}
                 </div>
               </div>
@@ -557,7 +557,7 @@ function MustHaveSchools({ selected, onChange, max = 8 }) {
                       className="cf-onboard-school-hit"
                     >
                       <span style={{ fontWeight: 600, color: "var(--ink)" }}>{c.name}</span>
-                      <span style={{ fontSize: 12, color: "var(--muted)" }}>
+                      <span style={{ fontSize: 13, color: "var(--mute)" }}>
                         {onList ? "Added" : [c.location, c.admit].filter(Boolean).join(" · ")}
                       </span>
                     </button>
@@ -574,7 +574,7 @@ function MustHaveSchools({ selected, onChange, max = 8 }) {
           Max {max} must-includes — recommendations will fill the rest of your list.
         </p>
       )}
-      {error ? <p style={{ margin: "10px 0 0", color: "var(--error)", fontSize: 13 }}>{error}</p> : null}
+      {error ? <p style={{ margin: "10px 0 0", color: "var(--bad)", fontSize: 13 }}>{error}</p> : null}
     </div>
   );
 }
@@ -593,7 +593,7 @@ function PrefsStep({ prefs, onChange, mustHave, onMustHaveChange }) {
 
   return (
     <div>
-      <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 26, color: "var(--ink)" }}>
+      <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 18, color: "var(--ink)" }}>
         College list preferences
       </h2>
       <p style={{ margin: "0 0 18px", fontSize: 14, color: "var(--body)", lineHeight: 1.6, maxWidth: 560 }}>
@@ -617,7 +617,7 @@ function PrefsStep({ prefs, onChange, mustHave, onMustHaveChange }) {
 
       <section style={{ marginBottom: 22 }}>
         <div className="cf-onboard-section-label">How many applications?</div>
-        <p style={{ margin: "0 0 10px", fontSize: 13, color: "var(--muted)", lineHeight: 1.5, maxWidth: 520 }}>
+        <p style={{ margin: "0 0 10px", fontSize: 13, color: "var(--mute)", lineHeight: 1.5, maxWidth: 520 }}>
           Count <strong style={{ color: "var(--ink)", fontWeight: 600 }}>applications</strong>, not campuses.
           All University of California campuses share <strong style={{ color: "var(--ink)", fontWeight: 600 }}>one</strong> UC Application —
           so 9 UCs still count as 1 toward this number.
@@ -750,14 +750,14 @@ function TranscriptCard({ transcript, onUploaded }) {
       <OnboardButton size="md" variant="secondary" disabled={busy} onClick={() => fileRef.current && fileRef.current.click()}>
         {busy ? "Uploading…" : transcript ? "Replace transcript" : "Choose transcript"}
       </OnboardButton>
-      <p style={{ margin: "10px 0 0", fontSize: 12, color: "var(--muted)" }}>PDF, DOCX, or text · max 15 MB</p>
+      <p style={{ margin: "10px 0 0", fontSize: 13, color: "var(--mute)" }}>PDF, DOCX, or text · max 15 MB</p>
       {transcript ? (
         <p style={{ margin: "14px 0 0", fontSize: 13, color: "var(--ink)" }}>
           ✓ {transcript.name}
-          {transcript.chars ? <span style={{ color: "var(--muted)" }}> · {transcript.chars.toLocaleString()} chars</span> : null}
+          {transcript.chars ? <span style={{ color: "var(--mute)" }}> · {transcript.chars.toLocaleString()} chars</span> : null}
         </p>
       ) : null}
-      {error ? <p style={{ margin: "10px 0 0", color: "var(--error)", fontSize: 13 }}>{error}</p> : null}
+      {error ? <p style={{ margin: "10px 0 0", color: "var(--bad)", fontSize: 13 }}>{error}</p> : null}
     </div>
   );
 }
@@ -783,18 +783,18 @@ function DocumentsCard({ uploads, transcript, onUploaded }) {
       <OnboardButton size="md" variant="secondary" disabled={busy} onClick={() => fileRef.current && fileRef.current.click()}>
         {busy ? "Uploading…" : "Choose files"}
       </OnboardButton>
-      <p style={{ margin: "10px 0 0", fontSize: 12, color: "var(--muted)" }}>PDF, DOCX, or text · max 15 MB each</p>
+      <p style={{ margin: "10px 0 0", fontSize: 13, color: "var(--mute)" }}>PDF, DOCX, or text · max 15 MB each</p>
       {others.length > 0 ? (
         <ul style={{ margin: "14px 0 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
           {others.map((u) => (
             <li key={u.name} style={{ fontSize: 13, color: "var(--ink)" }}>
               ✓ {u.name}
-              {u.chars ? <span style={{ color: "var(--muted)" }}> · {u.chars.toLocaleString()} chars</span> : null}
+              {u.chars ? <span style={{ color: "var(--mute)" }}> · {u.chars.toLocaleString()} chars</span> : null}
             </li>
           ))}
         </ul>
       ) : null}
-      {error ? <p style={{ margin: "10px 0 0", color: "var(--error)", fontSize: 13 }}>{error}</p> : null}
+      {error ? <p style={{ margin: "10px 0 0", color: "var(--bad)", fontSize: 13 }}>{error}</p> : null}
     </div>
   );
 }
@@ -803,7 +803,7 @@ function DocumentsCard({ uploads, transcript, onUploaded }) {
 function FilesStep({ transcript, uploads, onTranscript, onUploaded }) {
   return (
     <div>
-      <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 26, color: "var(--ink)", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+      <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 18, color: "var(--ink)", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <span>Skip some typing</span>
         <OnboardBadge variant="cream" uppercase>Optional</OnboardBadge>
       </h2>
@@ -840,7 +840,7 @@ function yesNo(value) {
 function FitStep({ draft, onDraftChange, prefs, onPrefsChange }) {
   return (
     <div>
-      <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 26, color: "var(--ink)" }}>
+      <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 18, color: "var(--ink)" }}>
         Where you live and what you can pay
       </h2>
       <p style={{ margin: "0 0 20px", fontSize: 14, color: "var(--body)", lineHeight: 1.6, maxWidth: 560 }}>
@@ -853,8 +853,7 @@ function FitStep({ draft, onDraftChange, prefs, onPrefsChange }) {
             aria-label="State of residence"
             value={draft.residency}
             onChange={(e) => onDraftChange({ ...draft, residency: e.target.value })}
-            className="cf-onboard-select"
-            style={{ display: "block", width: "100%", maxWidth: 320, minHeight: 40, padding: "8px 10px", borderRadius: 8, border: "1px solid var(--hairline)", background: "var(--canvas)", color: "var(--ink)", font: "inherit", fontSize: 14 }}
+            className="cf-onboard-select" style={{ display: "block", width: "100%", maxWidth: 320, minHeight: 40 }}
           >
             <option value="">Outside the U.S. or prefer not to say</option>
             {STATE_OPTIONS.map(([code, name]) => <option key={code} value={code}>{name} ({code})</option>)}
@@ -863,7 +862,7 @@ function FitStep({ draft, onDraftChange, prefs, onPrefsChange }) {
 
         <section style={{ marginBottom: 22 }}>
           <div className="cf-onboard-section-label">Yearly family budget for college</div>
-          <p style={{ margin: "0 0 10px", fontSize: 13, color: "var(--muted)", lineHeight: 1.5 }}>
+          <p style={{ margin: "0 0 10px", fontSize: 13, color: "var(--mute)", lineHeight: 1.5 }}>
             What your family could pay each year after grants, including housing and food.
           </p>
           <div className="cf-onboard-chip-row">
@@ -888,7 +887,7 @@ function FitStep({ draft, onDraftChange, prefs, onPrefsChange }) {
 
         <section style={{ marginBottom: 6 }}>
           <div className="cf-onboard-section-label">Would you apply Early Decision?</div>
-          <p style={{ margin: "0 0 10px", fontSize: 13, color: "var(--muted)", lineHeight: 1.5 }}>
+          <p style={{ margin: "0 0 10px", fontSize: 13, color: "var(--mute)", lineHeight: 1.5 }}>
             Early Decision is binding: if you are admitted, you withdraw your other applications.
           </p>
           <div className="cf-onboard-chip-row">
@@ -933,7 +932,7 @@ function BuildStep({
   if (buildStatus === "building" || buildStatus === "done") {
     return (
       <div>
-        <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 26, color: "var(--ink)" }}>
+        <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 18, color: "var(--ink)" }}>
           {buildStatus === "done" ? "Your hub is ready" : "Building your hub…"}
         </h2>
         <p style={{ margin: "0 0 16px", fontSize: 14, color: "var(--body)", lineHeight: 1.6, maxWidth: 520 }}>
@@ -946,7 +945,7 @@ function BuildStep({
             {buildStatus === "building" ? (
               <span className="cf-onboard-spinner" aria-hidden />
             ) : (
-              <span style={{ color: "var(--success)", fontSize: 18 }} aria-hidden>✓</span>
+              <span style={{ color: "var(--good)", fontSize: 18 }} aria-hidden>✓</span>
             )}
             <span>{buildLog || (buildStatus === "done" ? "Done" : "Working…")}</span>
           </div>
@@ -957,7 +956,7 @@ function BuildStep({
 
   return (
     <div>
-      <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 26, color: "var(--ink)" }}>
+      <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 18, color: "var(--ink)" }}>
         Review & build
       </h2>
       <p style={{ margin: "0 0 16px", fontSize: 14, color: "var(--body)", lineHeight: 1.6, maxWidth: 560 }}>
@@ -1513,10 +1512,7 @@ function Onboarding({ data, onComplete, onCancel }) {
     <div className="cf-onboard">
       <div className="cf-onboard__shell">
         <header className="cf-onboard__header">
-          <div className="cf-onboard__brand">
-            <span aria-hidden className="cf-hub-nav__mark">✱</span>
-            <span className="cf-display" style={{ fontSize: 20, color: "var(--ink)" }}>College Forge</span>
-          </div>
+          <window.ForgeBrand />
           <Progress step={step} />
           {onCancel && !building ? <OnboardButton size="sm" variant="secondary" onClick={onCancel}>Return to workspace</OnboardButton> : null}
         </header>
@@ -1524,10 +1520,7 @@ function Onboarding({ data, onComplete, onCancel }) {
         <main className="cf-onboard__main">
           {id === "welcome" ? (
             <div>
-              <div style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--coral)", marginBottom: 10 }}>
-                Get started
-              </div>
-              <h1 className="cf-display" style={{ margin: "0 0 12px", fontSize: "clamp(28px, 4vw, 36px)", letterSpacing: "-0.5px", color: "var(--ink)", textWrap: "balance" }}>
+              <h1 className="cf-display" style={{ margin: "0 0 12px", fontSize: 26, color: "var(--ink)", textWrap: "balance" }}>
                 Set up your applications hub
               </h1>
               <p style={{ margin: "0 0 20px", fontSize: 15, lineHeight: 1.65, color: "var(--body)", maxWidth: 540, textWrap: "pretty" }}>
@@ -1540,7 +1533,7 @@ function Onboarding({ data, onComplete, onCancel }) {
                 <li>Activities and awards, one per line</li>
                 <li>How many applications, and how the list leans</li>
               </ul>
-              <p style={{ margin: "16px 0 0", fontSize: 13, color: "var(--muted)" }}>
+              <p style={{ margin: "16px 0 0", fontSize: 13, color: "var(--mute)" }}>
                 Your answers are kept in this browser as you go, so you can close the tab and pick up where you stopped.
               </p>
             </div>
@@ -1561,7 +1554,7 @@ function Onboarding({ data, onComplete, onCancel }) {
 
           {id === "identity" ? (
             <div>
-              <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 26, color: "var(--ink)" }}>
+              <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 18, color: "var(--ink)" }}>
                 About you
               </h2>
               <p style={{ margin: "0 0 20px", fontSize: 14, color: "var(--body)", lineHeight: 1.6 }}>
@@ -1589,7 +1582,7 @@ function Onboarding({ data, onComplete, onCancel }) {
 
           {id === "academics" ? (
             <div>
-              <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 26, color: "var(--ink)" }}>
+              <h2 className="cf-display" style={{ margin: "0 0 8px", fontSize: 18, color: "var(--ink)" }}>
                 Academics
               </h2>
               <p style={{ margin: "0 0 20px", fontSize: 14, color: "var(--body)", lineHeight: 1.6 }}>
@@ -1625,7 +1618,7 @@ function Onboarding({ data, onComplete, onCancel }) {
                     </OnboardField>
                   </>
                 ) : null}
-                {academicError ? <p role="status" style={{fontSize:13,color:"var(--muted)"}}>{academicError}</p> : null}
+                {academicError ? <p role="status" style={{fontSize:13,color:"var(--mute)"}}>{academicError}</p> : null}
               </div>
             </div>
           ) : null}
@@ -1664,7 +1657,7 @@ function Onboarding({ data, onComplete, onCancel }) {
           ) : null}
 
           {err ? (
-            <p role="alert" style={{ margin: "20px 0 0", color: "var(--error)", fontSize: 13 }}>
+            <p role="alert" style={{ margin: "20px 0 0", color: "var(--bad)", fontSize: 13 }}>
               {err}
             </p>
           ) : null}
@@ -1689,7 +1682,7 @@ function Onboarding({ data, onComplete, onCancel }) {
             {isLast ? (
               buildStatus === "done" ? null : (
                 <OnboardButton size="md" onClick={finish} disabled={busy || building || !canNext()}>
-                  {building ? "Building…" : "Build my hub ✱"}
+                  {building ? "Building…" : "Build my hub"}
                 </OnboardButton>
               )
             ) : (

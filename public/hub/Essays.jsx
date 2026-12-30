@@ -238,11 +238,11 @@ function DueChip({ days }) {
       className="cf-nums"
       style={{
         flexShrink: 0,
-        fontSize: 10.5,
+        fontSize: 13,
         fontWeight: 600,
         padding: "1px 6px",
-        borderRadius: "var(--radius-pill)",
-        background: urgent ? "var(--error)" : "var(--accent-amber)",
+        borderRadius: "var(--r-pill)",
+        background: urgent ? "var(--bad)" : "var(--warn)",
         color: urgent ? "var(--on-primary)" : "var(--ink)",
       }}
     >
@@ -254,14 +254,14 @@ function DueChip({ days }) {
 /** Essays left, words left and the next deadline, above the editor. */
 function WritingSummary({ totals, next, today }) {
   const cell = { display: "flex", flexDirection: "column", gap: 2, minWidth: 0 };
-  const label = { fontSize: 11, color: "var(--muted)" };
-  const value = { fontFamily: "var(--font-mono)", fontSize: 14, color: "var(--ink)", fontWeight: 500 };
+  const label = { fontSize: 13, color: "var(--mute)" };
+  const value = { fontFamily: "var(--font)", fontSize: 14, color: "var(--ink)", fontWeight: 500 };
   const days = next ? daysUntil(next.date, today) : null;
   return (
     <section
       aria-label="Writing progress"
       className="cf-essay-summary"
-      style={{ display: "flex", flexWrap: "wrap", gap: "10px 28px", padding: "10px 0 12px", marginBottom: 14, borderBottom: "1px solid var(--hairline)" }}
+      style={{ display: "flex", flexWrap: "wrap", gap: "10px 28px", padding: "10px 0 12px", marginBottom: 14, borderBottom: "1px solid var(--line)" }}
     >
       <div style={cell}>
         <span style={label}>Essays drafted</span>
@@ -279,7 +279,7 @@ function WritingSummary({ totals, next, today }) {
         <span style={label}>Next deadline</span>
         <span className="cf-nums" style={value}>
           {next ? `${shortDate(next.date)} · ${collegeName(next.college)} ${next.round}` : "None saved"}
-          {next ? <span style={{ fontSize: 12, color: days < SOON_DAYS ? "var(--error)" : "var(--muted)", fontWeight: 400 }}>{` (${days <= 0 ? "today" : days + (days === 1 ? " day" : " days")})`}</span> : null}
+          {next ? <span style={{ fontSize: 13, color: days < SOON_DAYS ? "var(--bad)" : "var(--mute)", fontWeight: 400 }}>{` (${days <= 0 ? "today" : days + (days === 1 ? " day" : " days")})`}</span> : null}
         </span>
       </div>
     </section>
@@ -335,10 +335,10 @@ function GroupHeader({ group, logo, open, onToggle, startedCount, totalCount, un
 function SuggestionPanel({ suggestion, unit, onUse, onDismiss, busy }) {
   const count = /character/i.test(unit) ? Array.from(suggestion.text).length : wordCount(suggestion.text);
   return (
-    <div style={{ marginBottom: 16, padding: "12px 14px", border: "1px solid var(--hairline)", borderRadius: "var(--radius-md)", background: "var(--surface-soft)" }}>
+    <div className="fg-note" style={{ marginBottom: 16 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
         <strong style={{ fontSize: 13, color: "var(--ink)" }}>
-          Copilot suggestion <span className="cf-nums" style={{ fontWeight: 400, color: "var(--muted)" }}>· {count} {unit}</span>
+          Copilot suggestion <span className="cf-nums" style={{ fontWeight: 400, color: "var(--mute)" }}>· {count} {unit}</span>
         </strong>
         <div style={{ display: "flex", gap: 6 }}>
           <Button size="sm" disabled={busy} onClick={onUse}>Replace my draft</Button>
@@ -369,11 +369,11 @@ function Editor({ it, notes, value, onChange, saveState, schoolLabel, onAsk, sta
         <div className="cf-essay-context">
           <span>{badge}</span>
           {hidden ? <Badge variant="cream">Hidden</Badge> : null}
-          <span className="cf-nums" style={{ fontSize: 12, color: "var(--muted)" }}>
+          <span className="cf-nums" style={{ fontSize: 13, color: "var(--mute)" }}>
             Limit {it.limit} {it.unit}
           </span>
           {/^ca-ps-/.test(it.id) ? (
-            <span className="cf-nums" style={{ fontSize: 12, color: "var(--muted-soft)" }}>
+            <span className="cf-nums" style={{ fontSize: 13, color: "var(--mute)" }}>
               min 250
             </span>
           ) : null}
@@ -391,9 +391,9 @@ function Editor({ it, notes, value, onChange, saveState, schoolLabel, onAsk, sta
           <span
             className="cf-nums"
             style={{
-              fontFamily: "var(--font-mono)",
+              fontFamily: "var(--font)",
               fontSize: 13,
-              color: over ? "var(--error)" : "var(--ink)",
+              color: over ? "var(--bad)" : "var(--ink)",
               fontWeight: 500,
             }}
           >
@@ -404,8 +404,8 @@ function Editor({ it, notes, value, onChange, saveState, schoolLabel, onAsk, sta
               flex: 1,
               maxWidth: 220,
               height: 5,
-              borderRadius: "var(--radius-pill)",
-              background: "var(--surface-cream-strong)",
+              borderRadius: "var(--r-pill)",
+              background: "var(--raised)",
               overflow: "hidden",
             }}
           >
@@ -413,18 +413,18 @@ function Editor({ it, notes, value, onChange, saveState, schoolLabel, onAsk, sta
               style={{
                 height: "100%",
                 width: pct + "%",
-                background: over ? "var(--error)" : pct > 85 ? "var(--accent-amber)" : "var(--accent-teal)",
+                background: over ? "var(--bad)" : pct > 85 ? "var(--warn)" : "var(--good)",
                 transition: "width 160ms ease",
               }}
             />
           </div>
           {over ? (
-            <span className="cf-nums" style={{ fontSize: 12, color: "var(--error)" }}>
+            <span className="cf-nums" style={{ fontSize: 13, color: "var(--bad)" }}>
               {count - it.limit} over
             </span>
           ) : null}
           {underMin ? (
-            <span className="cf-nums" style={{ fontSize: 12, color: "var(--accent-amber)" }}>
+            <span className="cf-nums" style={{ fontSize: 13, color: "var(--warn)" }}>
               under 250 min
             </span>
           ) : null}
@@ -435,10 +435,10 @@ function Editor({ it, notes, value, onChange, saveState, schoolLabel, onAsk, sta
             style={{
               color:
                 saveState === "saved"
-                  ? "var(--accent-teal)"
+                  ? "var(--good)"
                   : saveState === "error"
-                    ? "var(--error)"
-                    : "var(--muted-soft)",
+                    ? "var(--bad)"
+                    : "var(--mute)",
             }}
           >
             {saveState === "saved" ? "●" : saveState === "error" ? "!" : "…"}
@@ -453,7 +453,7 @@ function Editor({ it, notes, value, onChange, saveState, schoolLabel, onAsk, sta
           <SuggestionPanel suggestion={suggestion} unit={it.unit} busy={statusBusy} onUse={onUseSuggestion} onDismiss={onDismissSuggestion} />
         ) : null}
         {!value.trim() && startFrom && startFrom.length ? (
-          <label style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 13, color: "var(--muted)", marginBottom: 12 }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 13, color: "var(--mute)", marginBottom: 12 }}>
             Start from
             <select
               aria-label="Start from another draft"
@@ -461,8 +461,7 @@ function Editor({ it, notes, value, onChange, saveState, schoolLabel, onAsk, sta
               onChange={(e) => {
                 const source = startFrom.find((x) => x.id === e.target.value);
                 if (source) onChange(source.text);
-              }}
-              style={{ padding: "6px 8px", maxWidth: "100%", minWidth: 0, border: "1px solid var(--hairline)", borderRadius: "var(--radius-sm)", background: "var(--canvas)", color: "var(--ink)" }}
+              }} style={{ maxWidth: "100%", minWidth: 0 }}
             >
               <option value="">a copy of another draft…</option>
               {startFrom.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
@@ -497,7 +496,7 @@ function Editor({ it, notes, value, onChange, saveState, schoolLabel, onAsk, sta
         {onAsk && (
           <section>
             <h3>Writing help</h3>
-            <button className="cf-link-btn" type="button" onClick={() => onAsk(essayAsk(it, "help"))}>Ask copilot ✱</button>
+            <button className="cf-link-btn" type="button" onClick={() => onAsk(essayAsk(it, "help"))}>Ask copilot</button>
             <button className="cf-link-btn" type="button" onClick={() => onAsk(essayAsk(it, "outline"))}>Outline</button>
             <button className="cf-link-btn" type="button" onClick={() => onAsk(essayAsk(it, "tighten"))}>Tighten to limit</button>
             <button className="cf-link-btn" type="button" onClick={() => onAsk(essayAsk(it, "check"))}>Check against prompt</button>
@@ -506,7 +505,7 @@ function Editor({ it, notes, value, onChange, saveState, schoolLabel, onAsk, sta
         {aiCheck}
         <section>
           <h3>Draft options</h3>
-          {statusError && <span role="alert" style={{ color: "var(--error)" }}>{statusError}</span>}
+          {statusError && <span role="alert" style={{ color: "var(--bad)" }}>{statusError}</span>}
           {onSetStatus && (
             <Button variant="secondary" size="sm" disabled={statusBusy || (status !== "final" && !value.trim())}
               onClick={() => onSetStatus(status === "final" ? "draft" : "final")}>
@@ -530,20 +529,19 @@ function Editor({ it, notes, value, onChange, saveState, schoolLabel, onAsk, sta
 function CommonAppChoice({ choices, chosen, busy, onChoose }) {
   if (chosen) {
     return (
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "4px 10px", fontSize: 12, color: "var(--muted)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "4px 10px", fontSize: 13, color: "var(--mute)" }}>
         <span>Your prompt is chosen</span>
         <button type="button" className="cf-press" disabled={busy} onClick={() => onChoose(null)}
-          style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer", color: "var(--ink)", fontSize: 12, textDecoration: "underline" }}>
+          style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer", color: "var(--ink)", fontSize: 13, textDecoration: "underline" }}>
           Change prompt
         </button>
       </div>
     );
   }
   return (
-    <label style={{ display: "flex", flexDirection: "column", gap: 4, padding: "4px 10px 8px", fontSize: 12, color: "var(--muted)" }}>
+    <label style={{ display: "flex", flexDirection: "column", gap: 4, padding: "4px 10px 8px", fontSize: 13, color: "var(--mute)" }}>
       Choose your prompt
-      <select aria-label="Choose your Common App prompt" value="" disabled={busy} onChange={(e) => e.target.value && onChoose(e.target.value)}
-        style={{ padding: "6px 8px", maxWidth: "100%", minWidth: 0, border: "1px solid var(--hairline)", borderRadius: "var(--radius-sm)", background: "var(--canvas)", color: "var(--ink)", fontSize: 12.5 }}>
+      <select aria-label="Choose your Common App prompt" value="" disabled={busy} onChange={(e) => e.target.value && onChoose(e.target.value)} style={{ maxWidth: "100%", minWidth: 0 }}>
         <option value="">Pick one of {choices.length}…</option>
         {choices.map((it) => <option key={it.id} value={it.id}>{it.label}</option>)}
       </select>
@@ -556,8 +554,8 @@ function HiddenRow({ items, open, onToggle, activeId, local, onSelect }) {
   return (
     <div style={{ marginTop: 4 }}>
       <button type="button" className="cf-press" aria-expanded={open} onClick={onToggle}
-        style={{ border: "none", background: "transparent", cursor: "pointer", padding: "6px 10px", fontSize: 12, color: "var(--muted-soft)", textAlign: "left", width: "100%" }}>
-        <span className="cf-nums">{open ? "▾" : "▸"} Hidden ({items.length})</span>
+        style={{ border: "none", background: "transparent", cursor: "pointer", padding: "6px 10px", fontSize: 13, color: "var(--mute)", textAlign: "left", width: "100%" }}>
+        <span className="cf-nums">Hidden ({items.length})</span>
       </button>
       {open ? items.map((it) => (
         <SidebarItem key={it.id} it={it} active={activeId === it.id} count={essayCount(it, local[it.id] || "")} onClick={() => onSelect(it)} />
@@ -833,30 +831,28 @@ function Essays({ data, tracker, onAsk, onWorkspaceChange }) {
       {promptForm ? (
         <window.EssaySheet title={promptForm.id ? "Edit essay prompt" : "Add essay prompt"} onClose={() => { if (!promptSaving) setPromptForm(null); }}>
         <form onSubmit={savePrompt} style={{display:"grid",gap:12}}>
-          <p style={{margin:0,color:"var(--muted)",fontSize:13}}>Copy the exact prompt and limit from the current application. Editing a prompt keeps your draft.</p>
-          <label>Application<select aria-label="Prompt application" disabled={!!promptForm.id} value={promptForm.groupKey} onChange={(e)=>setPromptForm({...promptForm,groupKey:e.target.value})} style={{display:"block",padding:10,width:"100%"}}>{groups.map((g)=><option key={g.key} value={g.key}>{g.title}</option>)}</select></label>
-          <label>Title<input aria-label="Prompt title" required maxLength={160} value={promptForm.label} onChange={(e)=>setPromptForm({...promptForm,label:e.target.value})} style={{display:"block",width:"100%",padding:10,boxSizing:"border-box"}} /></label>
-          <label>Prompt<textarea aria-label="Essay prompt" required rows={3} value={promptForm.prompt} onChange={(e)=>setPromptForm({...promptForm,prompt:e.target.value})} style={{display:"block",width:"100%",padding:10,boxSizing:"border-box"}} /></label>
+          <p style={{margin:0,color:"var(--mute)",fontSize:13}}>Copy the exact prompt and limit from the current application. Editing a prompt keeps your draft.</p>
+          <label>Application<select aria-label="Prompt application" disabled={!!promptForm.id} value={promptForm.groupKey} onChange={(e)=>setPromptForm({...promptForm,groupKey:e.target.value})} style={{ display:"block", width:"100%" }}>{groups.map((g)=><option key={g.key} value={g.key}>{g.title}</option>)}</select></label>
+          <label>Title<input aria-label="Prompt title" required maxLength={160} value={promptForm.label} onChange={(e)=>setPromptForm({...promptForm,label:e.target.value})} style={{ display:"block", width:"100%" }} /></label>
+          <label>Prompt<textarea aria-label="Essay prompt" required rows={3} value={promptForm.prompt} onChange={(e)=>setPromptForm({...promptForm,prompt:e.target.value})} style={{ display:"block", width:"100%" }} /></label>
           <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
-            <label>Limit<input aria-label="Prompt limit" type="number" min="1" max="50000" required value={promptForm.limit} onChange={(e)=>setPromptForm({...promptForm,limit:e.target.value})} style={{display:"block",padding:10,width:110}} /></label>
-            <label>Count<select aria-label="Prompt count unit" value={promptForm.unit} onChange={(e)=>setPromptForm({...promptForm,unit:e.target.value})} style={{display:"block",padding:10}}><option value="words">Words</option><option value="characters">Characters</option></select></label>
+            <label>Limit<input aria-label="Prompt limit" type="number" min="1" max="50000" required value={promptForm.limit} onChange={(e)=>setPromptForm({...promptForm,limit:e.target.value})} style={{ display:"block", width:110 }} /></label>
+            <label>Count<select aria-label="Prompt count unit" value={promptForm.unit} onChange={(e)=>setPromptForm({...promptForm,unit:e.target.value})} style={{ display:"block" }}><option value="words">Words</option><option value="characters">Characters</option></select></label>
           </div>
-          {promptError ? <p role="alert" style={{color:"var(--error)"}}>{promptError}</p> : null}
+          {promptError ? <p role="alert" style={{color:"var(--bad)"}}>{promptError}</p> : null}
           <div style={{display:"flex",gap:8}}><Button type="submit" disabled={promptSaving}>{promptSaving ? "Saving…" : "Save prompt"}</Button><Button variant="secondary" disabled={promptSaving} onClick={()=>setPromptForm(null)}>Cancel</Button></div>
         </form>
         </window.EssaySheet>
       ) : null}
-      {queue.storageError && saveState !== "error" && Object.keys(queue.drafts).length ? <p role="alert" style={{color:"var(--error)"}}>Browser draft recovery is unavailable. Keep this tab open until your draft saves, or copy it before leaving.</p> : null}
+      {queue.storageError && saveState !== "error" && Object.keys(queue.drafts).length ? <p role="alert" style={{color:"var(--bad)"}}>Browser draft recovery is unavailable. Keep this tab open until your draft saves, or copy it before leaving.</p> : null}
       {saveState === "error" ? (
-        <div role="alert" style={{ marginBottom: 16, padding: 16, border: "1px solid var(--error)", borderRadius: "var(--radius-md)", color: "var(--error)" }}>
+        <div role="alert" className="fg-alert is-bad">
           Your latest changes haven’t saved to the hub. {queue.storageError ? "Browser recovery is unavailable; keep this tab open or copy your draft." : "A recovery copy is kept in this browser."}
           <Button variant="secondary" size="sm" onClick={flush}>Retry saving</Button>
         </div>
       ) : null}
       {allItems.length === 0 && schoolCount === 0 ? (
-        <div className="cf-empty">
-          No essay prompts yet. Common App prompts load automatically. Add schools on Your shortlist. Their essay prompts show up here.
-        </div>
+        <div className="cf-empty cf-empty--page"><h2>No essay prompts yet</h2><p>Common App prompts load on their own. Add schools to your shortlist and their prompts show up here too.</p><div><a className="fg-btn fg-btn--secondary" href="#shortlist">Go to your shortlist</a></div></div>
       ) : (
         <React.Fragment>
         {overview ? (
@@ -868,18 +864,16 @@ function Essays({ data, tracker, onAsk, onWorkspaceChange }) {
             <WritingSummary totals={totals} next={nextGroup ? nextGroup.due : null} today={today} />
             <window.NotWritingFor data={data} onOpen={() => { setOverview(false); setPicking(true); }} />
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <Button variant="secondary" size="sm" onClick={() => { setOverview(false); onAsk(active ? essayAsk(active, "help") : undefined); }}>Ask copilot ✱</Button>
+              <Button variant="secondary" size="sm" onClick={() => { setOverview(false); onAsk(active ? essayAsk(active, "help") : undefined); }}>Ask copilot</Button>
               {(data.colleges || []).length ? <Button variant="secondary" size="sm" onClick={() => { setOverview(false); setPicking(true); }}>Pick essay schools</Button> : null}
               <Button size="sm" onClick={() => { setOverview(false); openPromptForm(active ? active._groupKey : "common"); }}>Add prompt</Button>
             </div>
           </window.EssaySheet>
         ) : null}
-        {commonChoices.length > 1 ? (
-          <div className="cf-mobile-essay-picker">
-            <CommonAppChoice choices={commonChoices} chosen={commonAppPrompt} busy={statusBusy} onChoose={chooseCommonApp} />
-          </div>
-        ) : null}
-        <div className="cf-mobile-essay-picker"><Button variant="secondary" size="sm" onClick={() => setOverview(true)}>Overview · {totals.drafted} of {totals.required} drafted</Button></div>
+        <div className="cf-mobile-essay-picker cf-mobile-essay-head">
+          <h1>Essays</h1>
+          <Button variant="secondary" size="sm" onClick={() => setOverview(true)}>Overview · {totals.drafted} of {totals.required} drafted</Button>
+        </div>
         <label className="cf-mobile-essay-picker">Choose an essay
           <select aria-label="Choose an essay" value={activeId || ""} onChange={(event) => {
             const item = allItems.find(essay => essay.id === event.target.value);
@@ -893,6 +887,11 @@ function Essays({ data, tracker, onAsk, onWorkspaceChange }) {
             </optgroup> : null}
           </select>
         </label>
+        {commonChoices.length > 1 ? (
+          <div className="cf-mobile-essay-picker">
+            <CommonAppChoice choices={commonChoices} chosen={commonAppPrompt} busy={statusBusy} onChoose={chooseCommonApp} />
+          </div>
+        ) : null}
         {/* The sidebar is hidden on narrow screens, so the chosen school's program and pick-N controls show here. */}
         {mobileGroup && (mobileAudience || mobilePickSets.length) ? (
           <div className="cf-mobile-essay-picker cf-mobile-essay-controls">
@@ -910,7 +909,7 @@ function Essays({ data, tracker, onAsk, onWorkspaceChange }) {
               <span className="cf-essays-home__title">Overview</span>
               <span className="cf-essays-home__meta cf-nums">{totals.drafted} of {totals.required} drafted</span>
             </button>
-            <div role="group" aria-label="Sort essays" className="quad-essay-sort">
+            <div role="group" aria-label="Sort essays" className="fg-essay-sort">
               {[["school", "By school"], ["type", "By prompt type"]].map(([mode, text]) => (
                 <button
                   key={mode}
@@ -925,9 +924,9 @@ function Essays({ data, tracker, onAsk, onWorkspaceChange }) {
             </div>
             {sideMode === "type" ? typeSections.map((section) => (
               <div key={section.id} style={{ marginBottom: 10 }}>
-                <div style={{ padding: "6px 8px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "1.2px", color: "var(--muted)", display: "flex", justifyContent: "space-between" }}>
+                <div style={{ padding: "6px 8px", fontSize: 13, fontWeight: 600, color: "var(--mute)", display: "flex", justifyContent: "space-between" }}>
                   <span>{section.label}</span>
-                  <span className="cf-nums" style={{ fontSize: 10, color: "var(--muted-soft)", fontWeight: 400 }}>{section.items.length}</span>
+                  <span className="cf-nums" style={{ fontSize: 13, color: "var(--mute)", fontWeight: 400 }}>{section.items.length}</span>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 1, padding: "0 2px 0 8px" }}>
                   {section.items.map((it) => (
@@ -949,7 +948,7 @@ function Essays({ data, tracker, onAsk, onWorkspaceChange }) {
               const hiddenItems = (g.items || []).filter((it) => hiddenMap[it.id]);
               const startedCount = items.filter((it) => wordCount(local[it.id] || "") > 0).length;
               return (
-                <div className="quad-school" key={g.key}>
+                <div className="fg-essay-school" key={g.key}>
                   <GroupHeader
                     group={g}
                     logo={tracker?.apps?.find((app) => app.slug === g.key || app.name === g.college?.name)?.logo}
@@ -962,7 +961,7 @@ function Essays({ data, tracker, onAsk, onWorkspaceChange }) {
                     today={today}
                   />
                   {open ? (
-                    <div className="quad-prompts">
+                    <div className="fg-essay-prompts">
                       {g.kind === "common" && commonChoices.length > 1 ? (
                         <CommonAppChoice choices={commonChoices} chosen={commonAppPrompt} busy={statusBusy} onChoose={chooseCommonApp} />
                       ) : null}
@@ -975,8 +974,8 @@ function Essays({ data, tracker, onAsk, onWorkspaceChange }) {
                         <div
                           style={{
                             padding: "8px 10px",
-                            fontSize: 12,
-                            color: "var(--muted-soft)",
+                            fontSize: 13,
+                            color: "var(--mute)",
                             lineHeight: 1.4,
                           }}
                         >
@@ -1014,9 +1013,9 @@ function Essays({ data, tracker, onAsk, onWorkspaceChange }) {
               style={{
                 padding: "8px 10px",
                 marginTop: 4,
-                borderTop: "1px solid var(--hairline)",
-                fontSize: 11.5,
-                color: "var(--muted-soft)",
+                borderTop: "1px solid var(--line)",
+                fontSize: 13,
+                color: "var(--mute)",
                 lineHeight: 1.4,
               }}
             >

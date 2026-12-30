@@ -134,7 +134,7 @@ function PayRanking({ actionsFor, addError }) {
         </select></label>
         <label className="cf-orank__search"><span className="cf-sr-only">Search this list</span><input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAY_STEP); }} placeholder="Search this list" /></label>
       </div>
-      {[error, addError].filter(Boolean).map((m) => <p key={m} role="alert" className="cf-help" style={{ color: "var(--error)" }}>{m}</p>)}
+      {[error, addError].filter(Boolean).map((m) => <p key={m} role="alert" className="cf-help" style={{ color: "var(--bad)" }}>{m}</p>)}
       {data ? <p className="cf-help cf-orank__about">{data.rows.length.toLocaleString("en-US")} colleges with a published figure. {data.note}</p> : error ? null : <p className="cf-help" role="status">Loading pay…</p>}
       {rows.length ? <ol className="cf-apps-list cf-orank">
         {rows.slice(0, shown).map((r) => (
@@ -187,10 +187,10 @@ function OfficialRankings({ data: workspace, onWorkspaceChange }) {
       <header className="cf-page-header">
         <div>
           <h1 className="cf-page-title">Official rankings</h1>
-          <p className="cf-page-lede">The published lists in the publishers’ own order, and colleges by federal pay data alone. Forge’s list here covers all majors; pick yours on the <a href="#list">List</a> tab.</p>
+          <p className="cf-page-lede">The published lists in the publishers’ own order, and colleges by federal pay data alone. Forge’s list here covers all majors; pick yours on the <a href="#list">Ranked list</a> page.</p>
         </div>
       </header>
-      {error ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>Couldn’t load the rankings. Reload the page to try again.</p> : null}
+      {error ? <p role="alert" className="cf-help" style={{ color: "var(--bad)" }}>Couldn’t load the rankings. Reload the page to try again.</p> : null}
       {/* Filter pills, not tabs: picking a list replaces the one list below. */}
       <div className="cf-orank__lists" role="group" aria-label="Ranking list">
         {OFFICIAL_LISTS.map((l) => (
@@ -209,7 +209,7 @@ function OfficialRankings({ data: workspace, onWorkspaceChange }) {
               <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search this list" />
             </label>
           </div>
-          {addError ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>{addError}</p> : null}
+          {addError ? <p role="alert" className="cf-help" style={{ color: "var(--bad)" }}>{addError}</p> : null}
           {shownRows.length ? (
           <ol className="cf-apps-list cf-orank">
             {shownRows.map((r) => {

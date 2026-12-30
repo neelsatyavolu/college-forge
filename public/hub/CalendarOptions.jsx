@@ -66,7 +66,7 @@ function CalendarOptions({ prefs, onChange }) {
         ))}
       </div>
       <p className="cf-help">Decisions with a known release time show as a 15-minute block marked free; without one, as an all-day event. Each links to the school's portal and its page in Forge.</p>
-      {err ? <p role="alert" style={{ margin: "8px 0 0", fontSize: 13, color: "var(--error)" }}>{err}</p> : null}
+      {err ? <p role="alert" style={{ margin: "8px 0 0", fontSize: 13, color: "var(--bad)" }}>{err}</p> : null}
     </div>
   );
 }

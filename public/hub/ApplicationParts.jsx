@@ -1,18 +1,18 @@
 // Shared pieces for the Applications and Decisions tabs.
 
 const APP_STATUSES = [
-  { id: "planning", label: "Not started", stage: "working", tone: "var(--muted-soft)" },
-  { id: "in_progress", label: "Writing", stage: "working", tone: "var(--accent-amber)" },
-  { id: "final_checks", label: "Final checks", stage: "working", tone: "var(--accent-teal)" },
-  { id: "submitted", label: "Submitted", stage: "waiting", tone: "var(--coral)" },
-  { id: "submitted_npy", label: "Submitted (no portal yet)", stage: "waiting", tone: "var(--coral)" },
-  { id: "complete", label: "Under review", stage: "waiting", tone: "var(--accent-teal)" },
-  { id: "deferred", label: "Deferred", stage: "waiting", tone: "var(--accent-amber)" },
-  { id: "waitlisted", label: "Waitlisted", stage: "waiting", tone: "var(--accent-amber)" },
-  { id: "admitted", label: "Admitted", stage: "admitted", tone: "var(--success)" },
-  { id: "committed", label: "Committed", stage: "admitted", tone: "var(--success)" },
-  { id: "denied", label: "Denied", stage: "denied", tone: "var(--error)" },
-  { id: "withdrawn", label: "Withdrawn", stage: "closed", tone: "var(--muted-soft)" },
+  { id: "planning", label: "Not started", stage: "working", tone: "var(--mute)" },
+  { id: "in_progress", label: "Writing", stage: "working", tone: "var(--warn)" },
+  { id: "final_checks", label: "Final checks", stage: "working", tone: "var(--good)" },
+  { id: "submitted", label: "Submitted", stage: "waiting", tone: "var(--ink)" },
+  { id: "submitted_npy", label: "Submitted (no portal yet)", stage: "waiting", tone: "var(--ink)" },
+  { id: "complete", label: "Under review", stage: "waiting", tone: "var(--good)" },
+  { id: "deferred", label: "Deferred", stage: "waiting", tone: "var(--warn)" },
+  { id: "waitlisted", label: "Waitlisted", stage: "waiting", tone: "var(--warn)" },
+  { id: "admitted", label: "Admitted", stage: "admitted", tone: "var(--good)" },
+  { id: "committed", label: "Committed", stage: "admitted", tone: "var(--good)" },
+  { id: "denied", label: "Denied", stage: "denied", tone: "var(--bad)" },
+  { id: "withdrawn", label: "Withdrawn", stage: "closed", tone: "var(--mute)" },
 ];
 const APP_STAGES = [
   { id: "working", label: "Working on" },
@@ -107,7 +107,7 @@ function SchoolMark({ name, logo }) {
   const [bleed, setBleed] = React.useState(false);
   return (
     <span className={"cf-school-mark" + (bleed ? " is-bleed" : "")} aria-hidden="true">
-      {logo && !broken ? <img src={logo} alt="" loading="lazy" onLoad={(e) => setBleed(fillsSquare(e.currentTarget))} onError={() => setBroken(true)} /> : <span style={{ color: "var(--muted)" }}>{initials(name)}</span>}
+      {logo && !broken ? <img src={logo} alt="" loading="lazy" onLoad={(e) => setBleed(fillsSquare(e.currentTarget))} onError={() => setBroken(true)} /> : <span style={{ color: "var(--mute)" }}>{initials(name)}</span>}
     </span>
   );
 }

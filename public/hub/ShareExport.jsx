@@ -1,10 +1,13 @@
 const { Button, Badge, SectionLabel } = window.CollegeForgeDesignSystem_e95e63;
 
-function Panel({ title, children }) {
+function Panel({ title, action, children }) {
   return (
-    <section style={{ background: "var(--canvas)", border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", padding: 24, marginBottom: 20 }}>
-      <h2 className="cf-display" style={{ margin: "0 0 12px", fontSize: 22, color: "var(--ink)" }}>{title}</h2>
-      {children}
+    <section className="fg-sec">
+      <div className="fg-sec__head">
+        <h2>{title}</h2>
+        {action}
+      </div>
+      <div className="fg-sec__body">{children}</div>
     </section>
   );
 }
@@ -89,44 +92,42 @@ function FollowersPanel({ role }) {
     });
   };
 
-  const fieldStyle = { padding: "9px 10px", borderRadius: "var(--radius-sm)", border: "1px solid var(--hairline)", background: "var(--canvas)", color: "var(--ink)", fontSize: 14 };
-
   return (
     <Panel title={copy.title}>
       <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--body)", lineHeight: 1.55 }}>{copy.intro}</p>
       <form onSubmit={invite} style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
         <label style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--ink)", flex: "1 1 240px" }}>{copy.label}
-          <input type="email" required maxLength={254} autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={copy.placeholder} style={fieldStyle} />
+          <input type="email" required maxLength={254} autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={copy.placeholder} />
         </label>
         {leveled ? <label style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--ink)", flex: "0 1 160px" }}>They see
-          <select value={level} onChange={(e) => setLevel(e.target.value)} style={fieldStyle}>
+          <select value={level} onChange={(e) => setLevel(e.target.value)}>
             {PARENT_LEVELS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </label> : null}
-        <Button size="sm" type="submit" disabled={busy || !email.trim()} style={{ height: 40 }}>{busy ? "Sending…" : "Send invite"}</Button>
+        <Button size="sm" type="submit" disabled={busy || !email.trim()}>{busy ? "Sending…" : "Send invite"}</Button>
       </form>
-      {leveled ? <p style={{ margin: "8px 0 0", fontSize: 12, color: "var(--muted)" }}>{PARENT_LEVELS.find(([v]) => v === level)[2]}</p> : null}
-      {err ? <p role="alert" style={{ margin: "12px 0 0", fontSize: 13, color: "var(--error)" }}>{err}</p> : null}
+      {leveled ? <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--mute)" }}>{PARENT_LEVELS.find(([v]) => v === level)[2]}</p> : null}
+      {err ? <p role="alert" style={{ margin: "12px 0 0", fontSize: 13, color: "var(--bad)" }}>{err}</p> : null}
       {sent ? (
-        <div role="status" style={{ marginTop: 12, padding: 12, background: "var(--surface-soft)", borderRadius: "var(--radius-md)", fontSize: 13, color: "var(--ink)" }}>
+        <div role="status" className="fg-well" style={{ marginTop: 12 }}>
           {sent.emailed ? `Invite emailed to ${sent.email}.` : `The email didn’t send. Send ${sent.email} this link yourself.`}{sent.copied ? " Link copied." : ""} It works once, for 14 days.
-          <div style={{ marginTop: 6, wordBreak: "break-all", fontFamily: "var(--font-mono)", fontSize: 12 }}>{sent.url}</div>
+          <code>{sent.url}</code>
         </div>
       ) : null}
       {parents && parents.length ? (
         <ul style={{ margin: "16px 0 0", padding: 0, listStyle: "none" }}>
           {parents.map((p) => (
-            <li key={p.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "10px 0", borderTop: "1px solid var(--hairline-soft)", flexWrap: "wrap" }}>
+            <li key={p.id} className="fg-row">
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 14, color: "var(--ink)", overflowWrap: "anywhere" }}>{p.status === "active" ? (p.parentName || p.parentEmail || p.email) : p.email}</div>
-                <div style={{ fontSize: 12, color: "var(--muted)", overflowWrap: "anywhere" }}>
+                <div style={{ fontSize: 13, color: "var(--mute)", overflowWrap: "anywhere" }}>
                   {p.status === "active"
                     ? `Following since ${new Date(p.acceptedAt).toLocaleDateString()}`
                     : p.expired ? "Invite expired" : `Invited ${new Date(p.invitedAt).toLocaleDateString()} · hasn’t accepted yet`}
                 </div>
               </div>
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                {leveled ? <select aria-label={`What ${p.email} sees`} value={p.level} disabled={busy} onChange={(e) => act({ action: "set-level", id: p.id, level: e.target.value })} style={{ ...fieldStyle, padding: "6px 8px", fontSize: 13 }}>
+                {leveled ? <select aria-label={`What ${p.email} sees`} value={p.level} disabled={busy} onChange={(e) => act({ action: "set-level", id: p.id, level: e.target.value })}>
                   {PARENT_LEVELS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select> : null}
                 {p.status === "invited" ? <Button size="sm" variant="secondary" disabled={busy} onClick={() => act({ action: "invite", email: p.email, ...(leveled ? { level: p.level } : {}), role }, async (j) => setSent({ url: j.url, email: p.email, emailed: j.emailed, copied: false }))}>Resend</Button> : null}
@@ -187,30 +188,28 @@ function CalendarFeedPanel() {
     }
   };
 
-  const linkStyle = { display: "inline-flex", alignItems: "center", height: 32, padding: "0 12px", borderRadius: "var(--radius-sm)", border: "1px solid var(--hairline)", color: "var(--ink)", fontSize: 13, textDecoration: "none" };
-
   return (
     <Panel title="Subscribe in your calendar">
       <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--body)", lineHeight: 1.55 }}>
         A private link that keeps Google or Apple Calendar up to date with your deadlines, decision dates and follow-ups. Choose what goes on it below. Calendars check for changes every few hours. Anyone with the link can see these dates, so share it only with family.
       </p>
-      {feed === undefined ? <p style={{ margin: 0, fontSize: 13, color: "var(--muted)" }}>Loading…</p> : null}
+      {feed === undefined ? <p style={{ margin: 0, fontSize: 13, color: "var(--mute)" }}>Loading…</p> : null}
       {feed === "failed" ? <Button size="sm" variant="secondary" onClick={load}>Try again</Button> : null}
       {feed === null ? <Button size="sm" onClick={() => act("create")} disabled={busy}>{busy ? "Making link…" : "Make calendar link"}</Button> : null}
       {feed && feed !== "failed" ? (
         <div>
-          <div style={{ padding: 12, background: "var(--surface-soft)", borderRadius: "var(--radius-md)", wordBreak: "break-all", fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--ink)" }}>{feed.https}</div>
+          <div className="fg-well"><code>{feed.https}</code></div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
             <Button size="sm" onClick={() => copy(feed.https)} disabled={busy}>Copy link</Button>
-            <a href={"https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(feed.webcal)} target="_blank" rel="noopener noreferrer" style={linkStyle}>Add to Google Calendar</a>
-            <a href={feed.webcal} style={linkStyle}>Open in Apple Calendar</a>
+            <a href={"https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(feed.webcal)} target="_blank" rel="noopener noreferrer" className="fg-btn fg-btn--secondary fg-btn--sm">Add to Google Calendar</a>
+            <a href={feed.webcal} className="fg-btn fg-btn--secondary fg-btn--sm">Open in Apple Calendar</a>
             <Button size="sm" variant="secondary" onClick={reset} disabled={busy}>Reset link</Button>
             <Button size="sm" variant="secondary" onClick={() => { if (window.confirm("Turn off this link? Subscribed calendars stop updating.")) act("revoke", () => setNote("Calendar link turned off.")); }} disabled={busy}>Turn off</Button>
           </div>
         </div>
       ) : null}
       {note ? <p role="status" style={{ margin: "10px 0 0", fontSize: 13, color: "var(--ink)" }}>{note}</p> : null}
-      {err ? <p role="alert" style={{ margin: "10px 0 0", fontSize: 13, color: "var(--error)" }}>{err}</p> : null}
+      {err ? <p role="alert" style={{ margin: "10px 0 0", fontSize: 13, color: "var(--bad)" }}>{err}</p> : null}
       {window.CalendarOptions ? <window.CalendarOptions prefs={prefs} onChange={setPrefs} /> : null}
     </Panel>
   );
@@ -247,7 +246,7 @@ function ShareExport({ data, onWorkspaceChange, onWorkspaceSwitch }) {
         await navigator.clipboard.writeText(url);
         setMsg("Share link created and copied to clipboard.");
       } catch {
-        setMsg("Share link created — copy it below.");
+        setMsg("Share link created. Copy it below.");
       }
     });
 
@@ -292,8 +291,8 @@ function ShareExport({ data, onWorkspaceChange, onWorkspaceSwitch }) {
         </div>
       </header>
 
-      {err ? <div role="alert" style={{ marginBottom: 16, padding: 12, borderRadius: "var(--radius-md)", background: "color-mix(in srgb, var(--error) 12%, transparent)", color: "var(--error)", fontSize: 13 }}>{err}</div> : null}
-      {msg ? <div role="status" style={{ marginBottom: 16, padding: 12, borderRadius: "var(--radius-md)", background: "color-mix(in srgb, var(--accent-teal) 12%, transparent)", color: "var(--ink)", fontSize: 13 }}>{msg}</div> : null}
+      {err ? <div role="alert" className="fg-alert is-bad">{err}</div> : null}
+      {msg ? <div role="status" className="fg-alert is-good">{msg}</div> : null}
 
       <FollowersPanel role="parent" />
       <FollowersPanel role="counselor" />
@@ -310,18 +309,18 @@ function ShareExport({ data, onWorkspaceChange, onWorkspaceSwitch }) {
           <Button size="sm" variant="secondary" onClick={() => createShare("full")} disabled={!!busy}>Create full advisor link</Button>
         </div>
         {newShareUrl ? (
-          <div style={{ marginTop: 12, padding: 12, background: "var(--surface-soft)", borderRadius: "var(--radius-md)", wordBreak: "break-all", fontSize: 13 }}>
-            <a href={newShareUrl} target="_blank" rel="noopener noreferrer" style={{ color: "var(--coral)" }}>{newShareUrl}</a>
+          <div className="fg-well" style={{ marginTop: 12 }}>
+            <a href={newShareUrl} target="_blank" rel="noopener noreferrer"><code>{newShareUrl}</code></a>
           </div>
         ) : null}
         {shares.length > 0 ? (
           <ul style={{ margin: "16px 0 0", padding: 0, listStyle: "none" }}>
             {shares.map((s) => (
-              <li key={s.token} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "10px 0", borderTop: "1px solid var(--hairline-soft)", flexWrap: "wrap" }}>
+              <li key={s.token} className="fg-row">
                 <div>
-                  <div style={{ fontSize: 14, color: "var(--ink)" }}>{s.label || "Advisor link"} <span style={{ color: "var(--muted)", fontSize: 12 }}>· {s.scope === "progress" ? "progress only" : s.scope === "list" ? "ranked list only" : "full hub"}</span></div>
-                  <div style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--font-mono)" }}>{s.token.slice(0, 12)}…</div>
-                  <a href={origin + (s.scope === "list" ? "/rankings/shared/" : "/hub/share.html?t=") + encodeURIComponent(s.token)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: "var(--coral)" }}>Open link</a>
+                  <div style={{ fontSize: 14, color: "var(--ink)" }}>{s.label || "Advisor link"} <span style={{ color: "var(--mute)", fontSize: 13 }}>· {s.scope === "progress" ? "progress only" : s.scope === "list" ? "ranked list only" : "full hub"}</span></div>
+                  <div style={{ fontSize: 13, color: "var(--mute)", fontFamily: "var(--mono)" }}>{s.token.slice(0, 12)}…</div>
+                  <a href={origin + (s.scope === "list" ? "/rankings/shared/" : "/hub/share.html?t=") + encodeURIComponent(s.token)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: "var(--ink)" }}>Open link</a>
                 </div>
                 <Button size="sm" variant="secondary" onClick={() => revoke(s.token)} disabled={!!busy}>Revoke</Button>
               </li>
@@ -334,15 +333,15 @@ function ShareExport({ data, onWorkspaceChange, onWorkspaceSwitch }) {
 
       <Panel title="Export for Common App & counselors">
         <p style={{ margin: "0 0 16px", fontSize: 14, color: "var(--body)", lineHeight: 1.55 }}>
-          Download a paste-ready pack (activities ≤150 chars guidance in Profile), calendar of deadlines, or a counselor brief. Use these when filling Common App — no account linking required.
+          Download a paste-ready pack (activities ≤150 chars guidance in Profile), calendar of deadlines, or a counselor brief. Use these when filling in the Common App; no account linking required.
         </p>
         <label style={{ display: "block", fontSize: 13, color: "var(--ink)", marginBottom: 16 }}>Common App essay in the text pack
-          <select value={essayId} onChange={(event) => setEssayId(event.target.value)} style={{ display: "block", marginTop: 6, padding: 10, width: "100%", maxWidth: 500, background: "var(--canvas)", color: "var(--ink)", border: "1px solid var(--hairline)", borderRadius: "var(--radius-sm)" }}>
+          <select value={essayId} onChange={(event) => setEssayId(event.target.value)} style={{ display: "block", marginTop: 6, width: "100%", maxWidth: 500 }}>
             <option value="">All Common App prompts and drafts</option>
             {(data.essays?.commonApp || []).map((essay) => <option key={essay.id} value={essay.id}>{essay.label}</option>)}
           </select>
         </label>
-        <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6 }}>Choose a personal statement before copying your application. School supplements remain included. Calendar dates without a year use your graduation year’s application cycle; invalid or ambiguous dates are skipped.</p>
+        <p style={{ fontSize: 13, color: "var(--mute)", lineHeight: 1.6 }}>Choose a personal statement before copying your application. School supplements remain included. Calendar dates without a year use your graduation year’s application cycle; invalid or ambiguous dates are skipped.</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
           {[["txt", "Common App pack (.txt)"], ["brief", "Counselor brief (.md)"], ["ics", "Deadlines calendar (.ics)"], ["json", "Full backup (.json)"]].map(([format, label]) => <Button key={format} size="sm" variant="secondary" onClick={() => downloadExport(format)} disabled={!!busy}>{busy === "export-" + format ? "Preparing…" : label}</Button>)}
         </div>
@@ -352,8 +351,8 @@ function ShareExport({ data, onWorkspaceChange, onWorkspaceSwitch }) {
         <Panel title={`Advisor notes (${data.advisorNotes.length})`}>
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {data.advisorNotes.map((n) => (
-              <div key={n.id} style={{ padding: "12px 14px", border: "1px solid var(--hairline)", borderRadius: "var(--radius-md)" }}>
-                <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 4 }}>
+              <div key={n.id} className="fg-note">
+                <div style={{ fontSize: 13, color: "var(--mute)", marginBottom: 4 }}>
                   <strong style={{ color: "var(--ink)" }}>{n.author}</strong>
                   {" · "}
                   {new Date(n.createdAt).toLocaleString()}

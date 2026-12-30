@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import rankings from "@/public/data/rankings/top250.json";
 import { FORGE, LISTED_COUNT, rankFor } from "@/lib/forge-list";
 import { THEME_BOOTSTRAP } from "@/lib/theme-bootstrap";
+import { ForgeBrand } from "./brand";
 import "./landing.css";
 
 export const metadata: Metadata = {
@@ -90,12 +91,11 @@ export default function LandingPage() {
       {/* eslint-disable-next-line @next/next/no-css-tags */}
       <link rel="stylesheet" href="/styles.css" />
       {/* eslint-disable-next-line @next/next/no-css-tags */}
-      <link rel="stylesheet" href="/hub/workspace.css" />
-      <link rel="stylesheet" href="/hub/quad.css" />
+      <link rel="stylesheet" href="/hub/shell.css" />
 
       <div className="lp">
         <header className="lp-nav">
-          <a href="/" className="cf-brand"><span aria-hidden="true">✱</span>College Forge</a>
+          <ForgeBrand href="/" label="College Forge home" />
           <nav aria-label="Main">
             <a href="/rankings" className="lp-nav__rankings">Rankings</a>
             <a href={GITHUB} className="lp-nav__github" aria-label="College Forge on GitHub">
@@ -104,25 +104,35 @@ export default function LandingPage() {
               </svg>
               <span>GitHub</span>
             </a>
-            <a href={HUB} className="lp-nav__cta">Open <span className="lp-nav__your">your </span>workspace</a>
+            <a href={HUB} className="fg-btn fg-btn--secondary lp-nav__cta"><span>Open <span className="lp-nav__your">your </span>workspace</span></a>
           </nav>
         </header>
 
         <main>
           <section className="lp-hero" aria-labelledby="lp-title">
-            <h1 id="lp-title">Plan your college applications, from first list to last deadline.</h1>
+            <h1 id="lp-title">Plan your college applications, from first list to <span className="fg-mark">last deadline</span>.</h1>
             <div className="lp-hero__side">
               <p>
                 Forge is a free workspace for high school seniors. Build a college list from how graduates actually did,
                 draft essays against the real prompts, and keep every deadline, letter and form in one place.
               </p>
               <div className="lp-actions">
-                <a className="lp-btn lp-btn--primary" href={HUB}>Open your workspace</a>
-                <a className="lp-btn" href="/rankings">Browse the rankings</a>
+                <a className="fg-btn fg-btn--primary" href={HUB}>Open your workspace</a>
+                <a className="fg-btn fg-btn--secondary" href="/rankings">Browse the rankings</a>
               </div>
               <p className="lp-note">Free, with no account to create.</p>
             </div>
           </section>
+
+          <div className="lp-shot">
+            {["light", "dark"].map((theme) => (
+              <picture key={theme} className={`lp-shot__${theme}`}>
+                <source media="(max-width: 640px)" srcSet={`/landing/today-phone-${theme}.webp`} width={780} height={1240} />
+                <img src={`/landing/today-${theme}.webp`} width={2400} height={1420} loading="lazy"
+                  alt="The Today page for a sample student: application deadlines and decision dates on one line, today’s two tasks, and this week’s calendar." />
+              </picture>
+            ))}
+          </div>
 
           <section className="lp-season" aria-labelledby="lp-season-title">
             <div className="lp-season__head">
@@ -223,7 +233,7 @@ export default function LandingPage() {
 
           <section className="lp-close" aria-labelledby="lp-close-title">
             <h2 id="lp-close-title">Start with what you know. Change anything later.</h2>
-            <a className="lp-btn lp-btn--primary" href={HUB}>Open your workspace</a>
+            <a className="fg-btn fg-btn--primary" href={HUB}>Open your workspace</a>
           </section>
         </main>
 

@@ -1,0 +1,48 @@
+/* First-run setup, step by step (Onboarding.jsx). The interview is onboarding-chat.css. */
+.cf-onboard { display: flex; justify-content: center; min-height: 100vh; padding: 28px var(--page-gutter) 0; background: var(--canvas); }
+.cf-onboard__shell { display: flex; flex-direction: column; width: 100%; max-width: 680px; }
+.cf-onboard__header { display: grid; gap: 22px; margin-bottom: 32px; }
+.cf-onboard__header > button { justify-self: start; }
+.cf-onboard__brand { display: flex; align-items: center; gap: 9px; }
+.cf-onboard__main { flex: 1; min-width: 0; padding-bottom: 32px; }
+.cf-onboard__footer { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0 20px; background: var(--canvas); border-top: 1px solid var(--line); }
+/* Steps: a line that fills, with only the current step named. */
+.cf-onboard-progress { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cf-onboard-progress__item { display: flex; align-items: center; gap: 8px; color: var(--mute); font-size: 13px; }
+.cf-onboard-progress__dot { flex: none; width: 24px; height: 4px; overflow: hidden; background: var(--raised); border-radius: 2px; font-size: 0; transition: background-color 150ms ease; }
+.cf-onboard-progress__item.is-active { color: var(--ink); font-weight: 500; }
+.cf-onboard-progress__item:is(.is-active, .is-done) .cf-onboard-progress__dot { background: var(--ink); }
+.cf-onboard-progress__item:not(.is-active) .cf-onboard-progress__label { display: none; }
+.cf-onboard-card { padding: 18px 20px; background: var(--plane); border-radius: var(--r-card); --field: var(--canvas); }
+.cf-onboard-checklist { display: grid; max-width: 480px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.cf-onboard-checklist li { display: flex; gap: 14px; padding: 13px 0; color: var(--body); border-top: 1px solid var(--line); counter-increment: step; }
+.cf-onboard-checklist li:first-child { border-top: 0; }
+.cf-onboard-checklist li::before { content: counter(step); width: 10px; color: var(--mute); }
+.cf-onboard-nudge { max-width: 60ch; padding: 14px 16px; color: var(--body); background: var(--plane); border-radius: var(--r-card); }
+.cf-onboard-textarea { width: 100%; min-height: 110px; resize: vertical; }
+.cf-onboard-select { width: 100%; }
+.cf-onboard-meta { margin-top: 6px; color: var(--mute); font-size: 13px; }
+.cf-onboard-section-label { margin-bottom: 10px; font-size: 14px; font-weight: 600; }
+.cf-onboard-choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.cf-onboard-choice { display: grid; align-content: start; gap: 4px; padding: 14px 16px 16px; color: var(--ink); background: var(--plane); border: 0; border-radius: var(--r-card); text-align: left; transition: background-color 150ms ease, color 150ms ease; }
+.cf-onboard-choice:hover { background: var(--raised); }
+.cf-onboard-choice__title { font-size: 15px; font-weight: 600; }
+.cf-onboard-choice__blurb { color: var(--mute); font-size: 13px; line-height: 1.45; }
+.cf-onboard-choice.is-active { color: var(--on-primary); background: var(--ink); }
+.cf-onboard-choice.is-active .cf-onboard-choice__blurb { color: inherit; opacity: .75; }
+.cf-onboard-chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.cf-onboard-chip { min-height: 34px; padding: 0 14px; color: var(--body); background: var(--raised); border: 0; border-radius: var(--r-pill); font: 500 14px/1.2 var(--font); transition: background-color 150ms ease, color 150ms ease; }
+.cf-onboard-chip:hover { color: var(--ink); }
+.cf-onboard-chip.is-active { color: var(--on-primary); background: var(--ink); }
+.cf-onboard-school-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.cf-onboard-school-results { display: grid; gap: 2px; max-height: 260px; margin: 8px 0 0; padding: 6px; overflow: auto; background: var(--float); border-radius: var(--r-card); box-shadow: var(--shadow); list-style: none; }
+.cf-onboard-school-hit { display: grid; gap: 1px; width: 100%; padding: 9px 10px; color: var(--ink); background: none; border: 0; border-radius: var(--r); text-align: left; }
+.cf-onboard-school-hit:hover:not(:disabled) { background: var(--raised); }
+.cf-onboard-school-hit:disabled { color: var(--faint); }
+.cf-onboard-review-row { display: flex; justify-content: space-between; gap: 20px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cf-onboard-review-row > span:first-child { flex: none; color: var(--mute); }
+.cf-onboard-review-row > span:last-child { text-align: right; text-wrap: pretty; overflow-wrap: anywhere; }
+.cf-onboard-build-panel { max-width: 480px; }
+.cf-onboard-build-status { display: flex; align-items: center; gap: 12px; }
+@media (max-width: 600px) { .cf-onboard-choice-grid { grid-template-columns: minmax(0, 1fr); } .cf-onboard-progress__dot { width: 16px; } }
+@media (pointer: coarse) { .cf-onboard-chip { min-height: 44px; } }

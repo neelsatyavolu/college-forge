@@ -140,7 +140,7 @@ function ReleaseCountdown({ waiting, onTrackerChange, onFound }) {
 /** "Open the portal ↗" for a school, or null when there is no checked link (a link from a forwarded email isn't opened). */
 function PortalLink({ app, label }) {
   if (!app.portalUrl || app.portalFromEmail) return null;
-  return <a href={app.portalUrl} target="_blank" rel="noopener noreferrer" className="cf-link-btn">{label || `Open ${app.portalName || "the portal"}`} ↗</a>;
+  return <a href={app.portalUrl} target="_blank" rel="noopener noreferrer" className="cf-link-btn">{label || `Open ${app.portalName || "the portal"}`}</a>;
 }
 
 const RESULT_NOTE = {
@@ -264,7 +264,7 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
         ) : null}
       </header>
       {error ? <div role="alert" className="cf-notice">{error}</div> : null}
-      {apps.filter((a) => a.stage === "admitted").length >= 1 ? <p className="cf-help" style={{ marginBottom: 20 }}><a href="#board">See your offers on the Decision board →</a></p> : null}
+      {apps.filter((a) => a.stage === "admitted").length >= 1 ? <p className="cf-help" style={{ marginBottom: 20 }}><a href="#board">See your offers on the Decision board</a></p> : null}
 
       <ReleaseCountdown waiting={waiting} onTrackerChange={onTrackerChange} onFound={(app) => setRevealing((open) => open || app)} />
       {revealing ? (
@@ -318,7 +318,7 @@ function Decisions({ tracker, onTrackerChange, onWorkspaceChange }) {
       ) : null}
 
       {!hidden.length && !known.length && !waiting.length ? (
-        <div className="cf-empty">No decisions yet. Once you submit, schools you’re waiting on show here with their expected dates.</div>
+        <div className="cf-empty cf-empty--page"><h2>No decisions yet</h2><p>Once you submit, the schools you’re waiting on show here with the dates they’re expected to answer.</p><div><a className="fg-btn fg-btn--secondary" href="#progress">See your applications</a></div></div>
       ) : null}
     </div>
   );

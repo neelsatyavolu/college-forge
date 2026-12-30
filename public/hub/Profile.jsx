@@ -1,6 +1,5 @@
-const { StatCard, Badge, VerdictBadge, Tile, Button } = window.CollegeForgeDesignSystem_e95e63;
+const { StatCard, Badge, Tile, Button } = window.CollegeForgeDesignSystem_e95e63;
 
-const LEVEL_TONE = { National: "top", International: "top", State: "good", School: "neutral" };
 const DESC_LIMIT = 150;
 const MAX_ACT = 10;
 const MAX_HON = 5;
@@ -9,8 +8,8 @@ function Field({ label, value }) {
   const empty = value === undefined || value === null || value === "" || value === "—" || value === " · Class of ";
   return (
     <div>
-      <div style={{ fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "1.2px", color: "var(--muted)", marginBottom: 3 }}>{label}</div>
-      <div style={{ fontSize: 14, color: empty ? "var(--muted-soft)" : "var(--ink)" }}>{empty ? "—" : value}</div>
+      <div style={{ fontSize: 13, fontWeight: 500, color: "var(--mute)", marginBottom: 3 }}>{label}</div>
+      <div style={{ fontSize: 14, color: empty ? "var(--mute)" : "var(--ink)" }}>{empty ? "—" : value}</div>
     </div>
   );
 }
@@ -19,10 +18,9 @@ function Input({ label, value, onChange, placeholder, type = "text", min, max, s
   const hintId = React.useId();
   return (
     <label style={{ display: "block" }}>
-      <div style={{ fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "1.2px", color: "var(--muted)", marginBottom: 4 }}>{label}</div>
-      <input type={type} inputMode={inputMode} aria-describedby={hint ? hintId : undefined} min={min} max={max} step={step} value={value ?? ""} onChange={(e) => onChange(e.target.value)} placeholder={placeholder || ""}
-        style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: "var(--radius-sm)", border: "1px solid var(--hairline)", background: "var(--canvas)", color: "var(--ink)", fontSize: 14 }} />
-      {hint ? <span id={hintId} style={{ display: "block", marginTop: 4, fontSize: 12, color: "var(--muted)" }}>{hint}</span> : null}
+      <div style={{ fontSize: 13, fontWeight: 500, color: "var(--mute)", marginBottom: 4 }}>{label}</div>
+      <input type={type} inputMode={inputMode} aria-describedby={hint ? hintId : undefined} min={min} max={max} step={step} value={value ?? ""} onChange={(e) => onChange(e.target.value)} placeholder={placeholder || ""} style={{ width: "100%" }} />
+      {hint ? <span id={hintId} style={{ display: "block", marginTop: 4, fontSize: 13, color: "var(--mute)" }}>{hint}</span> : null}
     </label>
   );
 }
@@ -30,9 +28,8 @@ function Input({ label, value, onChange, placeholder, type = "text", min, max, s
 function Choice({ label, value, onChange, options }) {
   return (
     <label style={{ display: "block" }}>
-      <div style={{ fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "1.2px", color: "var(--muted)", marginBottom: 4 }}>{label}</div>
-      <select value={value} onChange={(e) => onChange(e.target.value)}
-        style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: "var(--radius-sm)", border: "1px solid var(--hairline)", background: "var(--canvas)", color: "var(--ink)", fontSize: 14, fontFamily: "var(--font-body)" }}>
+      <div style={{ fontSize: 13, fontWeight: 500, color: "var(--mute)", marginBottom: 4 }}>{label}</div>
+      <select value={value} onChange={(e) => onChange(e.target.value)} style={{ width: "100%" }}>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
     </label>
@@ -46,15 +43,14 @@ const editorGrid = { display: "grid", gridTemplateColumns: "repeat(auto-fit, min
 function TextInput({ label, value, onChange, hint, rows = 3 }) {
   return <label style={{ display: "block", fontSize: 13, color: "var(--body)" }}>
     <span style={{ display: "block", marginBottom: 6 }}>{label}</span>
-    <textarea value={value || ""} onChange={(e) => onChange(e.target.value)} rows={rows}
-      style={{ width: "100%", boxSizing: "border-box", resize: "vertical", padding: 10, borderRadius: "var(--radius-sm)", border: "1px solid var(--hairline)", background: "var(--canvas)", color: "var(--ink)", font: "inherit" }} />
-    {hint ? <span style={{ display: "block", color: "var(--muted)", fontSize: 12, marginTop: 4 }}>{hint}</span> : null}
+    <textarea value={value || ""} onChange={(e) => onChange(e.target.value)} rows={rows} style={{ width: "100%", resize: "vertical" }} />
+    {hint ? <span style={{ display: "block", color: "var(--mute)", fontSize: 13, marginTop: 4 }}>{hint}</span> : null}
   </label>;
 }
 
 function EditorItem({ title, children, onRemove, actions }) {
-  return <fieldset style={{ minWidth: 0, margin: 0, padding: 16, border: "1px solid var(--hairline)", borderRadius: "var(--radius-md)", display: "grid", gap: 12 }}>
-    <legend style={{ padding: "0 6px", fontSize: 14, fontWeight: 600, color: "var(--ink)" }}>{title}</legend>
+  return <fieldset className="fg-item">
+    <legend>{title}</legend>
     {children}
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{actions}<Button size="sm" variant="secondary" onClick={onRemove}>Remove {title.toLowerCase()}</Button></div>
   </fieldset>;
@@ -62,12 +58,12 @@ function EditorItem({ title, children, onRemove, actions }) {
 
 function Panel({ title, action, children }) {
   return (
-    <section style={{ background: "var(--canvas)", border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", overflow: "hidden" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "14px 20px", borderBottom: "1px solid var(--hairline)", background: "var(--surface-soft)" }}>
-        <h2 className="cf-display" style={{ margin: 0, fontSize: 20, color: "var(--ink)" }}>{title}</h2>
+    <section className="fg-block">
+      <div className="fg-block__head">
+        <h2>{title}</h2>
         {action}
       </div>
-      <div style={{ padding: 20 }}>{children}</div>
+      <div className="fg-block__body">{children}</div>
     </section>
   );
 }
@@ -76,34 +72,34 @@ function ActivityRow({ a }) {
   const [open, setOpen] = React.useState(a.rank === 1);
   const over = (a.desc || "").length > DESC_LIMIT;
   return (
-    <div style={{ borderTop: a.rank === 1 ? "none" : "1px solid var(--hairline-soft)" }}>
+    <div style={{ borderTop: a.rank === 1 ? "none" : "1px solid var(--line)" }}>
       <button type="button" className="cf-activity-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)} style={{ width: "100%", textAlign: "left", cursor: "pointer", background: "none", border: "none", padding: "14px 0", display: "flex", gap: 14, alignItems: "flex-start" }}>
-        <span className="cf-nums" style={{ flexShrink: 0, width: 26, height: 26, borderRadius: "var(--radius-pill)", background: "var(--surface-card)", color: "var(--ink)", display: "grid", placeItems: "center", fontFamily: "var(--font-mono)", fontSize: 12, marginTop: 2 }}>{a.rank}</span>
+        <span className="cf-nums" style={{ flexShrink: 0, width: 26, height: 26, borderRadius: "var(--r-pill)", background: "var(--raised)", color: "var(--ink)", display: "grid", placeItems: "center", fontSize: 13, marginTop: 2 }}>{a.rank}</span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span className="cf-display" style={{ fontSize: 18, color: "var(--ink)" }}>{a.name}</span>
+            <span className="cf-display" style={{ fontSize: 15, color: "var(--ink)" }}>{a.name}</span>
             {a.college ? <Badge variant="teal">Continue in college</Badge> : null}
             {over ? <Badge variant="coral" uppercase>Over 150 chars</Badge> : null}
           </span>
           {[a.type, a.role, a.years].some(Boolean) ? (
-            <span style={{ display: "block", fontSize: 13, color: "var(--muted)", marginTop: 2 }}>{[a.type, a.role, a.years].filter(Boolean).join(" · ")}</span>
+            <span style={{ display: "block", fontSize: 13, color: "var(--mute)", marginTop: 2 }}>{[a.type, a.role, a.years].filter(Boolean).join(" · ")}</span>
           ) : null}
         </span>
         {a.hpw || a.wpy ? (
-          <span className="cf-nums" style={{ flexShrink: 0, fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--muted)", marginTop: 4 }}>{[a.hpw ? `${a.hpw} hr/wk` : "", a.wpy ? `${a.wpy} wk/yr` : ""].filter(Boolean).join(" · ")}</span>
+          <span className="cf-nums" style={{ flexShrink: 0, fontFamily: "var(--font)", fontSize: 13, color: "var(--mute)", marginTop: 4 }}>{[a.hpw ? `${a.hpw} hr/wk` : "", a.wpy ? `${a.wpy} wk/yr` : ""].filter(Boolean).join(" · ")}</span>
         ) : null}
-        <span aria-hidden style={{ flexShrink: 0, color: "var(--muted-soft)", marginTop: 3, transform: open ? "rotate(90deg)" : "none", transition: "transform 140ms ease" }}>›</span>
+        <span aria-hidden style={{ flexShrink: 0, color: "var(--mute)", marginTop: 3, transform: open ? "rotate(90deg)" : "none", transition: "transform 140ms ease" }}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m5.5 3.5 3.5 3.5-3.5 3.5" /></svg></span>
       </button>
       {open ? (
         <div style={{ padding: "0 0 16px 40px" }}>
           <p style={{ margin: "0 0 6px", fontSize: 14, color: "var(--body)", lineHeight: 1.55 }}>{a.desc}</p>
-          <div className="cf-nums" style={{ fontSize: 11, color: over ? "var(--error)" : "var(--muted-soft)", marginBottom: 10 }}>
+          <div className="cf-nums" style={{ fontSize: 13, color: over ? "var(--bad)" : "var(--mute)", marginBottom: 10 }}>
             {(a.desc || "").length}/{DESC_LIMIT} chars (Common App limit)
           </div>
           <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
             {(a.bullets || []).map((b, i) => (
               <li key={i} style={{ display: "flex", gap: 8, fontSize: 13.5, color: "var(--body)", lineHeight: 1.5 }}>
-                <span style={{ color: "var(--coral)", flexShrink: 0 }}>→</span><span>{b}</span>
+                <span aria-hidden="true" style={{ color: "var(--faint)", flexShrink: 0 }}>•</span><span>{b}</span>
               </li>
             ))}
           </ul>
@@ -374,12 +370,12 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
               <Button size="sm" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save"}</Button>
             </>
           )}
-          <Button variant="secondary" size="sm" onClick={onAsk}>Copilot ✱</Button>
+          <Button variant="secondary" size="sm" onClick={onAsk}>Copilot</Button>
         </div>
       </header>
 
-      {err ? <div role="alert" style={{ marginBottom: 16, padding: 12, borderRadius: "var(--radius-md)", background: "color-mix(in srgb, var(--error) 12%, transparent)", color: "var(--error)", fontSize: 13 }}>{err}</div> : null}
-      <div role="status" aria-live="polite" style={{ fontSize: 13, color: "var(--success)", marginBottom: saved ? 16 : 0 }}>{saved}</div>
+      {err ? <div role="alert" className="fg-alert is-bad">{err}</div> : null}
+      <div role="status" aria-live="polite" style={{ fontSize: 13, color: "var(--good)", marginBottom: saved ? 16 : 0 }}>{saved}</div>
 
       {editing && draft ? (
         <div ref={editorRef} style={{ display: "grid", gap: 16, marginBottom: 28, scrollMarginTop: 16 }}>
@@ -397,7 +393,7 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
               <Input label="ACT" inputMode="numeric" placeholder="31" hint="Optional · Whole number, 1–36" value={draft.act} onChange={(v) => setDraft((d) => ({ ...d, act: v }))} />
               <Input label="SAT note" value={draft.satNote} onChange={(v) => setDraft((d) => ({ ...d, satNote: v }))} />
             </div>
-            <label style={{ display: "block", marginTop: 12, fontSize: 13, color: "var(--body)" }}><input type="checkbox" checked={testOptional} onChange={(e) => setDraft((d) => ({ ...d, satNote: withTestOptional(d.satNote, e.target.checked) }))} /> I'm applying test optional and not sending scores</label>
+            <label className="fg-check" style={{ marginTop: 14 }}><input type="checkbox" checked={testOptional} onChange={(e) => setDraft((d) => ({ ...d, satNote: withTestOptional(d.satNote, e.target.checked) }))} /> I'm applying test optional and not sending scores</label>
           </Panel> : null}
           {shows("applicant") ? <Panel title="Applicant">
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 12 }}>
@@ -415,7 +411,7 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
             </div>
           </Panel> : null}
           {shows("activities") ? <Panel title={`Activities · ${draft.activities.length}/${MAX_ACT}`}>
-            <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>Start with what matters most to you. Use the arrows to set your application order.</p>
+            <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--mute)" }}>Start with what matters most to you. Use the arrows to set your application order.</p>
             <div style={{ display: "grid", gap: 16 }}>
               {draft.activities.map((activity, index) => <EditorItem key={index} title={`Activity ${index + 1}`} onRemove={() => removeItem("activities", index)} actions={<>
                 <Button size="sm" variant="secondary" disabled={index === 0} onClick={() => moveActivity(index, -1)}>Move up</Button>
@@ -428,7 +424,7 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
                 </div>
                 <TextInput label="Short description" value={activity.desc} onChange={(value) => updateItem("activities", index, "desc", value)} hint={`${(activity.desc || "").length}/${DESC_LIMIT} characters for Common App`} />
                 <TextInput label="Additional accomplishments" value={(activity.bullets || []).join("\n")} onChange={(value) => updateItem("activities", index, "bullets", value.split("\n"))} hint="One accomplishment per line. Keep details here while refining your short description." />
-                <label style={{ fontSize: 13, color: "var(--body)" }}><input type="checkbox" checked={!!activity.college} onChange={(e) => updateItem("activities", index, "college", e.target.checked)} /> I plan to continue this in college</label>
+                <label className="fg-check"><input type="checkbox" checked={!!activity.college} onChange={(e) => updateItem("activities", index, "college", e.target.checked)} /> I plan to continue this in college</label>
               </EditorItem>)}
               <div><Button size="sm" variant="secondary" disabled={draft.activities.length >= MAX_ACT} onClick={() => setDraft((d) => ({ ...d, activities: [...d.activities, { name: "", type: "", role: "", desc: "", bullets: [] }] }))}>+ Add activity</Button></div>
             </div>
@@ -441,13 +437,13 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
                   <Input label="Recognition level" placeholder="School, regional, state, national…" value={honor.level} onChange={(value) => updateItem("honors", index, "level", value)} />
                   <Input label="Year / grade received" value={honor.year} onChange={(value) => updateItem("honors", index, "year", value)} />
                 </div>
-                <label style={{ fontSize: 13, color: "var(--body)" }}><input type="checkbox" checked={!!honor.top} onChange={(e) => updateItem("honors", index, "top", e.target.checked)} /> Highlight this honor</label>
+                <label className="fg-check"><input type="checkbox" checked={!!honor.top} onChange={(e) => updateItem("honors", index, "top", e.target.checked)} /> Highlight this honor</label>
               </EditorItem>)}
               <div><Button size="sm" variant="secondary" disabled={draft.honors.length >= MAX_HON} onClick={() => setDraft((d) => ({ ...d, honors: [...d.honors, { title: "", level: "", year: "", top: false }] }))}>+ Add honor</Button></div>
             </div>
           </Panel> : null}
           {shows("aps") ? <Panel title="AP exam scores">
-            <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>Add completed exams here. Put planned AP classes in coursework below.</p>
+            <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--mute)" }}>Add completed exams here. Put planned AP classes in coursework below.</p>
             <div style={{ display: "grid", gap: 16 }}>
               {draft.aps.map((ap, index) => <EditorItem key={index} title={`AP exam ${index + 1}`} onRemove={() => removeItem("aps", index)}>
                 <div style={editorGrid}>
@@ -459,7 +455,7 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
             </div>
           </Panel> : null}
           {shows("transcript") ? <Panel title="Transcript">
-            <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>Every high school class with its grade, as your transcript shows it. Use one row per class per term when your school grades by semester. Leave the grade blank while a class is in progress.</p>
+            <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--mute)" }}>Every high school class with its grade, as your transcript shows it. Use one row per class per term when your school grades by semester. Leave the grade blank while a class is in progress.</p>
             <div style={{ maxWidth: 360, marginBottom: 16 }}>
               <Choice label="How your school's GPA counts + and −" value={draft.gpaMethod} onChange={(value) => setDraft((d) => ({ ...d, gpaMethod: value }))} options={GPA_METHODS} />
             </div>
@@ -477,7 +473,7 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
             </div>
           </Panel> : null}
           {shows("college") ? <Panel title="College courses (dual enrollment)">
-            <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>Classes you took at a college during high school, as your college transcript shows them. Leave the grade blank while a class is in progress. These stay out of your high school GPA.</p>
+            <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--mute)" }}>Classes you took at a college during high school, as your college transcript shows them. Leave the grade blank while a class is in progress. These stay out of your high school GPA.</p>
             <div style={{ display: "grid", gap: 16 }}>
               {draft.dual.map((c, index) => <EditorItem key={index} title={`College course ${index + 1}`} onRemove={() => removeItem("dual", index)}>
                 <div style={editorGrid}>
@@ -499,21 +495,19 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
           <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <Button onClick={save} disabled={busy}>{busy ? "Saving…" : editing === "all" ? "Save profile" : "Save section"}</Button>
             <Button variant="secondary" onClick={() => setEditing(null)} disabled={busy}>Cancel</Button>
-            {err ? <span role="alert" style={{ color: "var(--error)", fontSize: 13 }}>{err}</span> : <span style={{ color: "var(--muted)", fontSize: 13 }}>Only the fields shown here are saved.</span>}
+            {err ? <span role="alert" style={{ color: "var(--bad)", fontSize: 13 }}>{err}</span> : <span style={{ color: "var(--mute)", fontSize: 13 }}>Only the fields shown here are saved.</span>}
           </div>
         </div>
       ) : null}
 
-      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
-        <EditButton section="academics" label="grades and test scores" onEdit={startEdit} disabled={busy || !!editing} />
-      </div>
-      <section className="cf-grid-4 cf-profile-stats cf-nums" style={{ marginBottom: 24 }}>
+      <section className="cf-profile-stats cf-nums">
         {data.applicant.gpaWeighted || !data.applicant.gpaUnweighted
           ? <StatCard label="Weighted GPA" value={data.applicant.gpaWeighted || "—"} hint={`${data.applicant.gpaUnweighted || "—"} unweighted`} />
           : <StatCard label="Unweighted GPA" value={data.applicant.gpaUnweighted} hint="no weighted GPA on file" />}
         <StatCard label="SAT" value={p.testing.sat || "—"} hint={[blankStat(p.testing.act) ? `ACT ${p.testing.act}` : "", p.testing.satNote || (blankStat(p.testing.act) ? "" : "from testing")].filter(Boolean).join(" · ")} variant="cream" />
         <StatCard label="AP exams" value={String(p.testing.aps.length)} hint={p.testing.aps.length ? p.testing.aps.map((x) => x.score).join(" · ") : "none yet"} />
         <StatCard label="Honors" value={String(p.honors.length)} hint={`${topHonors} top · max ${MAX_HON} on the Common App`} />
+        <EditButton section="academics" label="grades and test scores" onEdit={startEdit} disabled={busy || !!editing} />
       </section>
       {GPA_YEARS.some(([y]) => (data.applicant.gpaByYear || {})[y]) ? (
         <p className="cf-help cf-nums" style={{ margin: "-12px 0 24px", color: "var(--body)" }}>
@@ -529,25 +523,25 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
 
       <div className="cf-grid-profile">
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <Panel title={`Activities (${p.activities.length}/${MAX_ACT})`} action={<div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}><Badge variant="cream" uppercase>Common App order</Badge><EditButton section="activities" label="activities" onEdit={startEdit} disabled={busy || !!editing} /></div>}>
+          <Panel title={`Activities (${p.activities.length}/${MAX_ACT})`} action={<div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}><span className="cf-help">Common App order</span><EditButton section="activities" label="activities" onEdit={startEdit} disabled={busy || !!editing} /></div>}>
             {p.activities.length === 0 ? (
-              <div className="cf-empty-soft" style={{ border: "none", background: "transparent", padding: 0 }}>No activities yet — upload a resume or use Edit / copilot.</div>
+              <div className="cf-help">No activities yet. Upload a resume, add them with Edit, or ask the copilot.</div>
             ) : p.activities.map((act) => <ActivityRow key={act.rank + act.name} a={act} />)}
           </Panel>
 
           <Panel title={`Honors & awards (${p.honors.length}/${MAX_HON})`} action={<EditButton section="honors" label="honors" onEdit={startEdit} disabled={busy || !!editing} />}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div>
               {p.honors.length === 0 ? (
-                <div className="cf-empty-soft" style={{ border: "none", background: "transparent", padding: 0 }}>No honors yet.</div>
+                <div className="cf-help">No honors yet.</div>
               ) : p.honors.map((h, i) => (
-                <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "10px 12px", borderRadius: "var(--radius-md)", border: "1px solid var(--hairline)", background: h.top ? "color-mix(in srgb, var(--coral) 4%, transparent)" : "var(--canvas)" }}>
+                <div key={i} className="fg-row">
                   <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                    <span style={{ color: h.top ? "var(--accent-amber)" : "var(--hairline)", flexShrink: 0 }}>★</span>
+                    <span role="img" aria-label={h.top ? "Highlighted" : "Not highlighted"} style={{ color: h.top ? "var(--ink)" : "var(--mute)", flexShrink: 0 }}>★</span>
                     <span style={{ fontSize: 14, color: "var(--ink)" }}>{h.title}</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-                    <span className="cf-nums" style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--muted)" }}>{h.year}</span>
-                    <VerdictBadge tone={LEVEL_TONE[h.level] || "neutral"}>{h.level}</VerdictBadge>
+                    <span className="cf-nums" style={{ fontFamily: "var(--font)", fontSize: 13, color: "var(--mute)" }}>{h.year}</span>
+                    {h.level ? <Badge>{h.level}</Badge> : null}
                   </div>
                 </div>
               ))}
@@ -577,7 +571,7 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
               </div>
             ) : null}
             {p.testing.aps.length === 0 ? (
-              <div className="cf-empty-soft" style={{ border: "none", background: "transparent", padding: 0 }}>No AP scores yet.</div>
+              <div className="cf-help">No AP scores yet.</div>
             ) : (
               <div className="cf-nums" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                 {p.testing.aps.map((ap, i) => <Tile key={i} label={ap.course} value={ap.score} />)}
@@ -589,12 +583,12 @@ function Profile({ data, onAsk, onWorkspaceChange, onRevisit }) {
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {[["Honors", p.coursework.honors], ["AP", p.coursework.aps], ["Senior (planned)", p.coursework.senior]].map(([label, list]) => (
                 <div key={label}>
-                  <div style={{ fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "1.2px", color: "var(--muted)", marginBottom: 6 }}>{label}</div>
+                  <div style={{ fontSize: 13, fontWeight: 500, color: "var(--mute)", marginBottom: 6 }}>{label}</div>
                   {(list || []).length === 0 ? (
-                    <div style={{ fontSize: 13, color: "var(--muted-soft)" }}>—</div>
+                    <div style={{ fontSize: 13, color: "var(--mute)" }}>—</div>
                   ) : (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                      {(list || []).map((c) => <span key={c} style={{ fontSize: 12.5, padding: "3px 9px", background: "var(--surface-card)", borderRadius: "var(--radius-xs)", color: "var(--ink)" }}>{c}</span>)}
+                      {(list || []).map((c) => <span key={c} className="fg-chip">{c}</span>)}
                     </div>
                   )}
                 </div>
@@ -614,19 +608,19 @@ function CollegeCourses({ list, action }) {
   return (
     <Panel title="College courses" action={action}>
       {list.length === 0 ? (
-        <div className="cf-empty-soft" style={{ border: "none", background: "transparent", padding: 0 }}>Taking classes at a community college or university during high school (dual enrollment)? Add them with Edit, or upload your college transcript and ask the copilot to read it.</div>
+        <div className="cf-help">Taking classes at a community college or university during high school (dual enrollment)? Add them with Edit, or upload your college transcript and ask the copilot to read it.</div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <div className="cf-nums" style={{ fontSize: 12.5, color: "var(--muted)" }}>
+          <div className="cf-nums" style={{ fontSize: 13, color: "var(--mute)" }}>
             {list.length} course{list.length === 1 ? "" : "s"}{units ? ` · ${Math.round(units * 10) / 10} units` : ""}{gpa ? ` · college GPA ${gpa}` : ""}
           </div>
           {list.map((c, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, padding: "8px 0", borderTop: i ? "1px solid var(--hairline)" : "none" }}>
+            <div key={i} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, padding: "8px 0", borderTop: i ? "1px solid var(--line)" : "none" }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 14, color: "var(--ink)" }}>{c.course}</div>
-                <div style={{ fontSize: 12, color: "var(--muted)" }}>{[c.college, c.term].filter(Boolean).join(" · ")}</div>
+                <div style={{ fontSize: 13, color: "var(--mute)" }}>{[c.college, c.term].filter(Boolean).join(" · ")}</div>
               </div>
-              <div className="cf-nums" style={{ fontFamily: "var(--font-mono)", fontSize: 12.5, color: c.grade ? "var(--ink)" : "var(--muted)", flexShrink: 0 }}>
+              <div className="cf-nums" style={{ fontFamily: "var(--font)", fontSize: 13, color: c.grade ? "var(--ink)" : "var(--mute)", flexShrink: 0 }}>
                 {c.grade || "in progress"}{c.units ? ` · ${c.units} units` : ""}
               </div>
             </div>
@@ -644,10 +638,10 @@ function Transcript({ list, method, action }) {
   return (
     <Panel title="Transcript" action={action}>
       {list.length === 0 ? (
-        <div className="cf-empty-soft" style={{ border: "none", background: "transparent", padding: 0 }}>Add your high school classes and grades with Edit, or upload your transcript and ask the copilot to read it. The copilot and your chance estimates use them.</div>
+        <div className="cf-help">Add your high school classes and grades with Edit, or upload your transcript and ask the copilot to read it. The copilot and your chance estimates use them.</div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div className="cf-nums" style={{ fontSize: 12.5, color: "var(--muted)" }}>
+          <div className="cf-nums" style={{ fontSize: 13, color: "var(--mute)" }}>
             {list.length} class{list.length === 1 ? "" : "es"}{counts.map(([label, n]) => ` · ${n} ${label}`).join("")}{gpa ? ` · ${gpa} unweighted from these grades${method === "letter_only" ? ", whole letters (A- = 4.0)" : ""}` : ""}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "20px 24px", alignItems: "start" }}>
@@ -655,19 +649,19 @@ function Transcript({ list, method, action }) {
               const yearGpa = hsGpa(cs, method);
               return (
                 <div key={y}>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: "1.2px", color: "var(--muted)", paddingBottom: 6, borderBottom: "1px solid var(--hairline)" }}>
-                    <span>{label}</span>{yearGpa ? <span className="cf-nums" style={{ fontFamily: "var(--font-mono)" }}>{yearGpa}</span> : null}
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, fontWeight: 500, color: "var(--mute)", paddingBottom: 6, borderBottom: "1px solid var(--line)" }}>
+                    <span>{label}</span>{yearGpa ? <span className="cf-nums" style={{ fontFamily: "var(--font)" }}>{yearGpa}</span> : null}
                   </div>
                   {cs.map((c, i) => {
                     // "AP Calculus BC" already says AP; tag the level only when the name doesn't.
                     const tag = HS_LEVEL_TAG[c.level] && !c.course.toLowerCase().includes(HS_LEVEL_TAG[c.level].toLowerCase()) ? HS_LEVEL_TAG[c.level] : "";
                     return (
-                    <div key={i} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: i ? "1px solid var(--hairline)" : "none" }}>
+                    <div key={i} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: i ? "1px solid var(--line)" : "none" }}>
                       <div style={{ minWidth: 0, fontSize: 13.5, color: "var(--ink)" }}>
                         {c.course}
-                        {tag || c.term ? <span style={{ fontSize: 12, color: "var(--muted)" }}>{" · " + [tag, c.term].filter(Boolean).join(" · ")}</span> : null}
+                        {tag || c.term ? <span style={{ fontSize: 13, color: "var(--mute)" }}>{" · " + [tag, c.term].filter(Boolean).join(" · ")}</span> : null}
                       </div>
-                      <div className="cf-nums" style={{ fontFamily: "var(--font-mono)", fontSize: 12.5, color: c.grade ? "var(--ink)" : "var(--muted)", flexShrink: 0 }}>{c.grade || "in progress"}</div>
+                      <div className="cf-nums" style={{ fontFamily: "var(--font)", fontSize: 13, color: c.grade ? "var(--ink)" : "var(--mute)", flexShrink: 0 }}>{c.grade || "in progress"}</div>
                     </div>
                     );
                   })}

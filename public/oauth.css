@@ -1,24 +1,38 @@
-/* /oauth/authorize — the consent page assistants send people to. Built on /styles.css tokens. */
-:root { color-scheme: light dark; --coral: #a84f35; --coral-active: #843b26; --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-@media (prefers-color-scheme: dark) {
-  :root { --canvas: #181715; --ink: #faf9f5; --body: #d6d2c8; --muted: #a09d96; --hairline: #34312c; --surface-soft: #1f1e1b; --coral: #e8a080; --coral-active: #f1b89e; --on-primary: #181715; }
-}
-html, body { margin: 0; min-height: 100%; background: var(--canvas); color: var(--ink); font-family: "DM Sans", var(--font-sans); }
-.oa { min-height: 100vh; box-sizing: border-box; display: grid; align-content: center; gap: 20px; width: min(520px, 100% - 32px); margin-inline: auto; padding-block: 48px; }
-.oa__brand { margin: 0; font: 500 22px/1 var(--font-display); color: var(--ink); }
-.oa__brand::before { content: "✱"; color: var(--coral); margin-right: 8px; }
-.oa h1 { margin: 0; font: 500 clamp(32px, 6vw, 44px)/1.08 var(--font-display); letter-spacing: -0.6px; text-wrap: balance; }
-.oa__lede { margin: 0; font-size: 16px; line-height: 1.6; color: var(--body); }
-.oa__list { margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
-.oa__list > div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--hairline); }
-.oa__list dt { font-size: 13px; font-weight: 500; color: var(--muted); }
-.oa__list dd { margin: 0; font-size: 15px; line-height: 1.55; color: var(--body); }
-.oa__list code { font-family: var(--font-mono); font-size: 14px; color: var(--ink); }
-.oa__actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.oa__btn { min-height: 48px; padding: 0 24px; border-radius: 8px; border: 1px solid var(--hairline); background: var(--canvas); color: var(--ink); font: 500 16px/1 "DM Sans", var(--font-sans); cursor: pointer; transition: background 140ms, border-color 140ms; }
-.oa__btn:hover { border-color: var(--muted); }
-.oa__btn--primary { background: var(--coral); border-color: var(--coral); color: var(--on-primary); }
-.oa__btn--primary:hover { background: var(--coral-active); border-color: var(--coral-active); }
-.oa__btn:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; }
-::selection { background: color-mix(in srgb, var(--coral) 28%, transparent); }
-@media (max-width: 480px) { .oa__list > div { grid-template-columns: 1fr; gap: 4px; } .oa__btn { flex: 1; } }
+/* The consent page assistants send people to, the parent invite, and the two bookmark windows (Maia import, scattergram
+   connect). Built on /styles.css, in the theme saved in this browser. */
+body { margin: 0; min-height: 100%; background: var(--canvas); color: var(--ink); font-family: var(--font); }
+.oa { box-sizing: border-box; display: grid; align-content: center; gap: 20px; width: min(520px, 100% - 40px); min-height: 100vh; min-height: 100dvh; margin-inline: auto; padding-block: 40px; }
+.oa__brand { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font: 600 18px/1 var(--font); letter-spacing: -.01em; }
+.oa__brand::before { content: ""; width: 22px; height: 22px; background: currentColor; mask: url(/assets/brand.svg) center / contain no-repeat; }
+.oa h1 { margin: 0; font: 600 28px/1.15 var(--font); letter-spacing: -.025em; overflow-wrap: anywhere; text-wrap: balance; }
+.oa__lede { margin: 0; color: var(--body); font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
+.oa__list { margin: 4px 0; padding: 0; }
+.oa__list > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.oa__list dt { color: var(--mute); font-size: 14px; line-height: 1.55; }
+.oa__list dd { margin: 0; color: var(--body); font-size: 15px; line-height: 1.55; }
+.oa__list code { color: var(--ink); font: 400 14px var(--mono); overflow-wrap: anywhere; }
+.oa__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.oa__btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; color: var(--ink); background: var(--raised); border: 0; border-radius: var(--r); font: 600 15px/1 var(--font); text-decoration: none; cursor: pointer; transition: background 150ms, opacity 150ms; }
+.oa__btn:hover { background: var(--line-strong); }
+.oa__btn--primary, .oa__btn--primary:hover { color: var(--canvas); background: var(--ink); }
+.oa__btn--primary:hover { opacity: .88; }
+.oa__btn[hidden] { display: none; }
+
+/* The bookmark windows */
+.oa--window { align-content: start; gap: 14px; padding-block: 24px; }
+.oa--window h1 { font-size: 24px; }
+.oa--window p { margin: 0; color: var(--body); font-size: 15px; line-height: 1.55; }
+.oa--window .muted { color: var(--mute); font-size: 13px; }
+.oa--window .bar { height: 6px; overflow: hidden; background: var(--raised); border-radius: 6px; }
+.oa--window .bar > span { display: block; width: 0; height: 100%; background: var(--ink); border-radius: 6px; transition: width 200ms; }
+.oa--window .status { min-height: 21px; font-size: 15px; font-weight: 500; }
+.oa--window .status.error, .oa--window .error { color: var(--bad); }
+.oa--window ul { margin: 0; padding-left: 18px; color: var(--mute); font-size: 13px; }
+.oa--window pre { max-height: 240px; margin: 8px 0 0; padding: 12px; overflow: auto; color: var(--body); background: var(--plane); border-radius: var(--r); font: 400 12px/1.5 var(--mono); white-space: pre-wrap; }
+.oa--window .lookup label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+.oa--window .lookup input { box-sizing: border-box; width: 100%; min-height: 44px; }
+.oa--window .results { margin-top: 6px; padding: 0; list-style: none; }
+.oa--window .results button { display: block; width: 100%; padding: 11px 10px; color: var(--ink); background: none; border: 0; border-radius: var(--r); font: 500 14px/1.4 var(--font); text-align: left; cursor: pointer; }
+.oa--window .results button:hover { background: var(--plane); }
+.oa--window [hidden] { display: none !important; }
+@media (max-width: 480px) { .oa__list > div { grid-template-columns: 1fr; gap: 2px; } .oa__actions .oa__btn { flex: 1 1 auto; } }

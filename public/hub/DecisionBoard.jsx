@@ -42,7 +42,7 @@ function AidOfferEditor({ school, onSaved, onCancel }) {
       {field("loans", "Loans per year", "Federal and school loans", true)}
       {field("workStudy", "Work-study per year", "", true)}
       {field("notes", "Notes", "Conditions, renewal rules")}
-      {error ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>{error}</p> : null}
+      {error ? <p role="alert" className="cf-help" style={{ color: "var(--bad)" }}>{error}</p> : null}
       <div className="cf-row-actions">
         <Button size="sm" disabled={busy} onClick={() => save(false)}>Save offer</Button>
         {school.aidOffer ? <Button size="sm" variant="secondary" disabled={busy} onClick={() => save(true)}>Remove</Button> : null}
@@ -113,7 +113,7 @@ function BoardPriorities({ board, onBoard }) {
           </div>
         ))}
       </div>
-      {error ? <p role="alert" className="cf-help" style={{ color: "var(--error)" }}>{error}</p> : null}
+      {error ? <p role="alert" className="cf-help" style={{ color: "var(--bad)" }}>{error}</p> : null}
     </section>
   );
 }
@@ -241,7 +241,7 @@ function DecisionBoard({ tracker, onTrackerChange, needAid }) {
       </header>
       {error ? <div role="alert" className="cf-notice">{error}</div> : null}
       {!board && !error ? <p className="cf-help" role="status">Loading your offers…</p> : null}
-      {board && !schools.length ? <div className="cf-empty">No offers yet. When you record an admission on <a href="#decisions">Decisions</a>, the school shows up here.</div> : null}
+      {board && !schools.length ? <div className="cf-empty cf-empty--page"><h2>No offers yet</h2><p>When you open or record an admission, the school shows up here with its cost and how it fits what matters to you.</p><div><a className="fg-btn fg-btn--secondary" href="#decisions">Go to Decisions</a></div></div> : null}
 
       {offers.length ? <BoardPriorities board={board} onBoard={setBoard} /> : null}
       {offers.length ? (

@@ -40,20 +40,19 @@ function CoachEssay({ d, e, notes, onChange }) {
       <p className="cf-parent-prompt">{e.prompt}</p>
       <div className="cf-parent-draft">{draft.trim() ? draft : "No draft yet."}</div>
       {notes.map((n) => (
-        <div key={n.id} style={{ marginTop: 10, padding: "8px 12px", borderLeft: "2px solid var(--hairline)", fontSize: 13, lineHeight: 1.5, color: "var(--body)" }}>
+        <div key={n.id} className="fg-note" style={{ marginTop: 10 }}>
           <div style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{n.body}</div>
-          <div style={{ marginTop: 4, fontSize: 12, color: "var(--muted)" }}>
+          <div style={{ marginTop: 4, fontSize: 13, color: "var(--mute)" }}>
             {new Date(n.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })} ·{" "}
             <button type="button" className="cf-link-btn" disabled={busy} onClick={() => { if (window.confirm("Delete this comment?")) send({ action: "delete-note", noteId: n.id }); }}>Delete</button>
           </div>
         </div>
       ))}
       <form onSubmit={(ev) => { ev.preventDefault(); if (text.trim()) send({ action: "note", essayId: e.id, body: text.trim() }, () => setText("")); }} style={{ display: "grid", gap: 8, marginTop: 12 }}>
-        <textarea aria-label={`Comment on ${e.label}`} rows={3} maxLength={4000} value={text} onChange={(ev) => setText(ev.target.value)} placeholder="Leave a comment for your student on this essay"
-          style={{ width: "100%", boxSizing: "border-box", padding: 10, borderRadius: "var(--radius-sm)", border: "1px solid var(--hairline)", background: "var(--canvas)", color: "var(--ink)", fontSize: 14, fontFamily: "var(--font-body)" }} />
+        <textarea aria-label={`Comment on ${e.label}`} rows={3} maxLength={4000} value={text} onChange={(ev) => setText(ev.target.value)} placeholder="Leave a comment for your student on this essay" style={{ width: "100%" }} />
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <Button size="sm" type="submit" disabled={busy || !text.trim()}>{busy ? "Saving…" : "Post comment"}</Button>
-          {err ? <span role="alert" style={{ fontSize: 13, color: "var(--error)" }}>{err}</span> : null}
+          {err ? <span role="alert" style={{ fontSize: 13, color: "var(--bad)" }}>{err}</span> : null}
         </div>
       </form>
     </details>

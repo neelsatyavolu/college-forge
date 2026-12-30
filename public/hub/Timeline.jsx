@@ -59,7 +59,7 @@ function ThisWeek({ week, schedule, today, needsRound, nextAid }) {
       {needsRound ? (
         <p className="cf-tl-banner">
           <span><strong>{plural(needsRound, "school")}</strong> still need{needsRound === 1 ? "s" : ""} a round. Until you pick one, the plan aims for the earliest.</span>
-          <a href="#timeline/rounds">Pick rounds →</a>
+          <a href="#timeline/rounds">Pick rounds</a>
         </p>
       ) : null}
       <section className="cf-tl-week" aria-labelledby="tl-week">
@@ -162,7 +162,7 @@ function DatesList({ months, today }) {
   const todayRow = <li className="cf-tl-today" key="today"><span className="cf-nums">Today · {weekday(today)} {TL.shortDate(today)}</span></li>;
   return (
     <section aria-labelledby="tl-dates">
-      <div className="cf-section-heading"><h2 id="tl-dates">Dates</h2><a href="#share/calendar">Subscribe in your calendar →</a></div>
+      <div className="cf-section-heading"><h2 id="tl-dates">Dates</h2><a href="#share/calendar">Subscribe in your calendar</a></div>
       {pastCount || otherCount ? (
         <div className="cf-tl-filters">
           {pastCount ? <label><input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} /> Show past <span className="cf-nums">({pastCount})</span></label> : null}
@@ -207,7 +207,7 @@ function AidPanel({ aid, today, needAid, wantsMerit }) {
   const usedForms = DP.AID_FORMS.filter((f) => forms.some((e) => e.form.id === f.id));
   return (
     <section aria-labelledby="tl-aid">
-      <div className="cf-section-heading"><h2 id="tl-aid">{needAid ? "Financial aid" : "Scholarships"}</h2><a href="#track">Which forms each school needs →</a></div>
+      <div className="cf-section-heading"><h2 id="tl-aid">{needAid ? "Financial aid" : "Scholarships"}</h2><a href="#track">Which forms each school needs</a></div>
       {needAid ? (
         <div className="cf-tl-aid">
           <div className="cf-tl-aid__head"><h3>Aid forms</h3><span className="cf-nums">{plural(forms.length, "date")}</span></div>
@@ -292,7 +292,7 @@ function WritingPlan({ schedule, today }) {
   );
 }
 
-const NO_ESSAYS = "No essays to plan. Add schools on the shortlist, and their prompts will appear on the Essays tab and here.";
+const NO_ESSAYS = <div className="cf-empty cf-empty--page"><h2>Nothing to plan yet</h2><p>Add schools to your shortlist. Their prompts then appear on Essays, and the week-by-week plan starts here.</p><div><a className="fg-btn fg-btn--secondary" href="#shortlist">Go to your shortlist</a></div></div>;
 
 function Timeline({ data, tracker, hash, onWorkspaceChange }) {
   const today = tlToday();
@@ -318,11 +318,11 @@ function Timeline({ data, tracker, hash, onWorkspaceChange }) {
   if (current === "week") {
     panel = schedule.groups.length
       ? <ThisWeek week={schedule.thisWeek} schedule={schedule} today={today} needsRound={dates.needsRound.length} nextAid={upcomingAid[0] || null} />
-      : <div className="cf-empty">{NO_ESSAYS}</div>;
+      : NO_ESSAYS;
   } else if (current === "dates") {
-    panel = hasDates ? <DatesList months={dates.months} today={today} /> : <div className="cf-empty">No dates yet. Add schools to your list and their deadlines will show here.</div>;
+    panel = hasDates ? <DatesList months={dates.months} today={today} /> : <div className="cf-empty cf-empty--page"><h2>No dates yet</h2><p>Add schools to your list and their deadlines and decision dates show here.</p><div><a className="fg-btn fg-btn--secondary" href="#shortlist">Go to your shortlist</a></div></div>;
   } else if (current === "writing") {
-    panel = schedule.groups.length ? <WritingPlan schedule={schedule} today={today} /> : <div className="cf-empty">{NO_ESSAYS}</div>;
+    panel = schedule.groups.length ? <WritingPlan schedule={schedule} today={today} /> : NO_ESSAYS;
   } else if (current === "calendar") {
     panel = <window.cfTimelineViews.TimelineCalendar schedule={schedule} months={dates.months} today={today} />;
   } else if (current === "rounds") {

@@ -14,11 +14,11 @@
 <script>
   // Runs before first paint: no flash of the wrong theme.
   (function () {
-    var dark = false, accent = "blue";
+    var dark = false, accent = "yellow";
     try {
       dark = localStorage.getItem("cf.theme") === "dark";
       var saved = localStorage.getItem("cf.accent");
-      if (["purple", "teal", "rose", "amber"].includes(saved)) accent = saved;
+      if (["blue", "purple", "teal", "rose", "amber"].includes(saved)) accent = saved;
     } catch (e) {}
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     document.documentElement.setAttribute("data-accent", accent);
@@ -28,21 +28,20 @@
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-icon.png" />
 <link rel="stylesheet" href="../../styles.css" />
+<link rel="stylesheet" href="./shell.css" />
+<link rel="stylesheet" href="./chat.css" />
+<link rel="stylesheet" href="./onboarding.css" />
 <link rel="stylesheet" href="./workspace.css" />
 <link rel="stylesheet" href="./applications.css" />
+<link rel="stylesheet" href="./share.css" />
+<link rel="stylesheet" href="./essays.css" />
 <link rel="stylesheet" href="./timeline.css" />
 <link rel="stylesheet" href="./onboarding-chat.css" />
-<link rel="stylesheet" href="./quad.css" />
 <link rel="stylesheet" href="./forge-list.css" />
-<link rel="stylesheet" href="./quad-essays.css" />
 <link rel="stylesheet" href="./today.css" />
 <link rel="stylesheet" href="./family.css" />
 <style>
-  html, body { margin: 0; padding: 0; min-height: 100%; background: var(--canvas); }
   #root { min-height: 100vh; }
-  @keyframes cfbounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.5; } 40% { transform: translateY(-3px); opacity: 1; } }
-  *::-webkit-scrollbar { width: 10px; height: 10px; }
-  *::-webkit-scrollbar-thumb { background: var(--hairline); border-radius: 9999px; border: 3px solid var(--canvas); }
 </style>
 </head>
 <body>
@@ -65,6 +64,6 @@
 <script src="./today-plan.js"></script>
 <script src="./confetti.js"></script>
 <script src="./view-as.js"></script>
-<script src="./compiled/hub.js" data-hub-sources="AiChat.jsx Onboarding.jsx ChatTiles.jsx IntakeTile.jsx RoundsCheck.jsx OnboardingChat.jsx Recommendations.jsx Profile.jsx ExploreFilters.jsx ExploreNotes.jsx ExploreDetail.jsx Explore.jsx AiCheck.jsx Essays.jsx Shortlist.jsx SchoolDetail.jsx ScatterConnect.jsx Scattergrams.jsx AidBySchool.jsx AidEstimate.jsx LettersPanel.jsx Track.jsx CalendarOptions.jsx ShareExport.jsx Settings.jsx ApplicationParts.jsx EssaySchools.jsx EssayChoice.jsx ProgressView.jsx AddSchool.jsx TestingPlan.jsx InterestLog.jsx PortalOps.jsx Applications.jsx Progress.jsx TimelineViews.jsx Timeline.jsx DecisionLetter.jsx DecisionReveal.jsx Decisions.jsx DecisionBoard.jsx ForgeList.jsx RankList.jsx OfficialRankings.jsx SignIn.jsx CoachEssays.jsx ParentTabs.jsx ParentDashboard.jsx Today.jsx App.jsx"></script>
+<script src="./compiled/hub.js" data-hub-sources="motion.jsx Brand.jsx AiChat.jsx Onboarding.jsx ChatTiles.jsx IntakeTile.jsx RoundsCheck.jsx OnboardingChat.jsx Recommendations.jsx Profile.jsx ExploreFilters.jsx ExploreNotes.jsx ExploreDetail.jsx Explore.jsx AiCheck.jsx Essays.jsx Shortlist.jsx SchoolDetail.jsx ScatterConnect.jsx Scattergrams.jsx AidBySchool.jsx AidEstimate.jsx LettersPanel.jsx Track.jsx CalendarOptions.jsx ShareExport.jsx Settings.jsx ApplicationParts.jsx EssaySchools.jsx EssayChoice.jsx ProgressView.jsx AddSchool.jsx TestingPlan.jsx InterestLog.jsx PortalOps.jsx Applications.jsx Progress.jsx TimelineViews.jsx Timeline.jsx DecisionLetter.jsx DecisionReveal.jsx Decisions.jsx DecisionBoard.jsx ForgeList.jsx RankList.jsx OfficialRankings.jsx SignIn.jsx CoachEssays.jsx ParentTabs.jsx ParentDashboard.jsx Today.jsx App.jsx"></script>
 </body>
 </html>

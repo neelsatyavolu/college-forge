@@ -2,9 +2,9 @@ const { Badge, Button } = window.CollegeForgeDesignSystem_e95e63;
 const { ConnectCards, ConnectedBar, ReconnectBanner } = window.cfScatterConnect;
 
 // Waitlisted uses a fixed blue: the theme's teal is too close to the success green.
-const RESULT_COLOR = { Accepted: "var(--success)", Denied: "var(--error)", Waitlisted: "#5b7fd6", Deferred: "var(--warning)" };
+const RESULT_COLOR = { Accepted: "var(--good)", Denied: "var(--bad)", Waitlisted: "#5b7fd6", Deferred: "var(--warn)" };
 const RESULT_ORDER = ["Denied", "Deferred", "Waitlisted", "Accepted"];
-const colorFor = (result) => RESULT_COLOR[result] || "var(--muted)";
+const colorFor = (result) => RESULT_COLOR[result] || "var(--mute)";
 
 function bookmarkletCode(origin) {
   return "javascript:(function(){if(location.hostname!=='app.maialearning.com'){alert('Open app.maialearning.com, sign in, then click this bookmark.');return;}"
@@ -93,15 +93,15 @@ function ScatterChart({ college, student }) {
     <div ref={boxRef}>
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`${college.name}: GPA versus SAT for ${college.n} past applicants from your school (${summary})`} style={{ display: "block", maxWidth: "100%" }}>
       {satTicks.map((s) => <g key={"s" + s}>
-        <line x1={x(s)} x2={x(s)} y1={pad.t} y2={H - pad.b} stroke="var(--hairline)" strokeWidth="1" />
-        <text x={x(s)} y={H - pad.b + 16} textAnchor="middle" fontSize="11" fill="var(--muted)">{s}</text>
+        <line x1={x(s)} x2={x(s)} y1={pad.t} y2={H - pad.b} stroke="var(--line)" strokeWidth="1" />
+        <text x={x(s)} y={H - pad.b + 16} textAnchor="middle" fontSize="11" fill="var(--mute)">{s}</text>
       </g>)}
       {gpaTicks.map((g) => <g key={"g" + g}>
-        <line x1={pad.l} x2={W - pad.r} y1={y(g)} y2={y(g)} stroke="var(--hairline)" strokeWidth="1" />
-        <text x={pad.l - 8} y={y(g) + 4} textAnchor="end" fontSize="11" fill="var(--muted)">{g.toFixed(2)}</text>
+        <line x1={pad.l} x2={W - pad.r} y1={y(g)} y2={y(g)} stroke="var(--line)" strokeWidth="1" />
+        <text x={pad.l - 8} y={y(g) + 4} textAnchor="end" fontSize="11" fill="var(--mute)">{g.toFixed(2)}</text>
       </g>)}
-      <text x={(pad.l + W - pad.r) / 2} y={H - 4} textAnchor="middle" fontSize="11" fill="var(--muted)">SAT</text>
-      {student && <g stroke="var(--coral)" strokeDasharray="5 4" strokeWidth="1.2">
+      <text x={(pad.l + W - pad.r) / 2} y={H - 4} textAnchor="middle" fontSize="11" fill="var(--mute)">SAT</text>
+      {student && <g stroke="var(--ink)" strokeDasharray="5 4" strokeWidth="1.2">
         <line x1={x(student.sat)} x2={x(student.sat)} y1={pad.t} y2={H - pad.b} />
         <line x1={pad.l} x2={W - pad.r} y1={y(student.gpa)} y2={y(student.gpa)} />
       </g>}
@@ -113,7 +113,7 @@ function ScatterChart({ college, student }) {
           : <circle key={i} cx={x(p.sat)} cy={y(p.gpa)} r={dot} fill={colorFor(p.result)} fillOpacity="0.8">{title}</circle>;
       })}
       {college.averages.sat != null && college.averages.gpa != null && <path d={`M${x(college.averages.sat) - 7} ${y(college.averages.gpa)}h14M${x(college.averages.sat)} ${y(college.averages.gpa) - 7}v14`} stroke="var(--ink)" strokeWidth="1.8"><title>{`${SOURCE_NAME[college.source || "maia"]} average: SAT ${college.averages.sat}, GPA ${college.averages.gpa}`}</title></path>}
-      {student && <path d={diamond(x(student.sat), y(student.gpa), 8)} fill="var(--coral)" stroke="var(--canvas)" strokeWidth="2"><title>{`You — SAT ${student.sat}, GPA ${student.gpa}`}</title></path>}
+      {student && <path d={diamond(x(student.sat), y(student.gpa), 8)} fill="var(--mark)" stroke="var(--ink)" strokeWidth="1.6"><title>{`You: SAT ${student.sat}, GPA ${student.gpa}`}</title></path>}
     </svg>
     </div>
   );
@@ -122,12 +122,12 @@ function ScatterChart({ college, student }) {
 function Legend({ hasStudent, source = "Maia" }) {
   const items = [["Accepted", RESULT_COLOR.Accepted], ["Denied", RESULT_COLOR.Denied], ["Waitlisted", RESULT_COLOR.Waitlisted], ["Deferred", RESULT_COLOR.Deferred]];
   const item = { display: "inline-flex", alignItems: "center", gap: 6 };
-  return <ul style={{ display: "flex", flexWrap: "wrap", gap: 14, listStyle: "none", padding: 0, margin: "0 0 16px", fontSize: 12, color: "var(--muted)" }}>
+  return <ul style={{ display: "flex", flexWrap: "wrap", gap: 14, listStyle: "none", padding: 0, margin: "0 0 16px", fontSize: 13, color: "var(--mute)" }}>
     {items.map(([label, color]) => <li key={label} style={item}><span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 9999, background: color }} />{label}</li>)}
-    <li style={item}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d={square(6, 6, 4.5)} fill="var(--muted)" /></svg>Early Decision</li>
-    <li style={item}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d={triangle(6, 6.5, 4.5)} fill="var(--muted)" /></svg>Early Action</li>
-    <li style={item}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="var(--muted)" /></svg>Regular / other</li>
-    {hasStudent && <li style={item}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d={diamond(6, 6, 5)} fill="var(--coral)" /></svg>You</li>}
+    <li style={item}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d={square(6, 6, 4.5)} fill="var(--mute)" /></svg>Early Decision</li>
+    <li style={item}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d={triangle(6, 6.5, 4.5)} fill="var(--mute)" /></svg>Early Action</li>
+    <li style={item}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="var(--mute)" /></svg>Regular / other</li>
+    {hasStudent && <li style={item}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d={diamond(6, 6, 5)} fill="var(--mark)" stroke="var(--ink)" strokeWidth="1.2" /></svg>You</li>}
     <li style={item}><span aria-hidden="true" style={{ color: "var(--ink)", fontWeight: 600 }}>+</span>{`${source} average`}</li>
   </ul>;
 }
@@ -139,18 +139,18 @@ function CollegeScatter({ college, student }) {
   const near = window.cfNearYou(college.points, student);
   const nearText = !near ? "" : near.percent != null ? ` · near you: ${near.accepted} of ${near.decided} accepted (${near.percent}%)` : near.near ? "" : " · no one near you";
   return (
-    <section style={{ border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", padding: 16, background: "var(--canvas)" }}>
+    <section className="cf-scatter">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, flexWrap: "wrap", marginBottom: 8 }}>
-        <h3 className="cf-display" style={{ margin: 0, fontSize: 20, color: "var(--ink)" }}>{college.rank ? <span style={{ color: "var(--muted)", marginRight: 8 }}>{`#${college.rank}`}</span> : null}{college.name}</h3>
-        <span style={{ fontSize: 13, color: "var(--muted)" }} title={near ? "Near you: past applicants within 0.1 GPA and 50 SAT of you. Deferrals and unknown results aren't counted." : undefined}>
+        <h3 className="cf-display" style={{ margin: 0, fontSize: 16, color: "var(--ink)" }}>{college.rank ? <span style={{ color: "var(--mute)", marginRight: 8 }}>{`#${college.rank}`}</span> : null}{college.name}</h3>
+        <span style={{ fontSize: 13, color: "var(--mute)" }} title={near ? "Near you: past applicants within 0.1 GPA and 50 SAT of you. Deferrals and unknown results aren't counted." : undefined}>
           {college.n === 0 ? "No applicants from your school" : `${college.n} applicants · ${accepted} accepted (${Math.round((accepted / college.n) * 100)}%)${nearText}${rounds ? " · " + rounds : ""}`}
         </span>
       </div>
       {college.n === 0
-        ? <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>{`${SOURCE_NAME[college.source || "maia"]} has no past applicants from your school for this college.`}</p>
+        ? <p style={{ margin: 0, fontSize: 14, color: "var(--mute)" }}>{`${SOURCE_NAME[college.source || "maia"]} has no past applicants from your school for this college.`}</p>
         : <>
           <ScatterChart college={college} student={student} />
-          {unplotted > 0 && <p style={{ margin: "6px 0 0", fontSize: 12, color: "var(--muted)" }}>{unplotted} applicant{unplotted === 1 ? "" : "s"} without both SAT and GPA aren’t plotted.</p>}
+          {unplotted > 0 && <p style={{ margin: "6px 0 0", fontSize: 13, color: "var(--mute)" }}>{unplotted} applicant{unplotted === 1 ? "" : "s"} without both SAT and GPA aren’t plotted.</p>}
         </>}
     </section>
   );
@@ -190,7 +190,7 @@ function MissingSchools({ schools, onLive, live }) {
   };
   const link = { border: 0, background: "transparent", padding: 0, font: "inherit", color: "var(--ink)", textDecoration: "underline", cursor: "pointer" };
   return (
-    <section style={{ marginTop: 16, border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", padding: 16 }}>
+    <section className="cf-panel" style={{ marginTop: 24 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, flexWrap: "wrap", marginBottom: 8 }}>
         <span style={{ fontSize: 14, color: "var(--ink)" }}>{`${schools.length} on your list ${schools.length === 1 ? "has" : "have"} no ${live} data yet`}</span>
         <Button size="sm" variant="secondary" disabled={running} onClick={all}>{running ? "Looking up…" : schools.length === 1 ? "Look it up" : `Look up these ${schools.length}`}</Button>
@@ -200,8 +200,8 @@ function MissingSchools({ schools, onLive, live }) {
           const s = state[c.slug];
           return <li key={c.slug} style={{ fontSize: 13, color: "var(--body)" }}>
             <button type="button" style={link} disabled={running || (s && s.loading)} onClick={() => one(c)}>{c.short || c.name}</button>
-            {s && s.loading && <span style={{ color: "var(--muted)" }}> · looking up…</span>}
-            {s && s.error && <span style={{ color: "var(--muted)" }}>{` · ${s.error}`}</span>}
+            {s && s.loading && <span style={{ color: "var(--mute)" }}> · looking up…</span>}
+            {s && s.error && <span style={{ color: "var(--mute)" }}>{` · ${s.error}`}</span>}
             {s && s.candidates && s.candidates.length > 0 && <span>{" "}{s.candidates.map((m, i) => <React.Fragment key={m.scid}>{i ? " · " : ""}<button type="button" style={link} onClick={() => one(c, m.scid)}>{`${m.name}${m.state ? ` (${m.state})` : ""}`}</button></React.Fragment>)}</span>}
           </li>;
         })}
@@ -216,8 +216,8 @@ function OtherScatters({ colleges, student }) {
   if (!colleges.length) return null;
   return (
     <section style={{ marginTop: 32 }}>
-      <h2 className="cf-display" style={{ margin: "0 0 4px", fontSize: 26, color: "var(--ink)" }}>Other schools</h2>
-      <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>{`${colleges.length} imported school${colleges.length === 1 ? "" : "s"} not on your list, ranked schools first.`}</p>
+      <h2 className="cf-display" style={{ margin: "0 0 4px", fontSize: 18, color: "var(--ink)" }}>Other schools</h2>
+      <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--mute)" }}>{`${colleges.length} imported school${colleges.length === 1 ? "" : "s"} not on your list, ranked schools first.`}</p>
       <div style={{ display: "grid", gap: 16 }}>
         {colleges.slice(0, shown).map((c) => <CollegeScatter key={c.slug} college={c} student={student} />)}
       </div>
@@ -275,21 +275,20 @@ function LookupSchool({ doc, student, onList, live, onLive }) {
   return (
     <section style={{ marginBottom: 24 }}>
       <label htmlFor="cf-scatter-q" style={{ display: "block", fontSize: 14, color: "var(--ink)", marginBottom: 6 }}>Look up any school</label>
-      <input id="cf-scatter-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Start typing, like Rice or Pomona" autoComplete="off"
-        style={{ boxSizing: "border-box", width: "100%", maxWidth: 480, font: "inherit", fontSize: 14, padding: "8px 10px", borderRadius: "var(--radius-md)", border: "1px solid var(--hairline)", background: "var(--canvas)", color: "var(--ink)" }} />
+      <input id="cf-scatter-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Start typing, like Rice or Pomona" autoComplete="off" style={{ width: "100%", maxWidth: 480 }} />
       {results.length > 0 && <ul style={{ listStyle: "none", padding: 0, margin: "6px 0 0", maxWidth: 480 }}>
-        {results.map((c) => <li key={c.slug}><button type="button" onClick={() => pick(c)} style={{ display: "block", width: "100%", textAlign: "left", border: 0, borderBottom: "1px solid var(--hairline)", background: "transparent", padding: "8px 2px", fontSize: 13, color: "var(--ink)", cursor: "pointer" }}>
-          {c.name}{c.location ? <span style={{ color: "var(--muted)" }}>{" · " + String(c.location).split(" · ")[0]}</span> : null}
-          {doc && doc.colleges[c.slug] ? <span style={{ color: "var(--muted)" }}> · imported</span> : null}
+        {results.map((c) => <li key={c.slug}><button type="button" onClick={() => pick(c)} style={{ display: "block", width: "100%", textAlign: "left", border: 0, borderBottom: "1px solid var(--line)", background: "transparent", padding: "8px 2px", fontSize: 13, color: "var(--ink)", cursor: "pointer" }}>
+          {c.name}{c.location ? <span style={{ color: "var(--mute)" }}>{" · " + String(c.location).split(" · ")[0]}</span> : null}
+          {doc && doc.colleges[c.slug] ? <span style={{ color: "var(--mute)" }}> · imported</span> : null}
         </button></li>)}
       </ul>}
       {picked && live && <div style={{ marginTop: 16 }}>
-        {lookup && lookup.loading ? <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>{`Loading ${picked.name} from ${live}…`}</p>
+        {lookup && lookup.loading ? <p style={{ margin: 0, fontSize: 14, color: "var(--mute)" }}>{`Loading ${picked.name} from ${live}…`}</p>
           : lookup && lookup.error ? <div>
             <p style={{ margin: "0 0 8px", fontSize: 14, color: "var(--body)" }}>{lookup.error}</p>
             {lookup.candidates.length > 0 && <ul style={{ listStyle: "none", padding: 0, margin: 0, maxWidth: 480 }}>
-              {lookup.candidates.map((c) => <li key={c.scid}><button type="button" onClick={() => pick(picked, c.scid)} style={{ display: "block", width: "100%", textAlign: "left", border: 0, borderBottom: "1px solid var(--hairline)", background: "transparent", padding: "8px 2px", fontSize: 13, color: "var(--ink)", cursor: "pointer" }}>
-                {c.name}{c.state ? <span style={{ color: "var(--muted)" }}>{" · " + c.state}</span> : null}
+              {lookup.candidates.map((c) => <li key={c.scid}><button type="button" onClick={() => pick(picked, c.scid)} style={{ display: "block", width: "100%", textAlign: "left", border: 0, borderBottom: "1px solid var(--line)", background: "transparent", padding: "8px 2px", fontSize: 13, color: "var(--ink)", cursor: "pointer" }}>
+                {c.name}{c.state ? <span style={{ color: "var(--mute)" }}>{" · " + c.state}</span> : null}
               </button></li>)}
             </ul>}
           </div>
@@ -298,16 +297,16 @@ function LookupSchool({ doc, student, onList, live, onLive }) {
       {picked && !live && <div style={{ marginTop: 16 }}>
         {pickedData
           ? <CollegeScatter college={pickedData} student={student} />
-          : <div style={{ border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", padding: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+          : <div className="cf-notice" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
             <span style={{ fontSize: 14, color: "var(--body)" }}>{onList.has(picked.slug)
               ? `${picked.name} is on your list, so the next bookmark run imports it.`
               : queued.has(picked.slug) ? `${picked.name} will be imported the next time you click the bookmark in Maia.` : `${picked.name} isn’t imported yet.`}</span>
             {!onList.has(picked.slug) && !queued.has(picked.slug) && <Button size="sm" onClick={() => enqueue(picked)}>Import on next Maia run</Button>}
           </div>}
       </div>}
-      {!live && queue.length > 0 && <p style={{ margin: "12px 0 0", fontSize: 13, color: "var(--muted)" }}>
+      {!live && queue.length > 0 && <p style={{ margin: "12px 0 0", fontSize: 13, color: "var(--mute)" }}>
         {"Waiting for the next Maia run: "}
-        {queue.map((c, i) => <React.Fragment key={c.slug}>{i > 0 ? ", " : ""}{c.name} <button type="button" aria-label={`Remove ${c.name}`} onClick={() => dequeue(c.slug)} style={{ border: 0, background: "transparent", color: "var(--coral)", cursor: "pointer", padding: 0, fontSize: 13 }}>×</button></React.Fragment>)}
+        {queue.map((c, i) => <React.Fragment key={c.slug}>{i > 0 ? ", " : ""}{c.name} <button type="button" aria-label={`Remove ${c.name}`} onClick={() => dequeue(c.slug)} style={{ border: 0, background: "transparent", color: "var(--ink)", cursor: "pointer", padding: 0, fontSize: 13 }}>×</button></React.Fragment>)}
       </p>}
     </section>
   );
@@ -325,18 +324,17 @@ function ImportSetup({ imported, onDelete, busy }) {
     try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { setCopied(false); }
   };
   return (
-    <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} style={{ border: "1px solid var(--hairline)", borderRadius: "var(--radius-lg)", padding: open ? 20 : "12px 20px", background: "var(--surface-soft)", marginBottom: 24 }}>
-      <summary style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, cursor: "pointer", listStyle: "none", marginBottom: open ? 8 : 0 }}>
-        <h2 className="cf-display" style={{ margin: 0, fontSize: 22, color: "var(--ink)" }}>{imported ? "Refresh from Maia without connecting" : "Or import from Maia without connecting"}</h2>
-        <span style={{ fontSize: 13, color: "var(--coral)", whiteSpace: "nowrap" }}>{open ? "Hide ▴" : "Show steps ▾"}</span>
+    <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="cf-import">
+      <summary className="cf-import__head">
+        <h2>{imported ? "Refresh from Maia without connecting" : "Or import from Maia without connecting"}</h2>
       </summary>
       <p style={{ margin: "0 0 12px", fontSize: 14, color: "var(--body)" }}>If your high school uses Maia Learning, you can bring in its scattergrams: where past applicants from your school landed, by GPA and SAT. Every college on your list comes in automatically, and you can look up any other school.</p>
       <ol style={{ margin: "0 0 16px", paddingLeft: 20, fontSize: 14, color: "var(--body)", lineHeight: 1.7 }}>
-        <li>Drag this button to your bookmarks bar: <a ref={linkRef} onClick={(e) => e.preventDefault()} style={{ display: "inline-block", padding: "4px 12px", borderRadius: "var(--radius-pill)", background: "var(--coral)", color: "var(--on-primary)", textDecoration: "none", fontWeight: 600, cursor: "grab" }}>Forge ← Maia</a> <button type="button" onClick={copy} style={{ border: "none", background: "transparent", color: "var(--coral)", cursor: "pointer", fontSize: 13 }}>{copied ? "Copied" : "or copy it"}</button></li>
-        <li>Open <a href="https://app.maialearning.com" target="_blank" rel="noopener noreferrer" style={{ color: "var(--coral)" }}>app.maialearning.com</a> and sign in.</li>
+        <li>Drag this button to your bookmarks bar: <a ref={linkRef} onClick={(e) => e.preventDefault()} className="fg-btn fg-btn--primary fg-btn--sm" style={{ cursor: "grab" }}>Import from Maia</a> <button type="button" onClick={copy} style={{ border: "none", background: "transparent", color: "var(--ink)", cursor: "pointer", fontSize: 13 }}>{copied ? "Copied" : "or copy it"}</button></li>
+        <li>Open <a href="https://app.maialearning.com" target="_blank" rel="noopener noreferrer" style={{ color: "var(--ink)" }}>app.maialearning.com</a> and sign in.</li>
         <li>Click the bookmark. A small College Forge window imports the colleges on your list (plus any you queued below) and saves them here. Clicking it again fetches only schools that are missing or more than two weeks old, so a stopped import picks up where it left off. When it’s done, you can search for any other school in that window.</li>
       </ol>
-      <p style={{ margin: 0, fontSize: 12, color: "var(--muted)" }}>This uses your own Maia sign-in in your browser; College Forge never sees your Maia password or session. The data describes real students from your school, so it stays private to your workspace and is left out of share links and exports. Maia doesn’t officially support this, so it may stop working if Maia changes.</p>
+      <p style={{ margin: 0, fontSize: 13, color: "var(--mute)" }}>This uses your own Maia sign-in in your browser; College Forge never sees your Maia password or session. The data describes real students from your school, so it stays private to your workspace and is left out of share links and exports. Maia doesn’t officially support this, so it may stop working if Maia changes.</p>
       {imported && <div style={{ marginTop: 12 }}><Button size="sm" variant="secondary" disabled={busy} onClick={onDelete}>Delete imported data</Button></div>}
     </details>
   );
@@ -429,24 +427,24 @@ function Scattergrams({ data }) {
           <h1 className="cf-page-title">Scattergrams</h1>
           <p className="cf-page-lede">Where past applicants from your high school landed, by GPA and SAT: every college on your list, and any other school you look up.</p>
         </div>
-        {doc && <Badge variant="cream" uppercase>{`${doc.activeSource === "scoir" ? "Updated" : "Imported"} ${new Date(doc.importedAt).toLocaleDateString()}${doc.classOfYears ? ` · last ${doc.classOfYears} classes` : ""}`}</Badge>}
+        {doc && <span className="cf-help">{`${doc.activeSource === "scoir" ? "Updated" : "Imported"} ${new Date(doc.importedAt).toLocaleDateString()}${doc.classOfYears ? ` · last ${doc.classOfYears} classes` : ""}`}</span>}
       </header>
-      {error && <p role="alert" style={{ color: "var(--error)", fontSize: 14 }}>{error}</p>}
+      {error && <p role="alert" style={{ color: "var(--bad)", fontSize: 14 }}>{error}</p>}
       {!loading && reconnect && !connection && <ReconnectBanner platform={reconnect.platform} message={reconnect.message} />}
       {!loading && connection && <ConnectedBar connection={connection} onDisconnect={disconnect} onRefreshList={refreshList} progress={progress} busy={busy} />}
       {!loading && !connection && !reconnect && <ConnectCards />}
       {!loading && !connection && <ImportSetup key={doc ? "refresh" : "import"} imported={Boolean(doc)} onDelete={remove} busy={busy} />}
       {!loading && <LookupSchool key={connection ? connection.platform : "queue"} doc={doc} student={student} onList={onList} live={connection ? SOURCE_NAME[connection.platform] : null} onLive={lookupLive} />}
-      {loading ? <p style={{ color: "var(--muted)", fontSize: 14 }}>Loading…</p>
+      {loading ? <p style={{ color: "var(--mute)", fontSize: 14 }}>Loading…</p>
         : !doc ? null
         : <>
           <Legend hasStudent={Boolean(student)} source={sourceName(doc)} />
-          {student && <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--muted)" }}>{`You: SAT ${student.sat}, unweighted GPA ${student.gpa}${student.fromMaia ? ` (from ${student.source})` : student.fromProfile ? " (from your profile)" : ` (from ${student.source} and your profile)`}. Your school's history is a rough guide, not a prediction.`}</p>}
-          <div style={{ display: "grid", gap: 16 }}>
+          {student && <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--mute)" }}>{`You: SAT ${student.sat}, unweighted GPA ${student.gpa}${student.fromMaia ? ` (from ${student.source})` : student.fromProfile ? " (from your profile)" : ` (from ${student.source} and your profile)`}. Your school's history is a rough guide, not a prediction.`}</p>}
+          <div>
             {imported.map((c) => <CollegeScatter key={c.slug} college={c} student={student} />)}
           </div>
           {notImported.length > 0 && connection && <MissingSchools schools={notImported} onLive={lookupLive} live={SOURCE_NAME[connection.platform]} />}
-          {notImported.length > 0 && !connection && <p style={{ marginTop: 16, fontSize: 13, color: "var(--muted)" }}>{`Not looked up yet: ${notImported.map((c) => c.short || c.name).join(", ")}. Click the bookmark in Maia again to add them.`}</p>}
+          {notImported.length > 0 && !connection && <p style={{ marginTop: 16, fontSize: 13, color: "var(--mute)" }}>{`Not looked up yet: ${notImported.map((c) => c.short || c.name).join(", ")}. Click the bookmark in Maia again to add them.`}</p>}
           <OtherScatters colleges={others} student={student} />
         </>}
     </div>

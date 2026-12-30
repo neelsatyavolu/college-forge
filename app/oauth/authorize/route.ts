@@ -1,3 +1,4 @@
+import { THEME_BOOTSTRAP } from "@/lib/theme-bootstrap";
 import { NextRequest } from "next/server";
 import { APP_REDIRECT_URI, OAuthError, checkAuthorize, consentToken, getClient, issueCode, readConsent } from "@/lib/oauth";
 import { getSession } from "@/lib/workspace-cookie";
@@ -9,10 +10,9 @@ export const dynamic = "force-dynamic";
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 function page(title: string, body: string, status = 200): Response {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  const html = `<!doctype html><html lang="en"><head><script>${THEME_BOOTSTRAP}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><title>${esc(title)} · Forge</title>
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/oauth.css"></head>
 <body><main class="oa">${body}</main></body></html>`;
   return new Response(html, {

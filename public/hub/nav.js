@@ -46,6 +46,8 @@
 
   // `tab` is a tab's shorter name in the top bar; More uses `label`.
   var QUICK = ["today", "progress", "applications", "timeline", "decisions", "essays", "shortlist", "list", "profile"];
+  // From this width a sidebar lists every page; below it, tabs and More share them.
+  var SIDEBAR = 1100;
   // Both shells use the same partition. Every tab has exactly one home at each width.
   var WIDE = 1100;
   function navigation(width, showBoard) {
@@ -86,7 +88,7 @@
     };
   }
 
-  var api = { navigation, dismissMore, NAV, GROUPS, ICONS };
+  var api = { SIDEBAR, navigation, dismissMore, NAV, GROUPS, ICONS };
   root.cfNav = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
