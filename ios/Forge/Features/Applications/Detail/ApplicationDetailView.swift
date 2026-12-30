@@ -14,7 +14,7 @@ struct ApplicationDetailView: View {
             } else if !store.hasLoaded || !lookedUp {
                 LoadingView()
             } else {
-                EmptyStateView(systemImage: "questionmark.folder", title: "Not found", message: "This application may have been removed.")
+                MissingPageView(systemImage: "questionmark.folder", title: "Not found", message: "This application may have been removed.")
             }
         }
         .forgeScreenBackground()
@@ -37,19 +37,20 @@ private struct ApplicationDetailContent: View {
     @State private var confirmRemove = false
     @State private var justRevealed: Set<String> = []
     @State private var celebrate = 0
+    @State private var admitted: String?
     @State private var error: APIError?
 
     var body: some View {
-        List {
+        ForgeList {
             Section { ApplicationDetailHeader(app: app) }
             if app.decision.state != .none {
-                Section("Decision") { DecisionPanel(app: app, justRevealed: $justRevealed, celebrate: $celebrate) }
+                Section(header: SectionTitle("Decision")) { DecisionPanel(app: app, justRevealed: $justRevealed, celebrate: $celebrate, admitted: $admitted) }
             }
             PortalStatusSection(app: app)
             datesSection
             TestingPlanSection(app: app)
             if !app.notes.isEmpty {
-                Section("Notes") {
+                Section(header: SectionTitle("Notes")) {
                     Text(app.notes).foregroundStyle(Theme.body).textSelection(.enabled)
                 }
             }
@@ -57,16 +58,16 @@ private struct ApplicationDetailContent: View {
             InterestLogSection(app: app)
             PortalLoginSection(app: app)
             Section {
-                Button("Remove \(app.name)", role: .destructive) { confirmRemove = true }
+                Button("Remove \(app.name)", role: .destructive) { confirmRemove = true }.foregroundStyle(Theme.bad)
             }
         }
-        .listStyle(.insetGrouped)
         .overlay { CelebrationBurst(trigger: celebrate) }
-        .navigationTitle(app.name)
+        .admissionReveal($admitted)
+        .forgeBar(app.name)
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await store.refreshApplications() }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ForgeBarItem(placement: .topBarTrailing) {
                 Button("Edit") { editing = true }
             }
         }
@@ -87,12 +88,12 @@ private struct ApplicationDetailContent: View {
             LabeledValueRow(label: "Submitted", value: ForgeDates.short(app.submittedAt), systemImage: "paperplane")
             LabeledValueRow(label: "Decision", value: decisionDateText, systemImage: "envelope")
         } header: {
-            Text("Dates")
-        } footer: {
+            SectionTitle("Dates")
+        } footer: { SectionNote {
             if app.expectedDecision?.estimated == true {
                 Text("Decision date estimated from last year's release.")
             }
-        }
+        } }
     }
 
     private var decisionDateText: String {
@@ -131,15 +132,15 @@ private struct ApplicationDetailHeader: View {
             SchoolLogo(name: app.name, path: app.logo, config: store.config, size: 56)
             VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(app.name)
-                    .font(.forgeDisplay(.title2))
+                    .font(.forgeTitle(.title2))
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(app.portalName).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                Text(app.portalName).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
                 // Read-only here; the major is saved on the school's shortlist entry.
                 if let major = PortalPresentation.major(for: app, in: store.workspace.colleges) {
                     Text("Applying for \(Text(major).foregroundStyle(Theme.ink).fontWeight(.medium))")
-                        .font(.forgeSans(.subheadline))
-                        .foregroundStyle(Theme.muted)
+                        .font(.forge(.subheadline))
+                        .foregroundStyle(Theme.mute)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 statusMenu.padding(.top, 2)
@@ -157,7 +158,7 @@ private struct ApplicationDetailHeader: View {
         } label: {
             HStack(spacing: 4) {
                 StatusBadge(status: app.status)
-                Image(systemName: "chevron.up.chevron.down").font(.forgeSans(.caption2).weight(.semibold)).foregroundStyle(Theme.muted)
+                Image(systemName: "chevron.up.chevron.down").font(.forge(.caption2, weight: .semibold)).foregroundStyle(Theme.mute)
             }
         }
         .accessibilityLabel("Status: \(app.status.label). Change status")

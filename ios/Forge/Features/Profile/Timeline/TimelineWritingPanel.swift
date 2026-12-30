@@ -8,7 +8,7 @@ struct TimelineWritingPanel: View {
     var body: some View {
         let plan = content.plan
         if plan.groups.isEmpty {
-            Section { TimelineNote("No essays to plan. Add schools to your list, and their prompts will appear on the Essays tab and here.") }
+            NoEssaysToPlan()
         } else {
             Section {
                 if let starts = plan.startsOn {
@@ -18,19 +18,14 @@ struct TimelineWritingPanel: View {
                 WeekLoad(weeks: Array(plan.weeks.prefix(8)))
             } header: {
                 HStack {
-                    Text("Writing schedule")
+                    SectionTitle("Writing schedule")
                     Spacer()
-                    Text("\(TimelineDates.plural(plan.weeks.count, "week")) of writing").font(.forgeNumber(.caption)).textCase(nil)
+                    Text("\(TimelineDates.plural(plan.weeks.count, "week")) of writing").font(.forge(.caption, weight: .medium)).monospacedDigit()
                 }
             }
             Section {
-                Picker("Show the plan", selection: $view) {
-                    Text("In order").tag("date")
-                    Text("By school").tag("school")
-                }
-                .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+                ForgeSegments(label: "Show the plan", selection: $view, options: [("date", "In order"), ("school", "By school")])
+                    .forgeListControl()
             }
             if view == "date" {
                 StepsByWeek(plan: plan, today: content.today)
@@ -51,15 +46,15 @@ private struct WeekLoad: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text(week.index == 0 ? "This week" : "Week of \(TimelineDates.shortDate(week.start))")
-                        .font(.forgeSans(.subheadline).weight(.medium))
+                        .font(.forge(.subheadline, weight: .medium))
                     Spacer()
-                    Text("\(week.words.formatted()) words").font(.forgeNumber(.subheadline)).foregroundStyle(Theme.muted)
+                    Text("\(week.words.formatted()) words").font(.forge(.subheadline, weight: .medium)).monospacedDigit().foregroundStyle(Theme.mute)
                 }
-                Capsule().fill(Theme.accent)
+                Capsule().fill(Theme.ink)
                     .frame(maxWidth: .infinity, minHeight: 6, maxHeight: 6)
                     .scaleEffect(x: max(0.04, CGFloat(week.words) / CGFloat(most)), y: 1, anchor: .leading)
                 .accessibilityHidden(true)
-                Text(schools(week)).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                Text(schools(week)).font(.forge(.caption)).foregroundStyle(Theme.mute)
             }
             .accessibilityElement(children: .combine)
         }
@@ -86,17 +81,17 @@ private struct StepsByWeek: View {
             Section {
                 ForEach(week.days) { day in
                     Text(TimelineDates.dayHeading(day.date, today: today))
-                        .font(.forgeNumber(.caption, weight: .semibold))
-                        .foregroundStyle(Theme.muted)
+                        .font(.forge(.caption, weight: .semibold)).monospacedDigit()
+                        .foregroundStyle(Theme.mute)
                     ForEach(day.steps) { TimelineStepRow(step: $0, today: today) }
                 }
             } header: {
                 HStack {
-                    Text(week.start == thisMonday ? "This week" : "Week of \(TimelineDates.shortDate(week.start))")
+                    SectionTitle(week.start == thisMonday ? "This week" : "Week of \(TimelineDates.shortDate(week.start))")
                     Spacer()
                     Text([TimelineDates.plural(week.stepCount, "step"), week.words.map { "about \($0.formatted()) words" }].compactMap { $0 }.joined(separator: " · "))
-                        .font(.forgeNumber(.caption))
-                        .textCase(nil)
+                        .font(.forge(.caption, weight: .medium)).monospacedDigit()
+                        
                 }
             }
         }
@@ -117,13 +112,13 @@ private struct SchoolPlan: View {
             }
             if !group.finished.isEmpty {
                 Text("Finished: \(group.finished.map(\.label).joined(separator: ", "))")
-                    .font(.forgeSans(.footnote))
-                    .foregroundStyle(Theme.success)
+                    .font(.forge(.footnote))
+                    .foregroundStyle(Theme.good)
             }
         } header: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(group.title)
-                Text(due).font(.forgeNumber(.caption)).textCase(nil)
+                SectionTitle(group.title)
+                Text(due).font(.forge(.caption, weight: .medium)).monospacedDigit()
             }
         }
     }
@@ -147,16 +142,16 @@ private struct EssayPlanRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-            Text(essay.label).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-            Text("\(essay.limitLabel) · \(essay.stateLabel)").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+            Text(essay.label).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
+            Text("\(essay.limitLabel) · \(essay.stateLabel)").font(.forge(.footnote)).foregroundStyle(Theme.mute)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: Theme.Spacing.sm) { targets }
                 VStack(alignment: .leading, spacing: 2) { targets }
             }
             if essay.behind {
                 Text("Behind: needs more than the plan's pace to finish by \(TimelineDates.shortDate(finishBy))")
-                    .font(.forgeSans(.footnote).weight(.medium))
-                    .foregroundStyle(Theme.danger)
+                    .font(.forge(.footnote, weight: .medium))
+                    .foregroundStyle(Theme.bad)
             }
         }
         .accessibilityElement(children: .combine)
@@ -166,12 +161,12 @@ private struct EssayPlanRow: View {
         ForEach(WritingStep.allCases, id: \.self) { step in
             let date = essay.targets[step]
             Label {
-                Text("\(step.label) \(date.map(TimelineDates.shortDate) ?? "done")").font(.forgeNumber(.caption))
+                Text("\(step.label) \(date.map(TimelineDates.shortDate) ?? "done")").font(.forge(.caption, weight: .medium)).monospacedDigit()
             } icon: {
-                Image(systemName: date == nil ? "checkmark.circle.fill" : "circle").foregroundStyle(date == nil ? Theme.success : step.tint)
+                TickMark(isOn: date == nil)
             }
             .labelStyle(.titleAndIcon)
-            .foregroundStyle(date == nil ? Theme.muted : Theme.ink)
+            .foregroundStyle(date == nil ? Theme.mute : Theme.ink)
         }
     }
 }

@@ -39,9 +39,9 @@ struct CourseworkView: View {
 
     var body: some View {
         let coursework = store.workspace.profile.coursework
-        List {
+        ForgeList {
             ForEach(CourseGroup.allCases) { group in
-                Section(group.title) {
+                Section(header: SectionTitle(group.title)) {
                     ForEach(coursework[keyPath: group.keyPath], id: \.self) { Text($0).foregroundStyle(Theme.ink) }
                         .onDelete { offsets in update(group) { $0.remove(atOffsets: offsets) } }
                         .onMove { from, to in update(group) { $0.move(fromOffsets: from, toOffset: to) } }
@@ -53,10 +53,10 @@ struct CourseworkView: View {
                 }
             }
         }
-        .navigationTitle("Coursework")
+        .forgeBar("Coursework")
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
-        .toolbar { EditButton() }
+        .toolbar { ForgeBarItem(placement: .topBarTrailing) { EditButton() } }
         .alert(addingTo?.title ?? "", isPresented: $showAdd) {
             TextField(addingTo?.placeholder ?? "", text: $newCourse)
             Button("Cancel", role: .cancel) {}

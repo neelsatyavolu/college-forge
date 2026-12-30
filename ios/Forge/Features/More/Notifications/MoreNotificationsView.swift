@@ -42,24 +42,23 @@ struct MoreNotificationsView: View {
     @State private var error: APIError?
 
     var body: some View {
-        List {
+        ForgeList {
             Section {
                 permissionRow
             } header: {
-                Text("This iPhone")
-            } footer: {
+                SectionTitle("This iPhone")
+            } footer: { SectionNote {
                 Text("Forge tells you when a portal check finds news: a decision posted, a status change or a missing document.")
-            }
+            } }
             if push.isAuthorized {
                 accountSection
             }
             if let lastError = push.lastError {
                 Section { ErrorBanner(message: lastError) }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                    .forgeListControl()
             }
         }
-        .navigationTitle("Notifications")
+        .forgeBar("Notifications")
         .forgeScreenBackground()
         .refreshable { await load() }
         .task { await load() }
@@ -87,12 +86,12 @@ struct MoreNotificationsView: View {
                 Label("Notifications are off for Forge", systemImage: "bell.slash")
                     .foregroundStyle(Theme.ink)
                 Text("Turn them on in the Settings app.")
-                    .font(.forgeSans(.subheadline))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.subheadline))
+                    .foregroundStyle(Theme.mute)
             }
             Button("Open Settings") {
                 if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
-            }
+            }.buttonStyle(.forgeLink)
         default:
             Label("Allowed on this iPhone", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(Theme.ink)
@@ -113,17 +112,17 @@ struct MoreNotificationsView: View {
                 }
             } else if let loadError {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                    Text(loadError.message).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
-                    Button("Try again") { Task { await load() } }
+                    Text(loadError.message).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
+                    Button("Try again") { Task { await load() } }.buttonStyle(.forgeLink)
                 }
             } else {
-                HStack { ProgressView(); Text("Loading…").foregroundStyle(Theme.muted) }
+                HStack { ProgressView(); Text("Loading…").foregroundStyle(Theme.mute) }
             }
         } header: {
-            Text("Your account")
-        } footer: {
+            SectionTitle("Your account")
+        } footer: { SectionNote {
             Text("Turning this off stops pushes to every device signed in to your account.")
-        }
+        } }
     }
 
     private func load() async {

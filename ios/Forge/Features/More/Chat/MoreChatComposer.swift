@@ -28,16 +28,14 @@ struct MoreChatComposer: View {
                           text: $model.input, axis: .vertical)
                     .lineLimit(1...6)
                     .focused($focused)
-                    .padding(.horizontal, Theme.Spacing.sm)
-                    .padding(.vertical, 9)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 0.5))
+                    .font(.forge())
+                    .forgeField()
                 sendButton
             }
         }
-        .padding(.horizontal, Theme.Spacing.md)
+        .padding(.horizontal, Theme.Spacing.gutter)
         .padding(.vertical, Theme.Spacing.xs)
-        .background(.bar)
+        .background(Theme.canvas)
         .fileImporter(isPresented: $importing, allowedContentTypes: Self.allowedTypes, allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result else { return }
             let (files, problems) = Self.read(urls)
@@ -51,7 +49,9 @@ struct MoreChatComposer: View {
             Group {
                 if model.isUploading { ProgressView() } else { Image(systemName: "paperclip") }
             }
-            .frame(width: 36, height: 36)
+            .font(.system(size: 19))
+            .frame(width: 32, height: 44)
+            .contentShape(Rectangle())
         }
         .disabled(model.isUploading || model.isSending)
         .accessibilityLabel("Attach transcript, resume or other files")
@@ -61,7 +61,7 @@ struct MoreChatComposer: View {
     private var sendButton: some View {
         if model.isSending {
             Button { model.stop() } label: {
-                Image(systemName: "stop.circle.fill").font(.system(size: 32))
+                Image(systemName: "stop.circle.fill").font(.system(size: 32)).frame(width: 36, height: 44)
             }
             .accessibilityLabel("Stop")
         } else {
@@ -69,7 +69,7 @@ struct MoreChatComposer: View {
                 focused = false
                 send()
             } label: {
-                Image(systemName: "arrow.up.circle.fill").font(.system(size: 32))
+                Image(systemName: "arrow.up.circle.fill").font(.system(size: 32)).frame(width: 36, height: 44)
             }
             .disabled(!model.canSend || !model.hasDraft || model.isUploading)
             .accessibilityLabel("Send")
@@ -111,15 +111,14 @@ private struct MoreAttachmentChip: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: "doc").foregroundStyle(Theme.muted)
+            Image(systemName: "doc").foregroundStyle(Theme.mute)
             Text(name).lineLimit(1).truncationMode(.middle).frame(maxWidth: 180)
-            Button(action: remove) { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.mutedSoft) }
+            Button(action: remove) { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.mute) }
                 .accessibilityLabel("Remove \(name)")
         }
-        .font(.forgeSans(.footnote))
+        .font(.forge(.footnote))
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(Theme.card, in: Capsule())
-        .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 0.5))
+        .background(Theme.plane, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
     }
 }

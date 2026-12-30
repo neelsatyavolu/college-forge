@@ -28,10 +28,10 @@ struct ParentListAndAidSections: View {
 
     var body: some View {
         if let colleges = data.colleges {
-            Section("College list · \(colleges.count)") {
-                if colleges.isEmpty { Text("No colleges on the list yet.").foregroundStyle(Theme.muted) }
+            Section(header: SectionTitle("College list · \(colleges.count)")) {
+                if colleges.isEmpty { Text("No colleges on the list yet.").foregroundStyle(Theme.mute) }
                 ForEach(colleges) { college in
-                    ForgeRow(title: college.name, subtitle: subtitle(college)) {
+                    ForgeRow(title: college.name.replacingOccurrences(of: "--", with: "–"), subtitle: subtitle(college)) {
                         EmptyView()
                     } trailing: {
                         if let tier = college.tier, !tier.label.isEmpty {
@@ -43,7 +43,7 @@ struct ParentListAndAidSections: View {
         }
 
         if let aid = data.financialAid {
-            Section("Money and letters") {
+            Section(header: SectionTitle("Money and letters")) {
                 LabeledContent("FAFSA", value: aid.fafsaStatus.label)
                 LabeledContent("CSS Profile", value: aid.cssStatus.label)
                 if aid.idocStatus != .notApplicable {
@@ -85,25 +85,25 @@ struct ParentProfileSections: View {
 
     var body: some View {
         if let profile = data.profile, let applicant = data.applicant {
-            Section("Profile") {
+            Section(header: SectionTitle("Profile")) {
                 LabeledContent("GPA (weighted)", value: applicant.gpaWeighted)
                 LabeledContent("GPA (unweighted)", value: applicant.gpaUnweighted)
                 LabeledContent("SAT", value: applicant.sat)
-                LabeledContent("ACT", value: (data.act ?? "").isEmpty ? "—" : data.act ?? "—")
+                LabeledContent("ACT", value: (data.act ?? "").isEmpty ? "Not added" : data.act ?? "")
                 let line = [profile.intended, profile.hs, profile.gradYear.isEmpty ? "" : "Class of \(profile.gradYear)"]
                     .filter { !$0.isEmpty }.joined(separator: " · ")
-                Text(line.isEmpty ? "No profile details yet." : line).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                Text(line.isEmpty ? "No profile details yet." : line).font(.forge(.subheadline)).foregroundStyle(Theme.body)
                 ForEach(profile.activities.sorted { $0.rank < $1.rank }, id: \.rank) { activity in
                     HStack(alignment: .firstTextBaseline) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(activity.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                            Text(activity.name).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
                             if let desc = activity.desc, !desc.isEmpty {
-                                Text(desc).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                                Text(desc).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         let role = (activity.role ?? "").isEmpty ? activity.type : activity.role ?? ""
-                        if !role.isEmpty { Text(role).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted) }
+                        if !role.isEmpty { Text(role).font(.forge(.subheadline)).foregroundStyle(Theme.mute) }
                     }
                 }
             }
@@ -111,8 +111,8 @@ struct ParentProfileSections: View {
 
         if data.essays != nil {
             let essays = ParentLevelSections.essays(data)
-            Section("Essays · \(essays.count)") {
-                if essays.isEmpty { Text("No essays yet.").foregroundStyle(Theme.muted) }
+            Section(header: SectionTitle("Essays · \(essays.count)")) {
+                if essays.isEmpty { Text("No essays yet.").foregroundStyle(Theme.mute) }
                 ForEach(essays) { essay in
                     let draft = data.essayDrafts[essay.id] ?? ""
                     NavigationLink {

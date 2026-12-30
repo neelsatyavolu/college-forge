@@ -14,13 +14,12 @@ struct LetterSchoolsSection: View {
             .map { ($0.appId, $0) })
         Section {
             if apps.isEmpty {
-                Text("Add schools on Progress to assign this letter to them.").foregroundStyle(Theme.muted)
+                Text("Add schools on Progress to assign this letter to them.").foregroundStyle(Theme.mute)
             }
             ForEach(apps) { app in
                 Button { toggle(app.id) } label: {
                     HStack {
-                        Image(systemName: assigned.contains(app.id) ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(assigned.contains(app.id) ? Theme.teal : Theme.mutedSoft)
+                        TickMark(isOn: assigned.contains(app.id))
                         Text(app.name).foregroundStyle(Theme.ink)
                         Spacer()
                         if let r = receipts[app.id] { ReceiptLabel(receipt: r) }
@@ -29,10 +28,10 @@ struct LetterSchoolsSection: View {
                 .accessibilityAddTraits(assigned.contains(app.id) ? .isSelected : [])
             }
         } header: {
-            Text("Sends to")
-        } footer: {
+            SectionTitle("Sends to")
+        } footer: { SectionNote {
             if !apps.isEmpty { Text("Received and missing come from each school's last portal check.") }
-        }
+        } }
     }
 
     private func toggle(_ id: String) {
@@ -48,11 +47,11 @@ struct ReceiptLabel: View {
 
     var body: some View {
         let (text, tone): (String, Color) = switch receipt.state {
-        case .received: ("Received", Theme.success)
-        case .missing: ("Missing", Theme.amber)
-        case .unclear: ("\(receipt.done) of \(receipt.total) in, unnamed", Theme.muted)
-        case .noPortalData: ("No portal data", Theme.mutedSoft)
+        case .received: ("Received", Theme.good)
+        case .missing: ("Missing", Theme.warn)
+        case .unclear: ("\(receipt.done) of \(receipt.total) in, unnamed", Theme.mute)
+        case .noPortalData: ("No portal data", Theme.mute)
         }
-        Text(text).font(.forgeSans(.caption)).foregroundStyle(tone)
+        Text(text).font(.forge(.caption)).foregroundStyle(tone)
     }
 }

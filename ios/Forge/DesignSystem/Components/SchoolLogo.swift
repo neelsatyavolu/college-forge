@@ -28,20 +28,19 @@ struct SchoolLogo: View {
             guard let url else { return }
             let image = await LogoCache.shared.image(for: url)
             guard !Task.isCancelled else { return }
-            withAnimation(.easeOut(duration: 0.2)) { loaded = image }
+            withAnimation(Motion.color) { loaded = image }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 0.5))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.logo, style: .continuous))
         .accessibilityHidden(true)
     }
 
     private var monogram: some View {
         ZStack {
-            tint.map { $0.opacity(0.14) } ?? Theme.surface
+            tint.map { $0.opacity(0.14) } ?? Theme.raised
             Text(Self.initials(for: name))
                 .font(.custom(ForgeFonts.Face.sans.family, size: size * 0.32).weight(.semibold))
-                .foregroundStyle(tint ?? Theme.muted)
+                .foregroundStyle(tint ?? Theme.body)
                 .minimumScaleFactor(0.5)
         }
     }

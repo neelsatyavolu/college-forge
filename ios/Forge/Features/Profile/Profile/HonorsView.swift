@@ -8,7 +8,7 @@ struct HonorsView: View {
 
     var body: some View {
         let honors = store.workspace.profile.honors
-        List {
+        ForgeList {
             Section {
                 ForEach(Array(honors.enumerated()), id: \.offset) { index, honor in
                     Button { editing = ProfileActivityEditTarget(index: index) } label: { HonorRow(honor: honor) }
@@ -20,7 +20,7 @@ struct HonorsView: View {
                                 save(next)
                                 Haptics.selection()
                             }
-                            .tint(Theme.amber)
+                            .tint(Theme.warn)
                         }
                 }
                 .onMove { from, to in
@@ -34,7 +34,7 @@ struct HonorsView: View {
                     save(next)
                 }
             } header: {
-                if !honors.isEmpty { Text("\(honors.count) of \(ProfileRules.maxHonors) on the Common App") }
+                if !honors.isEmpty { SectionTitle("\(honors.count) of \(ProfileRules.maxHonors) on the Common App") }
             }
         }
         .overlay {
@@ -44,16 +44,14 @@ struct HonorsView: View {
                                actionTitle: "Add an honor") { editing = ProfileActivityEditTarget(index: nil) }
             }
         }
-        .navigationTitle("Honors and awards")
+        .forgeBar("Honors and awards")
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            ForgeBarItem(placement: .topBarTrailing) {
+                if honors.count > 1 { EditButton() }
                 Button("Add honor", systemImage: "plus") { editing = ProfileActivityEditTarget(index: nil) }
                     .disabled(honors.count >= ProfileRules.maxHonors)
-            }
-            if honors.count > 1 {
-                ToolbarItem(placement: .topBarLeading) { EditButton() }
             }
         }
         .sheet(item: $editing) { target in
@@ -81,9 +79,9 @@ enum ProfileHonorLevel {
 
     static func tone(_ level: String) -> Color {
         switch level {
-        case "National", "International": Theme.coral
-        case "State": Theme.success
-        default: Theme.mutedSoft
+        case "National", "International": Theme.warn
+        case "State": Theme.good
+        default: Theme.mute
         }
     }
 }
@@ -94,17 +92,17 @@ private struct HonorRow: View {
     var body: some View {
         HStack(spacing: Theme.Spacing.sm) {
             Image(systemName: honor.top == true ? "star.fill" : "star")
-                .foregroundStyle(honor.top == true ? Theme.amber : Theme.hairline)
+                .foregroundStyle(honor.top == true ? Theme.warn : Theme.line)
                 .accessibilityLabel(honor.top == true ? "Highlighted" : "")
             VStack(alignment: .leading, spacing: 2) {
                 Text(honor.title).foregroundStyle(Theme.ink)
                 if let year = honor.year, !year.isEmpty {
-                    Text(year).font(.forgeNumber(.footnote)).foregroundStyle(Theme.muted)
+                    Text(year).font(.forge(.footnote, weight: .medium)).monospacedDigit().foregroundStyle(Theme.mute)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if !honor.level.isEmpty {
-                Badge(text: honor.level, tone: ProfileHonorLevel.tone(honor.level))
+                Badge(text: honor.level, showsDot: false)
             }
         }
         .accessibilityElement(children: .combine)

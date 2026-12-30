@@ -13,8 +13,8 @@ struct PayRankingSection: View {
                 Text("All graduates").tag(String?.none)
                 ForEach(model.response?.majors ?? []) { Text($0.label).tag(String?.some($0.key)) }
             }
-            .font(.forgeSans(.body))
-            .tint(Theme.muted)
+            .font(.forge(.body))
+            .tint(Theme.mute)
             .disabled(model.response == nil)
             .onChange(of: model.major) { showAll = false }
         }
@@ -22,13 +22,13 @@ struct PayRankingSection: View {
 
         if model.error != nil {
             Section {
-                Text("Couldn’t load pay. Check your connection and try again.").foregroundStyle(Theme.muted)
-                Button("Try again") { Task { await model.load(api: store.api) } }
+                Text("Couldn’t load pay. Check your connection and try again.").foregroundStyle(Theme.mute)
+                Button("Try again") { Task { await model.load(api: store.api) } }.buttonStyle(.forgeLink)
             }
         } else if let response = model.response, !model.isStale {
             rows(response)
         } else {
-            ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
+            ProgressView().frame(maxWidth: .infinity).forgeListControl()
         }
     }
 
@@ -37,21 +37,21 @@ struct PayRankingSection: View {
         let shown = showAll ? found[...] : found.prefix(PayRanking.firstRows)
         return Section {
             if found.isEmpty {
-                Text("No school on this list matches “\(query.trimmingCharacters(in: .whitespaces))”.").foregroundStyle(Theme.muted)
+                Text("No school on this list matches “\(query.trimmingCharacters(in: .whitespaces))”.").foregroundStyle(Theme.mute)
             }
             ForEach(shown) { PayRankingRowView(row: $0, config: store.config) }
             if shown.count < found.count {
-                Button("Show all \(found.count.formatted())") { showAll = true }
-                    .font(.forgeSans(.body).weight(.medium))
-                    .foregroundStyle(Theme.accent)
+                Button("Show all \(found.count.formatted())") { withMotion { showAll = true } }.buttonStyle(.forgeLink)
+                    .font(.forge(.body, weight: .medium))
+                    .foregroundStyle(Theme.ink)
             }
         } header: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(OfficialRankingList.pay.title).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
-                Text(response.note).foregroundStyle(Theme.muted)
+                SectionTitle(OfficialRankingList.pay.title).font(.forge(.subheadline, weight: .semibold)).foregroundStyle(Theme.ink)
+                Text(response.note).foregroundStyle(Theme.mute)
             }
-            .font(.forgeSans(.footnote))
-            .textCase(nil)
+            .font(.forge(.footnote))
+            
             .padding(.bottom, Theme.Spacing.xxs)
         }
     }
@@ -64,18 +64,18 @@ private struct PayRankingRowView: View {
     var body: some View {
         HStack(spacing: Theme.Spacing.sm) {
             Text("\(row.rank)")
-                .font(.forgeNumber(.subheadline, weight: .semibold))
+                .font(.forge(.subheadline, weight: .semibold)).monospacedDigit()
                 .foregroundStyle(Theme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(width: 40)
             SchoolLogo(name: row.name, path: row.logo, config: config, size: 36)
             VStack(alignment: .leading, spacing: 2) {
-                Text(ForgeRankingFormat.name(row.name)).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-                Text(row.detail).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                Text(ForgeRankingFormat.name(row.name)).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
+                Text(row.detail).font(.forge(.caption)).foregroundStyle(Theme.mute)
             }
             Spacer(minLength: Theme.Spacing.xs)
-            Text(ForgeRankingFormat.money(row.pay)).font(.forgeNumber(.subheadline)).foregroundStyle(Theme.ink).fixedSize()
+            Text(ForgeRankingFormat.money(row.pay)).font(.forge(.subheadline, weight: .medium)).monospacedDigit().foregroundStyle(Theme.ink).fixedSize()
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)

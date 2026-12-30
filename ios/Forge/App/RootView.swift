@@ -3,8 +3,8 @@ import SwiftUI
 /// Launch → sign-in → the tabs, depending on the session.
 struct RootView: View {
     @Environment(SessionModel.self) private var session
-    /// The accent picked in More. Theme.accent reads it; changing it redraws the app in the new colour.
-    @AppStorage(AccentChoice.storageKey) private var accent = AccentChoice.blue.rawValue
+    /// The highlighter color picked in More. Theme.mark reads it; changing it redraws the app in the new color.
+    @AppStorage(MarkerChoice.storageKey) private var marker = MarkerChoice.periwinkle.rawValue
     @AppStorage(AppearanceChoice.storageKey) private var appearance = AppearanceChoice.system
 
     var body: some View {
@@ -25,10 +25,11 @@ struct RootView: View {
                 }
             }
         }
-        .tint(Theme.accent)
-        .id(accent)
+        .tint(Theme.ink)
+        .id(marker)
+        .crossfades(with: marker + appearance.rawValue)
         .preferredColorScheme(appearance.colorScheme)
-        .animation(.easeInOut(duration: 0.25), value: session.phase)
+        .motion(value: session.phase)
         .task { await session.bootstrap() }
     }
 }
@@ -36,8 +37,8 @@ struct RootView: View {
 /// Matches the launch screen color so startup doesn't flash.
 private struct LaunchView: View {
     var body: some View {
-        ForgeMark(size: 56)
+        ForgeMark(size: 72, color: Theme.onMark)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Theme.canvas.ignoresSafeArea())
+            .background(Color("LaunchBackground").ignoresSafeArea())
     }
 }

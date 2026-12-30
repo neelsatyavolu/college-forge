@@ -18,17 +18,17 @@ struct DecisionLetterView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("\(app.name) letter")
+                .forgeBar("\(app.name) letter")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                    ForgeBarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
                     if let pdfFile {
-                        ToolbarItem(placement: .primaryAction) {
+                        ForgeBarItem(placement: .primaryAction) {
                             ShareLink(item: pdfFile) { Label("Share", systemImage: "square.and.arrow.up") }
                         }
                     }
                     if letter?.pdfData != nil {
-                        ToolbarItem(placement: .primaryAction) {
+                        ForgeBarItem(placement: .primaryAction) {
                             Button { fullScreen = true } label: { Label("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") }
                         }
                     }
@@ -53,7 +53,7 @@ struct DecisionLetterView: View {
             default:
                 ScrollView {
                     Text(letter.text)
-                        .font(.forgeSans(.body))
+                        .font(.forge(.body))
                         .foregroundStyle(Theme.body)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -61,7 +61,10 @@ struct DecisionLetterView: View {
                 }
             }
         } else if let error {
-            EmptyStateView(systemImage: "envelope.badge", title: "Couldn't open the letter", message: error.message)
+            EmptyStateView(systemImage: "envelope.badge", title: "Couldn't open the letter", message: error.message, actionTitle: "Try again") {
+                self.error = nil
+                Task { await load() }
+            }
         } else {
             LoadingView()
         }
@@ -143,7 +146,7 @@ struct PDFLetter: UIViewRepresentable {
         view.displayDirection = .vertical
         view.displaysPageBreaks = true
         view.pageShadowsEnabled = true
-        view.backgroundColor = UIColor(Theme.surface)
+        view.backgroundColor = UIColor(Theme.plane)
         view.document = PDFDocument(data: data)
         view.autoScales = true
         return view

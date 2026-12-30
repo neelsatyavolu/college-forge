@@ -22,22 +22,17 @@ struct AidEstimateSection: View {
             } else {
                 Section {
                     if let loadError {
-                        Text(loadError).foregroundStyle(Theme.danger)
-                        Button("Try again") { Task { await load() } }
+                        Text(loadError).foregroundStyle(Theme.bad)
+                        Button("Try again") { Task { await load() } }.buttonStyle(.forgeLink)
                     } else {
-                        Text("Loading your aid estimate…").foregroundStyle(Theme.muted)
+                        Text("Loading your aid estimate…").foregroundStyle(Theme.mute)
                     }
                 } header: {
-                    ApplicationsSectionHeader(title: "Aid estimate", count: nil, tone: nil)
+                    ApplicationsSectionHeader(title: "Aid estimate", count: nil)
                 }
             }
         }
         .task(id: store.workspace.revision) { await load() }
-        .sheet(isPresented: $editing) {
-            if let reply {
-                AidDetailsForm(saved: reply.details, why: reply.why) { await save($0) }
-            }
-        }
     }
 
     @ViewBuilder
@@ -49,25 +44,28 @@ struct AidEstimateSection: View {
                 AidStatRow(title: "Pell Grant", value: AidEstimateFormat.pell(estimate.pell), detail: AidEstimateFormat.pellDetail(estimate.pell))
                 AidStatRow(title: "Your budget", value: AidEstimateFormat.budget(estimate.budgetCap), detail: "From your list preferences, per year.")
             } else if let first = estimate.assumptions.first {
-                Text(first).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                Text(first).font(.forge(.subheadline)).foregroundStyle(Theme.body)
             }
             if estimate.schools.isEmpty {
-                Text("Add schools to Your shortlist to see each one's estimated price.").foregroundStyle(Theme.muted)
+                Text("Add schools to Your shortlist to see each one's estimated price.").foregroundStyle(Theme.mute)
             }
             ForEach(estimate.schools) { AidSchoolPriceRow(school: $0, showFit: estimate.budgetCap != nil) }
             Button(AidEstimateFormat.detailsToggle(given: reply.details.count)) { editing = true }
+                .sheet(isPresented: $editing) {
+                    AidDetailsForm(saved: reply.details, why: reply.why) { await save($0) }
+                }
             if estimate.status == "ok" {
                 DisclosureGroup("How this is estimated") {
-                    ForEach(estimate.assumptions, id: \.self) { Text($0).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body) }
+                    ForEach(estimate.assumptions, id: \.self) { Text($0).font(.forge(.subheadline)).foregroundStyle(Theme.body) }
                     Text("An estimate from the official 2027-28 federal formula, not an offer. Schools' own aid and the CSS Profile can differ.")
-                        .font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                        .font(.forge(.subheadline)).foregroundStyle(Theme.mute)
                     if let url = URL(string: estimate.source), !estimate.source.isEmpty {
-                        Link("The formula guide", destination: url).font(.forgeSans(.subheadline))
+                        Link("The formula guide", destination: url).buttonStyle(.forgeLink).font(.forge(.subheadline))
                     }
                 }
             }
         } header: {
-            ApplicationsSectionHeader(title: "Aid estimate", count: nil, tone: nil)
+            ApplicationsSectionHeader(title: "Aid estimate", count: nil)
         }
     }
 
@@ -103,9 +101,9 @@ private struct AidStatRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title.uppercased()).font(.forgeEyebrow).foregroundStyle(Theme.muted)
-            Text(value).font(.forgeNumber(.title3)).foregroundStyle(Theme.ink)
-            Text(detail).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+            Text(title).font(.forge(.footnote, weight: .medium)).foregroundStyle(Theme.mute)
+            Text(value).font(.forge(.title3, weight: .medium)).monospacedDigit().foregroundStyle(Theme.ink)
+            Text(detail).font(.forge(.footnote)).foregroundStyle(Theme.mute)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
@@ -119,33 +117,35 @@ private struct AidSchoolPriceRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(school.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                Text(school.name).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
                 Spacer()
                 if showFit, let fit = AidEstimateFormat.fit(school.fitsBudget) {
                     Badge(text: fit.label, tone: tone(fit.fit))
                 }
             }
-            HStack(spacing: Theme.Spacing.md) {
-                price("Cost", school.coa.map(AidEstimateFormat.money) ?? "—")
-                price("You'd pay", school.netPrice.map { AidEstimateFormat.range($0) } ?? "—")
+            if school.coa != nil || school.netPrice != nil {
+                HStack(spacing: Theme.Spacing.lg) {
+                    price("Cost", school.coa.map(AidEstimateFormat.money) ?? "Unknown")
+                    price("You'd pay", school.netPrice.map { AidEstimateFormat.range($0) } ?? "Unknown")
+                }
             }
-            Text("\(AidEstimateFormat.basis(school.basis)). \(school.note)").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+            Text("\(AidEstimateFormat.basis(school.basis)). \(school.note)").font(.forge(.footnote)).foregroundStyle(Theme.mute)
         }
         .padding(.vertical, 2)
     }
 
     private func price(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label.uppercased()).font(.forgeEyebrow).foregroundStyle(Theme.muted)
-            Text(value).font(.forgeNumber(.subheadline)).foregroundStyle(Theme.ink)
+            Text(label).font(.forge(.footnote, weight: .medium)).foregroundStyle(Theme.mute)
+            Text(value).font(.forge(.subheadline, weight: .medium)).monospacedDigit().foregroundStyle(Theme.ink)
         }
     }
 
     private func tone(_ fit: AidEstimateFormat.Fit) -> Color {
         switch fit {
-        case .fits: Theme.teal
-        case .close: Theme.amber
-        case .over: Theme.danger
+        case .fits: Theme.good
+        case .close: Theme.warn
+        case .over: Theme.bad
         }
     }
 }

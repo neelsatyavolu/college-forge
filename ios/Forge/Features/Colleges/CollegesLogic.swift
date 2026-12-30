@@ -212,6 +212,11 @@ enum CollegesOdds {
 }
 
 enum CollegesFormat {
+    /// The short name, or the whole one when the short name is only its first characters ("Massachusetts Institute of T").
+    static func barTitle(_ college: College) -> String {
+        college.short.isEmpty || college.name.hasPrefix(college.short) ? college.name : college.short
+    }
+
     /// "$12,345", or "Not reported".
     static func money(_ value: Double?) -> String {
         guard let value, value.isFinite else { return "Not reported" }

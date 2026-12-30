@@ -23,26 +23,27 @@ struct PortalLoginSection: View {
                     Label(login.isMaster ? "From master login" : "Saved for", systemImage: "person.badge.key")
                 }
                 if !login.hasPassword {
-                    Text("No password saved, so Forge can't check this portal.").font(.forgeSans(.subheadline)).foregroundStyle(Theme.amber)
+                    Text("No password saved, so Forge can't check this portal.").font(.forge(.subheadline)).foregroundStyle(Theme.warn)
                 }
-                Button("Replace login") { editing = true }
-                Button("Forget login", role: .destructive) { confirmForget = true }
-            } else {
-                Button { editing = true } label: { Label("Save portal login", systemImage: "key") }
+            }
+            // Always in the section, so its sheet and alerts have one row to come from.
+            Button { editing = true } label: { Label(app.login == nil ? "Save portal login" : "Replace login", systemImage: "key") }
+                .task { master = try? await store.api.masterLogin() }
+                .sheet(isPresented: $editing) { PortalLoginSheet(app: app) }
+                .errorAlert($error)
+            if app.login != nil {
+                Button("Forget login", role: .destructive) { confirmForget = true }.foregroundStyle(Theme.bad)
+                    .confirmationDialog("Forget the login for \(app.name)?", isPresented: $confirmForget, titleVisibility: .visible) {
+                        Button("Forget login", role: .destructive, action: forget)
+                    } message: {
+                        Text("Forge will stop checking this portal.")
+                    }
             }
         } header: {
-            Text("Portal login")
-        } footer: {
+            SectionTitle("Portal login")
+        } footer: { SectionNote {
             Text("Forge signs in to check your status on your check schedule. Passwords are encrypted and never shown again, not even to assistants you connect.")
-        }
-        .task { master = try? await store.api.masterLogin() }
-        .sheet(isPresented: $editing) { PortalLoginSheet(app: app) }
-        .confirmationDialog("Forget the login for \(app.name)?", isPresented: $confirmForget, titleVisibility: .visible) {
-            Button("Forget login", role: .destructive, action: forget)
-        } message: {
-            Text("Forge will stop checking this portal.")
-        }
-        .errorAlert($error)
+        } }
     }
 
     /// Turning it on replaces this school's own login; an own login saved later replaces the master here.
@@ -92,7 +93,7 @@ struct PortalLoginSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ForgeList {
                 Section {
                     TextField("Username or email", text: $username)
                         .textContentType(.username)
@@ -100,16 +101,16 @@ struct PortalLoginSheet: View {
                         .autocorrectionDisabled()
                     SecureField(app.login == nil ? "Password" : "New password", text: $password)
                         .textContentType(.password)
-                } footer: {
+                } footer: { SectionNote {
                     Text([app.howToLogIn, "Use the login for \(app.portalName). Forge encrypts the password and never shows it again."]
                         .compactMap { $0 }.joined(separator: " "))
-                }
+                } }
             }
-            .navigationTitle(app.login == nil ? "Save login" : "Replace login")
+            .forgeBar(app.login == nil ? "Save login" : "Replace login")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) {
                     if saving {
                         ProgressView()
                     } else {

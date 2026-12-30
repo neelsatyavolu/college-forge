@@ -18,16 +18,16 @@ struct PushPrimerSheet: View {
         VStack(spacing: Theme.Spacing.lg) {
             Image(systemName: "bell.badge")
                 .font(.system(size: 40, weight: .regular))
-                .foregroundStyle(Theme.coral)
+                .foregroundStyle(Theme.warn)
                 .symbolRenderingMode(.hierarchical)
                 .padding(.top, Theme.Spacing.lg)
             VStack(spacing: Theme.Spacing.xs) {
                 Text("Hear when a portal changes")
-                    .font(.forgeDisplay(.title2))
+                    .font(.forgeTitle(.title2))
                     .multilineTextAlignment(.center)
                 Text("Forge checks your portals on your schedule. Get a notification when a decision is posted, a status changes or a document goes missing.")
-                    .font(.forgeSans(.body))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.body))
+                    .foregroundStyle(Theme.mute)
                     .multilineTextAlignment(.center)
             }
             VStack(spacing: Theme.Spacing.sm) {
@@ -40,8 +40,8 @@ struct PushPrimerSheet: View {
                     }
                 }
                 Button("Not now") { dismiss() }
-                    .font(.forgeSans(.body).weight(.medium))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.body, weight: .medium))
+                    .foregroundStyle(Theme.mute)
                     .frame(minHeight: 44)
             }
         }

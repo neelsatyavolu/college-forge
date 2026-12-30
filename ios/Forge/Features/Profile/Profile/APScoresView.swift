@@ -13,7 +13,7 @@ struct APScoresView: View {
 
     var body: some View {
         let scores = store.workspace.profile.testing.aps
-        List {
+        ForgeList {
             Section {
                 ForEach(Array(scores.enumerated()), id: \.offset) { index, ap in
                     Button { editing = EditTarget(index: index) } label: {
@@ -21,8 +21,8 @@ struct APScoresView: View {
                             Text(ap.course).foregroundStyle(Theme.ink)
                             Spacer()
                             Text(ap.score)
-                                .font(.forgeNumber(.title3, weight: .semibold))
-                                .foregroundStyle(Theme.accent)
+                                .font(.forge(.title3, weight: .semibold)).monospacedDigit()
+                                .foregroundStyle(Theme.ink)
                         }
                     }
                     .accessibilityLabel("\(ap.course), score \(ap.score)")
@@ -32,9 +32,9 @@ struct APScoresView: View {
                     next.remove(atOffsets: offsets)
                     save(next)
                 }
-            } footer: {
+            } footer: { SectionNote {
                 Text("Add completed exams here. Put planned AP classes in coursework.")
-            }
+            } }
         }
         .overlay {
             if scores.isEmpty {
@@ -43,15 +43,13 @@ struct APScoresView: View {
                                actionTitle: "Add a score") { editing = EditTarget(index: nil) }
             }
         }
-        .navigationTitle("AP exam scores")
+        .forgeBar("AP exam scores")
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            ForgeBarItem(placement: .topBarTrailing) {
+                if !scores.isEmpty { EditButton() }
                 Button("Add score", systemImage: "plus") { editing = EditTarget(index: nil) }
-            }
-            if !scores.isEmpty {
-                ToolbarItem(placement: .topBarLeading) { EditButton() }
             }
         }
         .sheet(item: $editing) { target in

@@ -64,35 +64,35 @@ struct EssaySchoolsSheet: View {
     var body: some View {
         let rows = rows
         NavigationStack {
-            List {
+            ForgeList {
                 Section {
                     ForEach(rows) { row in
                         Toggle(isOn: binding(row)) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(row.title)
                                 if !row.subtitle.isEmpty {
-                                    Text(row.subtitle).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                                    Text(row.subtitle).font(.forge(.caption)).foregroundStyle(Theme.mute)
                                 }
                             }
                         }
                     }
                 } header: {
                     HStack {
-                        Text("\(rows.filter { picked[$0.key] ?? $0.writing }.count) of \(rows.count)")
+                        SectionTitle("\(rows.filter { picked[$0.key] ?? $0.writing }.count) of \(rows.count)")
                         Spacer()
-                        Button("Select all") { setAll(rows, true) }.textCase(nil)
-                        Button("None") { setAll(rows, false) }.textCase(nil)
+                        Button("Select all") { setAll(rows, true) }.buttonStyle(.forgeLink)
+                        Button("None") { setAll(rows, false) }.buttonStyle(.forgeLink)
                     }
-                } footer: {
+                } footer: { SectionNote {
                     Text("Essays shows supplements for the schools you turn on. Schools you turn off stay on your list and keep their drafts. The Common App essay is always on.")
-                }
+                } }
             }
             .disabled(saving)
-            .navigationTitle("Essay schools")
+            .forgeBar("Essay schools")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) {
                     Button("Save") { Task { await save(rows) } }.disabled(saving)
                 }
             }

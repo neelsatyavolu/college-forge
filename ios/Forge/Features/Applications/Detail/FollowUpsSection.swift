@@ -10,22 +10,22 @@ struct FollowUpsSection: View {
     var body: some View {
         Section {
             if app.followUps.isEmpty {
-                Text("Nothing left to chase for this school.").foregroundStyle(Theme.muted)
+                Text("Nothing left to chase for this school.").foregroundStyle(Theme.mute)
             }
             ForEach(app.followUps) { followUp in
                 FollowUpRow(followUp: followUp) { markDone(followUp) }
                     .swipeActions {
                         Button(role: .destructive) { delete(followUp) } label: { Label("Delete", systemImage: "trash") }
                         Button { markDone(followUp) } label: { Label("Done", systemImage: "checkmark") }
-                            .tint(Theme.success)
+                            .tint(Theme.good)
                     }
             }
             Button { adding = true } label: { Label("Add a follow-up", systemImage: "plus") }
+                .sheet(isPresented: $adding) { AddFollowUpSheet(app: app) }
+                .errorAlert($error)
         } header: {
-            Text("Follow-ups")
+            SectionTitle("Follow-ups")
         }
-        .sheet(isPresented: $adding) { AddFollowUpSheet(app: app) }
-        .errorAlert($error)
     }
 
     private func markDone(_ followUp: FollowUp) {
@@ -61,7 +61,7 @@ private struct FollowUpRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             Button(action: done) {
-                Image(systemName: "circle").font(.forgeSans(.title3)).foregroundStyle(Theme.accent)
+                TickMark(isOn: false)
             }
             .buttonStyle(.borderless)
             .accessibilityLabel("Mark done")
@@ -70,8 +70,8 @@ private struct FollowUpRow: View {
                 if !followUp.due.isEmpty {
                     let overdue = (ForgeDates.daysUntil(followUp.due) ?? 0) < 0
                     Text("Due \(ForgeDates.short(followUp.due)), \(ForgeDates.relative(followUp.due))")
-                        .font(.forgeSans(.footnote))
-                        .foregroundStyle(overdue ? Theme.danger : Theme.muted)
+                        .font(.forge(.footnote))
+                        .foregroundStyle(overdue ? Theme.bad : Theme.mute)
                 }
             }
         }
@@ -90,21 +90,21 @@ private struct AddFollowUpSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ForgeList {
                 Section {
                     TextField("Counselor sends the mid-year report", text: $text, axis: .vertical)
                         .focused($focused)
                         .lineLimit(1...4)
-                } footer: {
+                } footer: { SectionNote {
                     Text("These also show on your Progress page.")
-                }
+                } }
                 OptionalDateRow(title: "Due", date: $due)
             }
-            .navigationTitle("Add a follow-up")
+            .forgeBar("Add a follow-up")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) {
                     Button("Add", action: save)
                         .disabled(saving || !ApplicationsValidation.canAddFollowUp(text))
                 }

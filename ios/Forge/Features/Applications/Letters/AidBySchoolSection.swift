@@ -13,7 +13,7 @@ struct AidBySchoolSection: View {
             if let plan {
                 if plan.schools.isEmpty {
                     Text("Add schools on the Applications tab to see which aid forms each one asks for.")
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Theme.mute)
                 }
                 ForEach(plan.schools) { school in
                     AidSchoolRow(school: school, adding: adding == school.appId) { addTodos(school) }
@@ -23,12 +23,12 @@ struct AidBySchoolSection: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
         } header: {
-            ApplicationsSectionHeader(title: "Aid by school", count: plan?.schools.count, tone: nil)
-        } footer: {
+            ApplicationsSectionHeader(title: "Aid by school", count: plan?.schools.count)
+        } footer: { SectionNote {
             if let totals = plan?.totals, plan?.schools.isEmpty == false {
                 Text("\(totals.cssSchools) need the CSS Profile\(totals.idocSchools > 0 ? ", \(totals.idocSchools) use IDOC" : ""). Read from each school's aid pages; open the source to confirm.")
             }
-        }
+        } }
         .task(id: store.workspace.revision) { await load() }
     }
 
@@ -67,30 +67,30 @@ private struct AidSchoolRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Text(school.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                Text(school.name).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
                 Spacer()
                 if school.ignoreAid {
-                    Badge(text: "No aid", tone: Theme.mutedSoft)
+                    Badge(text: "No aid", tone: Theme.mute)
                 } else {
-                    Badge(text: school.css.label, tone: school.css == .required ? Theme.amber : Theme.mutedSoft)
-                    if school.idoc { Badge(text: "IDOC", tone: Theme.teal) }
+                    Badge(text: school.css.label, tone: school.css == .required ? Theme.warn : Theme.mute)
+                    if school.idoc { Badge(text: "IDOC", showsDot: false) }
                 }
             }
             ForEach(nextDates, id: \.self) { d in
                 Text("\(d.plan) · \(ForgeDates.short(d.date).isEmpty ? d.date : ForgeDates.short(d.date))")
-                    .font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                    .font(.forge(.subheadline)).foregroundStyle(Theme.mute)
             }
             ForEach(school.followUps) { f in
-                Label(f.text, systemImage: "circle").font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                Label(f.text, systemImage: "circle").font(.forge(.subheadline)).foregroundStyle(Theme.mute)
             }
             HStack {
                 if let source = URL(string: school.cssSource), !school.cssSource.isEmpty {
-                    Link(destination: source) { Label("Source", systemImage: "arrow.up.right.square") }.font(.forgeSans(.subheadline))
+                    Link(destination: source) { Label("Source", systemImage: "arrow.up.right.square") }.font(.forge(.subheadline))
                 }
                 Spacer()
                 if !school.todos.isEmpty {
                     Button(adding ? "Adding…" : (school.todos.count == 1 ? "Add to-do" : "Add \(school.todos.count) to-dos"), action: onAdd)
-                        .buttonStyle(.bordered).font(.forgeSans(.subheadline))
+                        .buttonStyle(.forgeSmallQuiet).font(.forge(.subheadline))
                 }
             }
         }

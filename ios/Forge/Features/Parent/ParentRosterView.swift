@@ -20,17 +20,17 @@ struct ParentRosterView: View {
     private var late: Int { students.reduce(0) { $0 + $1.summary.overdue } }
 
     var body: some View {
-        List {
+        ForgeList {
             Section {
-                Text(header).font(.forgeSans(.subheadline).monospacedDigit()).foregroundStyle(Theme.body)
+                Text(header).font(.forge(.subheadline).monospacedDigit()).foregroundStyle(Theme.body)
             }
             Section {
                 ForEach(shown) { student in
                     NavigationLink(value: student.id) { ParentRosterRow(student: student, nextIn: student.summary.next.map { Self.relative($0.date) }) }
                 }
-                if shown.isEmpty { Text("No student matches “\(query)”.").foregroundStyle(Theme.muted) }
+                if shown.isEmpty { Text("No student matches “\(query)”.").foregroundStyle(Theme.mute) }
             } header: {
-                Text(shown.count == students.count ? "Students" : "Students · \(shown.count) of \(students.count)")
+                SectionTitle(shown.count == students.count ? "Students" : "Students · \(shown.count) of \(students.count)")
             }
             if !upcoming.isEmpty {
                 Section {
@@ -38,17 +38,16 @@ struct ParentRosterView: View {
                         NavigationLink(value: row.id) { upcomingRow(row) }
                     }
                 } header: {
-                    Text("Next two weeks · \(upcoming.count)")
-                } footer: {
+                    SectionTitle("Next two weeks · \(upcoming.count)")
+                } footer: { SectionNote {
                     if upcoming.count > 12 { Text("And \(upcoming.count - 12) more. Open a student to see them all.") }
-                }
+                } }
             }
         }
-        .listStyle(.insetGrouped)
         .forgeScreenBackground()
-        .searchable(text: $query, prompt: "Find a student")
+        .forgeSearch(text: $query, prompt: "Find a student")
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
+            ForgeBarItem(placement: .topBarLeading) {
                 Menu {
                     Picker("Sort", selection: $sort) {
                         ForEach(ParentRosterSort.allCases) { Text($0.label).tag($0) }
@@ -61,7 +60,7 @@ struct ParentRosterView: View {
         .navigationDestination(for: String.self) { id in
             if let student = students.first(where: { $0.id == id }) {
                 ParentStudentView(student: student)
-                    .navigationTitle(Self.firstName(student.name))
+                    .forgeBar(Self.firstName(student.name))
                     .navigationBarTitleDisplayMode(.inline)
             }
         }
@@ -75,11 +74,11 @@ struct ParentRosterView: View {
     private func upcomingRow(_ row: (id: String, who: String, item: DatedItem)) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(row.who).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-                Text(row.item.title).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                Text(row.who).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
+                Text(row.item.title).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
             }
             Spacer()
-            Text(Self.relative(row.item.date)).font(.forgeSans(.subheadline).monospacedDigit()).foregroundStyle(Theme.body)
+            Text(Self.relative(row.item.date)).font(.forge(.subheadline).monospacedDigit()).foregroundStyle(Theme.body)
         }
     }
 
@@ -119,22 +118,22 @@ private struct ParentRosterRow: View {
         let m = student.summary
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             HStack(alignment: .firstTextBaseline) {
-                Text(student.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                Text(student.name).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
                 Spacer()
-                Text(counts).font(.forgeSans(.subheadline).monospacedDigit()).foregroundStyle(Theme.muted)
+                Text(counts).font(.forge(.subheadline).monospacedDigit()).foregroundStyle(Theme.mute)
             }
             Text([student.cycle, student.roleLabel, student.levelLabel].filter { !$0.isEmpty }.joined(separator: " · "))
-                .font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                .font(.forge(.subheadline)).foregroundStyle(Theme.mute)
             if let next = m.next, let nextIn {
-                Text("\(nextIn) · \(next.title)").font(.forgeSans(.subheadline)).foregroundStyle(Theme.body).lineLimit(1)
+                Text("\(nextIn) · \(next.title)").font(.forge(.subheadline)).foregroundStyle(Theme.body).lineLimit(1)
             } else if !student.isCoach {
-                Text("No upcoming dates").font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                Text("No upcoming dates").font(.forge(.subheadline)).foregroundStyle(Theme.mute)
             }
             if m.overdue + m.dueSoon + m.flags > 0 {
                 HStack(spacing: Theme.Spacing.xs) {
-                    if m.overdue > 0 { Badge(text: "\(m.overdue) late", tone: Theme.danger) }
-                    if m.dueSoon > 0 { Badge(text: "\(m.dueSoon) due soon", tone: Theme.amber) }
-                    if m.flags > 0 { Badge(text: m.flags == 1 ? "1 flag" : "\(m.flags) flags", tone: Theme.coral) }
+                    if m.overdue > 0 { Badge(text: "\(m.overdue) late", tone: Theme.bad) }
+                    if m.dueSoon > 0 { Badge(text: "\(m.dueSoon) due soon", tone: Theme.warn) }
+                    if m.flags > 0 { Badge(text: m.flags == 1 ? "1 flag" : "\(m.flags) flags", tone: Theme.warn) }
                 }
             }
         }

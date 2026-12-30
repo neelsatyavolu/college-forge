@@ -11,19 +11,19 @@ struct RankingOutcomeSections: View {
             }
             RankingFact("Top quarter, 7 years", ForgeRankingFormat.money(row.top))
         } header: {
-            Text("Median pay after graduating")
-        } footer: {
+            SectionTitle("Median pay after graduating")
+        } footer: { SectionNote {
             Text("Top-quarter pay is Forge’s own estimate.")
-        }
+        } }
         Section {
             shares("Working", row.work)
             shares("Out-earning high school graduates", row.above)
             RankingFact("Reached the top 1%", row.top1.map { ForgeRankingFormat.percent($0, digits: 1) } ?? "No data")
         } header: {
-            Text("Jobs and earnings")
-        } footer: {
+            SectionTitle("Jobs and earnings")
+        } footer: { SectionNote {
             if row.workEst || !row.est.isEmpty { Text("est. = " + ForgeRankingFormat.estimated) }
-        }
+        } }
     }
 
     private func shares(_ label: String, _ values: [Double]) -> some View {

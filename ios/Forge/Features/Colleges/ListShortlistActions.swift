@@ -23,9 +23,9 @@ struct ListShortlistActionsSection: View {
             } label: {
                 Label("Rework my list", systemImage: "bubble.left.and.text.bubble.right")
             }
-        }
-        .fullScreenCover(isPresented: $reworking) {
-            SetupChatView(canCancel: true, revisit: true)
+            .fullScreenCover(isPresented: $reworking) {
+                SetupChatView(canCancel: true, revisit: true)
+            }
         }
     }
 

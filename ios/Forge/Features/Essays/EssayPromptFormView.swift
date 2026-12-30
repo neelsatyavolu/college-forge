@@ -18,17 +18,17 @@ struct EssayPromptFormView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ForgeList {
                 Section {
                     Picker("Application", selection: $draft.groupKey) {
                         ForEach(groups) { Text($0.title).tag($0.key) }
                     }
                     .disabled(draft.isEditing)
-                } footer: {
+                } footer: { SectionNote {
                     Text("Copy the exact prompt and limit from the current application.")
-                }
+                } }
 
-                Section("Title") {
+                Section(header: SectionTitle("Title")) {
                     TextField("e.g. Why this school", text: $draft.label)
                         .focused($focus, equals: .title)
                         .submitLabel(.next)
@@ -40,7 +40,7 @@ struct EssayPromptFormView: View {
                         }
                 }
 
-                Section("Prompt") {
+                Section(header: SectionTitle("Prompt")) {
                     TextField("Paste the prompt", text: $draft.prompt, axis: .vertical)
                         .lineLimit(3...12)
                         .focused($focus, equals: .prompt)
@@ -50,25 +50,25 @@ struct EssayPromptFormView: View {
                     LabeledContent("Limit") {
                         TextField("Limit", value: $draft.limit, format: .number)
                             .keyboardType(.numberPad)
+                            .textFieldStyle(.plain)
                             .multilineTextAlignment(.trailing)
-                            .font(.forgeNumber())
+                            .font(.forge(weight: .medium)).monospacedDigit()
                             .focused($focus, equals: .limit)
                     }
                     Picker("Count", selection: $draft.unit) {
                         Text("Words").tag("words")
                         Text("Characters").tag("characters")
                     }
-                } footer: {
+                } footer: { SectionNote {
                     if !EssayPromptDraft.limitRange.contains(draft.limit) {
-                        Text("Limit must be between 1 and 50,000.").foregroundStyle(Theme.danger)
+                        Text("Limit must be between 1 and 50,000.").foregroundStyle(Theme.bad)
                     } else if draft.isEditing {
                         Text("Editing a prompt keeps your draft.")
                     }
-                }
+                } }
             }
-            .scrollContentBackground(.hidden)
             .background(Theme.canvas)
-            .navigationTitle(draft.isEditing ? "Edit prompt" : "Add prompt")
+            .forgeBar(draft.isEditing ? "Edit prompt" : "Add prompt")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .interactiveDismissDisabled(saving)
@@ -79,10 +79,10 @@ struct EssayPromptFormView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
+        ForgeBarItem(placement: .cancellationAction) {
             Button("Cancel") { dismiss() }.disabled(saving)
         }
-        ToolbarItem(placement: .confirmationAction) {
+        ForgeBarItem(placement: .confirmationAction) {
             if saving {
                 ProgressView()
             } else {

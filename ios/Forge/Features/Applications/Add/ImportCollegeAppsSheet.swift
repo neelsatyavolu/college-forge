@@ -14,10 +14,10 @@ struct ImportCollegeAppsSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ForgeList {
                 Section {
                     Text("Sign in with your College Apps email and password. Forge copies your schools, statuses, dates, notes and portal logins, then signs out of College Apps. Your College Apps password is used once and never saved.")
-                        .font(.forgeSans(.subheadline))
+                        .font(.forge(.subheadline))
                         .foregroundStyle(Theme.body)
                 }
                 Section {
@@ -33,16 +33,15 @@ struct ImportCollegeAppsSheet: View {
                 Section {
                     PrimaryButton(title: busy ? "Copying your schools…" : "Bring them over", isLoading: busy, action: submit)
                         .disabled(!canSubmit)
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                } footer: {
+                        .forgeListControl()
+                } footer: { SectionNote {
                     if busy { Text("This can take up to a minute.") }
-                }
+                } }
             }
-            .navigationTitle("College Apps")
+            .forgeBar("College Apps")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Not now") { dismiss() } }
+                ForgeBarItem(placement: .cancellationAction) { Button("Not now") { dismiss() } }
             }
             .interactiveDismissDisabled(busy)
             .errorAlert($error, title: "Couldn't bring your schools over")

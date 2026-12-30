@@ -44,18 +44,18 @@ struct ProgressWidgetView: View {
                 HStack(alignment: .center, spacing: 12) {
                     ProgressRing(
                         progress: fraction, lineWidth: 7,
-                        tint: tally.submitted == tally.total ? Theme.success : Theme.accent,
+                        tint: tally.submitted == tally.total ? Theme.good : Theme.ink,
                         label: "\(tally.submitted)/\(tally.total)", size: 64
                     )
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(tally.submitted)").font(.forgeNumber(.title2, weight: .bold)).foregroundStyle(Theme.ink)
-                        Text("sent").font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                        Text("\(tally.submitted)").font(.forge(.title2, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.ink)
+                        Text("sent").font(.forge(.caption)).foregroundStyle(Theme.mute)
                     }
                 }
                 Spacer(minLength: 6)
                 Text(tally.working == 0 ? "All sent" : "\(tally.working) still to go")
-                    .font(.forgeSans(.caption).weight(.medium))
-                    .foregroundStyle(tally.working == 0 ? Theme.success : Theme.body)
+                    .font(.forge(.caption, weight: .medium))
+                    .foregroundStyle(tally.working == 0 ? Theme.good : Theme.mute)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }

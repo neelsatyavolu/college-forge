@@ -51,12 +51,11 @@ extension APIClient {
 
 struct MoreDetectorsView: View {
     var body: some View {
-        List {
+        ForgeList {
             ForEach(MoreDetector.allCases) { MoreDetectorSection(detector: $0) }
         }
-        .listStyle(.insetGrouped)
         .forgeScreenBackground()
-        .navigationTitle("AI writing checks")
+        .forgeBar("AI writing checks")
     }
 }
 
@@ -74,10 +73,11 @@ private struct MoreDetectorSection: View {
             if let status, status.connected {
                 LabeledValueRow(label: "Connected as", value: status.email)
                 Button(busy ? "Disconnecting…" : "Disconnect", role: .destructive) { send(["action": "disconnect"]) }
+                    .foregroundStyle(Theme.bad)
                     .disabled(busy)
             } else if let status {
                 if status.failed, !status.error.isEmpty {
-                    Text(status.error).foregroundStyle(Theme.danger)
+                    Text(status.error).foregroundStyle(Theme.bad)
                 }
                 TextField("\(detector.name) email", text: $email)
                     .textContentType(.username)
@@ -91,13 +91,13 @@ private struct MoreDetectorSection: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
             if let error {
-                Text(error).foregroundStyle(Theme.danger)
+                Text(error).foregroundStyle(Theme.bad)
             }
         } header: {
-            Text(detector.name)
-        } footer: {
+            SectionTitle(detector.name)
+        } footer: { SectionNote {
             Text(detector.help)
-        }
+        } }
         .task { await load() }
     }
 

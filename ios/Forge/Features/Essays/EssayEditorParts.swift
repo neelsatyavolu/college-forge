@@ -11,27 +11,24 @@ struct EssayEditorHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             HStack(spacing: Theme.Spacing.xs) {
-                Badge(text: item.badge, tone: Theme.coral, showsDot: false)
+                Badge(text: item.badge, showsDot: false)
                 Text("Limit \(item.essay.limit) \(EssayMetrics.unitLabel(item.essay))")
-                    .font(.forgeNumber(.caption))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.caption, weight: .medium)).monospacedDigit()
+                    .foregroundStyle(Theme.mute)
                 if EssayMetrics.isPersonalStatement(item.essay) {
                     Text("min \(EssayMetrics.personalStatementMinimum)")
-                        .font(.forgeNumber(.caption))
-                        .foregroundStyle(Theme.mutedSoft)
+                        .font(.forge(.caption, weight: .medium)).monospacedDigit()
+                        .foregroundStyle(Theme.mute)
                 }
             }
-            Button { withAnimation(.snappy) { expanded.toggle() } } label: {
+            Button { withMotion { expanded.toggle() } } label: {
                 HStack(alignment: .firstTextBaseline) {
                     Text(item.essay.label)
-                        .font(.forgeDisplay(.title3))
+                        .font(.forgeTitle(.title3))
                         .foregroundStyle(Theme.ink)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.down")
-                        .font(.forgeSans(.caption).weight(.semibold))
-                        .foregroundStyle(Theme.muted)
-                        .rotationEffect(.degrees(expanded ? 180 : 0))
+                    ForgeChevron(isOpen: expanded)
                 }
                 .contentShape(Rectangle())
             }
@@ -46,7 +43,7 @@ struct EssayEditorHeader: View {
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
-        .padding(.horizontal, Theme.Spacing.md)
+        .padding(.horizontal, Theme.Spacing.gutter)
         .padding(.top, Theme.Spacing.sm)
         .padding(.bottom, Theme.Spacing.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -68,18 +65,18 @@ struct EssayCountBar: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
                 Text("\(count) / \(essay.limit) \(EssayMetrics.unitLabel(essay))")
-                    .font(.forgeNumber(.subheadline))
-                    .foregroundStyle(EssayMetrics.isOver(count, essay) ? Theme.danger : Theme.ink)
+                    .font(.forge(.subheadline, weight: .medium)).monospacedDigit()
+                    .foregroundStyle(EssayMetrics.isOver(count, essay) ? Theme.bad : Theme.ink)
                 EssayLengthWarning(essay: essay, count: count)
                 Spacer(minLength: Theme.Spacing.xs)
                 EssaySaveStatusLabel(state: state)
             }
             EssayLengthBar(count: count, essay: essay)
         }
-        .padding(.horizontal, Theme.Spacing.md)
+        .padding(.horizontal, Theme.Spacing.gutter)
         .padding(.vertical, Theme.Spacing.sm)
-        .background(.bar)
-        .overlay(alignment: .top) { Divider().overlay(Theme.hairline) }
+        .background(Theme.canvas)
+        .overlay(alignment: .top) { Divider().overlay(Theme.line) }
     }
 }
 
@@ -91,12 +88,12 @@ struct EssayLengthWarning: View {
     var body: some View {
         if EssayMetrics.isOver(count, essay) {
             Text("\(count - essay.limit) over")
-                .font(.forgeNumber(.caption))
-                .foregroundStyle(Theme.danger)
+                .font(.forge(.caption, weight: .medium)).monospacedDigit()
+                .foregroundStyle(Theme.bad)
         } else if EssayMetrics.isUnderMinimum(count, essay) {
             Text("under \(EssayMetrics.personalStatementMinimum) min")
-                .font(.forgeNumber(.caption))
-                .foregroundStyle(Theme.amber)
+                .font(.forge(.caption, weight: .medium)).monospacedDigit()
+                .foregroundStyle(Theme.warn)
         }
     }
 }
@@ -110,11 +107,11 @@ struct EssayKeyboardCount: View {
     var body: some View {
         HStack(spacing: 6) {
             Circle()
-                .fill(state == .failed ? Theme.danger : state == .saving ? Theme.mutedSoft : Theme.teal)
+                .fill(state == .failed ? Theme.bad : state == .saving ? Theme.mute : Theme.good)
                 .frame(width: 6, height: 6)
             Text("\(count)/\(essay.limit)")
-                .font(.forgeNumber(.footnote))
-                .foregroundStyle(EssayMetrics.isOver(count, essay) ? Theme.danger : Theme.ink)
+                .font(.forge(.footnote, weight: .medium)).monospacedDigit()
+                .foregroundStyle(EssayMetrics.isOver(count, essay) ? Theme.bad : Theme.ink)
         }
         .fixedSize()
         .accessibilityElement(children: .ignore)
@@ -141,25 +138,25 @@ struct EssayAdvisorNotesSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(note.author.isEmpty ? "Advisor" : note.author)
-                            .font(.forgeSans(.subheadline).weight(.semibold))
+                            .font(.forge(.subheadline, weight: .semibold))
                             .foregroundStyle(Theme.ink)
                         Spacer()
                         Text(ForgeDates.ago(milliseconds: note.createdAt))
-                            .font(.forgeSans(.caption))
-                            .foregroundStyle(Theme.mutedSoft)
+                            .font(.forge(.caption))
+                            .foregroundStyle(Theme.mute)
                     }
                     Text(note.body)
-                        .font(.forgeSans(.subheadline))
+                        .font(.forge(.subheadline))
                         .foregroundStyle(Theme.body)
                         .textSelection(.enabled)
                 }
                 .padding(.vertical, 2)
             }
             .forgeScreenBackground()
-            .navigationTitle("Advisor notes")
+            .forgeBar("Advisor notes")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
     }
@@ -174,9 +171,9 @@ struct EssaySuggestionPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text("Copilot suggestion · \(EssayMetrics.count(text, for: essay)) \(essay.unit)")
-                .font(.forgeSans(.subheadline).weight(.semibold))
+                .font(.forge(.subheadline, weight: .semibold))
             Text(text)
-                .font(.forgeSans(.subheadline))
+                .font(.forge(.subheadline))
                 .foregroundStyle(Theme.body)
                 .textSelection(.enabled)
             ViewThatFits(in: .horizontal) {
@@ -186,11 +183,11 @@ struct EssaySuggestionPanel: View {
         }
         .padding(Theme.Spacing.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.medium))
+        .background(Theme.plane, in: RoundedRectangle(cornerRadius: Theme.Radius.well))
     }
 
     @ViewBuilder private var buttons: some View {
-        Button("Replace my draft", action: replace).buttonStyle(.borderedProminent)
-        Button("Dismiss", action: dismiss).buttonStyle(.bordered)
+        Button("Replace my draft", action: replace).buttonStyle(.forgeSmall)
+        Button("Dismiss", action: dismiss).buttonStyle(.forgeSmallQuiet)
     }
 }

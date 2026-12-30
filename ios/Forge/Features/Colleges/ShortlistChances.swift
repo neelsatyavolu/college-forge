@@ -14,9 +14,9 @@ struct ShortlistChancesSection: View {
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-                Text("Your chances").font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
+                Text("Your chances").font(.forgeTitle(.title3)).foregroundStyle(Theme.ink)
                 Text("The AI reads your profile, essays and uploads, looks at each school’s published admission rates and what it weighs, and counts decisions you already have. Each estimate starts from the school’s published rate for your round and moves at most threefold. Treat it as a rough guide.")
-                    .font(.forgeSans(.subheadline))
+                    .font(.forge(.subheadline))
                     .foregroundStyle(Theme.body)
                     .fixedSize(horizontal: false, vertical: true)
                 if let error = chances.metadataError {
@@ -35,13 +35,13 @@ struct ShortlistChancesSection: View {
                 .buttonStyle(.forgePrimary)
                 .disabled(chances.isBusy)
                 if !chances.isRunning, let message = chances.metadata(for: store.workspace)?.staleNotice {
-                    Text(message).font(.forgeSans(.footnote)).foregroundStyle(Theme.amber)
+                    Text(message).font(.forge(.footnote)).foregroundStyle(Theme.warn)
                 }
             }
             .padding(.vertical, Theme.Spacing.xxs)
-        } footer: {
+        } footer: { SectionNote {
             if chances.isRunning { Text("Keep Forge open until this finishes. It can take a few minutes.") }
-        }
+        } }
     }
 
     @ViewBuilder private var status: some View {
@@ -49,8 +49,8 @@ struct ShortlistChancesSection: View {
             ChancesProgress(fraction: chances.fraction, text: chances.progress)
         } else if let outcome = chances.outcome {
             Label(outcome.text, systemImage: outcome.isError ? "exclamationmark.circle" : "checkmark.circle")
-                .font(.forgeSans(.footnote))
-                .foregroundStyle(outcome.isError ? Theme.danger : Theme.success)
+                .font(.forge(.footnote))
+                .foregroundStyle(outcome.isError ? Theme.bad : Theme.good)
         }
     }
 }
@@ -64,19 +64,19 @@ struct ChancesProgress: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
             HStack(spacing: Theme.Spacing.xs) {
                 ProgressView(value: max(0.03, fraction))
-                    .tint(Theme.coral)
-                    .animation(.easeOut, value: fraction)
+                    .tint(Theme.warn)
+                    .motion(value: fraction)
                 Text("\(Int((fraction * 100).rounded()))%")
-                    .font(.forgeNumber(.caption))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.caption, weight: .medium)).monospacedDigit()
+                    .foregroundStyle(Theme.mute)
                     .frame(minWidth: 36, alignment: .trailing)
             }
             Text(text)
-                .font(.forgeSans(.footnote))
-                .foregroundStyle(Theme.muted)
+                .font(.forge(.footnote))
+                .foregroundStyle(Theme.mute)
                 .lineLimit(2)
                 .contentTransition(.opacity)
-                .animation(.easeOut, value: text)
+                .motion(value: text)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Estimating your chances")
@@ -92,20 +92,20 @@ struct ShortlistOddsSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            ForgeList {
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(odds.percent)%").font(.forgeDisplay(.largeTitle)).monospacedDigit().foregroundStyle(Theme.ink)
+                        Text("\(odds.percent)%").font(.forgeTitle(.largeTitle)).monospacedDigit().foregroundStyle(Theme.ink)
                         Text("Likely range \(odds.low)–\(odds.high)% · from \(odds.baselineSource)")
-                            .font(.forgeSans(.subheadline))
-                            .foregroundStyle(Theme.muted)
+                            .font(.forge(.subheadline))
+                            .foregroundStyle(Theme.mute)
                     }
                     if !odds.summary.isEmpty {
-                        Text(odds.summary).font(.forgeSans(.body)).foregroundStyle(Theme.body)
+                        Text(odds.summary).font(.forge(.body)).foregroundStyle(Theme.body)
                     }
                 }
                 if !odds.factors.isEmpty {
-                    Section("What moved it") {
+                    Section(header: SectionTitle("What moved it")) {
                         ForEach(Array(odds.factors.enumerated()), id: \.offset) { _, factor in
                             FactorRow(factor: factor)
                         }
@@ -113,7 +113,7 @@ struct ShortlistOddsSheet: View {
                 }
                 let links = odds.sources.compactMap { $0.hasPrefix("https://") ? URL(string: $0) : nil }
                 if !links.isEmpty {
-                    Section("Sources") {
+                    Section(header: SectionTitle("Sources")) {
                         ForEach(links, id: \.self) { url in
                             Link(destination: url) {
                                 Label(CollegesFormat.host(url.absoluteString), systemImage: "link")
@@ -122,13 +122,13 @@ struct ShortlistOddsSheet: View {
                     }
                 }
                 Section {
-                } footer: {
+                } footer: { SectionNote {
                     Text("Estimated \(String(odds.estimatedAt.prefix(10))). A rough guide, not a prediction.")
-                }
+                } }
             }
-            .navigationTitle(name)
+            .forgeBar(name)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ForgeBarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
     }
@@ -139,9 +139,9 @@ private struct FactorRow: View {
 
     private var mark: (String, Color, String) {
         switch factor.effect {
-        case "up": ("arrow.up.circle.fill", Theme.success, "Raises")
-        case "down": ("arrow.down.circle.fill", Theme.danger, "Lowers")
-        default: ("minus.circle.fill", Theme.mutedSoft, "Neutral")
+        case "up": ("arrow.up.circle.fill", Theme.good, "Raises")
+        case "down": ("arrow.down.circle.fill", Theme.bad, "Lowers")
+        default: ("minus.circle.fill", Theme.mute, "Neutral")
         }
     }
 
@@ -149,9 +149,9 @@ private struct FactorRow: View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             Image(systemName: mark.0).foregroundStyle(mark.1).accessibilityLabel(mark.2)
             VStack(alignment: .leading, spacing: 2) {
-                Text(factor.label).font(.forgeSans(.subheadline).weight(.semibold)).foregroundStyle(Theme.ink)
+                Text(factor.label).font(.forge(.subheadline, weight: .semibold)).foregroundStyle(Theme.ink)
                 if !factor.detail.isEmpty {
-                    Text(factor.detail).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                    Text(factor.detail).font(.forge(.subheadline)).foregroundStyle(Theme.body)
                 }
             }
         }

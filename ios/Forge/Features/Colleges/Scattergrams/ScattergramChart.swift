@@ -3,16 +3,13 @@ import SwiftUI
 
 /// Colors and symbols shared by the chart and its legend.
 enum ScatterStyle {
-    /// Waitlisted uses a fixed blue, as on the website: the theme's teal is too close to the admit green.
-    static let waitlisted = Color(light: 0x5B7FD6, dark: 0x8EA7E8)
-
     static func color(_ outcome: ScatterOutcome) -> Color {
         switch outcome {
-        case .accepted: Theme.success
-        case .denied: Theme.danger
-        case .waitlisted: waitlisted
-        case .deferred: Theme.amber
-        case .other: Theme.muted
+        case .accepted: Theme.good
+        case .denied: Theme.bad
+        case .waitlisted: Theme.waitlisted
+        case .deferred: Theme.warn
+        case .other: Theme.mute
         }
     }
 
@@ -44,10 +41,10 @@ struct ScattergramChart: View {
         Chart {
             if let student {
                 RuleMark(x: .value("Your SAT", student.sat))
-                    .foregroundStyle(Theme.coral)
+                    .foregroundStyle(Theme.ink.opacity(0.55))
                     .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
                 RuleMark(y: .value("Your GPA", student.gpa))
-                    .foregroundStyle(Theme.coral)
+                    .foregroundStyle(Theme.ink.opacity(0.55))
                     .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
             }
             ForEach(Array(points.enumerated()), id: \.offset) { _, point in
@@ -65,30 +62,34 @@ struct ScattergramChart: View {
             if let student {
                 PointMark(x: .value("Your SAT", student.sat), y: .value("Your GPA", student.gpa))
                     .symbol(.diamond)
+                    .symbolSize(300)
+                    .foregroundStyle(Theme.onMark)
+                PointMark(x: .value("Your SAT", student.sat), y: .value("Your GPA", student.gpa))
+                    .symbol(.diamond)
                     .symbolSize(150)
-                    .foregroundStyle(Theme.coral)
+                    .foregroundStyle(Theme.mark)
             }
         }
         .chartXScale(domain: domain.sat)
         .chartYScale(domain: domain.gpa)
         .chartXAxis {
             AxisMarks(values: domain.satTicks) { _ in
-                AxisGridLine().foregroundStyle(Theme.hairline)
-                AxisValueLabel().foregroundStyle(Theme.muted)
+                AxisGridLine().foregroundStyle(Theme.line)
+                AxisValueLabel().foregroundStyle(Theme.mute)
             }
         }
         .chartYAxis {
             AxisMarks(position: .leading, values: domain.gpaTicks) { value in
-                AxisGridLine().foregroundStyle(Theme.hairline)
+                AxisGridLine().foregroundStyle(Theme.line)
                 AxisValueLabel {
                     if let gpa = value.as(Double.self) {
-                        Text(gpa, format: .number.precision(.fractionLength(2))).foregroundStyle(Theme.muted)
+                        Text(gpa, format: .number.precision(.fractionLength(2))).foregroundStyle(Theme.mute)
                     }
                 }
             }
         }
         .chartXAxisLabel(position: .bottom, alignment: .center) {
-            Text("SAT").font(.forgeSans(.caption2)).foregroundStyle(Theme.muted)
+            Text("SAT").font(.forge(.caption2)).foregroundStyle(Theme.mute)
         }
         .frame(height: 240)
         .accessibilityElement(children: .ignore)
@@ -109,10 +110,16 @@ struct ScattergramLegend: View {
             ForEach([ScatterOutcome.accepted, .denied, .waitlisted, .deferred], id: \.self) { outcome in
                 item(outcome.rawValue, systemImage: "circle.fill", tint: ScatterStyle.color(outcome))
             }
-            item("Early Decision", systemImage: "square.fill", tint: Theme.muted)
-            item("Early Action", systemImage: "triangle.fill", tint: Theme.muted)
-            item("Regular / other", systemImage: "circle.fill", tint: Theme.muted)
-            if hasStudent { item("You", systemImage: "diamond.fill", tint: Theme.coral) }
+            item("Early Decision", systemImage: "square.fill", tint: Theme.mute)
+            item("Early Action", systemImage: "triangle.fill", tint: Theme.mute)
+            item("Regular / other", systemImage: "circle.fill", tint: Theme.mute)
+            if hasStudent {
+                HStack(spacing: Theme.Spacing.xxs) {
+                    Image(systemName: "diamond.fill").font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.mark)
+                        .overlay { Image(systemName: "diamond").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.ink) }
+                    Text("You").font(.forge(.caption, weight: .semibold)).foregroundStyle(Theme.ink)
+                }
+            }
             item("\(source.name) average", systemImage: "plus", tint: Theme.ink)
         }
         .accessibilityElement(children: .combine)
@@ -121,7 +128,7 @@ struct ScattergramLegend: View {
     private func item(_ title: String, systemImage: String, tint: Color) -> some View {
         HStack(spacing: Theme.Spacing.xxs) {
             Image(systemName: systemImage).font(.system(size: 9, weight: .bold)).foregroundStyle(tint)
-            Text(title).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+            Text(title).font(.forge(.caption)).foregroundStyle(Theme.mute)
         }
     }
 }

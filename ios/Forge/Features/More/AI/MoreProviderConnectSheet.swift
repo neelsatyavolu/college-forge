@@ -25,7 +25,8 @@ struct MoreProviderConnectSheet: View {
                 content
             }
             .background(Theme.canvas.ignoresSafeArea())
-            .navigationTitle("Connect \(provider.label)")
+            .easesChanges()
+            .forgeBar("Connect \(provider.label)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .task { await start() }
@@ -43,9 +44,7 @@ struct MoreProviderConnectSheet: View {
         } else if error == nil {
             LoadingView(label: "Opening \(provider.label)…")
         } else {
-            ContentUnavailableView {
-                Label("Couldn't open sign-in", systemImage: "exclamationmark.triangle")
-            } actions: {
+            StateLayout(systemImage: "exclamationmark.triangle", title: "Couldn't open sign-in") {
                 Button("Try again") { Task { await start() } }.buttonStyle(.forgePrimary).fixedSize()
             }
         }
@@ -56,13 +55,13 @@ struct MoreProviderConnectSheet: View {
             Text(provider == .grok
                  ? "Paste the authorization code or the full callback URL."
                  : "Paste the full URL of the page that failed to load.")
-                .font(.forgeSans(.footnote))
-                .foregroundStyle(Theme.muted)
+                .font(.forge(.footnote))
+                .foregroundStyle(Theme.mute)
             HStack {
                 TextField(provider == .grok ? "Code or callback URL" : "http://localhost:1455/…", text: $pasted)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .textFieldStyle(.roundedBorder)
+                    .forgeField(onCard: true)
                     .submitLabel(.done)
                     .onSubmit { finish(pasted) }
                 Button("Finish") { finish(pasted) }
@@ -72,18 +71,18 @@ struct MoreProviderConnectSheet: View {
             }
         }
         .padding(Theme.Spacing.md)
-        .background(Theme.surface)
+        .background(Theme.plane)
     }
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
+        ForgeBarItem(placement: .cancellationAction) {
             Button("Cancel") { dismiss() }.disabled(finishing)
         }
-        ToolbarItem(placement: .primaryAction) {
-            Menu("More", systemImage: "ellipsis.circle") {
+        ForgeBarItem(placement: .primaryAction) {
+            Menu("More", systemImage: "ellipsis") {
                 Button(showPaste ? "Hide code field" : "Paste a code or URL", systemImage: "doc.on.clipboard") {
-                    withAnimation { showPaste.toggle() }
+                    withMotion { showPaste.toggle() }
                 }
                 if let authorizeURL {
                     Button("Open in Safari", systemImage: "safari") {

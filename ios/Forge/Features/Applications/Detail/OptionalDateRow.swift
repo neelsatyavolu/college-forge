@@ -15,7 +15,7 @@ struct OptionalDateRow: View {
                 Button {
                     date = ""
                 } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.mutedSoft)
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.mute)
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel("Clear \(title.lowercased())")
@@ -24,11 +24,11 @@ struct OptionalDateRow: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                    if let hint { Text(hint).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted) }
+                    if let hint { Text(hint).font(.forge(.footnote)).foregroundStyle(Theme.mute) }
                 }
                 Spacer()
                 Button("Add") { date = ForgeDates.today() }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.forgeLink)
             }
         }
     }

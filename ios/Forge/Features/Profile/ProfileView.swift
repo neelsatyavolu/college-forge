@@ -8,7 +8,7 @@ struct ProfileView: View {
         @Bindable var router = router
         NavigationStack(path: $router.profilePath) {
             WorkspaceGate { ProfileHome() }
-                .navigationTitle("Profile")
+                .forgeRootBar("Profile")
                 .forgeScreenBackground()
                 .navigationDestination(for: ProfileRoute.self) { ProfileDestination(route: $0) }
                 .navigationDestination(for: TimelineRoute.self) { TimelineView(route: $0) }
@@ -47,11 +47,10 @@ private struct ProfileHome: View {
     }
 
     var body: some View {
-        List {
+        ForgeList {
             if let error = store.refreshError {
                 ErrorBanner(message: error.message, retry: { Task { await store.refresh() } }, dismiss: { store.refreshError = nil })
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                    .forgeListControl()
             }
             ProgressOverviewSections()
             ProfileSummarySections()
@@ -61,20 +60,19 @@ private struct ProfileHome: View {
                 } label: {
                     Label("Change my major or plan", systemImage: "bubble.left.and.text.bubble.right")
                 }
-            } footer: {
+            } footer: { SectionNote {
                 Text("Tell your AI what changed, like a new major, new scores or a list you want to rework, in the same chat you set up with. It keeps everything else.")
-            }
+            } }
             Section {
                 Button {
                     setup = .redo
                 } label: {
                     Label("Redo setup", systemImage: "arrow.counterclockwise")
                 }
-            } footer: {
+            } footer: { SectionNote {
                 Text("Go through the setup interview again with your AI. Your saved answers count as given, and your list, edits and drafts are kept.")
-            }
+            } }
         }
-        .listStyle(.insetGrouped)
         .refreshable { await store.refresh() }
         .fullScreenCover(item: $setup) { opening in
             SetupChatView(canCancel: true, revisit: opening == .revisit)

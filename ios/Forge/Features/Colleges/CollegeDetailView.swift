@@ -35,19 +35,18 @@ struct CollegeDetailView: View {
         let d = shown
         let extras = detail?.extras
         let research = extras?.research
-        List {
+        ForgeList {
             CollegeDetailHero(college: d, config: store.config, extras: extras)
             if !fromShortlist, let saved = store.shortlistCollege(matching: d) {
                 Section {
                     NavigationLink(value: ShortlistSchoolRoute(slug: saved.slug)) {
-                        Label("Open on your shortlist", systemImage: "list.star").foregroundStyle(Theme.accent)
+                        Label("Open on your shortlist", systemImage: "list.star").foregroundStyle(Theme.ink)
                     }
                 }
             }
             if let loadError {
                 ErrorBanner(message: loadError.message, retry: { Task { await load() } }, dismiss: { self.loadError = nil })
-                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                    .listRowBackground(Color.clear)
+                    .forgeListControl()
             }
             CollegeAdmissionsSection(college: d)
             CollegeRankingsSection(rankings: extras?.rankings ?? [:], rank: d.rank, lacRank: extras?.lacRank)
@@ -63,10 +62,8 @@ struct CollegeDetailView: View {
             CollegeEarningsSection(programs: detail?.programs ?? [], isLoading: isLoading && detail == nil)
             CollegeTransferSection(college: d, switching: extras?.switching ?? [])
         }
-        .listStyle(.insetGrouped)
-        .listSectionSpacing(.compact)
         .forgeScreenBackground()
-        .navigationTitle(d.short.isEmpty ? d.name : d.short)
+        .forgeBar(CollegesFormat.barTitle(d))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar(d) }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -85,7 +82,7 @@ struct CollegeDetailView: View {
 
     @ToolbarContentBuilder
     private func toolbar(_ d: College) -> some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ForgeBarItem(placement: .topBarTrailing) {
             Menu {
                 if let url = d.url.flatMap(URL.init(string:)) {
                     Link(destination: url) { Label("College website", systemImage: "safari") }
@@ -101,7 +98,7 @@ struct CollegeDetailView: View {
                     }
                 }
             } label: {
-                Label("More", systemImage: "ellipsis.circle")
+                Label("More", systemImage: "ellipsis")
             }
         }
     }
@@ -170,9 +167,9 @@ private struct CollegeDetailActionBar: View {
                 PrimaryButton(title: "Add to shortlist", systemImage: "plus", isLoading: isBusy, action: add)
             }
         }
-        .padding(.horizontal, Theme.Spacing.md)
+        .padding(.horizontal, Theme.Spacing.gutter)
         .padding(.vertical, Theme.Spacing.sm)
-        .background(.bar)
+        .background(Theme.canvas)
         .errorAlert($error)
     }
 

@@ -39,8 +39,7 @@
 	<true/>
 	<key>UIAppFonts</key>
 	<array>
-		<string>Newsreader.ttf</string>
-		<string>Geist.ttf</string>
+		<string>HankenGrotesk.ttf</string>
 		<string>GeistMono.ttf</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>

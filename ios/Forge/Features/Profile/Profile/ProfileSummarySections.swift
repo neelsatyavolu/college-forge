@@ -38,10 +38,10 @@ struct ProfileSummarySections: View {
                 SummaryRow(title: "Honors and awards", systemImage: "star", detail: "\(p.honors.count)/\(ProfileRules.maxHonors)")
             }
         } header: {
-            Text("Your profile")
-        } footer: {
+            SectionTitle("Your profile")
+        } footer: { SectionNote {
             Text("Activities follow Common App limits: up to \(ProfileRules.maxActivities), with \(ProfileRules.descriptionLimit)-character descriptions. Up to \(ProfileRules.maxHonors) honors.")
-        }
+        } }
     }
 
     private func aboutDetail(_ ws: Workspace) -> String {
@@ -88,15 +88,15 @@ private struct SummaryRow: View {
     var body: some View {
         HStack(spacing: Theme.Spacing.sm) {
             Image(systemName: systemImage)
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.ink)
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).foregroundStyle(Theme.ink)
-                Text(detail).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted).lineLimit(2)
+                Text(detail).font(.forge(.footnote)).foregroundStyle(Theme.mute).lineLimit(2)
                 if let warning {
                     Label(warning, systemImage: "exclamationmark.triangle.fill")
-                        .font(.forgeSans(.footnote))
-                        .foregroundStyle(Theme.coral)
+                        .font(.forge(.footnote))
+                        .foregroundStyle(Theme.warn)
                 }
             }
         }
@@ -115,14 +115,14 @@ private struct ProfileStatsGrid: View {
                             count: typeSize.isAccessibilitySize ? 1 : 2)
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             LazyVGrid(columns: columns, alignment: .leading, spacing: Theme.Spacing.md) {
-                Stat(label: "Weighted GPA", value: applicant.gpaWeighted, hint: "\(applicant.gpaUnweighted.isPresentStat ? applicant.gpaUnweighted : "—") unweighted")
+                Stat(label: "Weighted GPA", value: applicant.gpaWeighted, hint: applicant.gpaUnweighted.isPresentStat ? "\(applicant.gpaUnweighted) unweighted" : "No unweighted GPA")
                 Stat(label: "SAT", value: profile.testing.sat, hint: profile.testing.satNote.isEmpty ? "From testing" : profile.testing.satNote)
                 Stat(label: "AP exams", value: "\(profile.testing.aps.count)", hint: profile.testing.aps.isEmpty ? "None yet" : "Scores on file")
                 Stat(label: "Honors", value: "\(profile.honors.count)", hint: "\(profile.honors.filter { $0.top == true }.count) highlighted")
             }
             // GPA by year, with the trend and 10th–11th GPA the server derives from it.
             if let years = GPAYears.summary(applicant) {
-                Text(years).font(.forgeSans(.footnote)).monospacedDigit().foregroundStyle(Theme.body)
+                Text(years).font(.forge(.footnote)).monospacedDigit().foregroundStyle(Theme.body)
             }
         }
         .padding(.vertical, Theme.Spacing.xs)
@@ -136,11 +136,11 @@ private struct Stat: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Eyebrow(text: label)
-            Text(value.isPresentStat ? value : "—")
-                .font(.forgeNumber(.title2, weight: .semibold))
-                .foregroundStyle(value.isPresentStat ? Theme.ink : Theme.mutedSoft)
-            Text(hint).font(.forgeSans(.caption)).foregroundStyle(Theme.muted).lineLimit(2)
+            GroupLabel(text: label)
+            Text(value.isPresentStat ? value : "Not set")
+                .font(value.isPresentStat ? .forge(.title2, weight: .semibold) : .forge(.title3)).monospacedDigit()
+                .foregroundStyle(value.isPresentStat ? Theme.ink : Theme.mute)
+            Text(hint).font(.forge(.caption)).foregroundStyle(Theme.mute).lineLimit(2)
         }
         .accessibilityElement(children: .combine)
     }

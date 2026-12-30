@@ -23,9 +23,10 @@ struct SetupChatView: View {
                 }
             }
             .forgeScreenBackground()
+            .forgeBar(revisit ? "Update your plan" : "Set up Forge")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                ForgeBarItem(placement: .topBarLeading) {
                     Button(canCancel ? "Save and exit" : "Skip for now", action: leave)
                         .disabled(model?.busy == true && model?.phase == "plan")
                 }
@@ -70,7 +71,7 @@ private struct SetupChatScreen: View {
         case .some(true):
             SetupThread(model: model, leave: leave)
                 .toolbar {
-                    ToolbarItem(placement: .principal) {
+                    ForgeBarItem(placement: .principal) {
                         SetupProgressDots(phase: model.phase, section: model.section, revisit: model.isRevisit)
                     }
                 }
@@ -87,13 +88,13 @@ private struct SetupConnectGate: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.md) {
                 Text("Let's set up your applications")
-                    .font(.forgeDisplay(.title))
+                    .font(.forgeTitle(.title))
                     .foregroundStyle(Theme.ink)
                 Text("Forge runs on your own AI. Connect ChatGPT or Grok and it will interview you, build a college list that fits, and research every school on it.")
                     .foregroundStyle(Theme.body)
                 Text("Your answers, including what you share about money, are sent to the AI you connect. It runs on your own ChatGPT or Grok plan.")
-                    .font(.forgeSans(.footnote))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.footnote))
+                    .foregroundStyle(Theme.mute)
                 if let error = model.error {
                     ErrorBanner(message: error, dismiss: { model.error = nil })
                 }
@@ -105,7 +106,8 @@ private struct SetupConnectGate: View {
                 }
                 .padding(.top, Theme.Spacing.xs)
             }
-            .padding(Theme.Spacing.lg)
+            .padding(.horizontal, Theme.Spacing.gutter)
+            .padding(.vertical, Theme.Spacing.xl)
         }
         .sheet(item: $connecting) { provider in
             MoreProviderConnectSheet(provider: provider, client: model.ai) {
@@ -132,15 +134,15 @@ private struct SetupProgressDots: View {
                 let done = phase != "interview" || i < index
                 let on = phase == "interview" && i == index
                 Capsule()
-                    .fill(done || on ? Theme.accent : Theme.hairline)
+                    .fill(done || on ? Theme.ink : Theme.line)
                     .frame(width: on ? 14 : 6, height: 6)
             }
             Text(label)
-                .font(.forgeNumber(.caption))
-                .foregroundStyle(Theme.muted)
+                .font(.forge(.caption, weight: .medium)).monospacedDigit()
+                .foregroundStyle(Theme.mute)
                 .padding(.leading, 4)
         }
-        .animation(.snappy, value: section)
+        .motion(value: section)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Setup: \(label)")
     }
@@ -171,11 +173,12 @@ private struct SetupThread: View {
                     if let error = model.error { SetupErrorView(message: error, model: model) { composerFocused = true; chatOpen = true } }
                     Color.clear.frame(height: 1).id(bottomID)
                 }
-                .padding(Theme.Spacing.md)
+                .padding(.horizontal, Theme.Spacing.gutter)
+                .padding(.vertical, Theme.Spacing.md)
             }
             .scrollDismissesKeyboard(.interactively)
             .defaultScrollAnchor(.bottom)
-            .onChange(of: model.turns) { withAnimation { proxy.scrollTo(bottomID, anchor: .bottom) } }
+            .onChange(of: model.turns) { withMotion { proxy.scrollTo(bottomID, anchor: .bottom) } }
             .onChange(of: model.status) { proxy.scrollTo(bottomID, anchor: .bottom) }
             .onChange(of: model.cards.count) { proxy.scrollTo(bottomID, anchor: .bottom) }
         }
@@ -195,7 +198,7 @@ private struct SetupThread: View {
     @ViewBuilder private var standing: some View {
         if let list = model.standingList {
             VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-                Text("Your draft list, as it stands:").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                Text("Your draft list, as it stands:").font(.forge(.footnote)).foregroundStyle(Theme.mute)
                 SetupListTiles(schools: list, edIdea: model.snapshot?.edIdea, warning: nil, rounds: model.snapshot?.listRounds ?? [:],
                                disabled: model.busy,
                                approve: { keep, drop in Task { await model.approve(keep: keep, drop: drop) } },
@@ -204,7 +207,7 @@ private struct SetupThread: View {
         }
         if let saved = model.standingStrategy {
             VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-                Text("Your early plan, as it stands:").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                Text("Your early plan, as it stands:").font(.forge(.footnote)).foregroundStyle(Theme.mute)
                 SetupStrategyTiles(strategy: saved.strategy, rounds: saved.rounds, disabled: model.busy,
                                    confirm: { Task { await model.confirmStrategy() } },
                                    change: { Task { await model.send("I'd like to change the early plan.") } })
@@ -221,18 +224,19 @@ private struct SetupThread: View {
     /// form away, so the answer box steps aside. The student can still choose to chat.
     private var formNote: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Fill in the form above and tap Save and continue.").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+            Text("Fill in the form above and tap Save and continue.").font(.forge(.footnote)).foregroundStyle(Theme.mute)
             Button("Skip the form and just chat") {
                 chatOpen = true
                 composerFocused = true
             }
-            .font(.forgeSans(.subheadline))
+            .font(.forge(.subheadline))
+            .buttonStyle(.forgeLink)
             .disabled(model.busy)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Theme.Spacing.md)
+        .padding(.horizontal, Theme.Spacing.gutter)
         .padding(.vertical, Theme.Spacing.sm)
-        .background(.bar)
+        .background(Theme.canvas)
     }
 
     private var composer: some View {
@@ -240,22 +244,20 @@ private struct SetupThread: View {
             TextField(model.liveTurnID == nil ? "Type your answer…" : "Or type your answer…", text: $model.draft, axis: .vertical)
                 .lineLimit(1...8)
                 .focused($composerFocused)
-                .padding(.horizontal, Theme.Spacing.sm)
-                .padding(.vertical, 10)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 0.5))
+                .font(.forge())
+                .forgeField()
                 .disabled(model.composerLocked)
                 .accessibilityLabel("Your answer")
             Button(action: submit) {
-                Image(systemName: "arrow.up.circle.fill").font(.system(size: 32))
+                Image(systemName: "arrow.up.circle.fill").font(.system(size: 32)).frame(width: 36, height: 44)
             }
-            .tint(Theme.accent)
+            .tint(Theme.ink)
             .disabled(model.composerLocked || model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .accessibilityLabel("Send")
         }
-        .padding(.horizontal, Theme.Spacing.md)
+        .padding(.horizontal, Theme.Spacing.gutter)
         .padding(.vertical, Theme.Spacing.xs)
-        .background(.bar)
+        .background(Theme.canvas)
     }
 
     private func submit() {
@@ -280,7 +282,7 @@ private struct SetupErrorView: View {
                     model.editRetry()
                     edit()
                 }
-                .font(.forgeSans(.subheadline))
+                .font(.forge(.subheadline))
                 .disabled(model.busy)
             }
         }
@@ -326,10 +328,10 @@ private struct SetupStatusLine: View {
         HStack(spacing: Theme.Spacing.xs) {
             ProgressView().controlSize(.small)
             Text(text)
-                .font(.forgeSans(.footnote))
-                .foregroundStyle(Theme.muted)
+                .font(.forge(.footnote))
+                .foregroundStyle(Theme.mute)
                 .contentTransition(.opacity)
-                .animation(.easeInOut, value: text)
+                .motion(value: text)
         }
         .accessibilityElement(children: .combine)
     }

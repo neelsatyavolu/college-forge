@@ -13,9 +13,9 @@ struct LetterAwardsList: View {
     var body: some View {
         if collapsed {
             DisclosureGroup(isExpanded: $expanded) { rows } label: {
-                Text(Self.foldTitle(awards.count)).font(.forgeSans(.subheadline).weight(.medium)).foregroundStyle(Theme.ink)
+                Text(Self.foldTitle(awards.count)).font(.forge(.subheadline, weight: .medium)).foregroundStyle(Theme.ink)
             }
-            .tint(Theme.accent)
+            .tint(Theme.ink)
         } else {
             rows
         }
@@ -44,16 +44,16 @@ private struct AwardRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(award.name).font(.forgeSans(.subheadline).weight(.medium)).foregroundStyle(Theme.ink)
+                Text(award.name).font(.forge(.subheadline, weight: .medium)).foregroundStyle(Theme.ink)
                 if !award.amountText.isEmpty {
-                    Text(award.amountText).font(.forgeSans(.subheadline).monospacedDigit()).foregroundStyle(Theme.success)
+                    Text(award.amountText).font(.forge(.subheadline).monospacedDigit()).foregroundStyle(Theme.good)
                 }
             }
             Spacer(minLength: Theme.Spacing.xs)
             if added {
-                Label("Added to scholarships", systemImage: "checkmark").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                Label("Added to scholarships", systemImage: "checkmark").font(.forge(.footnote)).foregroundStyle(Theme.mute)
             } else {
-                Button("Add to scholarships", action: add).buttonStyle(.bordered).controlSize(.small).tint(Theme.accent)
+                Button("Add to scholarships", action: add).buttonStyle(.forgeSmallQuiet).controlSize(.small).tint(Theme.ink)
             }
         }
         .accessibilityElement(children: .combine)

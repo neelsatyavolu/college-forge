@@ -21,21 +21,21 @@ struct DecisionWeightsSection: View {
                     Button("Reset") {
                         Haptics.selection()
                         edit(defaults)
-                    }
-                    .font(.forgeSans(.subheadline))
+                    }.buttonStyle(.forgeLink)
+                    .font(.forge(.subheadline))
                 }
             } label: {
-                Text("What matters to you").font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
+                Text("What matters to you").font(.forgeTitle(.title3)).foregroundStyle(Theme.ink)
             }
-        } footer: {
+        } footer: { SectionNote {
             if let fix = draft?.toFix {
-                Text(fix).foregroundStyle(Theme.danger)
+                Text(fix).foregroundStyle(Theme.bad)
             } else if failed {
-                Text("Couldn’t save your priorities. Change one to try again.").foregroundStyle(Theme.danger)
+                Text("Couldn’t save your priorities. Change one to try again.").foregroundStyle(Theme.bad)
             } else {
                 Text("Your offers are scored out of 100 on these and put in order.")
             }
-        }
+        } }
     }
 
     private func edit(_ next: DecisionWeights) {
@@ -50,19 +50,20 @@ struct DecisionWeightsSection: View {
         })
         return HStack(spacing: Theme.Spacing.sm) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(priority.label).font(.forgeSans(.subheadline).weight(.medium)).foregroundStyle(Theme.ink)
-                Text(priority.about).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                Text(priority.label).font(.forge(.subheadline, weight: .medium)).foregroundStyle(Theme.ink)
+                Text(priority.about).font(.forge(.caption)).foregroundStyle(Theme.mute)
             }
             Spacer(minLength: Theme.Spacing.xs)
             HStack(spacing: 1) {
                 TextField("0", value: value, format: .number)
                     .keyboardType(.numberPad)
+                    .textFieldStyle(.plain)
                     .multilineTextAlignment(.trailing)
                     .frame(width: 34)
                     .accessibilityLabel("\(priority.label), percent")
                 Text("%").accessibilityHidden(true)
             }
-            .font(.forgeNumber(.subheadline)).foregroundStyle(Theme.ink)
+            .font(.forge(.subheadline, weight: .medium)).monospacedDigit().foregroundStyle(Theme.ink)
             Stepper(priority.label, value: value, in: 0...100, step: 5).labelsHidden()
         }
     }

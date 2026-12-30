@@ -57,6 +57,13 @@ struct MoreCalendarFeedSection: View {
                     Label("Reset link", systemImage: "arrow.triangle.2.circlepath")
                 }
                 .disabled(busy)
+                .confirmationDialog("Reset the calendar link?", isPresented: $confirmingReset, titleVisibility: .visible) {
+                    Button("Make a new link", role: .destructive) { change("create") }
+                    Button("Turn off the link", role: .destructive) { change("revoke") }
+                } message: {
+                    Text("Calendars subscribed to the old link stop updating.")
+                }
+                .errorAlert($error)
             } else {
                 Button { change("create") } label: {
                     HStack {
@@ -66,19 +73,13 @@ struct MoreCalendarFeedSection: View {
                     }
                 }
                 .disabled(busy)
+                .errorAlert($error)
             }
         } header: {
-            Text("Subscribe in your calendar")
-        } footer: {
+            SectionTitle("Subscribe in your calendar")
+        } footer: { SectionNote {
             Text("A private link that keeps Calendar up to date with your deadlines, decision dates and follow-ups. Choose what goes on it below. \((prefs ?? .defaults).reminderSentence) Calendars check for changes every few hours. Anyone with the link can see these dates, so share it only with family.")
-        }
-        .confirmationDialog("Reset the calendar link?", isPresented: $confirmingReset, titleVisibility: .visible) {
-            Button("Make a new link", role: .destructive) { change("create") }
-            Button("Turn off the link", role: .destructive) { change("revoke") }
-        } message: {
-            Text("Calendars subscribed to the old link stop updating.")
-        }
-        .errorAlert($error)
+        } }
     }
 
     private func load() async {

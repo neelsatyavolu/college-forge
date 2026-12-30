@@ -12,8 +12,8 @@ struct CollegePhotoCreditLine: View {
         if let credit, let page = ExploreLinks.safeURL(credit.page) {
             Link(destination: page) {
                 Text("Photo: \(credit.by.isEmpty ? "Unknown author" : credit.by), \(credit.license), via Wikimedia Commons")
-                    .font(.forgeSans(.caption2))
-                    .foregroundStyle(Theme.mutedSoft)
+                    .font(.forge(.caption2))
+                    .foregroundStyle(Theme.mute)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
             }
@@ -22,7 +22,7 @@ struct CollegePhotoCreditLine: View {
     }
 }
 
-/// "cds.yale.edu · 2026-08-01 · third-party ↗" under a note.
+/// "cds.yale.edu · 2026-08-01 · third-party" and an arrow, under a note. U+FE0E keeps the arrow text, not emoji.
 struct ExploreSourceLink: View {
     let url: String?
     var date: String?
@@ -31,9 +31,9 @@ struct ExploreSourceLink: View {
     var body: some View {
         if let link = ExploreLinks.safeURL(url) {
             Link(destination: link) {
-                Text([ExploreLinks.host(url), date, thirdParty ? "third-party" : nil].compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: " · ") + " ↗")
-                    .font(.forgeSans(.caption))
-                    .foregroundStyle(Theme.accent)
+                Text([ExploreLinks.host(url), date, thirdParty ? "third-party" : nil].compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: " · ") + " ↗\u{FE0E}")
+                    .font(.forge(.caption))
+                    .foregroundStyle(Theme.ink)
                     .lineLimit(1)
             }
         }
@@ -66,14 +66,14 @@ struct CollegeRankingsSection: View {
     var body: some View {
         let rows = rows
         if !rows.isEmpty {
-            Section("Rankings") {
+            Section(header: SectionTitle("Rankings")) {
                 ForEach(rows, id: \.key) { row in
                     LabeledContent {
-                        Text("#\(row.rank)").font(.forgeNumber(.body)).foregroundStyle(Theme.ink)
+                        Text("#\(row.rank)").font(.forge(.body, weight: .medium)).monospacedDigit().foregroundStyle(Theme.ink)
                     } label: {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(row.publisher).foregroundStyle(Theme.ink)
-                            Text(row.list).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                            Text(row.list).font(.forge(.caption)).foregroundStyle(Theme.mute)
                         }
                     }
                 }
@@ -95,10 +95,10 @@ struct CollegeNotesSection: View {
                     }
                 }
             } header: {
-                Text("What to know")
-            } footer: {
+                SectionTitle("What to know")
+            } footer: { SectionNote {
                 Text(research.checkedAt.isEmpty ? "Forge notes" : "Forge notes · checked \(research.checkedAt)")
-            }
+            } }
         }
     }
 }
@@ -110,8 +110,8 @@ struct ExploreNoteRow<Source: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(label).font(.forgeSans(.caption).weight(.semibold)).foregroundStyle(Theme.muted)
-            Text(value).font(.forgeSans(.subheadline)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            Text(label).font(.forge(.caption, weight: .semibold)).foregroundStyle(Theme.mute)
+            Text(value).font(.forge(.subheadline)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
             source()
         }
         .padding(.vertical, 2)
@@ -136,7 +136,7 @@ struct CollegeSpecialNotesSection: View {
         let aid = intlAid.flatMap { $0.label.isEmpty ? nil : $0 }
         let nursingText = nursing.flatMap { n in Self.nursingLine(n.entry).map { [$0, n.note].compactMap { $0 }.joined(separator: " ") } }
         if aid != nil || nursingText != nil {
-            Section("International students & nursing") {
+            Section(header: SectionTitle("International students & nursing")) {
                 if let aid {
                     ExploreNoteRow(label: "International students", value: aid.label.prefix(1).uppercased() + aid.label.dropFirst() + ".") {
                         ExploreSourceLink(url: aid.source)
@@ -163,16 +163,16 @@ struct CollegeIncomeSection: View {
             Section {
                 ForEach(bands, id: \.band) { band in
                     LabeledValueRow(label: band.band, value: band.value)
-                        .font(.forgeNumber(.body, weight: .regular))
+                        .font(.forge(.body, weight: .regular)).monospacedDigit()
                 }
                 if let source = bands.first?.sourceUrl { ExploreSourceLink(url: source) }
             } header: {
-                Text(bands.isEmpty ? "Earnings" : "Net price by family income")
-            } footer: {
+                SectionTitle(bands.isEmpty ? "Earnings" : "Net price by family income")
+            } footer: { SectionNote {
                 if let range = earningsRange {
                     Text("Ten years after starting, the middle half of former students earned $\(range.p25.formatted())–$\(range.p75.formatted()).")
                 }
-            }
+            } }
         }
     }
 }
@@ -188,17 +188,17 @@ struct CollegeEssaysSection: View {
                         let meta = [essay.label, essay.limit.map { "\($0) \(essay.unit ?? "words")" }, essay.required == false ? "Optional" : nil]
                             .compactMap { $0?.isEmpty == false ? $0 : nil }
                         if !meta.isEmpty {
-                            Text(meta.joined(separator: " · ")).font(.forgeSans(.caption).weight(.semibold)).foregroundStyle(Theme.muted)
+                            Text(meta.joined(separator: " · ")).font(.forge(.caption, weight: .semibold)).foregroundStyle(Theme.mute)
                         }
-                        Text(essay.prompt).font(.forgeSans(.subheadline)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                        Text(essay.prompt).font(.forge(.subheadline)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(.vertical, 2)
                 }
             } header: {
-                Text("Supplemental essays")
-            } footer: {
+                SectionTitle("Supplemental essays")
+            } footer: { SectionNote {
                 Text("\(essays.count) prompt\(essays.count == 1 ? "" : "s"). Confirm prompts for your application year.")
-            }
+            } }
         }
     }
 }
@@ -211,12 +211,12 @@ struct CollegeCampusLifeSection: View {
             .compactMap { label, value in value?.isEmpty == false ? (label, value!) : nil }
         if !grades.isEmpty {
             Section {
-                ForEach(grades, id: \.0) { LabeledValueRow(label: $0.0, value: $0.1).font(.forgeNumber(.body, weight: .regular)) }
+                ForEach(grades, id: \.0) { LabeledValueRow(label: $0.0, value: $0.1).font(.forge(.body, weight: .regular)).monospacedDigit() }
             } header: {
-                Text("Campus life")
-            } footer: {
+                SectionTitle("Campus life")
+            } footer: { SectionNote {
                 Text("Niche grades")
-            }
+            } }
         }
     }
 }
@@ -230,7 +230,7 @@ struct ExploreDeadlineRows: View {
             VStack(alignment: .leading, spacing: 2) {
                 LabeledValueRow(label: deadline.plan, value: deadline.date, systemImage: "calendar")
                 if let note = deadline.note, !note.isEmpty {
-                    Text(note).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                    Text(note).font(.forge(.caption)).foregroundStyle(Theme.mute)
                 }
             }
         }
@@ -243,9 +243,9 @@ struct ExploreSwitchingRows: View {
 
     private func tone(_ level: Double) -> Color {
         switch level {
-        case ..<2: Theme.success
-        case ..<3: Theme.amber
-        default: Theme.coral
+        case ..<2: Theme.good
+        case ..<3: Theme.warn
+        default: Theme.warn
         }
     }
 

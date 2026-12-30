@@ -20,14 +20,14 @@ struct RecommendationCard: View {
             NavigationLink(value: CollegesDetailRoute(college: college)) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(college.name).font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
+                        Text(college.name).font(.forgeTitle(.title3)).foregroundStyle(Theme.ink)
                             .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.forgeSans(.footnote).weight(.semibold)).foregroundStyle(Theme.mutedSoft)
+                        Image(systemName: "chevron.right").font(.forge(.footnote, weight: .semibold)).foregroundStyle(Theme.mute)
                     }
                     Text([college.location, CollegesFormat.capitalized(college.setting)].compactMap { $0 }.joined(separator: " · "))
-                        .font(.forgeSans(.subheadline))
-                        .foregroundStyle(Theme.muted)
+                        .font(.forge(.subheadline))
+                        .foregroundStyle(Theme.mute)
                 }
             }
             .buttonStyle(.plain)
@@ -38,7 +38,7 @@ struct RecommendationCard: View {
             Button("Ask AI") {
                 router.openChat(prompt: "Use the recommendation evidence to explain whether \(college.name) fits my profile. Use the published evidence and flag uncertainty. Do not change my shortlist.")
             }
-            .font(.forgeSans(.subheadline).weight(.medium))
+            .font(.forge(.subheadline, weight: .medium))
         }
         .forgeCard()
         .errorAlert($error)
@@ -46,10 +46,10 @@ struct RecommendationCard: View {
 
     private var header: some View {
         HStack {
-            Badge(text: fit.label + (fit.tier != nil ? " · provisional" : " · needs info"), tone: fit.tier?.tone ?? Theme.mutedSoft)
+            Badge(text: fit.label + (fit.tier != nil ? " · provisional" : " · needs info"), tone: fit.tier?.tone ?? Theme.mute)
             Spacer()
             if let rank = evidence.forgeRank {
-                Text("Forge #\(rank)").font(.forgeNumber(.caption)).foregroundStyle(Theme.muted)
+                Text("Forge #\(rank)").font(.forge(.caption, weight: .medium)).monospacedDigit().foregroundStyle(Theme.mute)
             }
         }
     }
@@ -64,9 +64,9 @@ struct RecommendationCard: View {
 
     private func metric(value: String, label: String, note: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.forgeNumber(.title3, weight: .semibold)).foregroundStyle(Theme.ink)
-            Text(label).font(.forgeSans(.caption).weight(.medium)).foregroundStyle(Theme.body)
-            Text(note).font(.forgeSans(.caption2)).foregroundStyle(Theme.mutedSoft)
+            Text(value).font(.forge(.title3, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.ink)
+            Text(label).font(.forge(.caption, weight: .medium)).foregroundStyle(Theme.body)
+            Text(note).font(.forge(.caption2)).foregroundStyle(Theme.mute)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -75,8 +75,8 @@ struct RecommendationCard: View {
     @ViewBuilder private var reasons: some View {
         if !fit.reasons.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Eyebrow(text: "Why it’s here", tone: Theme.muted)
-                ForEach(fit.reasons, id: \.self) { CollegesBullet(text: $0, tone: Theme.accent) }
+                GroupLabel(text: "Why it’s here")
+                ForEach(fit.reasons, id: \.self) { CollegesBullet(text: $0, tone: Theme.ink) }
             }
         }
     }
@@ -84,14 +84,14 @@ struct RecommendationCard: View {
     private var cautions: some View {
         DisclosureGroup(isExpanded: $showsCautions) {
             VStack(alignment: .leading, spacing: 6) {
-                ForEach(fit.cautions, id: \.self) { CollegesBullet(text: $0, tone: Theme.amber) }
-                CollegesBullet(text: "Net price is not your financial-aid offer. Check the school’s net price calculator.", tone: Theme.amber)
+                ForEach(fit.cautions, id: \.self) { CollegesBullet(text: $0, tone: Theme.warn) }
+                CollegesBullet(text: "Net price is not your financial-aid offer. Check the school’s net price calculator.", tone: Theme.warn)
             }
             .padding(.top, Theme.Spacing.xs)
         } label: {
-            Text("What to verify before applying").font(.forgeSans(.subheadline).weight(.medium)).foregroundStyle(Theme.ink)
+            Text("What to verify before applying").font(.forge(.subheadline, weight: .medium)).foregroundStyle(Theme.ink)
         }
-        .tint(Theme.muted)
+        .tint(Theme.mute)
     }
 
     private var actions: some View {
@@ -104,7 +104,7 @@ struct RecommendationCard: View {
                     if isSaving {
                         ProgressView().tint(Theme.canvas)
                     } else {
-                        Label(saved ? "Saved" : "Add to shortlist", systemImage: saved ? "checkmark" : "plus")
+                        Label(saved ? "Saved" : "Add to shortlist", systemImage: saved ? "checkmark" : "plus").contentTransition(.symbolEffect(.replace))
                     }
                 }
                 .frame(maxWidth: .infinity)

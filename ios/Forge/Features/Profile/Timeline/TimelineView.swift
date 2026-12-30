@@ -66,7 +66,7 @@ struct TimelineView: View {
                 LoadingView(label: "Building your timeline…")
             }
         }
-        .navigationTitle("Timeline")
+        .forgeBar("Timeline")
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
         .task(id: "\(store.workspace.revision)-\(store.tracker.revision)") { await model.load(api: store.api) }
@@ -75,34 +75,37 @@ struct TimelineView: View {
     private func loaded(_ content: TimelineContent) -> some View {
         let tabs = content.tabs
         let current = tabs.contains { $0.tab == tab } ? tab : .week
-        return List {
-            Section {
-                TimelineTabBar(tabs: tabs, current: current) { tab = $0 }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-            }
-            .listSectionSpacing(Theme.Spacing.xs)
+        return ForgeList {
             if let error = model.error {
                 ErrorBanner(message: error.message, retry: { Task { await model.load(api: store.api) } }, dismiss: { model.error = nil })
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                    .forgeListControl()
             }
             if content.extras.hasEstimates {
                 Section {
                     Label {
                         Text("**Estimated dates.** Schools haven't published deadlines for your application year yet, so these are this year's dates moved a year ahead (marked \"est.\"). Forge updates them when schools post new ones.")
-                            .font(.forgeSans(.footnote))
+                            .font(.forge(.footnote))
                     } icon: {
-                        Image(systemName: "calendar.badge.clock").foregroundStyle(Theme.amber)
+                        Image(systemName: "calendar.badge.clock").foregroundStyle(Theme.warn)
                     }
                 }
             }
             panel(current, content)
         }
-        .listStyle(.insetGrouped)
         .refreshable {
             await store.refresh()
             await model.load(api: store.api)
+        }
+        .travels(with: current, order: tabs.map(\.tab))
+        .safeAreaInset(edge: .top, spacing: 0) {
+            ForgeSegments(
+                label: "Timeline", selection: Binding(get: { current }, set: { tab = $0 }),
+                options: tabs.map { ($0.tab, $0.label) },
+                counts: Dictionary(uniqueKeysWithValues: tabs.compactMap { item in item.count.map { (item.tab, $0) } })
+            )
+            .padding(.horizontal, Theme.Spacing.gutter)
+            .padding(.vertical, Theme.Spacing.xs)
+            .background(Theme.canvas)
         }
     }
 
@@ -115,49 +118,6 @@ struct TimelineView: View {
         case .calendar: TimelineCalendarPanel(content: content)
         case .rounds: TimelineRoundsPanel(rows: content.dates.needsRound)
         case .aid: TimelineAidPanel(content: content)
-        }
-    }
-}
-
-/// The scrolling row of tab chips at the top of the list.
-private struct TimelineTabBar: View {
-    let tabs: [(tab: TimelineTab, label: String, count: Int?)]
-    let current: TimelineTab
-    let select: (TimelineTab) -> Void
-
-    var body: some View {
-        ScrollViewReader { proxy in
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Theme.Spacing.xs) {
-                ForEach(tabs, id: \.tab) { item in
-                    let selected = item.tab == current
-                    Button {
-                        Haptics.selection()
-                        select(item.tab)
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text(item.label)
-                            if let count = item.count {
-                                Text("\(count)").font(.forgeNumber(.caption)).foregroundStyle(selected ? Theme.canvas.opacity(0.8) : Theme.muted)
-                            }
-                        }
-                        .font(.forgeSans(.subheadline).weight(.semibold))
-                        .padding(.horizontal, Theme.Spacing.sm)
-                        .padding(.vertical, Theme.Spacing.xs)
-                        .foregroundStyle(selected ? Theme.canvas : Theme.ink)
-                        .background(selected ? Theme.ink : Theme.fill, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                    .id(item.tab)
-                }
-            }
-            .padding(.horizontal, Theme.Spacing.md)
-            .padding(.vertical, Theme.Spacing.xxs)
-        }
-        // Keep the chosen tab in view (a deep link can open a tab off the right edge).
-        .onAppear { proxy.scrollTo(current, anchor: .center) }
-        .onChange(of: current) { _, tab in withAnimation { proxy.scrollTo(tab, anchor: .center) } }
         }
     }
 }

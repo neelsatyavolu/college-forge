@@ -11,12 +11,13 @@ struct TestingPlanSection: View {
         if let plan = app.testingPlan {
             Section {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-                    Text(plan.recommendation.label)
-                        .font(.forgeSans(.headline, weight: .semibold))
-                        .foregroundStyle(tone(plan.recommendation.advice))
+                    HStack(spacing: Theme.Spacing.xs) {
+                        Circle().fill(tone(plan.recommendation.advice)).frame(width: 8, height: 8)
+                        Text(plan.recommendation.label).font(.forge(.body, weight: .semibold)).foregroundStyle(Theme.ink)
+                    }
                     if !plan.recommendation.reason.isEmpty {
                         Text(plan.recommendation.reason)
-                            .font(.forgeSans(.subheadline))
+                            .font(.forge(.subheadline))
                             .foregroundStyle(Theme.body)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -25,6 +26,7 @@ struct TestingPlanSection: View {
                 Picker("Your plan", selection: Binding(get: { plan.choice.plan }, set: { save(TestingEdit(plan: $0)) })) {
                     ForEach(TestPlanChoice.allCases) { Text($0.label).tag($0) }
                 }
+                .errorAlert($error)
                 if plan.choice.plan == .send {
                     Picker("How", selection: Binding(get: { plan.choice.method?.rawValue ?? "" }, set: { save(TestingEdit(method: $0)) })) {
                         Text("Not chosen").tag("")
@@ -42,25 +44,24 @@ struct TestingPlanSection: View {
                     Toggle("AP scores self-reported", isOn: Binding(get: { plan.choice.apSelfReported ?? false }, set: { save(TestingEdit(apSelfReported: $0)) }))
                 }
             } header: {
-                Text("Testing plan")
-            } footer: {
+                SectionTitle("Testing plan")
+            } footer: { SectionNote {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(plan.policy.summary)
                     if !plan.policy.text.isEmpty { Text("“\(plan.policy.text)”") }
                     if let url = URL(string: plan.policy.sourceUrl), url.scheme == "https" || url.scheme == "http" {
-                        Link("Source", destination: url)
+                        Link("Source", destination: url).buttonStyle(.forgeLink)
                     }
                 }
-            }
-            .errorAlert($error)
+            } }
         }
     }
 
     private func tone(_ advice: String) -> Color {
         switch advice {
-        case "send": Theme.success
-        case "your_call": Theme.amber
-        case "consider_withholding": Theme.coral
+        case "send": Theme.good
+        case "your_call": Theme.warn
+        case "consider_withholding": Theme.warn
         default: Theme.ink
         }
     }

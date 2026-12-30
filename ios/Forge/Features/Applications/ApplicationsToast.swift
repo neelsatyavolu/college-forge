@@ -8,26 +8,25 @@ private struct ApplicationsToast: ViewModifier {
         content.overlay(alignment: .bottom) {
             if let message {
                 Text(message)
-                    .font(.forgeSans(.subheadline).weight(.medium))
+                    .font(.forge(.subheadline, weight: .medium))
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, Theme.Spacing.md)
                     .padding(.vertical, Theme.Spacing.sm)
-                    .background(.regularMaterial, in: Capsule())
-                    .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 0.5))
-                    .padding(.horizontal, Theme.Spacing.md)
-                    .padding(.bottom, 64)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .forgeFloat()
+                    .padding(.horizontal, Theme.Spacing.gutter)
+                    .padding(.bottom, Theme.Spacing.md)
+                    .transition(.riseUp)
                     .onTapGesture { self.message = nil }
                     .task(id: message) {
                         try? await Task.sleep(for: .seconds(4))
-                        withAnimation { self.message = nil }
+                        withMotion { self.message = nil }
                     }
                     .accessibilityAddTraits(.isStaticText)
                     .onAppear { AccessibilityNotification.Announcement(message).post() }
             }
         }
-        .animation(.snappy, value: message)
+        .motion(value: message)
     }
 }
 

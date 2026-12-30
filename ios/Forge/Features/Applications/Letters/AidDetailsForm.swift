@@ -19,28 +19,28 @@ struct AidDetailsForm: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ForgeList {
                 Section {
                     Text("Every question is optional; skip any you don't know. These stay in your workspace: parents, counselors and share links don't see them. Never enter a Social Security number or FSA ID here.")
-                        .font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                        .font(.forge(.subheadline)).foregroundStyle(Theme.body)
                 }
                 ForEach(AidDetailField.all) { field in
                     Section {
                         input(for: field)
-                    } footer: {
+                    } footer: { SectionNote {
                         if let line = why[field.key] { Text(line) }
-                    }
+                    } }
                 }
                 if let problem = draft.problem {
-                    Section { Text(problem).foregroundStyle(Theme.danger) }
+                    Section { Text(problem).foregroundStyle(Theme.bad) }
                 }
             }
             .disabled(saving)
-            .navigationTitle("Aid details")
+            .forgeBar("Aid details")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) {
                     Button(saving ? "Saving…" : "Save") { save() }
                         .disabled(saving || !draft.isDirty(comparedTo: saved) || draft.problem != nil)
                 }
@@ -52,11 +52,16 @@ struct AidDetailsForm: View {
     private func input(for field: AidDetailField) -> some View {
         switch field.kind {
         case .number:
-            LabeledContent(field.label) {
+            HStack(spacing: Theme.Spacing.sm) {
+                Text(field.label).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 TextField(field.key == "parentAgi" ? "e.g. 85000" : "Skip", text: $draft[field.key])
                     .keyboardType(.numberPad)
+                    .textFieldStyle(.plain)
                     .multilineTextAlignment(.trailing)
-                    .font(.forgeNumber())
+                    .font(.forge(weight: .medium)).monospacedDigit()
+                    .frame(width: 96)
+                    .accessibilityLabel(field.label)
             }
         case .choice(let options):
             Picker(field.label, selection: $draft[field.key]) {

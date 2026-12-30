@@ -53,8 +53,8 @@ struct UpNextView: View {
             if items.count > 1 {
                 Spacer(minLength: 4)
                 Text("\(items.count - 1) more")
-                    .font(.forgeSans(.caption2))
-                    .foregroundStyle(Theme.mutedSoft)
+                    .font(.forge(.caption2))
+                    .foregroundStyle(Theme.mute)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -69,7 +69,7 @@ struct UpNextView: View {
                 WidgetLeadItem(item: first, now: entry.date, titleLines: 1)
             }
             if !rest.isEmpty {
-                Divider().overlay(Theme.hairline)
+                Divider().overlay(Theme.line)
                 ForEach(rest) { item in
                     Link(destination: WidgetLinks.open(item)) {
                         WidgetItemRow(item: item, now: entry.date)
@@ -86,17 +86,17 @@ struct UpNextView: View {
         if let first = items.first {
             VStack(alignment: .leading, spacing: 0) {
                 Label(first.headline(now: entry.date), systemImage: first.symbol)
-                    .font(.forgeSans(.caption).weight(.semibold))
+                    .font(.forge(.caption, weight: .semibold))
                     .widgetAccentable()
-                Text(first.title).font(.forgeSans(.headline, weight: .semibold)).lineLimit(1)
-                Text(first.detail).font(.forgeSans(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                Text(first.title).font(.forge(.headline, weight: .semibold)).lineLimit(1)
+                Text(first.detail).font(.forge(.caption)).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .widgetURL(WidgetLinks.open(first))
         } else {
             VStack(alignment: .leading) {
-                Text("Forge").font(.forgeSans(.headline, weight: .semibold)).widgetAccentable()
-                Text(entry.snapshot == nil ? "Sign in to see your applications" : "Nothing due").font(.forgeSans(.caption))
+                Text("Forge").font(.forge(.headline, weight: .semibold)).widgetAccentable()
+                Text(entry.snapshot == nil ? "Sign in to see your applications" : "Nothing due").font(.forge(.caption))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

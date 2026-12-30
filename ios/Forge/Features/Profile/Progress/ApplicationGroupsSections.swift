@@ -12,7 +12,7 @@ struct ApplicationGroupsSections: View {
 
     var body: some View {
         if !summary.attention.isEmpty {
-            Section("Needs attention") {
+            Section(header: SectionTitle("Needs attention")) {
                 ForEach(summary.attention) { ProgressAppRow(app: $0, showsAttention: true) }
             }
         }
@@ -20,24 +20,24 @@ struct ApplicationGroupsSections: View {
         Section {
             if summary.nextUp.isEmpty {
                 Text("Every application is in. Decisions and follow-ups show up here as they come.")
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Theme.mute)
             } else {
                 ForEach(showAllNext ? summary.nextUp : Array(summary.nextUp.prefix(nextLimit))) { ProgressAppRow(app: $0) }
                 if summary.nextUp.count > nextLimit {
                     Button(showAllNext ? "Show fewer" : "Show all \(summary.nextUp.count)") {
-                        withAnimation { showAllNext.toggle() }
+                        withMotion { showAllNext.toggle() }
                     }
+                    .buttonStyle(.forgeLink)
                 }
             }
         } header: {
-            Text("Next up")
+            SectionTitle("Next up")
         }
 
         if !summary.followUps.isEmpty {
-            Section("Follow-ups") {
+            Section(header: SectionTitle("Follow-ups").errorAlert($error)) {
                 ForEach(summary.followUps) { FollowUpRow(item: $0, error: $error) }
             }
-            .errorAlert($error)
         }
 
         if !summary.waiting.isEmpty {
@@ -115,27 +115,25 @@ private struct FollowUpRow: View {
             Button {
                 markDone()
             } label: {
-                Image(systemName: "circle")
-                    .font(.forgeSans(.title3))
-                    .foregroundStyle(Theme.accent)
+                TickMark(isOn: false)
             }
             .buttonStyle(.borderless)
             .accessibilityLabel("Mark done: \(item.followUp.text)")
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.followUp.text).foregroundStyle(Theme.ink)
-                Text(item.appName).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                Text(item.appName).font(.forge(.footnote)).foregroundStyle(Theme.mute)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .onTapGesture { router.openApplication(id: item.appID) }
 
             Text(item.followUp.due.isEmpty ? "No date" : ForgeDates.short(item.followUp.due))
-                .font(.forgeNumber(.footnote))
-                .foregroundStyle(isLate ? Theme.danger : Theme.muted)
+                .font(.forge(.footnote, weight: .medium)).monospacedDigit()
+                .foregroundStyle(isLate ? Theme.bad : Theme.mute)
         }
         .swipeActions {
-            Button("Done", systemImage: "checkmark") { markDone() }.tint(Theme.success)
+            Button("Done", systemImage: "checkmark") { markDone() }.tint(Theme.good)
         }
     }
 

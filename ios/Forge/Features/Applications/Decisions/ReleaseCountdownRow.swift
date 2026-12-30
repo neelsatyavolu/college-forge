@@ -20,18 +20,18 @@ struct ReleaseCountdownRow: View {
                 HStack(alignment: .center, spacing: Theme.Spacing.sm) {
                     logos
                     Text(DecisionCountdown.joinNames(group.apps.map(\.name)))
-                        .font(.forgeDisplay(.headline))
+                        .font(.forgeTitle(.headline))
                         .foregroundStyle(Theme.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(DecisionCountdown.clock(left))
-                        .font(.forgeNumber(.title2))
+                        .font(.forge(.title2, weight: .medium)).monospacedDigit()
                         .monospacedDigit()
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.ink)
                         .accessibilityLabel(left > 0 ? "Time left \(DecisionCountdown.clock(left))" : "Out now")
                 }
                 Text(DecisionCountdown.status(group: group, now: now, run: run, watched: watched, when: when))
-                    .font(.forgeSans(.footnote))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.footnote))
+                    .foregroundStyle(Theme.mute)
                     .fixedSize(horizontal: false, vertical: true)
                 if left <= 0 { links }
             }
@@ -58,8 +58,8 @@ struct ReleaseCountdownRow: View {
                     Label(group.apps.count > 1 ? "Open the \(app.name) portal" : DecisionLogic.portalLabel(app),
                           systemImage: "arrow.up.right.square")
                 }
-                .font(.forgeSans(.subheadline).weight(.medium))
-                .buttonStyle(.borderless)
+                .font(.forge(.subheadline, weight: .medium))
+                .buttonStyle(.forgeAction)
             }
         }
     }

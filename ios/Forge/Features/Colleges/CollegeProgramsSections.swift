@@ -10,40 +10,40 @@ struct CollegeProgramsSection: View {
     var body: some View {
         Section {
             if isLoading {
-                HStack { ProgressView(); Text("Loading programs…").foregroundStyle(Theme.muted) }
+                HStack { ProgressView(); Text("Loading programs…").foregroundStyle(Theme.mute) }
             } else if isUnavailable, programs.isEmpty {
                 Text("Program data is unavailable right now. Try again later.")
-                    .font(.forgeSans(.subheadline))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.subheadline))
+                    .foregroundStyle(Theme.mute)
             } else if programs.isEmpty {
                 Text("No bachelor’s program data published for this school.")
-                    .font(.forgeSans(.subheadline))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.subheadline))
+                    .foregroundStyle(Theme.mute)
             } else {
                 ForEach(CollegesPrograms.areas(programs)) { area in
                     DisclosureGroup {
                         ForEach(area.programs) { program in
                             LabeledContent {
                                 Text(program.awards.map { "\($0.formatted()) · \(program.code)" } ?? program.code)
-                                    .font(.forgeNumber(.caption, weight: .regular))
-                                    .foregroundStyle(Theme.mutedSoft)
+                                    .font(.forge(.caption, weight: .regular)).monospacedDigit()
+                                    .foregroundStyle(Theme.mute)
                             } label: {
-                                Text(program.title).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                                Text(program.title).font(.forge(.subheadline)).foregroundStyle(Theme.body)
                             }
                         }
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(area.area).foregroundStyle(Theme.ink)
-                            Text(summary(area)).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
+                            Text(summary(area)).font(.forge(.caption)).foregroundStyle(Theme.mute)
                         }
                     }
                 }
             }
         } header: {
             HStack {
-                Text("Schools & programs")
+                SectionTitle("Schools & programs")
                 Spacer()
-                if !programs.isEmpty { Text("\(programs.count) bachelor’s").textCase(nil) }
+                if !programs.isEmpty { Text("\(programs.count) bachelor’s") }
             }
         }
     }
@@ -64,19 +64,19 @@ struct CollegeEarningsSection: View {
         let maxValue = rows.map { max($0.earnings4 ?? 0, $0.national4 ?? 0) }.max() ?? 1
         Section {
             if isLoading {
-                HStack { ProgressView(); Text("Loading…").foregroundStyle(Theme.muted) }
+                HStack { ProgressView(); Text("Loading…").foregroundStyle(Theme.mute) }
             } else if rows.isEmpty {
                 Text("No field-of-study earnings published for this school’s bachelor’s programs.")
-                    .font(.forgeSans(.subheadline))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.subheadline))
+                    .foregroundStyle(Theme.mute)
             } else {
                 ForEach(rows) { EarningsRow(program: $0, maxValue: maxValue) }
             }
         } header: {
             HStack {
-                Text("Field-of-study earnings")
+                SectionTitle("Field-of-study earnings")
                 Spacer()
-                if !rows.isEmpty { Text("Median 4 yrs after").textCase(nil) }
+                if !rows.isEmpty { Text("Median 4 yrs after") }
             }
         }
     }
@@ -91,25 +91,25 @@ private struct EarningsRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(program.title).font(.forgeSans(.subheadline)).foregroundStyle(Theme.ink)
+                Text(program.title).font(.forge(.subheadline)).foregroundStyle(Theme.ink)
                 Spacer(minLength: Theme.Spacing.xs)
                 Text(CollegesFormat.money(program.earnings4))
-                    .font(.forgeNumber(.subheadline))
+                    .font(.forge(.subheadline, weight: .medium)).monospacedDigit()
                     .foregroundStyle(Theme.ink)
             }
             GeometryReader { proxy in
-                Capsule().fill(Theme.fill)
+                Capsule().fill(Theme.raised)
                     .overlay(alignment: .leading) {
                         Capsule()
-                            .fill(beats ? Theme.teal : Theme.coral)
+                            .fill(beats ? Theme.good : Theme.warn)
                             .frame(width: proxy.size.width * fraction)
                     }
             }
             .frame(height: 6)
             if let national = program.national4, let delta = CollegesPrograms.versusNational(program) {
                 Text("National median \(CollegesFormat.money(national)) · \(delta > 0 ? "+" : "")\(delta)%")
-                    .font(.forgeSans(.caption))
-                    .foregroundStyle(Theme.mutedSoft)
+                    .font(.forge(.caption))
+                    .foregroundStyle(Theme.mute)
             }
         }
         .padding(.vertical, 2)

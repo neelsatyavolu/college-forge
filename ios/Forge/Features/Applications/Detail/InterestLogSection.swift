@@ -13,12 +13,12 @@ struct InterestLogSection: View {
             if let signal = app.interestSignal {
                 policy(signal)
                 if let nudge = signal.nudge {
-                    Text(nudge).font(.forgeSans(.subheadline).weight(.medium)).foregroundStyle(Theme.coral)
+                    Text(nudge).font(.forge(.subheadline, weight: .medium)).foregroundStyle(Theme.warn)
                 }
             }
             if app.interest.isEmpty {
                 Text("Log visits, info sessions, fairs, interviews and emails with your regional admissions officer.")
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Theme.mute)
             }
             ForEach(app.interest) { event in
                 InterestEventRow(event: event, setThankYou: { set(event, InterestEdit(thankYouSent: $0)) }, markDone: { set(event, InterestEdit(done: true)) })
@@ -27,11 +27,11 @@ struct InterestLogSection: View {
                     }
             }
             Button { adding = true } label: { Label("Log a visit or interview", systemImage: "plus") }
+                .sheet(isPresented: $adding) { AddInterestSheet(app: app) }
+                .errorAlert($error)
         } header: {
-            Text("Interest and interviews")
+            SectionTitle("Interest and interviews")
         }
-        .sheet(isPresented: $adding) { AddInterestSheet(app: app) }
-        .errorAlert($error)
     }
 
     @ViewBuilder
@@ -47,7 +47,7 @@ struct InterestLogSection: View {
                 } else {
                     Text(label).foregroundStyle(Theme.ink)
                 }
-                Text(fact.text).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                Text(fact.text).font(.forge(.footnote)).foregroundStyle(Theme.mute)
             }
         }
     }
@@ -76,22 +76,22 @@ private struct InterestEventRow: View {
                 Text(event.kind.label).foregroundStyle(Theme.ink)
                 if let who = event.who, !who.isEmpty { Text("· \(who)").foregroundStyle(Theme.body).lineLimit(1) }
                 Spacer()
-                Text(when).font(.forgeSans(.footnote)).foregroundStyle(event.done ? Theme.muted : Theme.accent)
+                Text(when).font(.forge(.footnote)).foregroundStyle(event.done ? Theme.mute : Theme.ink)
             }
             if let notes = event.notes, !notes.isEmpty {
-                Text(notes).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                Text(notes).font(.forge(.footnote)).foregroundStyle(Theme.mute)
             }
             if let prep = event.prep, !prep.isEmpty {
                 DisclosureGroup("Interview prep", isExpanded: $showPrep) {
-                    Text(prep).font(.forgeSans(.footnote)).foregroundStyle(Theme.body).textSelection(.enabled)
+                    Text(prep).font(.forge(.footnote)).foregroundStyle(Theme.body).textSelection(.enabled)
                 }
-                .font(.forgeSans(.footnote))
+                .font(.forge(.footnote))
             }
             if !event.done {
-                Button("Mark done", action: markDone).buttonStyle(.borderless).font(.forgeSans(.footnote))
+                Button("Mark done", action: markDone).buttonStyle(.forgeLink).font(.forge(.footnote))
             } else if event.isInterview {
                 Toggle("Thank-you note sent", isOn: Binding(get: { event.thankYouSent == true }, set: { setThankYou($0) }))
-                    .font(.forgeSans(.footnote))
+                    .font(.forge(.footnote))
             }
         }
     }
@@ -134,7 +134,7 @@ private struct AddInterestSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ForgeList {
                 Section {
                     Picker("What", selection: $kind) {
                         ForEach(InterestKind.all, id: \.self) { Text($0.label).tag($0) }
@@ -144,19 +144,19 @@ private struct AddInterestSheet: View {
                     if hasTime {
                         DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
                     }
-                } footer: {
+                } footer: { SectionNote {
                     if kind == .interview { Text("Booked interviews show in your calendar export and on the web Progress page.") }
-                }
+                } }
                 Section {
                     TextField(kind == .interview ? "Interviewer" : "Regional officer or event", text: $who)
                     TextField("Notes", text: $notes, axis: .vertical).lineLimit(1...5)
                 }
             }
-            .navigationTitle("Log interest")
+            .forgeBar("Log interest")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) {
                     Button("Log", action: save).disabled(saving || ForgeDates.day(date) == nil)
                 }
             }

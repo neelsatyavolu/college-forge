@@ -8,24 +8,22 @@ struct MoreChatHistorySheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            ForgeList {
                 if let message = model.historyError {
                     Section {
                         ErrorBanner(message: message, retry: { Task { await model.loadHistory() } })
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(Color.clear)
+                            .forgeListControl()
                     }
                 }
                 content
             }
-            .listStyle(.insetGrouped)
             .forgeScreenBackground()
             .refreshable { await model.loadHistory() }
-            .navigationTitle("Past chats")
+            .forgeBar("Past chats")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
-                ToolbarItem(placement: .primaryAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
+                ForgeBarItem(placement: .primaryAction) {
                     Button("New chat", systemImage: "square.and.pencil") {
                         model.clear()
                         dismiss()
@@ -54,8 +52,8 @@ struct MoreChatHistorySheet: View {
             if history.isEmpty {
                 Section {
                     Text("No saved chats yet. Each conversation is saved here after the Copilot replies.")
-                        .font(.forgeSans(.subheadline))
-                        .foregroundStyle(Theme.muted)
+                        .font(.forge(.subheadline))
+                        .foregroundStyle(Theme.mute)
                 }
             } else {
                 Section {
@@ -66,7 +64,7 @@ struct MoreChatHistorySheet: View {
             }
         } else if model.isLoadingHistory {
             Section { LoadingView(label: "Loading…").frame(maxWidth: .infinity) }
-                .listRowBackground(Color.clear)
+                .forgeListControl()
         }
     }
 
@@ -75,11 +73,11 @@ struct MoreChatHistorySheet: View {
             Task { if await model.openChat(chat.id) { dismiss() } }
         } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(chat.title).font(.forgeSans(.body)).foregroundStyle(Theme.ink).lineLimit(2)
+                Text(chat.title).font(.forge(.body)).foregroundStyle(Theme.ink).lineLimit(2)
                 Text(MoreChatHistory.meta(chat, isCurrent: chat.id == model.chatID))
-                    .font(.forgeSans(.footnote))
+                    .font(.forge(.footnote))
                     .monospacedDigit()
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Theme.mute)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
@@ -88,7 +86,7 @@ struct MoreChatHistorySheet: View {
         .disabled(model.isSending)
         .swipeActions {
             Button("Delete", systemImage: "trash") { pendingDelete = chat }
-                .tint(Theme.danger)
+                .tint(Theme.bad)
                 .disabled(model.isSending)
         }
         .contextMenu {

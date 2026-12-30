@@ -15,10 +15,10 @@ struct TodayApplicationsSection: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                    Text("Track a school to see its deadlines and status here.").foregroundStyle(Theme.muted)
-                    Button("Add a school") { open(.applications) }.tint(Theme.accent)
+                    Text("Track a school to see its deadlines and status here.").foregroundStyle(Theme.mute)
+                    Button("Add a school") { open(.applications) }.buttonStyle(.forgeLink)
                 }
-                .font(.forgeSans(.subheadline))
+                .font(.forge(.subheadline))
             }
         } header: {
             SectionHeader(title: "Applications", actionTitle: summary.total > 0 ? "View all \(summary.total)" : "View all") {
@@ -31,16 +31,14 @@ struct TodayApplicationsSection: View {
         HStack(spacing: Theme.Spacing.sm) {
             SchoolLogo(name: app.name, path: app.logo, config: store.config, size: 32)
             VStack(alignment: .leading, spacing: 2) {
-                Text(app.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
-                Text("\(app.round.rawValue.isEmpty ? "Not set" : app.round.label) · \(app.deadline.isEmpty ? "No deadline" : TimelineDates.shortDate(app.deadline))")
-                    .font(.forgeSans(.footnote))
-                    .foregroundStyle(Theme.muted)
+                Text(app.name).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
+                Text("\(app.round.rawValue.isEmpty ? "No round yet" : app.round.label) · \(app.deadline.isEmpty ? "No deadline" : TimelineDates.shortDate(app.deadline))")
+                    .font(.forge(.footnote))
+                    .foregroundStyle(Theme.mute)
             }
             Spacer(minLength: Theme.Spacing.xs)
-            Text(app.statusLabel)
-                .font(.forgeSans(.footnote).weight(.medium))
-                .foregroundStyle(app.submitted ? Theme.success : Theme.body)
-            Image(systemName: "chevron.right").font(.forgeSans(.footnote).weight(.semibold)).foregroundStyle(Theme.mutedSoft)
+            Badge(text: app.statusLabel, tone: store.application(id: app.id)?.status.tone ?? Theme.mute)
+            Image(systemName: "chevron.right").font(.forge(.footnote, weight: .semibold)).foregroundStyle(Theme.mute)
         }
         .contentShape(Rectangle())
     }

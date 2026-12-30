@@ -20,7 +20,7 @@ struct EssayPromptText: View {
                 VStack(alignment: .leading, spacing: 4) {
                     label("You’re answering option \(picked + 1) of \(options.count)")
                     paragraph(options[picked])
-                    Button("Change") { changing = true }.font(.forgeSans(.subheadline))
+                    Button("Change") { changing = true }.buttonStyle(.forgeLink).font(.forge(.subheadline))
                 }
             }
             if options.count > 1 && (picked == nil || changing) {
@@ -34,8 +34,8 @@ struct EssayPromptText: View {
             if options.count == 1 { paragraph(options[0]) }
             ForEach(Array(parts.notes.enumerated()), id: \.offset) { note in
                 Text(note.element)
-                    .font(.forgeSans(.footnote))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.footnote))
+                    .foregroundStyle(Theme.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -44,7 +44,7 @@ struct EssayPromptText: View {
 
     private func paragraph(_ text: String) -> some View {
         Text(text)
-            .font(.forgeSans(.subheadline))
+            .font(.forge(.subheadline))
             .foregroundStyle(Theme.body)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -53,8 +53,8 @@ struct EssayPromptText: View {
 
     private func label(_ text: String) -> some View {
         Text(text)
-            .font(.forgeSans(.caption).weight(.semibold))
-            .foregroundStyle(Theme.muted)
+            .font(.forge(.caption, weight: .semibold))
+            .foregroundStyle(Theme.mute)
     }
 
     private func optionButton(index: Int, text: String, picked: Bool) -> some View {
@@ -64,18 +64,18 @@ struct EssayPromptText: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
                 Text("\(index + 1)")
-                    .font(.forgeNumber(.caption))
-                    .foregroundStyle(picked ? Theme.accent : Theme.muted)
+                    .font(.forge(.caption, weight: .medium)).monospacedDigit()
+                    .foregroundStyle(picked ? Theme.ink : Theme.mute)
                 Text(text)
-                    .font(.forgeSans(.subheadline))
+                    .font(.forge(.subheadline))
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(Theme.Spacing.xs)
-            .background(picked ? Theme.surface : Color.clear, in: RoundedRectangle(cornerRadius: Theme.Radius.small))
-            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.small).stroke(picked ? Theme.accent : Theme.hairline))
+            .background(picked ? Theme.plane : Color.clear, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).stroke(picked ? Theme.ink : Theme.line))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -106,17 +106,17 @@ struct HubRebuildSection: View {
             }
             .disabled(model.running)
             if !model.log.isEmpty {
-                Text(model.log).font(.forgeSans(.footnote)).foregroundStyle(Theme.body).contentTransition(.opacity)
+                Text(model.log).font(.forge(.footnote)).foregroundStyle(Theme.body).contentTransition(.opacity)
             }
             if let error = model.error {
-                Text(error).font(.forgeSans(.footnote)).foregroundStyle(Theme.danger)
+                Text(error).font(.forge(.footnote)).foregroundStyle(Theme.bad)
             } else if let message = model.message {
-                Text(message).font(.forgeSans(.footnote)).foregroundStyle(Theme.body)
+                Text(message).font(.forge(.footnote)).foregroundStyle(Theme.body)
             }
         } header: {
-            Text("Setup")
-        } footer: {
+            SectionTitle("Setup")
+        } footer: { SectionNote {
             Text("Have the AI rebuild your plan from the answers you already saved. It fills in deadlines, milestones and this year's essay prompts. Your school list, edits and drafts are kept. This takes a few minutes; keep the app open.")
-        }
+        } }
     }
 }

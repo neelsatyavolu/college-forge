@@ -21,7 +21,7 @@ struct EssayAiCheckPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-            Text(title).font(.forgeSans(.subheadline).weight(.medium)).foregroundStyle(Theme.ink)
+            Text(title).font(.forge(.subheadline, weight: .medium)).foregroundStyle(Theme.ink)
             if let latest {
                 if latest.result.verdict != nil {
                     EssayAiShares(ai: latest.result.ai, mixed: latest.result.mixed, human: latest.result.human, detector: latest.detector)
@@ -30,10 +30,10 @@ struct EssayAiCheckPanel: View {
             } else if let saved, saved.verdict != nil {
                 EssayAiShares(ai: saved.ai, mixed: saved.mixed, human: saved.human, detector: saved.source)
                 Text("\(Date(milliseconds: saved.checkedAt).formatted(.dateTime.month(.abbreviated).day())) · \(saved.words) words")
-                    .font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                    .font(.forge(.footnote)).foregroundStyle(Theme.mute)
             }
             actions
-            if let error { Text(error.message).font(.forgeSans(.footnote)).foregroundStyle(Theme.danger) }
+            if let error { Text(error.message).font(.forge(.footnote)).foregroundStyle(Theme.bad) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .task { await loadStatuses() }
@@ -50,13 +50,13 @@ struct EssayAiCheckPanel: View {
 
     @ViewBuilder private func flags(_ result: EssayScanResult, _ detector: MoreDetector) -> some View {
         if result.flaggedCount > 0 {
-            Button("Show \(EssayAiCheckRules.flaggedLabel(result.flaggedCount, detector))") { showingFlags = true }
-                .font(.forgeSans(.footnote))
+            Button("Show \(EssayAiCheckRules.flaggedLabel(result.flaggedCount, detector))") { showingFlags = true }.buttonStyle(.forgeLink)
+                .font(.forge(.footnote))
         } else {
-            Text("No \(detector.flagUnit)s flagged").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+            Text("No \(detector.flagUnit)s flagged").font(.forge(.footnote)).foregroundStyle(Theme.mute)
         }
         if !result.message.isEmpty {
-            Text("\(detector.name): \(result.message)").font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+            Text("\(detector.name): \(result.message)").font(.forge(.footnote)).foregroundStyle(Theme.mute)
         }
     }
 
@@ -70,21 +70,20 @@ struct EssayAiCheckPanel: View {
                             Text(running == detector ? "Checking…" : "Check with \(detector.name)")
                         }
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
+                    .buttonStyle(.forgeSmallQuiet)
                     .disabled(running != nil || words < EssayAiCheckRules.minimumWords)
                 }
             }
             Text(words < EssayAiCheckRules.minimumWords
                  ? "Write at least \(EssayAiCheckRules.minimumWords) words to check."
                  : "Sends this draft to your own account. Detectors make mistakes, more so on short or heavily edited text.")
-                .font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                .font(.forge(.footnote)).foregroundStyle(Theme.mute)
         } else if !statuses.isEmpty {
             let failed = MoreDetector.allCases.first { statuses[$0]?.failed == true }
             Button(failed.map { "\($0.name) sign-in failed. Fix it in More" } ?? "Connect GPTZero or Pangram to check for AI writing") {
                 router.openMore(.detectors)
             }
-            .font(.forgeSans(.footnote))
+            .font(.forge(.footnote))
         }
     }
 
@@ -126,7 +125,7 @@ private struct EssayAiShares: View {
     let detector: MoreDetector
 
     var body: some View {
-        let shares = [("AI", ai, Theme.danger), (detector.mixedLabel, mixed, Theme.amber), ("Human", human, Theme.success)]
+        let shares = [("AI", ai, Theme.bad), (detector.mixedLabel, mixed, Theme.warn), ("Human", human, Theme.good)]
         VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
             GeometryReader { geometry in
                 HStack(spacing: 0) {
@@ -136,14 +135,14 @@ private struct EssayAiShares: View {
                 }
             }
             .frame(height: 6)
-            .background(Theme.fill)
+            .background(Theme.raised)
             .clipShape(Capsule())
             .accessibilityHidden(true)
             FlowLayout(spacing: Theme.Spacing.sm) {
                 ForEach(shares, id: \.0) { share in
                     HStack(spacing: Theme.Spacing.xxs) {
                         Circle().fill(share.2).frame(width: 6, height: 6)
-                        Text("\(share.0) \(EssayAiCheckRules.percent(share.1))").font(.forgeSans(.footnote)).monospacedDigit().foregroundStyle(Theme.body)
+                        Text("\(share.0) \(EssayAiCheckRules.percent(share.1))").font(.forge(.footnote)).monospacedDigit().foregroundStyle(Theme.body)
                     }
                 }
             }
@@ -160,20 +159,20 @@ private struct EssayFlaggedSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            ForgeList {
                 Section {
                     ForEach(Array(result.flagged.enumerated()), id: \.offset) { _, passage in
-                        Text(passage).font(.forgeDisplay(.body, weight: .regular)).foregroundStyle(Theme.ink).textSelection(.enabled)
+                        Text(passage).font(.forgeTitle(.body, weight: .regular)).foregroundStyle(Theme.ink).textSelection(.enabled)
                     }
-                } footer: {
+                } footer: { SectionNote {
                     let more = result.flaggedCount - result.flagged.count
                     Text("\(more > 0 ? "\(more) more not shown. " : "")Forge doesn’t save these.")
-                }
+                } }
             }
             .forgeScreenBackground()
-            .navigationTitle(EssayAiCheckRules.flaggedLabel(result.flaggedCount, detector))
+            .forgeBar(EssayAiCheckRules.flaggedLabel(result.flaggedCount, detector))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ForgeBarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
     }

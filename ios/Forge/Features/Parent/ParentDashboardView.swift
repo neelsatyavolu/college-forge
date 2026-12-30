@@ -43,17 +43,16 @@ private struct ParentDashboardList: View {
     var body: some View {
         let plan = ParentPlan(data)
         let tabs = ParentTabsLogic.tabs(for: data, plan: plan)
-        List {
+        ForgeList {
             Section { hero(plan) }
 
             Section {
                 ParentTabBar(tabs: tabs, selection: $tab)
-                    .listRowInsets(EdgeInsets(top: 0, leading: Theme.Spacing.md, bottom: 0, trailing: Theme.Spacing.md))
-                    .listRowBackground(Color.clear)
+                    .forgeListControl()
             }
 
             switch tab {
-            case .overview: ParentOverviewSections(plan: plan, total: apps.count, name: data.firstName, config: config) { tab = $0 }
+            case .overview: ParentOverviewSections(plan: plan, total: apps.count, name: data.firstName, config: config) { next in withMotion { tab = next } }
             case .progress: ParentProgressSections(data: data, config: config)
             case .portals: ParentPortalsSections(apps: apps, extras: data.extras, name: data.firstName, config: config)
             case .decisions: ParentDecisionsSections(plan: plan, extras: data.extras, name: data.firstName)
@@ -66,7 +65,6 @@ private struct ParentDashboardList: View {
             case .profile: ParentProfileSections(data: data)
             }
         }
-        .listStyle(.insetGrouped)
         .forgeScreenBackground()
         .onChange(of: tabs.map(\.tab)) { _, tabs in
             // A level lowered since: fall back to Overview rather than an empty tab.
@@ -79,29 +77,28 @@ private struct ParentDashboardList: View {
     private func hero(_ plan: ParentPlan) -> some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text("\(data.firstName)’s applications")
-                .font(.forgeDisplay(.title))
+                .font(.forgeTitle(.title))
                 .foregroundStyle(Theme.ink)
             let meta = [data.student.name, data.student.cycle].filter { !$0.isEmpty }.joined(separator: " · ")
-            if !meta.isEmpty { Text(meta).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted) }
-            Eyebrow(text: "\(data.levelLabel) access")
+            if !meta.isEmpty { Text(meta).font(.forge(.subheadline)).foregroundStyle(Theme.mute) }
+            GroupLabel(text: "\(data.levelLabel) access")
                 .padding(.top, Theme.Spacing.xxs)
             Text("\(data.firstName) shares \(data.levelSummary). Posted decisions stay private until \(data.firstName) opens them.")
-                .font(.forgeSans(.subheadline))
+                .font(.forge(.subheadline))
                 .foregroundStyle(Theme.body)
             if !apps.isEmpty {
-                ProgressView(value: Double(plan.submitted), total: Double(apps.count))
-                    .tint(Theme.accent)
+                ProgressTrack(progress: Double(plan.submitted) / Double(apps.count))
                     .accessibilityLabel("Applications submitted")
                     .padding(.top, Theme.Spacing.xs)
                 HStack {
                     Text("\(Text("\(plan.submitted) of \(apps.count)").bold()) submitted")
-                        .font(.forgeSans(.subheadline).monospacedDigit())
+                        .font(.forge(.subheadline).monospacedDigit())
                         .foregroundStyle(Theme.ink)
                     Spacer()
                     if !plan.posted.isEmpty {
-                        Button("\(plan.posted.count) decision\(plan.posted.count == 1 ? "" : "s") posted") { tab = .decisions }
-                            .font(.forgeSans(.subheadline).weight(.medium))
-                            .buttonStyle(.borderless)
+                        Button("\(plan.posted.count) decision\(plan.posted.count == 1 ? "" : "s") posted") { withMotion { tab = .decisions } }
+                            .font(.forge(.subheadline, weight: .medium))
+                            .buttonStyle(.forgeLink)
                     }
                 }
             }
@@ -118,24 +115,25 @@ struct ParentEssayView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.md) {
-                Text(essay.prompt).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                Text(essay.prompt).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
                 Text(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "No draft yet." : draft)
-                    .font(.forgeSans(.body))
+                    .font(.forge(.body))
                     .foregroundStyle(Theme.body)
                     .textSelection(.enabled)
                 ForEach(notes) { note in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(note.author).font(.forgeSans(.caption)).foregroundStyle(Theme.muted)
-                        Text(note.body).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body)
+                        Text(note.author).font(.forge(.caption)).foregroundStyle(Theme.mute)
+                        Text(note.body).font(.forge(.subheadline)).foregroundStyle(Theme.body)
                     }
-                    .padding(.leading, Theme.Spacing.sm)
-                    .overlay(alignment: .leading) { Rectangle().fill(Theme.hairline).frame(width: 2) }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .forgeCard(padding: Theme.Spacing.sm)
                 }
             }
-            .padding(Theme.Spacing.md)
+            .padding(.horizontal, Theme.Spacing.gutter)
+            .padding(.vertical, Theme.Spacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .navigationTitle(essay.label)
+        .forgeBar(essay.label)
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
     }

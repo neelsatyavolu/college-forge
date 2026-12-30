@@ -7,11 +7,11 @@ struct ExploreFilterSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ForgeList {
                 Section {
                     picker("Sort by", \.sort, ExploreSort.allCases.map { ($0, $0.label) })
                 }
-                Section("Filter") {
+                Section(header: SectionTitle("Filter")) {
                     picker("Campus setting", \.setting, ExploreFilters.settings.map { ($0.value, $0.label) })
                     ForEach(ExploreFilters.selects) { select in
                         picker(select.label, select.key, select.options.map { ($0.value, $0.label) })
@@ -28,22 +28,22 @@ struct ExploreFilterSheet: View {
                         ))
                     }
                 } header: {
-                    Text("Only show colleges that are")
-                } footer: {
+                    SectionTitle("Only show colleges that are")
+                } footer: { SectionNote {
                     Text("Full need, rounds and testing come from Forge’s sourced notes on about 150 colleges, plus federal data for testing elsewhere. A school without that data won’t match those filters.")
-                }
+                } }
             }
-            .navigationTitle("Sort & filter")
+            .forgeBar("Sort & filter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ForgeBarItem(placement: .topBarLeading) {
                     Button("Clear all") {
                         model.filters = model.filters.cleared()
                         Haptics.selection()
                     }
                     .disabled(!model.isFiltered)
                 }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
             }
@@ -63,7 +63,7 @@ struct ExploreFilterSheet: View {
     }
 
     private func toggle(_ label: String, isOn: Binding<Bool>) -> some View {
-        Toggle(label, isOn: isOn).tint(Theme.accent)
+        Toggle(label, isOn: isOn).tint(Theme.ink)
     }
 }
 
@@ -79,13 +79,13 @@ struct ExploreChipsRow: View {
                     Button { remove(chip) } label: {
                         HStack(spacing: 4) {
                             Text(chip.label).lineLimit(1)
-                            Image(systemName: "xmark").font(.forgeSans(.caption2).weight(.bold))
+                            Image(systemName: "xmark").font(.forge(.caption2, weight: .bold))
                         }
-                        .font(.forgeSans(.caption).weight(.semibold))
-                        .foregroundStyle(Theme.accent)
+                        .font(.forge(.caption, weight: .semibold))
+                        .foregroundStyle(Theme.ink)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(Theme.accentSoft, in: Capsule())
+                        .background(Theme.plane, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Remove filter: \(chip.label)")

@@ -46,27 +46,28 @@ struct CountdownView: View {
                 Spacer(minLength: 4)
                 if days == 0 {
                     Text("Today")
-                        .font(.forgeDisplay(.largeTitle, weight: .bold))
-                        .foregroundStyle(Theme.coral)
+                        .font(.custom(ForgeFonts.Face.sans.family, fixedSize: 32).weight(.semibold))
+                        .widgetMarker()
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text("\(days)")
-                            .font(.custom(ForgeFonts.Face.mono.family, fixedSize: 46).weight(.bold))
-                            .foregroundStyle(days <= 3 ? Theme.coral : Theme.ink)
+                            .font(.custom(ForgeFonts.Face.sans.family, fixedSize: 46).weight(.semibold)).monospacedDigit()
+                            .foregroundStyle(Theme.ink)
                             .minimumScaleFactor(0.6)
                         Text(days == 1 ? "day" : "days")
-                            .font(.forgeSans(.subheadline).weight(.medium))
-                            .foregroundStyle(Theme.muted)
+                            .font(.forge(.subheadline, weight: .medium))
+                            .foregroundStyle(Theme.mute)
                     }
                 }
                 Spacer(minLength: 4)
                 Text(next.title)
-                    .font(.forgeDisplay(.subheadline))
+                    .font(.forgeTitle(.subheadline))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text("Due " + ForgeDates.short(next.date, now: entry.date))
-                    .font(.forgeSans(.caption2))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.caption2, weight: days <= 3 ? .semibold : .regular))
+                    .foregroundStyle(days <= 3 ? Theme.warn : Theme.mute)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -79,27 +80,27 @@ struct CountdownView: View {
         if next != nil {
             VStack(spacing: -2) {
                 Text(days == 0 ? "!" : "\(days)")
-                    .font(.forgeNumber(.title, weight: .bold))
+                    .font(.forge(.title, weight: .bold)).monospacedDigit()
                     .minimumScaleFactor(0.5)
                 Text(days == 0 ? "today" : days == 1 ? "day" : "days")
-                    .font(.forgeSans(.caption2))
+                    .font(.forge(.caption2))
             }
             .widgetAccentable()
         } else {
-            Image(systemName: "checkmark").font(.forgeSans(.title2).weight(.semibold))
+            Image(systemName: "checkmark").font(.forge(.title2, weight: .semibold))
         }
     }
 
     @ViewBuilder private var rectangular: some View {
         if let next {
             VStack(alignment: .leading, spacing: 0) {
-                Text(next.headline(now: entry.date)).font(.forgeSans(.caption).weight(.semibold)).widgetAccentable()
-                Text(next.title).font(.forgeSans(.headline, weight: .semibold)).lineLimit(1)
-                Text(ForgeDates.short(next.date, now: entry.date)).font(.forgeSans(.caption)).foregroundStyle(.secondary)
+                Text(next.headline(now: entry.date)).font(.forge(.caption, weight: .semibold)).widgetAccentable()
+                Text(next.title).font(.forge(.headline, weight: .semibold)).lineLimit(1)
+                Text(ForgeDates.short(next.date, now: entry.date)).font(.forge(.caption)).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            Text(entry.snapshot == nil ? "Sign in to Forge" : "No deadlines ahead").font(.forgeSans(.caption))
+            Text(entry.snapshot == nil ? "Sign in to Forge" : "No deadlines ahead").font(.forge(.caption))
         }
     }
 }

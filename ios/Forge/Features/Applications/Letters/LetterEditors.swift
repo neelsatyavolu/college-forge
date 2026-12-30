@@ -10,7 +10,7 @@ struct RecommendationEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ForgeList {
                 Section {
                     TextField("Name", text: $letter.name).textContentType(.name)
                     Picker("Type", selection: $letter.type) {
@@ -27,32 +27,32 @@ struct RecommendationEditor: View {
                     Toggle("Thank-you note sent", isOn: Binding { letter.thankYouSent ?? false } set: { letter.thankYouSent = $0 })
                 }
                 Section {
-                    TextField("teacher@school.org", text: optional(\.email))
+                    TextField(String("teacher@school.org"), text: optional(\.email))
                         .keyboardType(.emailAddress)
                         .textContentType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 } header: {
-                    Text("Email")
-                } footer: {
-                    if let emailError { Text(emailError).foregroundStyle(Theme.danger) }
-                }
+                    SectionTitle("Email")
+                } footer: { SectionNote {
+                    if let emailError { Text(emailError).foregroundStyle(Theme.bad) }
+                } }
                 LetterSchoolsSection(letter: $letter)
                 Section {
                     TextField("Activities, a project from their class, your intended major", text: optional(\.bragSheet), axis: .vertical)
                         .lineLimit(3...10)
                 } header: {
-                    Text("Brag sheet")
+                    SectionTitle("Brag sheet")
                 }
                 Section {
                     TextField("Notes", text: optional(\.notes), axis: .vertical).lineLimit(2...6)
                 }
             }
-            .navigationTitle(letter.id.isEmpty ? "Add a recommender" : letter.name)
+            .forgeBar(letter.id.isEmpty ? "Add a recommender" : letter.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) {
                     Button(letter.id.isEmpty ? "Add" : "Save", action: save)
                         .disabled(saving || emailError != nil || ApplicationsValidation.trimmed(letter.name).isEmpty)
                 }
@@ -108,7 +108,7 @@ struct ScholarshipEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ForgeList {
                 Section {
                     TextField("Name", text: $scholarship.name)
                     TextField("Amount", text: optional(\.amount))
@@ -130,19 +130,19 @@ struct ScholarshipEditor: View {
                         Link(destination: link) { Label("Open link", systemImage: "arrow.up.right.square") }
                     }
                 } header: {
-                    Text("Link")
-                } footer: {
-                    if let urlError { Text(urlError).foregroundStyle(Theme.danger) }
-                }
+                    SectionTitle("Link")
+                } footer: { SectionNote {
+                    if let urlError { Text(urlError).foregroundStyle(Theme.bad) }
+                } }
                 Section {
                     TextField("Notes", text: optional(\.notes), axis: .vertical).lineLimit(2...6)
                 }
             }
-            .navigationTitle(scholarship.id.isEmpty ? "Add a scholarship" : scholarship.name)
+            .forgeBar(scholarship.id.isEmpty ? "Add a scholarship" : scholarship.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) {
                     Button(scholarship.id.isEmpty ? "Add" : "Save", action: save)
                         .disabled(saving || urlError != nil || ApplicationsValidation.trimmed(scholarship.name).isEmpty)
                 }

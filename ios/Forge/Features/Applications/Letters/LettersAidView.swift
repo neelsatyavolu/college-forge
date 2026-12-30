@@ -8,13 +8,13 @@ struct LettersAidView: View {
     @State private var error: APIError?
 
     var body: some View {
-        List {
+        ForgeList {
             FinancialAidSection(error: $error)
             AidEstimateSection(error: $error)
             AidBySchoolSection(error: $error)
             Section {
                 if store.workspace.recommendations.isEmpty {
-                    Text("No recommenders yet. Add your counselor and teachers here.").foregroundStyle(Theme.muted)
+                    Text("No recommenders yet. Add your counselor and teachers here.").foregroundStyle(Theme.mute)
                 }
                 ForEach(store.workspace.recommendations) { letter in
                     Button { editingLetter = letter } label: { RecommendationRow(letter: letter) }
@@ -24,11 +24,11 @@ struct LettersAidView: View {
                     Label("Add a recommender", systemImage: "plus")
                 }
             } header: {
-                ApplicationsSectionHeader(title: "Recommendation letters", count: store.workspace.recommendations.count, tone: nil)
+                ApplicationsSectionHeader(title: "Recommendation letters", count: store.workspace.recommendations.count)
             }
             Section {
                 if store.workspace.scholarships.isEmpty {
-                    Text("Track external and school-specific scholarships here.").foregroundStyle(Theme.muted)
+                    Text("Track external and school-specific scholarships here.").foregroundStyle(Theme.mute)
                 }
                 ForEach(store.workspace.scholarships) { scholarship in
                     Button { editingScholarship = scholarship } label: { ScholarshipRow(scholarship: scholarship) }
@@ -38,12 +38,11 @@ struct LettersAidView: View {
                     Label("Add a scholarship", systemImage: "plus")
                 }
             } header: {
-                ApplicationsSectionHeader(title: "Scholarships", count: store.workspace.scholarships.count, tone: nil)
+                ApplicationsSectionHeader(title: "Scholarships", count: store.workspace.scholarships.count)
             }
         }
-        .listStyle(.insetGrouped)
         .forgeScreenBackground()
-        .navigationTitle("Letters & aid")
+        .forgeBar("Letters & aid")
         .refreshable { await store.refresh() }
         .sheet(item: $editingLetter) { RecommendationEditor(letter: $0) }
         .sheet(item: $editingScholarship) { ScholarshipEditor(scholarship: $0) }
@@ -76,15 +75,15 @@ private struct RecommendationRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(letter.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                Text(letter.name).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
                 let detail = [letter.type.label, letter.subject ?? "", letter.deadline.map { "due \(ForgeDates.short($0).isEmpty ? $0 : ForgeDates.short($0))" } ?? ""]
                     .filter { !$0.isEmpty }
-                Text(detail.joined(separator: " · ")).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                Text(detail.joined(separator: " · ")).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
                 let receipts = LetterReceipts.receipts(for: letter, apps: store.applications, others: store.workspace.recommendations)
                 if !receipts.isEmpty {
                     let received = receipts.filter { $0.state == .received }.count
                     Text("\(received) of \(receipts.count) schools show it received")
-                        .font(.forgeSans(.caption)).foregroundStyle(received == receipts.count ? Theme.success : Theme.muted)
+                        .font(.forge(.caption)).foregroundStyle(received == receipts.count ? Theme.good : Theme.mute)
                 }
             }
             Spacer()
@@ -99,11 +98,11 @@ private struct ScholarshipRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(scholarship.name).font(.forgeSans(.body).weight(.medium)).foregroundStyle(Theme.ink)
+                Text(scholarship.name).font(.forge(.body, weight: .medium)).foregroundStyle(Theme.ink)
                 let amount = (scholarship.amount?.isEmpty == false ? scholarship.amount : nil) ?? "Amount TBD"
                 let due = scholarship.deadline.map { ForgeDates.short($0).isEmpty ? $0 : ForgeDates.short($0) }
                 Text(([amount] + (due.map { ["due \($0)"] } ?? [])).joined(separator: " · "))
-                    .font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                    .font(.forge(.subheadline)).foregroundStyle(Theme.mute)
             }
             Spacer()
             Badge(text: scholarship.status.label, tone: LettersAidTone.scholarship(scholarship.status))
@@ -114,19 +113,19 @@ private struct ScholarshipRow: View {
 enum LettersAidTone {
     static func recommendation(_ status: RecommendationStatus) -> Color {
         switch status {
-        case .submitted: Theme.success
-        case .asked, .inProgress: Theme.amber
-        default: Theme.mutedSoft
+        case .submitted: Theme.good
+        case .asked, .inProgress: Theme.warn
+        default: Theme.mute
         }
     }
 
     static func scholarship(_ status: ScholarshipStatus) -> Color {
         switch status {
-        case .won: Theme.success
-        case .submitted: Theme.teal
-        case .inProgress: Theme.amber
-        case .lost: Theme.danger
-        default: Theme.mutedSoft
+        case .won: Theme.good
+        case .submitted: Theme.good
+        case .inProgress: Theme.warn
+        case .lost: Theme.bad
+        default: Theme.mute
         }
     }
 }

@@ -25,7 +25,7 @@ struct AidOfferEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ForgeList {
                 Section {
                     amount("Cost of attendance per year", hint: "Tuition, housing, food and fees", text: $draft.costOfAttendance)
                     amount("Grants and scholarships per year", hint: "Money you don’t pay back", text: $draft.grants)
@@ -37,7 +37,7 @@ struct AidOfferEditor: View {
                         .lineLimit(2...6)
                         .onChange(of: draft.notes) { _, v in if v.count > 2000 { draft.notes = String(v.prefix(2000)) } }
                 } header: {
-                    Text("Notes")
+                    SectionTitle("Notes")
                 }
                 if offer != nil {
                     Section {
@@ -46,11 +46,11 @@ struct AidOfferEditor: View {
                 }
             }
             .disabled(busy)
-            .navigationTitle("Aid offer")
+            .forgeBar("Aid offer")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) {
                     if busy { ProgressView() } else { Button("Save offer") { save(draft.fields) } }
                 }
             }
@@ -61,12 +61,12 @@ struct AidOfferEditor: View {
 
     private func amount(_ label: String, hint: String?, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.forgeSans(.footnote).weight(.medium)).foregroundStyle(Theme.muted)
+            Text(label).font(.forge(.footnote, weight: .medium)).foregroundStyle(Theme.mute)
             TextField("$0", text: text)
                 .keyboardType(.numbersAndPunctuation)
-                .font(.forgeNumber(.body))
+                .font(.forge(.body, weight: .medium)).monospacedDigit()
                 .onChange(of: text.wrappedValue) { _, v in if v.count > 20 { text.wrappedValue = String(v.prefix(20)) } }
-            if let hint { Text(hint).font(.forgeSans(.caption)).foregroundStyle(Theme.mutedSoft) }
+            if let hint { Text(hint).font(.forge(.caption)).foregroundStyle(Theme.mute) }
         }
     }
 

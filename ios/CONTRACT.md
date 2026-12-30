@@ -216,11 +216,17 @@ Handled by the foundation: permission primer sheet (shown once after the first t
 
 ## Design system (`Forge/DesignSystem/`)
 
-Colors (`Theme.*`, all light/dark): `canvas` (page), `surface`, `card`, `fill`, `hairline`, `ink` (primary text), `body`, `muted`, `mutedSoft`, `accent` (actions; also the app tint), `accentSoft`, `coral` (brand, urgent), `teal`, `amber`, `success`, `danger`. `ToneName.color("good"|"top"|"ok"|"error"|...)` for web tone strings; `AppStatus.tone`, `AppStage.tone`, `CollegeTier.tone`.
+The look is "Highlight" (DESIGN.md at the repo root): cool white paper, navy ink and one highlighter stroke. Lists sit flat on the page with hairlines between rows; there are no card borders, gradients or glass.
 
-Spacing `Theme.Spacing.xxs 4 / xs 8 / sm 12 / md 16 / lg 24 / xl 32`; radius `Theme.Radius.small 6 / medium 10 / large 14`.
+Colors (`Theme.*`, all light/dark): `canvas` (page), `plane` (wells, segments, grouped content), `raised` (quiet buttons, chips, the picked segment), `float` (toasts and pop-ups), `ink` (primary text and actions, also the app tint), `body`, `mute`, `faint` (placeholders, disabled), `onPrimary` (text on an ink fill), `line`, `lineStrong`, `mark` and `onMark` (the highlighter and the ink on it), `good`, `warn`, `bad`. The student picks the highlighter color in More (`MarkerChoice`, stored on the phone under `forgeAccent`): periwinkle by default, then blue, purple, teal, rose, amber. Use the marker only where DESIGN.md allows it, once per screen. Status is a small dot and a word: `ToneName.color("good"|"top"|"ok"|"error"|...)` for web tone strings; `AppStatus.tone`, `AppStage.tone`, `CollegeTier.tone` (reach is `warn`, target is `ink`, likely is `good`).
 
-Type: system text styles (Dynamic Type). `Font.forgeDisplay(.title2)` = serif (New York) for titles/hero numbers; nav bar titles are already serif. `Font.forgeEyebrow`, `Font.forgeNumber(.title)` (monospaced digits).
+Spacing `Theme.Spacing.xxs 4 / xs 8 / sm 12 / md 16 / lg 24 / xl 32`, `gutter 20` for page sides; radius `Theme.Radius.logo 6 / control 8 / well 12 / card 14 / sheet 20`.
+
+Type: Hanken Grotesk, scaled with Dynamic Type. `Font.forge(.body, weight:)` for text and `Font.forgeTitle(.title3)` for titles; `.monospacedDigit()` for numbers that line up. `Font.forgeCode` (Geist Mono) only for codes and addresses someone copies. 
+
+Motion: nothing cuts. `ForgeList` and `forgeScreenBackground()` ease every change on their screen (loaded replies, filters, errors, rows that come and go), `withMotion { }` and `.motion(value:)` animate one change, `.travels(with:order:)` swaps whole screens behind a pinned `ForgeSegments`, and `.rolls(count)` rolls a number. All use one 0.42s spring and become a 0.15s crossfade under Reduce Motion. Put `.isSecret()` on a revealed PIN, password or private link so it disappears at once and never sits in a fading picture.
+
+Bars: `.forgeRootBar("Essays")` on a tab's first screen, `.forgeBar("Title")` in place of `navigationTitle` everywhere else (`holdsBack: true` while there are unsaved edits), `ForgeBarItem(placement:)` for bar buttons. Use `ForgeList` in place of `List`, `ForgeSegments` in place of a segmented `Picker`, and `ForgeSearchField` for search.
 
 Components:
 
@@ -228,7 +234,7 @@ Components:
 StatusBadge(status: app.status)
 Badge(text: "Reach", tone: CollegeTier.reach.tone, showsDot: true)
 SectionHeader(title: "Waiting to hear", detail: "4 schools", actionTitle: "See all") { ... }
-Eyebrow(text: "Due this week")
+GroupLabel(text: "Due this week")
 EmptyStateView(systemImage: "tray", title: "No applications yet", message: "…", actionTitle: "Add a school") { ... }
 LoadingView(label: "Checking portals…")
 ErrorStateView(error: apiError) { await retry() }
@@ -237,7 +243,7 @@ ErrorBanner(message: store.refreshError!.message, retry: { ... }, dismiss: { sto
 SchoolLogo(name: app.name, path: app.logo, config: store.config, size: 40, tint: nil)
 PrimaryButton(title: "Save", systemImage: nil, isLoading: saving) { ... }   // full width
 Button("…").buttonStyle(.forgePrimary) / .buttonStyle(.forgeSecondary)
-ProgressRing(progress: 0.4, lineWidth: 6, tint: Theme.accent, label: "3/8", size: 56)
+ProgressRing(progress: 0.4, lineWidth: 6, tint: Theme.ink, label: "3/8", size: 56)
 Card { ... }  /  view.forgeCard()
 ForgeRow(title:, subtitle:) { leading } trailing: { trailing }
 LabeledValueRow(label: "Deadline", value: "Jan 4", systemImage: "calendar")

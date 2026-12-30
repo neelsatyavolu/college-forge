@@ -9,10 +9,10 @@ struct MoreProvidersView: View {
     @State private var error: APIError?
 
     var body: some View {
-        List {
+        ForgeList {
             Section {
                 Text("The copilot runs on your own Grok or ChatGPT account. Your profile, lists, essays and application tracking work without AI.")
-                    .font(.forgeSans(.subheadline))
+                    .font(.forge(.subheadline))
                     .foregroundStyle(Theme.body)
                 if let status = model.status {
                     Label {
@@ -21,25 +21,24 @@ struct MoreProvidersView: View {
                              : "Web research is off here. Recommendations use the dated dataset; check current requirements on college sites.")
                     } icon: {
                         Image(systemName: status.webSearchAvailable ? "globe" : "globe.badge.chevron.backward")
-                            .foregroundStyle(status.webSearchAvailable ? Theme.teal : Theme.amber)
+                            .foregroundStyle(status.webSearchAvailable ? Theme.good : Theme.warn)
                     }
-                    .font(.forgeSans(.footnote))
-                    .foregroundStyle(Theme.muted)
+                    .font(.forge(.footnote))
+                    .foregroundStyle(Theme.mute)
                 }
             }
             if let statusError = model.statusError {
                 Section { ErrorBanner(message: statusError, retry: { Task { await model.loadStatus() } }) }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                    .forgeListControl()
             }
             if let status = model.status {
                 providerSections(status)
                 preferredSection(status)
             } else if model.isLoadingStatus {
-                Section { HStack { ProgressView(); Text("Checking connections…").foregroundStyle(Theme.muted) } }
+                Section { HStack { ProgressView(); Text("Checking connections…").foregroundStyle(Theme.mute) } }
             }
         }
-        .navigationTitle("AI providers")
+        .forgeBar("AI providers")
         .forgeScreenBackground()
         .refreshable { await model.loadStatus() }
         .task { if model.status == nil { await model.loadStatus() } }
@@ -121,9 +120,9 @@ struct MoreProvidersView: View {
                 }
             }
             LabeledValueRow(label: "Selected", value: model.headerLabel)
-        } footer: {
+        } footer: { SectionNote {
             Text("A chosen provider must be connected; messages never go through a different account. Auto uses the first available: Grok, then ChatGPT, then OpenCode. These choices are saved on this iPhone.")
-        }
+        } }
     }
 
     private func disconnect(_ provider: MoreAIProvider) {
@@ -157,11 +156,11 @@ private struct MoreProviderRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(provider == .grok ? "Grok (xAI)" : provider.label).font(.forgeSans(.headline, weight: .semibold)).foregroundStyle(Theme.ink)
+                Text(provider == .grok ? "Grok (xAI)" : provider.label).font(.forge(.headline, weight: .semibold)).foregroundStyle(Theme.ink)
                 Spacer()
-                Badge(text: connected ? "Connected" : "Not connected", tone: connected ? Theme.teal : Theme.mutedSoft)
+                Badge(text: connected ? "Connected" : "Not connected", tone: connected ? Theme.good : Theme.mute)
             }
-            Text(blurb).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+            Text(blurb).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)

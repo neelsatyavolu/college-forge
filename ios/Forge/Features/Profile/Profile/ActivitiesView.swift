@@ -9,7 +9,7 @@ struct ActivitiesView: View {
     var body: some View {
         let activities = store.workspace.profile.activities
         let full = activities.count >= ProfileRules.maxActivities
-        List {
+        ForgeList {
             Section {
                 ForEach(Array(activities.enumerated()), id: \.offset) { index, activity in
                     Button { editing = ProfileActivityEditTarget(index: index) } label: {
@@ -28,10 +28,10 @@ struct ActivitiesView: View {
                     save(next)
                 }
             } header: {
-                if !activities.isEmpty { Text("\(activities.count) of \(ProfileRules.maxActivities) · Common App order") }
-            } footer: {
+                if !activities.isEmpty { SectionTitle("\(activities.count) of \(ProfileRules.maxActivities) · Common App order") }
+            } footer: { SectionNote {
                 if !activities.isEmpty { Text("Start with what matters most to you. Tap Edit to change the order.") }
-            }
+            } }
         }
         .overlay {
             if activities.isEmpty {
@@ -40,16 +40,14 @@ struct ActivitiesView: View {
                                actionTitle: "Add an activity") { editing = ProfileActivityEditTarget(index: nil) }
             }
         }
-        .navigationTitle("Activities")
+        .forgeBar("Activities")
         .navigationBarTitleDisplayMode(.inline)
         .forgeScreenBackground()
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            ForgeBarItem(placement: .topBarTrailing) {
+                if activities.count > 1 { EditButton() }
                 Button("Add activity", systemImage: "plus") { editing = ProfileActivityEditTarget(index: nil) }
                     .disabled(full)
-            }
-            if activities.count > 1 {
-                ToolbarItem(placement: .topBarLeading) { EditButton() }
             }
         }
         .sheet(item: $editing) { target in
@@ -83,17 +81,17 @@ private struct ActivityRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             Text("\(rank)")
-                .font(.forgeNumber(.footnote, weight: .semibold))
+                .font(.forge(.footnote, weight: .semibold)).monospacedDigit()
                 .foregroundStyle(Theme.ink)
                 .frame(minWidth: 26, minHeight: 26)
-                .background(Theme.fill, in: Circle())
+                .background(Theme.raised, in: Circle())
             VStack(alignment: .leading, spacing: 4) {
-                Text(activity.name).font(.forgeDisplay(.headline)).foregroundStyle(Theme.ink)
+                Text(activity.name).font(.forgeTitle(.headline)).foregroundStyle(Theme.ink)
                 if !meta.isEmpty {
-                    Text(meta).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                    Text(meta).font(.forge(.footnote)).foregroundStyle(Theme.mute)
                 }
                 if let desc = activity.desc, !desc.isEmpty {
-                    Text(desc).font(.forgeSans(.subheadline)).foregroundStyle(Theme.body).lineLimit(3)
+                    Text(desc).font(.forge(.subheadline)).foregroundStyle(Theme.body).lineLimit(3)
                 }
                 badges
             }
@@ -115,8 +113,8 @@ private struct ActivityRow: View {
         let over = (activity.desc ?? "").count > ProfileRules.descriptionLimit
         if activity.college == true || over {
             HStack(spacing: Theme.Spacing.xs) {
-                if activity.college == true { Badge(text: "Continue in college", tone: Theme.teal) }
-                if over { Badge(text: "Over \(ProfileRules.descriptionLimit) chars", tone: Theme.coral) }
+                if activity.college == true { Badge(text: "Continue in college", showsDot: false) }
+                if over { Badge(text: "Over \(ProfileRules.descriptionLimit) chars", tone: Theme.warn) }
             }
         }
     }

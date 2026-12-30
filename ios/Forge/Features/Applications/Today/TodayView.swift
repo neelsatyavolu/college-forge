@@ -4,7 +4,6 @@ import SwiftUI
 /// preview, in the order of public/hub/Today.jsx. Built on the same writing schedule and timeline as the
 /// Timeline screen.
 struct TodayView: View {
-    let picker: ApplicationsModePicker
     @Binding var mode: ApplicationsMode
     @Environment(WorkspaceStore.self) private var store
     @Environment(Router.self) private var router
@@ -12,8 +11,7 @@ struct TodayView: View {
     @State private var model: TimelineExtrasModel
 
     /// `extras` shows the plan straight away, before the server's copy arrives (previews).
-    init(picker: ApplicationsModePicker, mode: Binding<ApplicationsMode>, extras: TimelineExtras? = nil) {
-        self.picker = picker
+    init(mode: Binding<ApplicationsMode>, extras: TimelineExtras? = nil) {
         _mode = mode
         _model = State(initialValue: TimelineExtrasModel(extras: extras))
     }
@@ -23,14 +21,15 @@ struct TodayView: View {
         let plan = TodayPlan.build(workspace: store.workspace, apps: store.applications,
                                    extras: model.extras ?? TimelineExtras(), today: today)
         let links = TodayLinks(router: router, mode: $mode)
-        List {
-            Section { picker }
+        ForgeList {
             Section {
                 TodayHero(name: store.workspace.applicant.name, summary: plan.applications, open: links.open)
             }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: Theme.Spacing.xs, bottom: 0, trailing: Theme.Spacing.xs))
+            .forgeListControl()
             if model.extras != nil {
+                if let season = SeasonLineModel(events: plan.events, apps: store.applications, today: today) {
+                    Section { SeasonLine(model: season, open: links.open).forgeListControl() }
+                }
                 TodayPlanSection(plan: plan, today: today, open: links.open)
                     .id(store.workspace.draftStorageKey)
                 TodayWeekSection(events: plan.events, today: today, open: links.open)
@@ -41,8 +40,6 @@ struct TodayView: View {
             }
             TodayApplicationsSection(summary: plan.applications, open: links.open)
         }
-        .listStyle(.insetGrouped)
-        .listSectionSpacing(.compact)
         .refreshable {
             await store.refresh()
             await model.load(api: store.api)
@@ -53,7 +50,7 @@ struct TodayView: View {
 
 #Preview {
     NavigationStack {
-        TodayView(picker: ApplicationsModePicker(mode: .constant(.today)), mode: .constant(.today), extras: TimelineExtras())
+        TodayView(mode: .constant(.today), extras: TimelineExtras())
     }
     .previewEnvironment()
 }

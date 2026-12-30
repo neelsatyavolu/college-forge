@@ -11,10 +11,10 @@ struct CollegePhoto: View {
                 image.resizable().scaledToFill()
             } else {
                 ZStack {
-                    Theme.accentSoft
+                    Theme.plane
                     Text(SchoolLogo.initials(for: name))
-                        .font(.forgeDisplay(.title, weight: .semibold))
-                        .foregroundStyle(Theme.accent)
+                        .font(.forgeTitle(.title, weight: .semibold))
+                        .foregroundStyle(Theme.ink)
                         .minimumScaleFactor(0.4)
                         .padding(4)
                 }
@@ -34,9 +34,9 @@ struct CollegesSuppBadge: View {
 
     private var tone: Color {
         switch load {
-        case "No supps": Theme.success
-        case "Supps optional": Theme.amber
-        default: Theme.mutedSoft
+        case "No supps": Theme.good
+        case "Supps optional": Theme.warn
+        default: Theme.mute
         }
     }
 }
@@ -53,13 +53,13 @@ struct CollegesTierBadge: View {
 /// A bullet list row for reasons, cautions and limitations.
 struct CollegesBullet: View {
     let text: String
-    var tone: Color = Theme.mutedSoft
+    var tone: Color = Theme.mute
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
             Circle().fill(tone).frame(width: 5, height: 5).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
             Text(text)
-                .font(.forgeSans(.subheadline))
+                .font(.forge(.subheadline))
                 .foregroundStyle(Theme.body)
                 .fixedSize(horizontal: false, vertical: true)
         }

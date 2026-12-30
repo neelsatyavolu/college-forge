@@ -79,7 +79,7 @@ struct EssayPickSetRow: View {
         let chosen = shown.count == set.choose
         Button { picking = true } label: {
             LabeledContent(chosen ? "Answering \(set.choose) of \(set.essays.count)" : "Answer \(set.choose) of \(set.essays.count)") {
-                Text(chosen ? "Change" : "Choose your \(set.choose)").foregroundStyle(Theme.accent)
+                Text(chosen ? "Change" : "Choose your \(set.choose)").foregroundStyle(Theme.ink)
             }
         }
         .sheet(isPresented: $picking) {
@@ -105,7 +105,7 @@ struct EssayPickSetSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            ForgeList {
                 Section {
                     ForEach(set.essays) { essay in
                         let on = picked.contains(essay.id)
@@ -116,17 +116,17 @@ struct EssayPickSetSheet: View {
                         .disabled(!on && picked.count >= set.choose)
                     }
                 } header: {
-                    Text("\(picked.count) of \(set.choose) picked").font(.forgeNumber(.caption))
-                } footer: {
+                    SectionTitle("\(picked.count) of \(set.choose) picked").font(.forge(.caption, weight: .medium)).monospacedDigit()
+                } footer: { SectionNote {
                     Text("Pick the \(set.choose) prompts you’re answering. The others move to Hidden and keep any drafts.")
-                }
+                } }
             }
             .disabled(saving)
-            .navigationTitle("Choose your \(set.choose)")
+            .forgeBar("Choose your \(set.choose)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) {
                     Button("Save") { Task { await save() } }
                         .disabled(saving || picked.count != set.choose)
                 }

@@ -20,7 +20,7 @@ struct RankingMajorsSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.Spacing.md) {
-                    Text(note).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                    Text(note).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
                     FlowLayout(spacing: Theme.Spacing.xs) {
                         chip(noneLabel, isOn: current.isEmpty) { picked = [] }
                         ForEach(majors) { major in
@@ -31,11 +31,11 @@ struct RankingMajorsSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(Theme.Spacing.md)
             }
-            .navigationTitle(title)
+            .forgeBar(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) {
                     if saving { ProgressView() } else { Button("Save") { Task { await save() } } }
                 }
             }
@@ -58,11 +58,11 @@ struct RankingMajorsSheet: View {
             action()
         } label: {
             Text(label)
-                .font(.forgeSans(.subheadline).weight(isOn ? .semibold : .regular))
+                .font(.forge(.subheadline).weight(isOn ? .semibold : .regular))
                 .padding(.horizontal, Theme.Spacing.sm)
                 .padding(.vertical, 7)
-                .foregroundStyle(isOn ? Theme.canvas : Theme.body)
-                .background(isOn ? Theme.accent : Theme.fill, in: Capsule())
+                .foregroundStyle(isOn ? Theme.onPrimary : Theme.body)
+                .background(isOn ? Theme.ink : Theme.raised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
         }
         .buttonStyle(.plain)
         .disabled(saving)

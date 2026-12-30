@@ -14,15 +14,15 @@ struct ProfileEditSheet<Content: View>: View {
 
     var body: some View {
         NavigationStack {
-            Form { content }
-                .navigationTitle(title)
+            ForgeList { content }
+                .forgeBar(title)
                 .navigationBarTitleDisplayMode(.inline)
                 .forgeScreenBackground()
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
+                    ForgeBarItem(placement: .cancellationAction) {
                         Button("Cancel") { dismiss() }
                     }
-                    ToolbarItem(placement: .confirmationAction) {
+                    ForgeBarItem(placement: .confirmationAction) {
                         if saving { ProgressView() } else {
                             Button("Save", action: run).disabled(!canSave)
                         }

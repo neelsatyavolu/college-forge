@@ -3,7 +3,6 @@ import SwiftUI
 /// "Status" view: schools that need attention first, then one section per stage.
 /// "Find a school" narrows every section to the schools whose name or initials match.
 struct ApplicationsStatusList: View {
-    let picker: ApplicationsModePicker
     @Binding var sheet: ApplicationsSheet?
     @Environment(WorkspaceStore.self) private var store
     @State private var query = ""
@@ -13,22 +12,22 @@ struct ApplicationsStatusList: View {
     var body: some View {
         let shown = store.applications.filter { SchoolSearch.matches(name: $0.name, query: query) }
         let groups = ApplicationsOrdering.byStatus(shown)
-        List {
-            Section { picker }
+        ForgeList {
+            Section {
+                ForgeSearchField(text: $query, prompt: "Find a school").forgeListControl()
+            }
             if let error = store.refreshError {
                 ErrorBanner(message: error.message, retry: { Task { await store.refresh() } }, dismiss: { store.refreshError = nil })
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                    .forgeListControl()
             }
             if searching {
                 if groups.isEmpty {
-                    ContentUnavailableView.search(text: query.trimmingCharacters(in: .whitespaces))
-                        .listRowBackground(Color.clear)
+                    StateLayout.search(query.trimmingCharacters(in: .whitespaces))
+                        .forgeListControl()
                 }
             } else {
                 Section { ApplicationsSummary(apps: store.applications) }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 0, leading: Theme.Spacing.md, bottom: 0, trailing: Theme.Spacing.md))
+                    .forgeListControl()
             }
             ForEach(groups) { group in
                 Section {
@@ -36,18 +35,13 @@ struct ApplicationsStatusList: View {
                         ApplicationListRow(app: app, expanded: group.isAttention)
                     }
                 } header: {
-                    ApplicationsSectionHeader(title: group.title, count: group.apps.count, tone: group.isAttention ? Theme.coral : nil)
+                    ApplicationsSectionHeader(title: group.title, count: group.apps.count)
                 }
             }
             if !searching { moreSection }
         }
-        .listStyle(.insetGrouped)
-        .listSectionSpacing(.compact)
-        .searchable(text: $query, prompt: "Find a school")
-        .autocorrectionDisabled()
-        .textInputAutocapitalization(.never)
         .refreshable { await store.refresh() }
-        .animation(.snappy, value: groups.map(\.id))
+        .motion(value: groups.map(\.id))
     }
 
     private var moreSection: some View {
@@ -62,7 +56,7 @@ struct ApplicationsStatusList: View {
                 Label("Forward a portal setup email", systemImage: "envelope.arrow.triangle.branch")
             }
         } header: {
-            ApplicationsSectionHeader(title: "More", count: nil, tone: nil)
+            ApplicationsSectionHeader(title: "More", count: nil)
         }
     }
 }
@@ -71,17 +65,19 @@ struct ApplicationsStatusList: View {
 struct ApplicationsSectionHeader: View {
     let title: String
     let count: Int?
-    let tone: Color?
+    /// Things here haven't been opened yet, so the count sits on the marker.
+    var isNew = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
-            if let tone { Circle().fill(tone).frame(width: 7, height: 7).accessibilityHidden(true) }
-            Text(title).font(.forgeDisplay(.title3)).foregroundStyle(Theme.ink)
-            if let count {
-                Text("\(count)").font(.forgeNumber(.subheadline)).foregroundStyle(Theme.muted)
+            SectionTitle(title)
+            if let count, isNew {
+                NewCount(count: count).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
+            } else if let count {
+                Text("\(count)").font(.forge(.subheadline, weight: .medium)).monospacedDigit().foregroundStyle(Theme.mute)
             }
         }
-        .textCase(nil)
+        
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
@@ -105,15 +101,15 @@ private struct ApplicationsSummary: View {
     @ViewBuilder private func cells(_ counts: [(stage: AppStage, count: Int)]) -> some View {
         ForEach(counts, id: \.stage) { item in
             HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xxs) {
-                Text("\(item.count)").font(.forgeNumber(.title3, weight: .semibold)).foregroundStyle(item.stage.tone)
-                Text(item.stage.label.lowercased()).font(.forgeSans(.footnote)).foregroundStyle(Theme.muted)
+                Text("\(item.count)").font(.forge(.title3, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.ink)
+                Text(item.stage.label.lowercased()).font(.forge(.footnote)).foregroundStyle(Theme.mute)
             }
         }
     }
 }
 
 #Preview {
-    NavigationStack { ApplicationsStatusList(picker: ApplicationsModePicker(mode: .constant(.status)), sheet: .constant(nil)) }
+    NavigationStack { ApplicationsStatusList(sheet: .constant(nil)) }
         .environment(PortalCheckModel())
         .previewEnvironment()
 }

@@ -16,6 +16,7 @@ struct RankingShareRow: View {
                 }
                 Button("Stop sharing", systemImage: "xmark.circle", role: .destructive) { run("revoke-share", ["token": .string(link.token)]) }
                     .disabled(busy)
+                    .errorAlert($error)
             } else {
                 Button {
                     run("create-share", ["scope": .string(MoreShareScope.list.rawValue), "label": .string(MoreShareScope.list.defaultLabel)])
@@ -26,9 +27,9 @@ struct RankingShareRow: View {
                     }
                 }
                 .disabled(busy)
+                .errorAlert($error)
             }
         }
-        .errorAlert($error)
     }
 
     private func run(_ action: String, _ fields: [String: JSONValue]) {

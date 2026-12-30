@@ -18,12 +18,12 @@ struct EditApplicationSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("School") {
+            ForgeList {
+                Section(header: SectionTitle("School")) {
                     TextField("Name", text: $draft.name)
                         .textInputAutocapitalization(.words)
                 }
-                Section("Round and dates") {
+                Section(header: SectionTitle("Round and dates")) {
                     Picker("Round", selection: $draft.round) {
                         ForEach(ApplicationRound.all) { round in
                             Text(round == .none && app.roundFromPortal ? "From portal (\(app.round.short))" : round.label).tag(round)
@@ -40,35 +40,35 @@ struct EditApplicationSheet: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 } header: {
-                    Text("Portal link")
-                } footer: {
+                    SectionTitle("Portal link")
+                } footer: { SectionNote {
                     if app.portalFromEmail {
                         Text("This link came from a forwarded email. Check it goes to the school, then edit and save it before opening it or saving a login.")
                     }
-                }
+                } }
                 Section {
                     TextField("Interview notes, what to send, anything else", text: $draft.notes, axis: .vertical)
                         .lineLimit(4...12)
                 } header: {
-                    Text("Notes")
-                } footer: {
+                    SectionTitle("Notes")
+                } footer: { SectionNote {
                     if draft.notes.count > ApplicationDraft.notesLimit - 200 {
                         Text("\(draft.notes.count) of \(ApplicationDraft.notesLimit) characters")
-                            .foregroundStyle(draft.notes.count > ApplicationDraft.notesLimit ? Theme.danger : Theme.muted)
+                            .foregroundStyle(draft.notes.count > ApplicationDraft.notesLimit ? Theme.bad : Theme.mute)
                     }
-                }
-                Section("Decision note") {
+                } }
+                Section(header: SectionTitle("Decision note")) {
                     DecisionNoteField(school: app.name, text: $draft.decisionNote)
                 }
                 if let message = draft.validationError, edit != nil {
-                    Section { Text(message).foregroundStyle(Theme.danger) }
+                    Section { Text(message).foregroundStyle(Theme.bad) }
                 }
             }
-            .navigationTitle("Edit \(app.name)")
+            .forgeBar("Edit application")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                ForgeBarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) {
                     if saving {
                         ProgressView()
                     } else {

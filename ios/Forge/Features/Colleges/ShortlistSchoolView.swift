@@ -29,11 +29,7 @@ struct ShortlistSchoolView: View {
             if let college {
                 page(college)
             } else {
-                ContentUnavailableView(
-                    "Not on your list",
-                    systemImage: "list.star",
-                    description: Text("That school isn’t on your list. It may have been removed or renamed.")
-                )
+                MissingPageView(systemImage: "list.star", title: "Not on your list", message: "That school isn’t on your list. It may have been removed or renamed.", back: "Back to your list")
             }
         }
         .forgeScreenBackground()
@@ -52,7 +48,7 @@ struct ShortlistSchoolView: View {
             residency: store.workspace.profile.residency, state: insights?.explore?.state
         )
         let odds = store.workspace.admissionOdds[college.slug]
-        return List {
+        return ForgeList {
             ShortlistSchoolHeader(college: college, insights: insights, tracked: tracked)
             ShortlistSchoolStats(college: college, cost: cost, tracked: tracked)
             ShortlistSchoolForYou(
@@ -67,9 +63,7 @@ struct ShortlistSchoolView: View {
             ShortlistSchoolSupplements(college: college, supplementsNeeded: extras?.supplementsNeeded, essayStatus: snapshot?.essayStatus ?? [:])
             ShortlistSchoolResearch(research: extras?.research, prefs: prefs, isLoading: snapshot == nil)
         }
-        .listStyle(.insetGrouped)
-        .listSectionSpacing(.compact)
-        .navigationTitle(college.short.isEmpty ? college.name : college.short)
+        .forgeBar(CollegesFormat.barTitle(college))
         .refreshable {
             await store.refresh()
             await load()
@@ -137,22 +131,22 @@ private struct ShortlistSchoolHeader: View {
                 SchoolLogo(name: college.name, path: tracked?.logo ?? insights?.logo, config: store.config, size: 56)
                 VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     Text(college.name.isEmpty ? college.short : college.name)
-                        .font(.forgeDisplay(.title2))
+                        .font(.forgeTitle(.title2))
                         .foregroundStyle(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(meta).font(.forgeSans(.subheadline)).foregroundStyle(Theme.muted)
+                    Text(meta).font(.forge(.subheadline)).foregroundStyle(Theme.mute)
                     badges
                 }
             }
             .padding(.vertical, Theme.Spacing.xxs)
             if let url = ExploreLinks.safeURL(college.url) {
                 Link(destination: url) { Label("School website", systemImage: "safari") }
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.ink)
             }
             if college.scorecardId != nil || insights?.explore != nil {
                 NavigationLink(value: CollegesDetailRoute(college: college, fromShortlist: true)) {
                     Label("Campus, programs and net price calculator", systemImage: "building.columns")
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.ink)
                 }
             }
         }
@@ -161,7 +155,7 @@ private struct ShortlistSchoolHeader: View {
     private var meta: String {
         let setting = college.setting?.isEmpty == false ? college.setting : insights?.setting
         let text = [college.location, setting].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-        return text.isEmpty ? "—" : text
+        return text.isEmpty ? "Unknown" : text
     }
 
     private var badges: some View {
@@ -170,10 +164,10 @@ private struct ShortlistSchoolHeader: View {
                 if let tier = college.tier, tier.isPlanning {
                     CollegesTierBadge(tier: tier)
                 } else {
-                    Badge(text: "Not assessed", tone: Theme.mutedSoft)
+                    Badge(text: "Not assessed", tone: Theme.mute)
                 }
-                if college.priority == true { Badge(text: "Priority", tone: Theme.coral) }
-                if CollegesShortlist.isUCCampus(college) { Badge(text: "UC Application", tone: Theme.teal, showsDot: false) }
+                if college.priority == true { Badge(text: "Priority", showsDot: false) }
+                if CollegesShortlist.isUCCampus(college) { Badge(text: "UC Application", tone: Theme.good, showsDot: false) }
                 if CollegesSchoolPage.showsVerdict(college.verdict), let verdict = college.verdict {
                     Badge(text: verdict.label, tone: ToneName.color(verdict.tone))
                 }
@@ -192,8 +186,8 @@ private struct ShortlistSchoolStats: View {
 
     var body: some View {
         let items: [(String, String)] = [
-            ("Admission rate", college.admit?.isEmpty == false ? college.admit! : "—"),
-            ("Your likely cost", cost?.text ?? "—"),
+            ("Admission rate", college.admit?.isEmpty == false ? college.admit! : "Not listed"),
+            ("Your likely cost", cost?.text ?? "Unknown"),
             ("Round", CollegesSchoolPage.chosenRound(college)?.plan ?? "Not chosen"),
             ("Status", tracked?.statusLabel ?? "Not tracked"),
         ]
@@ -208,9 +202,9 @@ private struct ShortlistSchoolStats: View {
 
     private func cell(_ item: (String, String)) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(item.0.uppercased()).font(.forgeEyebrow).tracking(1.2).foregroundStyle(Theme.muted)
+            Text(item.0).font(.forge(.footnote, weight: .medium)).foregroundStyle(Theme.mute)
             Text(item.1)
-                .font(.forgeDisplay(.headline))
+                .font(.forgeTitle(.headline))
                 .monospacedDigit()
                 .foregroundStyle(Theme.ink)
                 .lineLimit(2)
@@ -228,9 +222,9 @@ struct ShortlistSchoolRow<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-            Text(label).font(.forgeSans(.caption).weight(.medium)).foregroundStyle(Theme.muted)
+            Text(label).font(.forge(.caption, weight: .medium)).foregroundStyle(Theme.mute)
             VStack(alignment: .leading, spacing: Theme.Spacing.xxs) { content }
-                .font(.forgeSans(.subheadline))
+                .font(.forge(.subheadline))
                 .foregroundStyle(Theme.body)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -250,11 +244,11 @@ struct ShortlistFactText: View {
             if ExploreLinks.safeURL(fact.sourceUrl) != nil || !tags.isEmpty {
                 HStack(spacing: Theme.Spacing.xs) {
                     if let url = ExploreLinks.safeURL(fact.sourceUrl) {
-                        Link(ExploreLinks.host(fact.sourceUrl), destination: url).foregroundStyle(Theme.accent)
+                        Link(ExploreLinks.host(fact.sourceUrl), destination: url).buttonStyle(.forgeLink).foregroundStyle(Theme.ink)
                     }
-                    ForEach(tags, id: \.self) { Text($0).foregroundStyle(Theme.mutedSoft) }
+                    ForEach(tags, id: \.self) { Text($0).foregroundStyle(Theme.mute) }
                 }
-                .font(.forgeSans(.caption))
+                .font(.forge(.caption))
             }
         }
     }

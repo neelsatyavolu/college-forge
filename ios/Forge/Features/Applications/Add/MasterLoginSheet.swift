@@ -19,7 +19,7 @@ struct MasterLoginSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ForgeList {
                 Section {
                     TextField("Username or email", text: $username, prompt: Text("Your account email"))
                         .textContentType(.username)
@@ -27,30 +27,31 @@ struct MasterLoginSheet: View {
                         .autocorrectionDisabled()
                     SecureField(master?.on == true ? "New password" : "Password", text: $password)
                         .textContentType(.password)
-                    Button(master?.on == true ? "Replace master login" : "Save master login") { Task { await save() } }
+                    PrimaryButton(title: master?.on == true ? "Replace master login" : "Save master login") { Task { await save() } }
                         .disabled(busy || password.isEmpty)
-                } footer: {
+                        .listRowSeparator(.hidden)
+                } footer: { SectionNote {
                     Text(master?.on == true
                         ? "In use on \(master?.appCount ?? 0) school\(master?.appCount == 1 ? "" : "s"). Changing it here doesn't change it on your portals, so change it there first."
                         : "If you use the same login on many portals, save it once. Forge only uses it on schools you turn it on for.")
-                }
+                } }
                 if master?.on == true {
                     Section {
                         Button("Use for all portals without a login\(withoutLogin > 0 ? " (\(withoutLogin))" : "")") {
                             Task { await run(.applyMasterAll, done: "Master login turned on for those portals.") }
                         }
                         .disabled(busy || withoutLogin == 0)
-                        Button("Forget master login", role: .destructive) { confirmForget = true }
+                        Button("Forget master login", role: .destructive) { confirmForget = true }.foregroundStyle(Theme.bad)
                             .disabled(busy)
-                    } footer: {
+                    } footer: { SectionNote {
                         if let notice { Text(notice) }
-                    }
+                    } }
                 }
             }
-            .navigationTitle("Master login")
+            .forgeBar("Master login")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ForgeBarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .task { await load() }
             .confirmationDialog("Forget the master login?", isPresented: $confirmForget, titleVisibility: .visible) {
