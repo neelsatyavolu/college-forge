@@ -330,7 +330,7 @@ function FamilyAccent() {
           <path d="M6.6 13.1h.1m1.1-5h.1m4.4-2h.1m4.3 2.4h.1" strokeWidth="3" strokeLinecap="round"/>
         </svg>
       </button>
-      <div id="family-accents" hidden={!open}><window.AccentPicker /></div>
+      <div id="family-accents" className="family-accents" hidden={!open}><window.AccentPicker /></div>
     </div>
   );
 }

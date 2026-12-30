@@ -302,7 +302,7 @@ function AssistantPanel() {
 }
 
 function AccentPicker() {
-  const [accent, setAccent] = React.useState(() => document.documentElement.getAttribute("data-accent") || "yellow");
+  const [accent, setAccent] = React.useState(() => document.documentElement.getAttribute("data-accent") || "periwinkle");
   const [temporary, setTemporary] = React.useState(false);
   const choose = (value) => {
     document.documentElement.setAttribute("data-accent", value);
@@ -316,7 +316,7 @@ function AccentPicker() {
     <fieldset className="cf-accents">
       <legend>Highlighter color</legend>
       <div>
-        {["Yellow", "Blue", "Purple", "Teal", "Rose", "Amber"].map(label => {
+        {["Periwinkle", "Blue", "Purple", "Teal", "Rose", "Amber"].map(label => {
           const value = label.toLowerCase();
           return (
             <label key={value} data-accent={value}>

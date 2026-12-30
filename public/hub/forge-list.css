@@ -63,7 +63,7 @@ button.fl-row__main:focus-visible, .db-offer__line:focus-visible { outline: 2px 
 .fl-head + .fl-list { border-top: 0; }
 @media (min-width: 601px) { .fl .fl-row__num small { display: none; } }
 .fl-row__score b, .db-fit b { color: var(--ink); }
-.fl-row__chev { color: var(--mute); transition: transform 160ms; }
+.fl-row__chev { color: var(--mute); transition: transform var(--dur-spring) var(--spring); }
 [aria-expanded="true"] > .fl-row__chev { transform: rotate(180deg); }
 .fl-row__extra { flex: none; width: 88px; text-align: right; }
 

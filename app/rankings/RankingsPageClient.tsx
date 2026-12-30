@@ -18,7 +18,7 @@ export default function RankingsPageClient({ children, title = "College rankings
     const w = window as unknown as { React?: typeof React; ForgeList?: React.ComponentType<ListProps> };
     w.React = React;
     // A plain hub script without exports; it sets window.ForgeList.
-    import("@/public/hub/ForgeList.jsx").then(() => { if (live && w.ForgeList) setList(() => w.ForgeList!); }).catch(() => undefined);
+    import("@/public/hub/motion.jsx").then(() => import("@/public/hub/ForgeList.jsx")).then(() => { if (live && w.ForgeList) setList(() => w.ForgeList!); }).catch(() => undefined);
     return () => { live = false; };
   }, []);
   return (

@@ -125,7 +125,7 @@ function FinishSetup({ app }) {
         You forwarded {app.name}’s set-up email, but Forge couldn’t finish{details && details.reason ? `: ${details.reason}` : "."} The details from that email are kept here, encrypted, until this portal’s login works.
       </p>
       {!details ? <Button size="sm" variant="secondary" disabled={busy} onClick={reveal}>{busy ? "Opening…" : "Show PIN, link and password"}</Button> : (
-        <dl className="cf-setup-details">
+        <dl className="cf-setup-details" data-private="">
           {details.username ? <React.Fragment><dt>Username</dt><dd>{details.username}</dd></React.Fragment> : null}
           {details.pin ? <React.Fragment><dt>PIN</dt><dd className="cf-mono">{details.pin}</dd></React.Fragment> : null}
           {details.password ? <React.Fragment><dt>Password Forge made</dt><dd className="cf-mono">{details.password}</dd></React.Fragment> : null}

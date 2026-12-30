@@ -10,8 +10,8 @@
 .family-theme:hover { color: var(--ink); background: var(--raised); }
 .family-tools > .cf-link-btn { min-height: 34px; padding: 0 10px; color: var(--mute); text-decoration: none; }
 .family-tools > .cf-link-btn:hover { color: var(--ink); }
-#family-accents:not([hidden]) { position: absolute; top: calc(100% - 4px); right: var(--page-gutter); z-index: 3; width: min(280px, calc(100% - 36px)); padding: 16px; background: var(--float); border-radius: var(--r-card); box-shadow: var(--shadow); transform-origin: top right; animation: fg-menu var(--dur-spring) var(--spring); }
-#family-accents .cf-accents > div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.family-accents:not([hidden]) { position: absolute; top: calc(100% - 4px); right: var(--page-gutter); z-index: 3; width: min(280px, calc(100% - 36px)); padding: 16px; background: var(--float); border-radius: var(--r-card); box-shadow: var(--shadow); transform-origin: top right; animation: fg-menu var(--dur-spring) var(--spring); }
+.family-accents .cf-accents > div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .family main { min-height: calc(100dvh - 140px); }
 .family-standalone { padding-block: 40px; }
 

@@ -239,13 +239,13 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
       </div>
 
       {searching ? (
-        <div {...panelProps}>
+        <div key={searching ? "search" : current} {...panelProps}>
           {found.length ? <Rows apps={found} {...rowProps} /> : <div className="cf-empty">No school matches “{query.trim()}”.</div>}
         </div>
       ) : null}
 
       {!searching && current === "overview" ? (
-        <div {...panelProps}>
+        <div key={searching ? "search" : current} {...panelProps}>
           <p className="cf-psummary">
             <strong>{submitted}/{apps.length}</strong> submitted
             {nextDue ? <React.Fragment><span aria-hidden="true"> · </span><strong>{dueThatDay}</strong> due {fmtDate(nextDue.deadline)}</React.Fragment> : null}
@@ -305,7 +305,7 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
       ) : null}
 
       {!searching && current === "decisions" ? (
-        <div {...panelProps}>
+        <div key={searching ? "search" : current} {...panelProps}>
           <ul className="cf-plist">
             {decided.map((a) => {
               const meta = statusMeta(a.status);
@@ -333,11 +333,11 @@ function ProgressView({ tracker, editable, act, busy, openId, onToggle, renderDe
       ) : null}
 
       {!searching && ["early", "rd", "rolling", "uc", "other"].includes(current) ? (
-        <div {...panelProps}><Rows apps={groups[current].slice().sort(byProgress)} {...rowProps} /></div>
+        <div key={current} {...panelProps}><Rows apps={groups[current].slice().sort(byProgress)} {...rowProps} /></div>
       ) : null}
 
       {!searching && current === "followups" ? (
-        <div {...panelProps}>
+        <div key={searching ? "search" : current} {...panelProps}>
           <ul className="cf-plist">
             {followUps.map((f) => (
               <li key={f.id} className="cf-prow">

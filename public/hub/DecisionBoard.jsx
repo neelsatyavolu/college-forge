@@ -145,7 +145,7 @@ function OfferRow({ school, place, pick, board, open, onToggle, ...detail }) {
   const sub = [BOARD_STANDING[school.standing], school.average == null ? "not ranked" : `Forge #${school.average}`, pick ? `AI pick ${pick}` : null].filter(Boolean).join(" · ");
   const cost = school.cost ? `$${Math.round(school.cost.amount / 1000)}k` : "—";
   return (
-    <li className={"db-offer" + (school.pickable ? "" : " is-pending")}>
+    <li data-key={school.id} className={"db-offer" + (school.pickable ? "" : " is-pending")}>
       <button type="button" className="db-offer__line" aria-expanded={open} onClick={onToggle}>
         <span className="fl-row__rank">{place || ""}</span>
         <SchoolMark name={school.name} logo={school.logo} />
@@ -226,6 +226,8 @@ function DecisionBoard({ tracker, onTrackerChange, needAid }) {
   const offers = schools.filter((s) => s.pickable);
   const waiting = schools.filter((s) => !s.pickable);
   const picks = board && board.picks;
+  const rows = React.useRef(null);
+  window.cfMotion.useShuffle(rows, [offers.map((s) => s.id).join()]);
   const pickOf = (id) => (picks ? picks.picks.findIndex((p) => p.appId === id) + 1 : 0);
   const row = (s, i) => <OfferRow key={s.id} school={s} place={s.pickable ? i + 1 : null} pick={pickOf(s.id)} board={board} open={open === s.id} onToggle={() => { setOpen(open === s.id ? null : s.id); setEditing(null); }}
     hideAidOffer={needAid === false} editing={editing === s.id} onEdit={setEditing} onSaved={(t) => { setEditing(null); onTrackerChange(t); }} />;
@@ -247,7 +249,7 @@ function DecisionBoard({ tracker, onTrackerChange, needAid }) {
       {offers.length ? (
         <section aria-labelledby="db-offers-title">
           <div className="db-head"><h2 id="db-offers-title">Your offers</h2><span className="db-head__note">Fit is out of 100</span></div>
-          <ol className="cf-apps-list">{offers.map(row)}</ol>
+          <ol ref={rows} className="cf-apps-list">{offers.map(row)}</ol>
         </section>
       ) : null}
       {picks ? <BoardPicks picks={picks} schools={schools} stale={board.stale} /> : null}

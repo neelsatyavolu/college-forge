@@ -38,13 +38,13 @@
   var show = function () {
     var bar = document.createElement("div");
     bar.setAttribute("role", "status");
-    bar.style.cssText = "position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:max-content;z-index:2147483647;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 8px 8px 16px;border-radius:12px;background:var(--ink,#17171a);color:var(--canvas,#fff);box-shadow:var(--shadow);font:500 14px/1.4 var(--font,system-ui,sans-serif)";
+    bar.style.cssText = "position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:max-content;z-index:2147483647;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 8px 8px 16px;border-radius:12px;background:var(--ink,#171c3a);color:var(--canvas,#fff);box-shadow:var(--shadow);font:500 14px/1.4 var(--font,system-ui,sans-serif)";
     var label = document.createElement("span");
     label.textContent = "Viewing a student, read-only";
     var exit = document.createElement("button");
     exit.type = "button";
     exit.textContent = "Exit";
-    exit.style.cssText = "border:0;border-radius:8px;background:var(--canvas,#fff);color:var(--ink,#17171a);font:inherit;font-weight:600;min-height:32px;padding:0 14px;cursor:pointer";
+    exit.style.cssText = "border:0;border-radius:8px;background:var(--canvas,#fff);color:var(--ink,#171c3a);font:inherit;font-weight:600;min-height:32px;padding:0 14px;cursor:pointer";
     exit.onclick = function () {
       send("/api/view-as", { method: "DELETE", credentials: "same-origin" }).then(function () { location.assign("/view-as"); });
     };

@@ -326,7 +326,7 @@ function GroupHeader({ group, logo, open, onToggle, startedCount, totalCount, un
           : totalCount > 0 ? <span className="cf-nums" title={`${startedCount} of ${totalCount} started`}><span aria-hidden="true">{startedCount}/{totalCount}</span><span className="cf-sr-only">{startedCount} of {totalCount} started</span></span> : null}
       </span>
       <svg className="cf-essay-group__chevron" aria-hidden="true" viewBox="0 0 16 16" width="12" height="12">
-        <path d={open ? "M4 6l4 4 4-4" : "M6 4l4 4-4 4"} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </button>
   );

@@ -89,7 +89,7 @@ function Programs({ programs }) {
           <div key={a.area} style={{ borderTop: i === 0 ? "none" : "1px solid var(--line)" }}>
             <button type="button" aria-expanded={open} onClick={() => setOpenArea(open ? null : a.area)}
               style={{ width: "100%", textAlign: "left", cursor: "pointer", background: open ? "var(--plane)" : "transparent", border: "none", padding: "10px 4px", display: "flex", alignItems: "center", gap: 10 }}>
-              <span aria-hidden style={{ color: "var(--mute)", transform: open ? "rotate(90deg)" : "none", transition: "transform 140ms ease", fontSize: 13 }}>›</span>
+              <span aria-hidden style={{ color: "var(--mute)", transform: open ? "rotate(90deg)" : "none", transition: "transform var(--dur-spring) var(--spring)", fontSize: 13 }}>›</span>
               <span style={{ flex: 1, fontSize: 13.5, color: "var(--ink)" }}>{a.area}</span>
               <span style={{ fontSize: 13, color: "var(--mute)" }}>{a.items.length} program{a.items.length === 1 ? "" : "s"}</span>
               {a.awards ? <span style={{ fontFamily: "var(--font)", fontSize: 13, color: "var(--mute)" }}>{a.awards.toLocaleString()} awarded</span> : null}

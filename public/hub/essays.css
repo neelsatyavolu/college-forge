@@ -8,7 +8,10 @@
 .fg-essay-sort { display: flex; gap: 2px; margin: 0 0 6px; }
 .fg-essay-sort button { min-height: 30px; padding: 0 8px; color: var(--mute); background: none; border: 0; border-radius: var(--r); font: 500 13px/1 var(--font); }
 .fg-essay-sort button:hover { color: var(--ink); }
-.fg-essay-sort button[aria-pressed="true"] { color: var(--ink); background: var(--raised); }
+.fg-essay-sort { isolation: isolate; }
+.fg-essay-sort button { position: relative; }
+.fg-essay-sort button[aria-pressed="true"] { color: var(--ink); }
+.fg-essay-sort button[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--raised); border-radius: inherit; }
 .fg-essay-school + .fg-essay-school { margin-top: 2px; }
 .fg-essay-prompts { padding: 0 0 8px 24px; }
 .cf-split--essays .cf-essay-nav { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 36px; padding: 7px 8px; }

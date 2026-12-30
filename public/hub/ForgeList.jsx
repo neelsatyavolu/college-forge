@@ -159,7 +159,7 @@ function ForgeRow({ row, name, lead, tag, chance, extra, open, onToggle, view, b
     </>
   );
   return (
-    <li className={"fl-row" + (open ? " is-open" : "") + (tag ? " is-in" : "")}>
+    <li data-key={row ? row.id : name} className={"fl-row" + (open ? " is-open" : "") + (tag ? " is-in" : "")}>
       <div className="fl-row__line">
         {row ? <button type="button" className="fl-row__main" aria-expanded={open} onClick={onToggle}>{inside}
           <svg className="fl-row__chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -246,6 +246,8 @@ function ForgeList({ apps, chanceOf, extraFor, refreshKey, title, shares, onWork
   const appOf = new Map((shared ? shared.mine.map((m) => ({ id: m.appId, name: m.name })) : apps || []).map((a) => [a.id, a]));
   const base = view ? view.mine.filter((m) => appOf.has(m.appId)).map((m) => { const row = byId.get(m.school) || null; return { app: appOf.get(m.appId), row, avg: row ? row.rank : null, outcome: m.outcome }; }) : [];
   const mine = chances ? window.cfRankList.chanceOrder(base, chanceOf) : base;
+  const rows = React.useRef(null);
+  window.cfMotion.useShuffle(rows, [mine.map((r) => r.app.id).join(), showMine]);
   const hasExtras = !!extraFor && mine.some((r) => extraFor(r.app));
   const noEstimates = chances && mine.length > 0 && !mine.some((r) => r.chance != null && r.app.stage !== "admitted");
   const q = flKey(query);
@@ -281,7 +283,7 @@ function ForgeList({ apps, chanceOf, extraFor, refreshKey, title, shares, onWork
         {chances ? <p className="fl-note">{noEstimates ? <>No chance estimates yet. Run them on <a href="#progress">Progress</a>.</> : "Rank ÷ your chance: a #10 college at 50% sits level with a #20 at 100%."}</p> : null}
         {shared && !has ? <div className="cf-empty">No schools on this list yet.</div> : showMine && !has ? <div className="cf-empty">Add schools on <a href="#shortlist">Your shortlist</a> and they’ll show up here, ranked.</div> : null}
         {(showMine ? has : all.length) ? <ForgeHead chances={chances} extra={showMine && hasExtras} /> : null}
-        {showMine ? (has ? <ol className="cf-apps-list fl-list" aria-busy={busy}>
+        {showMine ? (has ? <ol ref={rows} className="cf-apps-list fl-list" aria-busy={busy}>
           {mine.map((r) => <ForgeRow key={r.app.id} row={r.row} name={r.app.name} lead={r.row ? (r.row.listed ? r.row.rank : `~${r.row.rank}`) : "—"} tag={r.outcome === "committed" ? "Committed" : r.outcome ? "Admitted" : null}
             chance={chances ? r.chance : undefined} extra={hasExtras ? extraFor(r.app) : undefined} {...rowProps("a" + r.app.id)} />)}
         </ol> : null) : all.length ? <>
