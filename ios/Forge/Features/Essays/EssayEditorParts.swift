@@ -40,7 +40,7 @@ struct EssayEditorHeader: View {
                     .scrollBounceBehavior(.basedOnSize)
                     .frame(maxHeight: 180)
                     .fixedSize(horizontal: false, vertical: true)
-                .transition(.opacity.combined(with: .move(edge: .top)))
+                .transition(.unfold)
             }
         }
         .padding(.horizontal, Theme.Spacing.gutter)

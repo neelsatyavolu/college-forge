@@ -414,7 +414,6 @@ function Editor({ it, notes, value, onChange, saveState, schoolLabel, onAsk, sta
                 height: "100%",
                 width: pct + "%",
                 background: over ? "var(--bad)" : pct > 85 ? "var(--warn)" : "var(--good)",
-                transition: "width 160ms ease",
               }}
             />
           </div>

@@ -41,6 +41,8 @@
   --page-gutter: 40px;
 
   --dur-spring: 420ms;
+  /* A sheet that sits on an edge: no overshoot, or it would lift off that edge. */
+  --ease-edge: cubic-bezier(.2, 0, 0, 1);
   --spring: linear(0, 0.0503, 0.1665, 0.3098, 0.4554, 0.5889, 0.7032, 0.796, 0.868, 0.9213, 0.9591, 0.9846, 1.0005, 1.0096, 1.014, 1.0152, 1.0145, 1.0127, 1.0105, 1.0083, 1.0063, 1.0046, 1.0031, 1.002, 1.0012, 1.0006, 1.0002, 1, 1);
   interpolate-size: allow-keywords;
 }
@@ -87,7 +89,7 @@ button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 [aria-busy="true"], button[aria-busy="true"]:disabled { cursor: progress; }
 ::selection { background: var(--mark); color: var(--on-mark); }
-html { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+html { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 
 a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color 150ms ease; }
 a:hover { text-decoration-color: currentColor; }
@@ -141,7 +143,7 @@ details[open]::details-content { height: auto; }
   :where(dialog[open]) { animation: fg-dialog var(--dur-spring) var(--spring); }
   :where(dialog[open])::backdrop { animation: fg-fade 200ms ease; }
 }
-@keyframes fg-dialog { from { opacity: 0; transform: translateY(20px) scale(.97); } 45% { opacity: 1; } }
+@keyframes fg-dialog { from { opacity: 0; translate: 0 10px; scale: .97; } 35% { opacity: 1; } }
 @keyframes fg-fade { from { opacity: 0; } }
 
 /* ── Buttons ── */
@@ -169,7 +171,7 @@ details[open]::details-content { height: auto; }
 /* ── Small pieces ── */
 /* The highlighter: one stroke per view, on the thing that matters now. */
 .fg-mark { color: var(--on-mark); background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 / 100% 100%; border-radius: 4px; padding: .1em .32em; margin-inline: -.32em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-@media (prefers-reduced-motion: no-preference) { .fg-mark { animation: fg-mark 560ms cubic-bezier(.3, .1, .2, 1) backwards 120ms; } }
+@media (prefers-reduced-motion: no-preference) { .fg-mark { animation: fg-mark var(--dur-spring) cubic-bezier(.3, .1, .2, 1) backwards 120ms; } }
 @keyframes fg-mark { from { background-size: 0 100%; color: var(--ink); } }
 .fg-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 22px; padding: 1px 8px; color: var(--body); background: var(--raised); border-radius: var(--r-sm); font: 500 12.5px/1.4 var(--font); white-space: nowrap; }
 .fg-status { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font: 500 13px/1.4 var(--font); white-space: nowrap; }

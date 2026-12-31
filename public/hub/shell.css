@@ -61,7 +61,7 @@
   display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 12px; background: var(--float); border-radius: var(--r-card); box-shadow: var(--shadow);
   transform-origin: top right; animation: fg-menu var(--dur-spring) var(--spring);
 }
-@keyframes fg-menu { from { opacity: 0; transform: scale(.94) translateY(-6px); } 40% { opacity: 1; } }
+@keyframes fg-menu { from { opacity: 0; scale: .95; } 35% { opacity: 1; } }
 .fg-menu .fg-side__group { padding-top: 6px; }
 .fg-menu .fg-nav:hover { background: var(--raised); }
 .fg-menu .fg-nav[aria-current] { background: var(--raised); }
@@ -83,11 +83,13 @@
   .fg-tab .fg-count { position: absolute; top: 0; left: calc(50% + 6px); }
   .fg-tabs .fg-glide { display: none; }
   .fg-more { position: static; }
-  .fg-menu:not([hidden]) { position: fixed; inset: auto 0 calc(59px + env(safe-area-inset-bottom)); width: auto; max-height: calc(100dvh - 130px); padding: 16px 14px 12px; border-radius: var(--r-sheet) var(--r-sheet) 0 0; transform-origin: bottom; animation-name: fg-sheet; }
+  .fg-menu:not([hidden]) { position: fixed; inset: auto 0 calc(59px + env(safe-area-inset-bottom)); width: auto; max-height: calc(100dvh - 130px); padding: 16px 14px 12px; border-radius: var(--r-sheet) var(--r-sheet) 0 0; animation: fg-menu-sheet var(--dur-spring) var(--ease-edge); }
   .fg-menu .fg-nav, .fg-menu__foot :is(a, button) { min-height: 44px; }
   .fg-shell { padding-bottom: calc(59px + env(safe-area-inset-bottom)); }
 }
-@keyframes fg-sheet { from { opacity: 0; transform: translateY(24px); } 40% { opacity: 1; } }
+/* Rises from behind the tab bar: the clip keeps the part still below the bar's edge out of sight. */
+@keyframes fg-menu-sheet { from { translate: 0 100%; clip-path: inset(-80px 0 100%); } to { translate: 0 0; clip-path: inset(-80px 0 0); } }
+@keyframes fg-toast { from { opacity: 0; translate: 0 14px; scale: .97; } 35% { opacity: 1; } }
 
 /* ── The page ── */
 .cf-hub-main { max-width: calc(var(--max-content) + 2 * var(--page-gutter)); min-height: calc(100vh - 64px); margin: 0 auto; padding: 0 var(--page-gutter) 24px; outline: none; }
@@ -102,7 +104,7 @@
 
 .cf-setup-banner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 24px; padding: 12px 14px 12px 18px; color: var(--body); background: var(--plane); border-radius: var(--r-card); }
 .cf-setup-banner > :last-child { display: flex; gap: 8px; }
-.cf-plan-pill { position: fixed; right: 20px; bottom: 20px; z-index: 55; display: flex; align-items: center; gap: 10px; max-width: min(420px, calc(100vw - 40px)); padding: 11px 16px; color: var(--ink); background: var(--float); border-radius: var(--r-card); box-shadow: var(--shadow); font-size: 13.5px; line-height: 1.4; animation: fg-sheet var(--dur-spring) var(--spring); }
+.cf-plan-pill { position: fixed; right: 20px; bottom: 20px; z-index: 55; display: flex; align-items: center; gap: 10px; max-width: min(420px, calc(100vw - 40px)); padding: 11px 16px; color: var(--ink); background: var(--float); border-radius: var(--r-card); box-shadow: var(--shadow); font-size: 13.5px; line-height: 1.4; animation: fg-toast var(--dur-spring) var(--spring); }
 .cf-plan-pill.is-error { color: var(--bad); }
 .cf-plan-pill .cf-icon-btn { margin: -6px -8px -6px 0; }
 @media (max-width: 739px) { .cf-plan-pill { inset: auto 14px calc(72px + env(safe-area-inset-bottom)); max-width: none; } }

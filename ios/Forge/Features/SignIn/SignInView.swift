@@ -49,7 +49,7 @@ struct SignInView: View {
         VStack(spacing: Theme.Spacing.sm) {
             if let message = session.signInMessage {
                 ErrorBanner(message: message, dismiss: { session.signInMessage = nil })
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(.riseUp)
             }
             PrimaryButton(title: "Continue with Xanom", isLoading: session.phase == .signingIn) {
                 Task { await session.signIn(using: openBrowser) }

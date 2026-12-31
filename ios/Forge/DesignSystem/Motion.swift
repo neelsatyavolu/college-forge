@@ -6,7 +6,7 @@ import UIKit
 /// `forgeScreenBackground()` and `ForgeList` ease every other change on their screen (`easesChanges()`).
 /// Under Reduce Motion all of them become a short crossfade.
 enum Motion {
-    static let spring: Animation = .spring(duration: 0.42, bounce: 0)
+    static let spring: Animation = .spring(duration: 0.42, bounce: 0.12)
     static let color: Animation = .easeOut(duration: 0.15)
     /// What Reduce Motion gets in place of travel.
     static let fade: Animation = .easeInOut(duration: 0.15)
@@ -21,6 +21,28 @@ enum Motion {
 @MainActor
 func withMotion<Result>(_ animation: Animation = Motion.spring, _ body: () throws -> Result) rethrows -> Result {
     try withAnimation(SecretsOnScreen.any ? nil : Motion.isReduced ? Motion.fade : animation, body)
+}
+
+/// Whether someone is typing. What a keystroke changes (search results, a growing field) shows at once instead of sliding.
+@MainActor
+enum Typing {
+    private static var last = Date.distantPast
+    static var isActive: Bool { Date.now.timeIntervalSince(last) < 0.6 }
+
+    /// Call before reading `isActive` for the first time; later calls do nothing.
+    static func watch() { _ = observers }
+
+    private static let observers: [any NSObjectProtocol] = {
+        func on(_ name: Notification.Name, _ change: @escaping @MainActor () -> Void) -> any NSObjectProtocol {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in MainActor.assumeIsolated(change) }
+        }
+        return [
+            on(UITextField.textDidChangeNotification) { last = .now },
+            on(UITextView.textDidChangeNotification) { last = .now },
+            on(UITextField.textDidEndEditingNotification) { last = .distantPast },
+            on(UITextView.textDidEndEditingNotification) { last = .distantPast },
+        ]
+    }()
 }
 
 private struct MotionModifier<Value: Equatable>: ViewModifier {
@@ -42,10 +64,11 @@ private struct EasesChanges: ViewModifier {
     func body(content: Content) -> some View {
         content
             .transaction { change in
-                guard isSettled, !SecretsOnScreen.any, change.animation == nil, !change.disablesAnimations, !change.isContinuous else { return }
+                guard isSettled, !SecretsOnScreen.any, !Typing.isActive, change.animation == nil, !change.disablesAnimations, !change.isContinuous else { return }
                 change.animation = reduceMotion ? Motion.fade : Motion.spring
             }
             .task {
+                Typing.watch()
                 try? await Task.sleep(for: .milliseconds(120))
                 isSettled = true
             }
@@ -73,11 +96,11 @@ extension View {
 extension AnyTransition {
     /// What a disclosure or a new row shows: it slides out from under what opened it.
     @MainActor static var unfold: AnyTransition {
-        Motion.isReduced ? .opacity : .asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity.animation(Motion.leave))
+        Motion.isReduced ? .opacity : .asymmetric(insertion: .offset(y: -10).combined(with: .opacity.animation(Motion.color)), removal: .opacity.animation(Motion.leave))
     }
 
     /// A toast or bar that rises from the bottom.
     @MainActor static var riseUp: AnyTransition {
-        Motion.isReduced ? .opacity : .asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity.animation(Motion.leave))
+        Motion.isReduced ? .opacity : .asymmetric(insertion: .offset(y: 14).combined(with: .scale(scale: 0.97)).combined(with: .opacity.animation(Motion.color)), removal: .opacity.animation(Motion.leave))
     }
 }

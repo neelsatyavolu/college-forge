@@ -203,7 +203,7 @@ function OddsProgress({ frac, text }) {
     <span role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Estimating your chances" style={{ display: "grid", gap: 5 }}>
       <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <span style={{ flex: 1, height: 4, borderRadius: 999, background: "var(--raised)", overflow: "hidden" }}>
-          <span style={{ display: "block", height: "100%", width: `${Math.max(3, pct)}%`, background: "var(--ink)", borderRadius: 999, transition: "width 300ms ease" }} />
+          <span style={{ display: "block", height: "100%", translate: `${Math.max(3, pct) - 100}% 0`, background: "var(--ink)", borderRadius: 999, transition: "translate var(--dur-spring) var(--spring)" }} />
         </span>
         <span className="cf-nums" style={{ fontFamily: "var(--font)", fontSize: 13, color: "var(--mute)", minWidth: 32, textAlign: "right" }}>{pct}%</span>
       </span>

@@ -87,17 +87,22 @@ and a More menu. Below 740 the same pages move to a bar at the bottom, near the 
 ## Motion
 
 Things move from where they were to where they are. One spring (420ms, about 1.5% past) for anything that travels or changes
-size; color takes a 150ms ease; leaving takes 110 to 200ms.
+size; color takes a 150ms ease; leaving takes 100 to 220ms. Something entering starts at most 16px away and no smaller than 0.95, and
+is fully opaque in the first half of the move.
 
 On the web, `public/hub/smooth.js` does this for the whole app: it watches the page and animates whatever opens, closes or
 swaps, so screens only render their state. `data-still` opts an element out. Don't add per-screen open and close animations.
 
-- One highlight glides between nav items, tabs and segments. It is `raised` or ink, not marker.
+- One highlight glides between nav items, tabs and segments. It is `raised` or ink, not marker. It may animate its width: it is
+  an empty box, and scaling would bend its corners.
+- An interrupted move carries on from where it is.
+- Nothing moves while someone types, scrolls or holds a key.
 - A new page or tab comes in from the side it was picked from, as the old one clears. The two are never both readable.
-- Menus grow from their button. Dialogs rise. On a phone they are sheets.
+- Menus grow from their button. Dialogs rise. On a phone the More menu and the copilot are sheets that rise from their edge, solid.
 - Disclosures unfold and what is below them slides.
-- Lists cascade once, 28ms apart, 12 rows at most. Re-sorted rows slide to their new places.
-- Skeletons keep the shape of what replaces them. The only loop is the marker sweeping while the copilot or research works.
+- Re-sorted rows slide to their new places.
+- Skeletons keep the shape of what replaces them. The only loops are for work in progress: the marker sweeping, a spinner, and the build-up
+  while a decision opens. At rest nothing runs.
 - Under Reduce Motion everything appears in its final place. Content is visible by default.
 
 ## Pictures

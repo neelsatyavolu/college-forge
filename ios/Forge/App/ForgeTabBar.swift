@@ -42,7 +42,7 @@ struct ForgeTabBar: View {
                         }
                     }
                     .overlay(alignment: .topTrailing) {
-                        if count > 0 { NewCount(count: count).offset(x: -2, y: -4).transition(.scale(scale: 0.6).combined(with: .opacity)) }
+                        if count > 0 { NewCount(count: count).offset(x: -2, y: -4).transition(.scale(scale: 0.95).combined(with: .opacity)) }
                     }
                 Text(tab.title)
                     .font(.custom(ForgeFonts.Face.sans.family, fixedSize: 11).weight(isOn ? .semibold : .medium))
