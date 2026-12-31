@@ -1,6 +1,6 @@
 // Smooth changes everywhere: whatever opens unfolds, whatever closes folds, and what replaces something slides in
 // while the old one leaves. It watches the page, so screens only render their state and never animate it themselves.
-// Opt out with data-still. Nothing runs under Reduce Motion or while someone
+// Opt out with data-still. What replaces a data-skeleton only fades in: its space was already held. Nothing runs under Reduce Motion or while someone
 // types, scrolls or holds a key. How it should feel: DESIGN.md.
 (() => {
   const SPRING = "linear(0, 0.0503, 0.1665, 0.3098, 0.4554, 0.5889, 0.7032, 0.796, 0.868, 0.9213, 0.9591, 0.9846, 1.0005, 1.0096, 1.014, 1.0152, 1.0145, 1.0127, 1.0105, 1.0083, 1.0063, 1.0046, 1.0031, 1.002, 1.0012, 1.0006, 1.0002, 1, 1)";
@@ -201,6 +201,7 @@
       if (!parent.isConnected || parent === document.body || parent.id === "root" || parent.closest(STILL) || parent.closest("[data-ghost]")) continue;
       const here = [...added].filter(n => n.parentNode === parent && !n.matches(STILL));
       const gone = [...removed].filter(([n]) => !n.isConnected && !n.matches(STILL)).map(([el, at]) => ({ el, ...at }));
+      if ([...removed.keys()].some(n => n.dataset?.skeleton !== undefined)) { here.forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease" })); continue; }
       if (!here.length && !gone.length || here.length + gone.length > MOST) { if (picked) here.slice(0, 12).forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 })); continue; }
       const replaced = here.length && gone.length && (picked || here.length === 1 && gone.length === 1 && isBlock(getComputedStyle(here[0]))
         && (gone[0].before === here[0].nextSibling || gone[0].after === here[0].previousSibling || gone[0].after === here[0] || gone[0].before === here[0]));

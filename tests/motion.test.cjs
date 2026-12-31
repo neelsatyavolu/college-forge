@@ -19,3 +19,8 @@ test("nothing entering starts smaller than 0.95 or further than 16px away", () =
 test("a glide is not ended by fonts that are already loaded", () => {
   assert.match(read("public/hub/motion.jsx"), /fonts\.status !== "loaded"\) document\.fonts\.ready/);
 });
+
+test("lists hold their shape while they load, and what replaces a skeleton does not unfold", () => {
+  assert.match(read("public/hub/smooth.js"), /dataset\?\.skeleton !== undefined\)\) \{ here\.forEach\(el => el\.animate\(\[\{ opacity: 0 \}, \{ opacity: 1 \}\]/);
+  for (const file of ["Explore", "ForgeList", "OfficialRankings"]) assert.match(read(`public/hub/${file}.jsx`), /data-skeleton=""/, file);
+});

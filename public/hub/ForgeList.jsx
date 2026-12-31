@@ -171,6 +171,26 @@ function ForgeRow({ row, name, lead, tag, chance, extra, open, onToggle, view, b
   );
 }
 
+/** Blank rows in the list's own shape while the ranking loads. */
+function ForgeSkeleton({ rows, extra }) {
+  const bar = (width) => <span className="cf-skel" style={{ width }} />;
+  return (
+    <ol className="cf-apps-list fl-list" data-skeleton="" aria-hidden="true">
+      {Array.from({ length: rows }, (_, i) => (
+        <li key={i} className="fl-row"><div className="fl-row__line">
+          <div className="fl-row__main">
+            <span className="fl-row__rank">{bar("18px")}</span><span className="cf-skel fl-skel__mark" />
+            <span className="fl-row__name"><b>{bar("44%")}</b><small>{bar("26%")}</small></span>
+            {[0, 1, 2].map((n) => <span key={n} className="fl-row__num fl-row__wide">{bar("36px")}</span>)}
+            <span className="fl-row__num">{bar("56px")}</span><span className="fl-row__num fl-row__score">{bar("32px")}</span><span />
+          </div>
+          {extra ? <span className="fl-row__extra">{bar("60px")}</span> : null}
+        </div></li>
+      ))}
+    </ol>
+  );
+}
+
 /** Column names, on screens wide enough for the columns. */
 function ForgeHead({ chances, extra }) {
   return (
@@ -248,7 +268,8 @@ function ForgeList({ apps, chanceOf, extraFor, refreshKey, title, shares, onWork
   const mine = chances ? window.cfRankList.chanceOrder(base, chanceOf) : base;
   const rows = React.useRef(null);
   window.cfMotion.useShuffle(rows, [mine.map((r) => r.app.id).join(), showMine]);
-  const hasExtras = !!extraFor && mine.some((r) => extraFor(r.app));
+  const loading = !view && !error;
+  const hasExtras = !!extraFor && (loading ? apps || [] : mine.map((r) => r.app)).some((a) => extraFor(a));
   const noEstimates = chances && mine.length > 0 && !mine.some((r) => r.chance != null && r.app.stage !== "admitted");
   const q = flKey(query);
   const all = view ? view.rows.filter((r) => r.listed && (!q || flKey([r.name, r.city, r.state].join(" ")).includes(q))) : [];
@@ -262,28 +283,29 @@ function ForgeList({ apps, chanceOf, extraFor, refreshKey, title, shares, onWork
     <div className="cf-page fl">
       <header className="fl-top">
         <h1 className="cf-page-title">{title || "Ranked list"}</h1>
-        {view && apps ? <div className="cf-list-switch" role="group" aria-label="Which colleges">
+        {(view || loading) && apps ? <div className="cf-list-switch" role="group" aria-label="Which colleges">
           <button type="button" aria-pressed={showMine} onClick={() => { setTab("mine"); setOpen(null); }}>My schools</button>
           <button type="button" aria-pressed={!showMine} onClick={() => { setTab("all"); setOpen(null); }}>All colleges</button>
         </div> : null}
-        <p className="cf-page-lede">66% career, 15% campus life, 19% U.S. News and Forbes. {!view ? null : view.picks.majors.length ? `Each college is scored on its best major here${view.picks.source === "intended" ? ", from your profile" : ""}. ` : "Each major is compared with the same major elsewhere. "}<a href="/rankings/methodology">How it works</a></p>
+        <p className="cf-page-lede">66% career, 15% campus life, 19% U.S. News and Forbes. {!view ? <span style={{ visibility: "hidden" }}>Each major is compared with the same major elsewhere. How it works</span> : view.picks.majors.length ? `Each college is scored on its best major here${view.picks.source === "intended" ? ", from your profile" : ""}. ` : "Each major is compared with the same major elsewhere. "}{view ? <a href="/rankings/methodology">How it works</a> : null}</p>
       </header>
       {error ? <p role="alert" className="cf-notice">{error}</p> : null}
-      {!view && !error ? <p className="cf-help" role="status">Loading the ranking…</p> : null}
-      {view ? <>
+      {loading ? <p className="cf-sr-only" role="status">Loading the ranking…</p> : null}
+      {view || loading ? <>
         <div className="fl-bar-row">
-          <MajorsBar view={view} busy={busy} onSave={save} prompt={showMine ? view.majorsPrompt : null} />
+          {view ? <MajorsBar view={view} busy={busy} onSave={save} prompt={showMine ? view.majorsPrompt : null} />
+            : <div className="fl-majors" data-skeleton="" aria-hidden="true"><div className="fl-majors__line"><span className="fl-majors__label">Scored on</span><span className="cf-skel" style={{ width: 180 }} /></div></div>}
           {shared ? <a className="cf-link-btn" href="/rankings">See all {view.count} colleges</a> : showMine ? (has ? <div className="fl-tools">
             {[["rank", "By rank"], ["chances", "Rank + chances"]].map(([id, label]) => <button key={id} type="button" className={"cf-filter-pill cf-press" + (mode === id ? " is-active" : "")} aria-pressed={mode === id} onClick={() => { setMode(id); flStore(FL_MODE_KEY, id); }}>{label}</button>)}
-            <button type="button" className="cf-link-btn" onClick={copy}>{copied || "Copy colleges"}</button>
+            <button type="button" className="cf-link-btn" disabled={loading} onClick={copy}>{copied || "Copy colleges"}</button>
             {onWorkspaceChange ? <button type="button" className="fl-share-btn cf-press" disabled={link.busy} onClick={link.share}><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>Share</button> : null}
           </div> : null) : <label className="cf-orank__search"><span className="cf-sr-only">Search colleges</span><input type="search" value={query} placeholder="Search colleges" onChange={(e) => { setQuery(e.target.value); setShown(FL_STEP); }} /></label>}
         </div>
         {showMine ? <ListLinkNote link={link} /> : null}
         {chances ? <p className="fl-note">{noEstimates ? <>No chance estimates yet. Run them on <a href="#progress">Progress</a>.</> : "Rank ÷ your chance: a #10 college at 50% sits level with a #20 at 100%."}</p> : null}
         {shared && !has ? <div className="cf-empty">No schools on this list yet.</div> : showMine && !has ? <div className="cf-empty">Add schools on <a href="#shortlist">Your shortlist</a> and they’ll show up here, ranked.</div> : null}
-        {(showMine ? has : all.length) ? <ForgeHead chances={chances} extra={showMine && hasExtras} /> : null}
-        {showMine ? (has ? <ol ref={rows} className="cf-apps-list fl-list" aria-busy={busy}>
+        {(showMine ? has : loading || all.length) ? <ForgeHead chances={chances} extra={showMine && hasExtras} /> : null}
+        {loading ? (showMine && !has ? null : <ForgeSkeleton rows={showMine ? Math.min(apps.length, 12) : 12} extra={showMine && hasExtras} />) : showMine ? (has ? <ol ref={rows} className="cf-apps-list fl-list" aria-busy={busy}>
           {mine.map((r) => <ForgeRow key={r.app.id} row={r.row} name={r.app.name} lead={r.row ? (r.row.listed ? r.row.rank : `~${r.row.rank}`) : "—"} tag={r.outcome === "committed" ? "Committed" : r.outcome ? "Admitted" : null}
             chance={chances ? r.chance : undefined} extra={hasExtras ? extraFor(r.app) : undefined} {...rowProps("a" + r.app.id)} />)}
         </ol> : null) : all.length ? <>
