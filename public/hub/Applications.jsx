@@ -488,7 +488,7 @@ function Applications({ data, tracker, onTrackerChange, onWorkspaceChange }) {
         ? `${j.app.name} was already added from a forwarded email. Its portal link came from that email: check it and save it yourself.`
         : `${j.app.name} added. Save its portal login below so Forge can check it.`);
     setOpen({ id: j.app.id, attention: !stillWriting && window.cfApp.attentionOf(j.app).length > 0 });
-    if (stillWriting) setTimeout(() => { const el = document.getElementById(`app-${j.app.id}`); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); }, 60);
+    if (stillWriting) setTimeout(() => { const el = document.getElementById(`app-${j.app.id}`); if (el) el.scrollIntoView({ block: "start", behavior: window.cfMotion.still() ? "auto" : "smooth" }); }, 60);
   };
 
   return (

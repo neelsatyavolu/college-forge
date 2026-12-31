@@ -13,7 +13,7 @@ private struct TravelModifier<Value: Equatable>: ViewModifier {
     @State private var isShown = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static var distance: CGFloat { 36 }
+    private static var distance: CGFloat { 16 }
 
     func body(content: Content) -> some View {
         content
@@ -35,7 +35,7 @@ private struct TravelModifier<Value: Equatable>: ViewModifier {
                     try? await Task.sleep(for: .milliseconds(34))
                     stage.depart(by: -way)
                     withAnimation(Motion.spring.delay(TravelStage.clearing / 2)) { shift = 0 }
-                    withAnimation(.easeOut(duration: 0.18).delay(TravelStage.clearing)) { isShown = true }
+                    withAnimation(.easeOut(duration: 0.11).delay(TravelStage.clearing)) { isShown = true }
                 }
             }
     }
@@ -60,7 +60,7 @@ extension View {
 @MainActor
 private final class TravelStage {
     /// How long the old screen takes to clear.
-    static let clearing = 0.11
+    static let clearing = 0.1
     let view = UIView()
 
     init() {

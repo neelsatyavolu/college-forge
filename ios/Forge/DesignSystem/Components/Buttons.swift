@@ -85,7 +85,7 @@ private extension View {
     func press(_ isPressed: Bool) -> some View {
         scaleEffect(isPressed ? 0.975 : 1)
             .opacity(isPressed ? 0.86 : 1)
-            .motion(.spring(duration: 0.25, bounce: 0.2), value: isPressed)
+            .motion(value: isPressed)
     }
 }
 

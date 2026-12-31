@@ -272,9 +272,9 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--ink); outline-offs
 .cf-decision__head > .cf-decision__letter { display: contents; }
 .cf-decision__head > .cf-link-btn { display: inline-flex; align-items: center; }
 .cf-decision__reveal { grid-column: 2 / -1; display: grid; gap: 12px; }
-.cf-decision__words { margin: 0; font: 600 26px/1.15 var(--font); letter-spacing: -.02em; color: var(--ink); animation: cf-reveal 620ms cubic-bezier(.16, 1, .3, 1) both; }
+.cf-decision__words { margin: 0; font: 600 26px/1.15 var(--font); letter-spacing: -.02em; color: var(--ink); animation: cf-reveal var(--dur-spring) var(--spring) both; }
 .cf-decision__words.is-admit { color: var(--ink); }
-@keyframes cf-reveal { from { opacity: 0; transform: translateY(8px); } }
+@keyframes cf-reveal { from { opacity: 0; transform: translateY(8px); } 35% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cf-decision__words { animation: none; } .cf-more-btn svg { transition: none; } }
 .cf-countdowns { display: grid; gap: 12px; margin-bottom: 32px; }
 .cf-countdown { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 18px; align-items: center; padding: 20px 24px; border-radius: var(--r-card); background: var(--plane); }
@@ -472,7 +472,7 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--ink); outline-offs
 .cf-awards { display: grid; gap: 8px; }
 .cf-awards-fold > summary { cursor: pointer; width: fit-content; min-height: 36px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--mute); list-style: none; }
 .cf-awards-fold > summary::-webkit-details-marker { display: none; }
-.cf-awards-fold > summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.cf-awards-fold > summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform var(--dur-spring) var(--spring); }
 .cf-awards-fold[open] > summary::before { transform: rotate(45deg); }
 .cf-awards-fold > summary:hover { color: var(--ink); }
 .cf-award { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -600,7 +600,7 @@ button.cf-prow__name:focus-visible { outline: 2px solid var(--ink); outline-offs
 
 /* "Estimate my chances" while it runs: the button's pill fills with progress. */
 .cf-odds-pill { position: relative; display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; overflow: hidden; font-size: 13px; color: var(--ink); border-radius: var(--r); background: var(--raised); cursor: progress; white-space: nowrap; }
-.cf-odds-pill::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--fill); background: color-mix(in srgb, var(--ink) 22%, transparent); transition: width 400ms ease; }
+.cf-odds-pill::before { content: ""; position: absolute; inset: 0; translate: calc(var(--fill) - 100%) 0; background: color-mix(in srgb, var(--ink) 22%, transparent); transition: translate var(--dur-spring) var(--spring); }
 .cf-odds-pill > span { position: relative; }
 @media (prefers-reduced-motion: reduce) { .cf-odds-pill::before { transition: none; } }
 
@@ -665,15 +665,15 @@ span:has(> input[id^="db-w-"]:focus-visible) { outline: 2px solid var(--ink); ou
 .cf-cal-options__formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 16px; margin-bottom: 12px; }
 
 /* Decision reveal: a full-screen moment that waits, builds up, then shows the outcome (DecisionReveal.jsx). */
-.cf-reveal { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); overflow-y: auto; }
+.cf-reveal { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); overflow-y: auto; animation: none; }
 .cf-reveal::backdrop, .cf-lv::backdrop { background: #10131f; }
-.cf-reveal__stage { box-sizing: border-box; min-height: 100%; width: min(720px, 100%); margin: 0 auto; padding: 12vh 24px 48px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; color: var(--ink); animation: cf-reveal-in 520ms cubic-bezier(.16, 1, .3, 1) both; }
+.cf-reveal__stage { box-sizing: border-box; min-height: 100%; width: min(720px, 100%); margin: 0 auto; padding: 12vh 24px 48px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; color: var(--ink); animation: cf-reveal-in var(--dur-spring) var(--spring) both; }
 .cf-reveal--shown .cf-reveal__stage { padding-top: 8vh; }
 .cf-reveal__mark { position: relative; display: grid; place-items: center; width: 96px; height: 96px; margin-bottom: 10px; }
 .cf-reveal__mark .cf-school-mark { position: relative; width: 72px; height: 72px; border-radius: 16px; z-index: 1; }
-.cf-reveal__ring { position: absolute; inset: 8px; border-radius: 22px; border: 1px solid var(--line-strong); opacity: 0; animation: cf-reveal-ring 2.4s ease-out infinite; }
-.cf-reveal__ring + .cf-reveal__ring { animation-delay: 1.2s; }
-.cf-reveal--opening .cf-reveal__ring { animation-duration: 1.05s; border-color: var(--ink); }
+.cf-reveal__ring { position: absolute; inset: 8px; border-radius: 22px; border: 1px solid var(--line-strong); opacity: 0; }
+/* The rings only move while the decision opens. Waiting for the student, nothing does. */
+.cf-reveal--opening .cf-reveal__ring { animation: cf-reveal-ring 1.05s ease-out infinite; border-color: var(--ink); }
 .cf-reveal--opening .cf-reveal__ring + .cf-reveal__ring { animation-delay: .52s; }
 .cf-reveal--opening .cf-reveal__mark .cf-school-mark { animation: cf-reveal-beat 1.05s ease-in-out infinite; }
 .cf-reveal--shown .cf-reveal__ring { display: none; }
@@ -685,9 +685,9 @@ span:has(> input[id^="db-w-"]:focus-visible) { outline: 2px solid var(--ink); ou
 .cf-reveal__fuse { width: min(320px, 70vw); height: 2px; margin-top: 18px; border-radius: 2px; background: var(--plane); overflow: hidden; }
 .cf-reveal__fuse span { display: block; height: 100%; background: var(--ink); transform-origin: left; animation: cf-reveal-fuse 4.2s cubic-bezier(.6, 0, .25, 1) forwards; }
 .cf-reveal__result { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.cf-reveal__words { margin: 0; font: 600 clamp(30px, 6vw, 52px)/1.2 var(--font); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; animation: cf-reveal 900ms cubic-bezier(.16, 1, .3, 1) both; }
+.cf-reveal__words { margin: 0; font: 600 clamp(30px, 6vw, 52px)/1.2 var(--font); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; animation: cf-reveal var(--dur-spring) var(--spring) both; }
 /* Good news gets the highlighter: one stroke behind the words as they land. */
-.cf-reveal.is-good .cf-reveal__words span { padding: .04em .2em; color: var(--on-mark); background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 / 100% 100%; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; animation: fg-mark 620ms cubic-bezier(.3, .1, .2, 1) backwards 420ms; }
+.cf-reveal.is-good .cf-reveal__words span { padding: .04em .2em; color: var(--on-mark); background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 / 100% 100%; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; animation: fg-mark var(--dur-spring) cubic-bezier(.3, .1, .2, 1) backwards 420ms; }
 .cf-reveal__result .cf-awards { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; }
 .cf-reveal__result .cf-award { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; padding: 10px 10px 10px 16px; border-radius: var(--r-well); background: var(--plane); }
 .cf-reveal__result .cf-award__name { color: var(--ink); font-size: 15px; }
@@ -699,7 +699,7 @@ span:has(> input[id^="db-w-"]:focus-visible) { outline: 2px solid var(--ink); ou
 .cf-reveal__result .cf-row-actions .cf-help { color: var(--mute); font-size: 13px; }
 .cf-reveal__result > .cf-reveal__actions { margin-top: 18px; }
 .cf-reveal__result > .cf-reveal__actions button { min-width: 140px; }
-@keyframes cf-reveal-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes cf-reveal-in { from { opacity: 0; transform: translateY(10px) scale(.98); } 35% { opacity: 1; } }
 @keyframes cf-reveal-ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
 @keyframes cf-reveal-beat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.07); } 28% { transform: scale(1); } 42% { transform: scale(1.04); } }
 @keyframes cf-reveal-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
