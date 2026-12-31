@@ -121,6 +121,28 @@ function CollegeCard({ c, busy, onOpen, onAdd }) {
   );
 }
 
+/** Blank cards in the grid's own shape while the catalog loads. */
+function ExploreSkeleton() {
+  const bar = (width) => <span className="cf-skel" style={{ width }} />;
+  return (
+    <div className="cf-explore-grid" data-skeleton="" aria-hidden="true">
+      {Array.from({ length: 12 }, (_, i) => (
+        <div key={i} className="cf-explore-card">
+          <div className="cf-explore-card__photo" />
+          <div className="cf-explore-card__body">
+            <h3>{bar("70%")}</h3>
+            <p className="cf-explore-card__place">{bar("50%")}</p>
+            <dl className="cf-explore-card__metrics">
+              {[0, 1, 2].map((n) => <div key={n}><dt>{bar("56px")}</dt><dd>{bar("40px")}</dd></div>)}
+            </dl>
+          </div>
+          <div className="cf-explore-card__actions">{bar("45%")}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Explore({ data, onWorkspaceChange }) {
   const [q, setQ] = React.useState("");
   const [filters, setFilters] = React.useState(window.loadExploreFilters);
@@ -371,10 +393,10 @@ function Explore({ data, onWorkspaceChange }) {
       <div className="cf-section-heading">
         <h2 role="status">{heading}</h2>
         {searchMode ? <button type="button" className="cf-explore-link" onClick={() => setQ("")}>← Back to all colleges</button>
-          : <span>{filters.sort === "rank" ? `Ranked by ${rankingName}, then by size` : `Sorted by ${String(sortLabel).toLowerCase()}`}</span>}
+          : <span style={browseLoading ? { visibility: "hidden" } : null}>{browseLoading && filters.sort === "rank" ? "Ranked by U.S. News 2027 National Universities, then by size" : filters.sort === "rank" ? `Ranked by ${rankingName}, then by size` : `Sorted by ${String(sortLabel).toLowerCase()}`}</span>}
       </div>
 
-      {browseLoading && !searchMode ? null : list.length === 0 ? (
+      {browseLoading && !searchMode ? <ExploreSkeleton /> : list.length === 0 ? (
         searching ? null : (
           <div className="cf-empty">
             No colleges match these filters.{" "}

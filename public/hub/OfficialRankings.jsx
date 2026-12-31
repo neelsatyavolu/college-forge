@@ -35,6 +35,7 @@ function useOfficialRankings() {
 }
 
 // Explore's catalog, to link a ranked school to its Explore page and add it to the shortlist.
+// Null until it has loaded: the lists wait for it, so their links don't push rows around when they arrive.
 // Names match loosely: "University of Michigan--Ann Arbor" and "University of Michigan Ann Arbor" are one key.
 const nameKey = (n) => String(n || "").toLowerCase().replace(/&/g, "and").replace(/\bthe\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 function useExploreCatalog() {
@@ -44,15 +45,15 @@ function useExploreCatalog() {
     fetch("/api/colleges/search?browse=1", { credentials: "same-origin" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
-        if (!live || !j || !Array.isArray(j.data)) return;
+        if (!live) return;
         const map = new Map();
-        for (const c of j.data) {
+        for (const c of (j && Array.isArray(j.data) ? j.data : [])) {
           map.set(nameKey(c.name) + "|" + ((c.f && c.f.state) || ""), c);
           if (!map.has(nameKey(c.name))) map.set(nameKey(c.name), c);
         }
         setByName(map);
       })
-      .catch(() => undefined);
+      .catch(() => { if (live) setByName(new Map()); }); // The lists still show, without their Explore links.
     return () => { live = false; };
   }, []);
   return byName;
@@ -94,20 +95,39 @@ function OfficialFacts({ row, listId }) {
 
 /** Open in Explore and + Add to shortlist, for a school Explore's catalog knows. */
 function OfficialActions({ school, onList, busy, onAdd }) {
-  if (!school) return null;
+  // Every row keeps the column, so figures line up and nothing moves when the catalog arrives.
+  if (!school) return <span className="cf-orank__actions" />;
   return (
     <span className="cf-orank__actions">
       <a className="cf-link-btn" href={window.cfExplore.exploreHash(school)}>Open in Explore</a>
-      {onList ? <span className="cf-tier-label">On your shortlist ✓</span>
+      {onList ? <span className="cf-orank__saved">On your shortlist ✓</span>
         : <button type="button" className="cf-link-btn" disabled={busy} onClick={() => onAdd(school)}>{busy ? "Saving…" : "+ Add to shortlist"}</button>}
     </span>
+  );
+}
+
+/** Blank rows in the list's own shape while a list loads. */
+function OfficialSkeleton({ pay }) {
+  const bar = (width) => <span className="cf-skel" style={{ width }} />;
+  return (
+    <ol className="cf-apps-list cf-orank" data-skeleton="" aria-hidden="true">
+      {Array.from({ length: 12 }, (_, i) => (
+        <li key={i} className="cf-orank__item"><div className="cf-orank__line">
+          <div className={"cf-orank__row" + (pay ? " fl-payrow" : "")}>
+            <span className="cf-orank__pos">{bar("14px")}</span><span className="cf-skel cf-orank__skelmark" /><span className="cf-orank__name">{bar("38%")}</span>
+            {pay ? <span className="fl-row__num"><b>{bar("56px")}</b><small>{bar("20px")}</small></span> : <><span className="cf-orank__place">{bar("90px")}</span><span /></>}
+          </div>
+          <span className="cf-orank__actions"><span className="cf-link-btn">{bar("88px")}</span><span className="cf-link-btn">{bar("96px")}</span></span>
+        </div></li>
+      ))}
+    </ol>
   );
 }
 
 const PAY_STEP = 100;
 
 /** Colleges by published federal pay, overall or in one major. Nothing is estimated: a withheld figure isn't listed. */
-function PayRanking({ actionsFor, addError }) {
+function PayRanking({ ready, actionsFor, addError }) {
   const { SchoolMark } = window.cfApp;
   const [major, setMajor] = React.useState("");
   const [state, setState] = React.useState({ data: null, error: "" });
@@ -135,8 +155,9 @@ function PayRanking({ actionsFor, addError }) {
         <label className="cf-orank__search"><span className="cf-sr-only">Search this list</span><input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAY_STEP); }} placeholder="Search this list" /></label>
       </div>
       {[error, addError].filter(Boolean).map((m) => <p key={m} role="alert" className="cf-help" style={{ color: "var(--bad)" }}>{m}</p>)}
-      {data ? <p className="cf-help cf-orank__about">{data.rows.length.toLocaleString("en-US")} colleges with a published figure. {data.note}</p> : error ? null : <p className="cf-help" role="status">Loading pay…</p>}
-      {rows.length ? <ol className="cf-apps-list cf-orank">
+      <p className="cf-help cf-orank__about">Median pay {(data ? data.major : major) ? 4 : 5} years after graduating, as published: not adjusted for major mix or cost of living.{data ? ` ${data.rows.length.toLocaleString("en-US")} colleges.` : ""}</p>
+      {!error && !(data && ready) ? <><p className="cf-sr-only" role="status">Loading pay…</p><OfficialSkeleton pay /></> : null}
+      {data && !ready ? null : rows.length ? <ol className="cf-apps-list cf-orank">
         {rows.slice(0, shown).map((r) => (
           <li key={r.id} className="cf-orank__item"><div className="cf-orank__line">
             <div className="cf-orank__row fl-payrow">
@@ -149,7 +170,8 @@ function PayRanking({ actionsFor, addError }) {
           </div></li>
         ))}
       </ol> : data ? <div className="cf-empty">No college here matches “{query.trim()}”.</div> : null}
-      {rows.length > shown ? <button type="button" className="cf-filter-pill cf-press fl-more" onClick={() => setShown(rows.length)}>Show all {rows.length.toLocaleString("en-US")}</button> : null}
+      {ready && rows.length > shown ? <button type="button" className="cf-filter-pill cf-press fl-more" onClick={() => setShown(rows.length)}>Show all {rows.length.toLocaleString("en-US")}</button> : null}
+      {data && ready ? <p className="cf-help cf-orank__foot">{data.note}</p> : null}
     </section>
   );
 }
@@ -199,8 +221,15 @@ function OfficialRankings({ data: workspace, onWorkspaceChange }) {
           </button>
         ))}
       </div>
-      {listId === "pay" ? <PayRanking actionsFor={actionsFor} addError={addError} /> : null}
-      {data && listId !== "pay" ? (
+      {listId === "pay" ? <PayRanking ready={!!catalog} actionsFor={actionsFor} addError={addError} /> : null}
+      {!error && !(data && catalog) && listId !== "pay" ? (
+        <section data-skeleton="" aria-label={list.title}>
+          <div className="cf-orank__bar"><p className="cf-orank__source">{list.title}<span style={{ visibility: "hidden" }}>, 2027 edition · top {list.top} (100 with ties)</span></p><div className="cf-orank__search" aria-hidden="true"><input type="search" disabled placeholder="Search this list" /></div></div>
+          <p className="cf-sr-only" role="status">Loading the list…</p>
+          <OfficialSkeleton />
+        </section>
+      ) : null}
+      {data && catalog && listId !== "pay" ? (
         <section key={listId} aria-label={list.title}>
           <div className="cf-orank__bar">
             <p className="cf-orank__source">{list.title}{edition ? `, ${edition}` : ""} · {listId === "forge" ? `${rows.length} colleges` : `top ${list.top}`}{listId !== "forge" && rows.length > list.top ? ` (${rows.length} with ties)` : ""}</p>

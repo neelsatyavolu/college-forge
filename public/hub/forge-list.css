@@ -1,3 +1,8 @@
+/* Stand-ins for text while data loads, on every list and grid. They hold the space and never move. */
+.cf-skel { display: inline-block; max-width: 100%; height: .75em; border-radius: var(--r-sm); background: var(--raised); }
+.fl-row__num > .cf-skel, .fl-row__num b > .cf-skel { justify-self: end; }
+.fl-skel__mark { width: 34px; height: 34px; border-radius: var(--r); }
+.cf-orank__skelmark { width: 26px; height: 26px; }
 /* The Forge ranking list (ForgeList.jsx), the Pay list and the Decision board share these rows. */
 .db .cf-page-header { margin-bottom: 0; }
 .fl-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; margin-bottom: 14px; }
@@ -10,7 +15,7 @@
 /* Majors that count */
 .fl-majors { flex: 1 1 320px; min-width: 0; }
 .fl-majors.is-open { flex-basis: 100%; }
-.fl-majors__line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fl-majors__line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; }
 .fl-majors__label { font-size: 14px; color: var(--mute); }
 .fl-majors__none { font-size: 14px; font-weight: 500; color: var(--ink); }
 .fl-majors .cf-link-btn { margin-right: 4px; }
@@ -88,7 +93,9 @@ button.fl-row__main:focus-visible, .db-offer__line:focus-visible { outline: 2px 
 
 .fl-select { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--mute); }
 .fl-select select { max-width: 240px; }
-.cf-orank__row.fl-payrow { grid-template-columns: 3em 22px minmax(0, 1fr) auto; }
+/* The majors arrive after the page does; the box is as wide before as after. */
+.cf-orank__bar .fl-select select { width: 240px; }
+.cf-orank__row.fl-payrow { grid-template-columns: 2.6em 26px minmax(0, 1fr) auto; }
 .cf-orank__row.fl-payrow:hover { background: none; }
 
 /* Decision board */
@@ -162,6 +169,8 @@ button.fl-row__main:focus-visible, .db-offer__line:focus-visible { outline: 2px 
   .fl-row__rank { font-size: 15px; }
   .fl-row__name b { white-space: normal; }
   .fl-row__line { flex-wrap: wrap; }
+  .fl-row__line > .fl-row__main { flex-basis: 100%; }
+  [data-skeleton] .fl-row__extra { min-height: 31px; }
   .fl-row__extra { width: auto; padding: 0 0 10px 78px; }
   .fl-row__extra:empty { display: none; }
   .db .cf-page-header { align-items: flex-start; }
