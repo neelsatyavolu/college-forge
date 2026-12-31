@@ -54,7 +54,7 @@ struct SignInView: View {
             PrimaryButton(title: "Continue with Xanom", isLoading: session.phase == .signingIn) {
                 Task { await session.signIn(using: openBrowser) }
             }
-            Text("Forge uses your Xanom account, the same one as Mullwell, Lodestar and Tare. New here? You can create one on the next screen.")
+            Text("Forge uses your Xanom account, the same one as Mullwell, Skywake and Tare. New here? You can create one on the next screen.")
                 .font(.forge(.footnote))
                 .foregroundStyle(Theme.mute)
                 .multilineTextAlignment(.center)

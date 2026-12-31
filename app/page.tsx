@@ -66,7 +66,7 @@ const FEATURES = [
 const TRUST = [
   {
     title: "One Xanom account",
-    body: "Sign in with the Xanom account you use for Mullwell, Lodestar and Tare, and your workspace follows you to any device. Moving from College Apps takes one step.",
+    body: "Sign in with the Xanom account you use for Mullwell, Skywake and Tare, and your workspace follows you to any device. Moving from College Apps takes one step.",
   },
   {
     title: "Your AI, or none",

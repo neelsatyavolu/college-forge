@@ -21,7 +21,7 @@ function SignIn() {
         <p>Track each school’s status and deadlines, let Forge check your portals, and open decisions when you’re ready.</p>
         {code ? <div role="alert" className="cf-notice">{SIGNIN_ERRORS[code] || "Sign-in didn't finish. Try again."}</div> : null}
         <a className="fg-btn fg-btn--primary fg-btn--lg cf-signin__go" href={"/api/xanom/start?return=" + encodeURIComponent(back)}>Continue with Xanom</a>
-        <small>Forge uses your Xanom account, the same one as Mullwell, Lodestar and Tare. New here? You can create one on the next screen. Anything you already started in this browser stays with you.</small>
+        <small>Forge uses your Xanom account, the same one as Mullwell, Skywake and Tare. New here? You can create one on the next screen. Anything you already started in this browser stays with you.</small>
         <ul className="cf-signin__list">
           <li><Check /><span>Portal checks on your schedule, with logins kept encrypted</span></li>
           <li><Check /><span>Bring your schools over from College Apps in one step</span></li>

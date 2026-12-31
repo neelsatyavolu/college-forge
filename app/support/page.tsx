@@ -31,7 +31,7 @@ const SECTIONS: DocSection[] = [
     body: (
       <>
         <p>
-          Forge uses a Xanom account, the same one as Mullwell, Lodestar and Tare. Tap <strong>Continue with
+          Forge uses a Xanom account, the same one as Mullwell, Skywake and Tare. Tap <strong>Continue with
           Xanom</strong>; if you don’t have an account yet, you can create one on the next screen.
         </p>
         <p>
